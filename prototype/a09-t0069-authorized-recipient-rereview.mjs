@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import { createRunFromInputs, installRunOperatingResources, openNextRunDay, closeRunDay, submitRunOffer, planRunOrder, completeRunOrderStep, submitRunDelivery, getRunProjection, renderWorkOrderCard } from './v3/run.js';
-import { validateV3RunState, recordV3RunCustomerAcceptanceDecision } from './v3-run-orchestrator.js';
+import { planV3RunEquipmentInstruction, completeV3RunEquipmentInstruction, validateV3RunState, recordV3RunCustomerAcceptanceDecision } from './v3-run-orchestrator.js';
+import { createV3StartingResources } from './v3-occupational-competencies.js';
+import { createV3ManagementContractSnapshot } from './v3-management-order-planner.js';
+import { V3_COMMERCIAL_TERMS_VERSION, V3_METAL_GOODS_CONTRACT_CLASSIFICATION, V3_D0157_F3_CONDITION } from './v3-market-simulation.js';
 
-let run = createRunFromInputs({ scenarioId: 'A09-AUTH-REVIEW', seed: 'ui-reg-01', startDate: '2027-01-04', endDate: '2027-01-08' });
-run = installRunOperatingResources(run, { peopleJson: JSON.stringify([{ id:'P1', hoursPerDay:8, skills:['turning'] }]), equipmentJson: JSON.stringify([{ id:'M1', hoursPerDay:8, capabilities:['turning'] }]), materialsJson: JSON.stringify([{ id:'steel', quantity:10 }]), commitmentsJson:'[]', finishedGoodsCapacity:'0', finishedGoodsUsed:'0' });
-run = openNextRunDay(run).state;
-const inquiry = getRunProjection(run).playerView.inquiries.find(row => row.status === 'open');
-const offer = submitRunOffer(run, inquiry, { netPrice:'10,00', costVersion:'COST-UI-1', babVersion:'BAB-UI-1', directCostsJson:JSON.stringify([{id:'material-1',amountEuro:'2,00',variable:true}]), sourcePoolsJson:JSON.stringify([{poolId:'POOL-UI-1',sourceCostCenterId:'CC-SOURCE',costBasisId:'COST-BASIS-1',period:'2027-01',poolEuro:'100,01',allocationMode:'keys',unitLabel:'h',recipients:[{costCenterId:'CC-PROD',keyValue:'10'}]}]), offerDriversJson:JSON.stringify([{poolId:'POOL-UI-1',costCenterId:'CC-PROD',period:'2027-01',basisKind:'driver',quantity:'2',unitLabel:'h'}]) });
+let run = createRunFromInputs({ scenarioId: 'A09-AUTH-REVIEW', seed: 'ui-reg-01', startDate: '2027-01-04', endDate: '2027-01-22' });
+run = installRunOperatingResources(run, createV3StartingResources('zerspanung'));
+let inquiry = null;
+for (let attempt = 0; !inquiry && attempt < 5; attempt += 1) {
+  run = openNextRunDay(run).state;
+  inquiry = getRunProjection(run).playerView.inquiries.find(row => row.status === 'open') ?? null;
+  if (!inquiry) run = closeRunDay(run).state;
+}
+assert.ok(inquiry, 'the valid Zerspaner profile receives a generated player inquiry within the first workweek');
+const terms = { version:V3_COMMERCIAL_TERMS_VERSION, scope:'Manuelle Fertigung eines Metallteils', quantity:1, unit:'pieces', qualityTarget:'standard', acceptanceCriteria:'Vereinbarte Maße und Sichtprüfung', deliveryDate:'2027-01-15', contractClassification:structuredClone(V3_METAL_GOODS_CONTRACT_CLASSIFICATION), acceptanceScenario:structuredClone(V3_D0157_F3_CONDITION) };
+const offer = submitRunOffer(run, inquiry, { netPrice:'10,00', costVersion:'COST-UI-1', babVersion:'BAB-UI-1', directCostsJson:JSON.stringify([{id:'material-1',amountEuro:'2,00',variable:true}]), sourcePoolsJson:JSON.stringify([{poolId:'POOL-UI-1',sourceCostCenterId:'CC-SOURCE',costBasisId:'COST-BASIS-1',period:'2027-01',poolEuro:'100,01',allocationMode:'keys',unitLabel:'h',recipients:[{costCenterId:'CC-PROD',keyValue:'10'}]}]), offerDriversJson:JSON.stringify([{poolId:'POOL-UI-1',costCenterId:'CC-PROD',period:'2027-01',basisKind:'driver',quantity:'2',unitLabel:'h'}]), commercialTerms:terms });
 run = offer.state;
 run = closeRunDay(run).state;
 run = openNextRunDay(run).state;
@@ -14,11 +23,14 @@ run = closeRunDay(run).state;
 run = openNextRunDay(run).state;
 const order = run.customerWorkOrders.find(row => row.inquiryId === inquiry.inquiryId);
 assert.ok(order, 'market accepted offer produces a source-bound work order');
-const operationsJson = JSON.stringify([{operationId:'cut',date:run.activeDay.date,personId:'P1',equipmentId:'M1',hours:2,requiredSkills:['turning'],requiredEquipmentCapabilities:['turning'],predecessors:[],materials:{steel:1}}]);
-const standard = {contractRef:'CON-1',contractType:'Werkvertrag',customerPartyId:order.customerPartyId,buyerPartyId:'BUYER-1',acceptancePartyId:order.customerPartyId,performanceCriterionRef:'PERF-1',acceptanceCriterionRef:'ACC-1',orderUnit:'Stück',orderQuantity:1};
+const instructionId = 'a09-starter-equipment-instruction';
+run = planV3RunEquipmentInstruction(run, { instructionId, personId: 'P1', equipmentId: 'STARTER-KIT', plannedDate: run.activeDay.date, sourceRef: `instruction:${instructionId}` }).state;
+run = completeV3RunEquipmentInstruction(run, { instructionId }).state;
+const operationsJson = JSON.stringify([{operationId:'cut',date:run.activeDay.date,personId:'P1',equipmentId:'STARTER-KIT',hours:2,requiredSkills:['turning_manual'],requiredEquipmentCapabilities:['manual-lathe'],predecessors:[],materials:{steel:1}}]);
+const standard = createV3ManagementContractSnapshot(order);
 const alt = {...standard,acceptancePartyId:'<recipient>&1',authorizedForRef:order.customerPartyId,partyAuthorityRef:'AUTH-CUST-1'};
-assert.throws(() => planRunOrder(run, order, {contractFields:{...alt,authorizedForRef:null,partyAuthorityRef:null},operationsJson}), /contract snapshot must bind/i);
-assert.throws(() => planRunOrder(run, order, {contractFields:{...alt,authorizedForRef:'OTHER-CUSTOMER'},operationsJson}), /contract snapshot must bind/i);
+assert.throws(() => planRunOrder(run, order, {contractFields:{...alt,authorizedForRef:null,partyAuthorityRef:null},operationsJson}), /contract .*bind/i);
+assert.throws(() => planRunOrder(run, order, {contractFields:{...alt,authorizedForRef:'OTHER-CUSTOMER'},operationsJson}), /contract .*bind/i);
 const planned = planRunOrder(run, order, {contractFields:alt,operationsJson});
 assert.equal(planned.state.modules.product.customerWorkOrderPlans[0].contractSnapshot.authorizedForRef, order.customerPartyId);
 assert.equal(validateV3RunState(structuredClone(planned.state)), true);

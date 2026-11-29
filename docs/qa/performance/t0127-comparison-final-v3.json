@@ -1,0 +1,114 @@
+{
+  "status": "PASS_OPTIMAL",
+  "repeatEvidence": {
+    "path": "docs/qa/performance/t0127-baseline-v3.json",
+    "sha256": "9fbc91c424c9c6b96f92b264b91f804e080165f1f784dbe4eba5d6128c334fcf",
+    "note": "Separate repeated unchanged v3 baseline after >5% peak-RSS spread; identical streaming runner and helper on baseline/candidate. CP-0580."
+  },
+  "baseline": [
+    {
+      "days": 30,
+      "peaks": [
+        507682816,
+        512450560,
+        530223104
+      ],
+      "medianPeakBytes": 512450560,
+      "maxPeakBytes": 530223104,
+      "minPeakBytes": 507682816,
+      "spread": 0.04398529294221085,
+      "stable": true,
+      "medianCpuMs": 28297,
+      "medianWallMs": 25503.9279,
+      "medianAfterGcHeapBytes": 91151736,
+      "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+      "signature": "{\"stateHash\":\"8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694\",\"orders\":60,\"invoices\":60,\"receipts\":40,\"runEvents\":492,\"marketInquiries\":84,\"monthlyFinanceChecks\":[{\"period\":\"2027-01\",\"revenueCents\":480000,\"receiptsCents\":266560,\"simTaxCents\":91200,\"closingBankCents\":1266560,\"closingReceivablesCents\":304640}]}"
+    },
+    {
+      "days": 90,
+      "peaks": [
+        1919229952,
+        1933086720,
+        1916100608
+      ],
+      "medianPeakBytes": 1919229952,
+      "maxPeakBytes": 1933086720,
+      "minPeakBytes": 1916100608,
+      "spread": 0.008850482967035313,
+      "stable": true,
+      "medianCpuMs": 317516,
+      "medianWallMs": 263164.3435,
+      "medianAfterGcHeapBytes": 423405800,
+      "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+      "signature": "{\"stateHash\":\"41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5\",\"orders\":180,\"invoices\":180,\"receipts\":172,\"runEvents\":1436,\"marketInquiries\":186,\"monthlyFinanceChecks\":[{\"period\":\"2027-01\",\"revenueCents\":480000,\"receiptsCents\":266560,\"simTaxCents\":91200,\"closingBankCents\":1266560,\"closingReceivablesCents\":304640},{\"period\":\"2027-02\",\"revenueCents\":480000,\"receiptsCents\":609280,\"simTaxCents\":91200,\"closingBankCents\":1875840,\"closingReceivablesCents\":266560},{\"period\":\"2027-03\",\"revenueCents\":480000,\"receiptsCents\":723520,\"simTaxCents\":91200,\"closingBankCents\":2599360,\"closingReceivablesCents\":114240}]}"
+    }
+  ],
+  "optimized": [
+    {
+      "days": 30,
+      "peaks": [
+        269180928,
+        268496896,
+        267972608
+      ],
+      "medianPeakBytes": 268496896,
+      "maxPeakBytes": 269180928,
+      "minPeakBytes": 267972608,
+      "spread": 0.004500312733596742,
+      "stable": true,
+      "medianCpuMs": 20454,
+      "medianWallMs": 18600.4193,
+      "medianAfterGcHeapBytes": 38107944,
+      "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+      "signature": "{\"stateHash\":\"8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694\",\"orders\":60,\"invoices\":60,\"receipts\":40,\"runEvents\":492,\"marketInquiries\":84,\"monthlyFinanceChecks\":[{\"period\":\"2027-01\",\"revenueCents\":480000,\"receiptsCents\":266560,\"simTaxCents\":91200,\"closingBankCents\":1266560,\"closingReceivablesCents\":304640}]}"
+    },
+    {
+      "days": 90,
+      "peaks": [
+        456155136,
+        456171520,
+        456073216
+      ],
+      "medianPeakBytes": 456155136,
+      "maxPeakBytes": 456171520,
+      "minPeakBytes": 456073216,
+      "spread": 0.00021550563008458596,
+      "stable": true,
+      "medianCpuMs": 147469,
+      "medianWallMs": 138332.2799,
+      "medianAfterGcHeapBytes": 92146256,
+      "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+      "signature": "{\"stateHash\":\"41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5\",\"orders\":180,\"invoices\":180,\"receipts\":172,\"runEvents\":1436,\"marketInquiries\":186,\"monthlyFinanceChecks\":[{\"period\":\"2027-01\",\"revenueCents\":480000,\"receiptsCents\":266560,\"simTaxCents\":91200,\"closingBankCents\":1266560,\"closingReceivablesCents\":304640},{\"period\":\"2027-02\",\"revenueCents\":480000,\"receiptsCents\":609280,\"simTaxCents\":91200,\"closingBankCents\":1875840,\"closingReceivablesCents\":266560},{\"period\":\"2027-03\",\"revenueCents\":480000,\"receiptsCents\":723520,\"simTaxCents\":91200,\"closingBankCents\":2599360,\"closingReceivablesCents\":114240}]}"
+    }
+  ],
+  "comparison": [
+    {
+      "days": 30,
+      "reduction": 0.47605307329549995,
+      "minimum30": true,
+      "conservativeReduction": 0.4697852290513611,
+      "conservative30": true,
+      "conservative60": false,
+      "conservativeNoRegression": true,
+      "optimal60": false,
+      "noMemoryRegression": true,
+      "cpuChange": -0.2771671908682899,
+      "cpuConflict": false,
+      "stable": true
+    },
+    {
+      "days": 90,
+      "reduction": 0.7623238760292128,
+      "minimum30": true,
+      "conservativeReduction": 0.7619271565932304,
+      "conservative30": true,
+      "conservative60": true,
+      "conservativeNoRegression": true,
+      "optimal60": true,
+      "noMemoryRegression": true,
+      "cpuChange": -0.535554113808438,
+      "cpuConflict": false,
+      "stable": true
+    }
+  ]
+}

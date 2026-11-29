@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { cloneV3RunForTransition } from './v3-run-memory.js';
+const row = (date,price=100) => ({inquiryId:'i-1',currentDate:date,status:'resolved',ownOffer:{offerId:'o-1',netPriceCents:price,calculationSnapshot:{costVersion:'v1',lines:[{id:'steel',amountCents:50}]}},ownOfferHistory:[{offerId:'o-1',status:'accepted'}]});
+const fixture = () => ({currentDate:'2027-01-05',modules:{market:{inquiries:[{status:'open'}]}},customerWorkOrders:[{status:'new'}],processedDays:{},dayEvents:[{phase:'day_result',result:{playerInquiries:[row('2027-01-04')]}},{phase:'day_result',result:{playerInquiries:[row('2027-01-05')]}}]});
+function flags(value) {return value&&typeof value==='object'?[Object.isFrozen(value),Object.isSealed(value),Object.isExtensible(value),Object.entries(value).map(([key,v])=>[key,flags(v)])]:null;}
+const input=fixture(),before=structuredClone(input),beforeFlags=flags(input);
+const first=cloneV3RunForTransition(input);
+assert.deepEqual(first,before);assert.deepEqual(input,before);assert.deepEqual(flags(input),beforeFlags,'including freeze metadata, input must stay unchanged');
+assert.notStrictEqual(first.dayEvents,input.dayEvents);assert.notStrictEqual(first.dayEvents[0],input.dayEvents[0]);
+assert.ok(Object.isFrozen(first.dayEvents[0].result.playerInquiries[0].ownOffer.calculationSnapshot.lines[0]));
+assert.throws(()=>{first.dayEvents[0].result.playerInquiries[0].ownOffer.netPriceCents=999;},TypeError);
+first.modules.market.inquiries[0].status='closed';first.customerWorkOrders[0].status='planned';first.processedDays.today='done';
+assert.equal(input.modules.market.inquiries[0].status,'open');assert.equal(input.customerWorkOrders[0].status,'new');assert.equal(input.processedDays.today,undefined);
+const second=cloneV3RunForTransition(first);assert.strictEqual(second.dayEvents[0],first.dayEvents[0]);assert.notStrictEqual(second.dayEvents,first.dayEvents);
+const [a,b]=first.dayEvents.map(e=>e.result.playerInquiries[0]);
+assert.notStrictEqual(a,b);assert.equal(a.currentDate,'2027-01-04');assert.equal(b.currentDate,'2027-01-05');assert.strictEqual(a.ownOffer,b.ownOffer,'unchanged deep offer subtree is shared across dated projections');
+assert.strictEqual(a.ownOfferHistory,b.ownOfferHistory);
+input.dayEvents[0].result.playerInquiries[0].ownOffer.netPriceCents=200;
+assert.equal(a.ownOffer.netPriceCents,100,'mutable caller/result aliases cannot mutate owned history');
+const imported=JSON.parse(JSON.stringify(first)),importFlags=flags(imported);
+const importedCopy=cloneV3RunForTransition(imported);assert.deepEqual(importedCopy,imported);assert.deepEqual(flags(imported),importFlags);
+assert.strictEqual(importedCopy.dayEvents[0].result.playerInquiries[0].ownOffer,importedCopy.dayEvents[1].result.playerInquiries[0].ownOffer,'JSON import recovers sharing without changing serialized values');
+const shallow=fixture();Object.freeze(shallow.dayEvents[0]);const shallowCopy=cloneV3RunForTransition(shallow);
+assert.notStrictEqual(shallow.dayEvents[0],shallowCopy.dayEvents[0]);assert.ok(!Object.isFrozen(shallow.dayEvents[0].result));
+const changed=fixture();changed.dayEvents[1].result.playerInquiries[0].ownOffer.calculationSnapshot.lines[0].amountCents=60;
+const changedCopy=cloneV3RunForTransition(changed);const [c,d]=changedCopy.dayEvents.map(e=>e.result.playerInquiries[0]);assert.notStrictEqual(c.ownOffer,d.ownOffer);assert.equal(d.ownOffer.calculationSnapshot.lines[0].amountCents,60);
+const exotic={dayEvents:[{phase:'external',result:{date:new Date('2027-01-04')}}],modules:{}};
+const ex1=cloneV3RunForTransition(exotic),ex2=cloneV3RunForTransition(ex1);ex2.dayEvents[0].result.date.setUTCFullYear(2030);
+assert.equal(ex1.dayEvents[0].result.date.getUTCFullYear(),2027,'Object.freeze is not sufficient for Date internals: copy conservatively');
+const cyclic=fixture();for(const event of cyclic.dayEvents){const offer=event.result.playerInquiries[0].ownOffer;offer.self=offer;}
+const cyclicCopy=cloneV3RunForTransition(cyclic);assert.strictEqual(cyclicCopy.dayEvents[1].result.playerInquiries[0].ownOffer.self,cyclicCopy.dayEvents[1].result.playerInquiries[0].ownOffer);
+assert.notStrictEqual(cyclicCopy.dayEvents[1],cyclic.dayEvents[1]);
+console.log('PASS T0127 immutable history: input/metadata isolation, cross-day sharing, mutable aliases, JSON import, changed snapshots, shallow freeze, Date fallback');

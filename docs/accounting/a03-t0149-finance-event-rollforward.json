@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "scope": "T-0149 short synthetic fixture; existing V3 runtime; no GL claim",
+  "runId": "T0149-FINANCE-EVENT-LEDGER-1",
+  "opening": {
+    "sourceRef": "D-0180:opening-profile-v3-2027",
+    "effectiveDate": "2027-01-01",
+    "period": "2027-01",
+    "currency": "EUR",
+    "balances": {
+      "bankCents": 1000000,
+      "receivablesCents": 0,
+      "supplierAccountsPayableCents": 0,
+      "simTaxPayableCents": 0
+    }
+  },
+  "rows": [
+    {
+      "eventType": "customerPerformanceAccepted",
+      "financeType": "recognized-performance",
+      "currency": "EUR",
+      "eventId": "PERF:T0149-FINANCE-EVENT-LEDGER-1:WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0",
+      "sourceRef": "D-0166:T0149-FINANCE-EVENT-LEDGER-1:WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0:{\"contract\":{\"acceptanceCriterionRef\":\"acceptance:1\",\"acceptancePartyId\":\"customer-1\",\"authorizedForRef\":null,\"buyerPartyId\":\"buyer-1\",\"contractRef\":\"contract:T0149-FINANCE-EVENT-LEDGER-1\",\"contractType\":\"werklieferung-movable-metal-goods-purchase-law\",\"customerPartyId\":\"customer-1\",\"partyAuthorityRef\":null,\"performanceCriterionRef\":\"performance:1\",\"planEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-07|customer-plan|WORK%7CT0149-FINANCE-EVENT-LEDGER-1%7CVM%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257Ccustomer_decision%257CINQ%25257CV3-MARKET-2%25257CT0149-short-finance-fixture%25257CT0149-FINANCE-EVENT-LEDGER-1%25257Ct0149-fixed-seed%25257C2027-01-04%25257Cinquiry-1%25257C0\",\"quantity\":2,\"unit\":\"pieces\"},\"customerDecision\":{\"acceptanceCriterionRef\":\"acceptance:1\",\"actorPartyId\":\"customer-1\",\"actorRole\":\"customer\",\"authorizedForRef\":null,\"customerRef\":\"customer-1\",\"decision\":\"accept\",\"decisionDate\":\"2027-01-08\",\"decisionId\":\"decision:T0149-FINANCE-EVENT-LEDGER-1\",\"eventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-08|customer-acceptance|decision%3AT0149-FINANCE-EVENT-LEDGER-1\",\"partyAuthorityRef\":null,\"sourceRef\":\"decision-source:T0149-FINANCE-EVENT-LEDGER-1\",\"status\":\"accepted_non_posting\"},\"delivery\":{\"acceptanceCriterionRef\":\"acceptance:1\",\"deliveryCriterionRef\":\"performance:1\",\"deliveryDate\":\"2027-01-08\",\"deliveryId\":\"delivery:T0149-FINANCE-EVENT-LEDGER-1\",\"eventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-08|customer-delivery|delivery%3AT0149-FINANCE-EVENT-LEDGER-1\",\"quantity\":2,\"recipientPartyId\":\"customer-1\",\"sourceRef\":\"delivery-source:T0149-FINANCE-EVENT-LEDGER-1\",\"status\":\"delivered_pending_customer_decision\",\"unit\":\"pieces\"},\"evidenceStatus\":\"customer_decision_recorded\",\"evidenceVersion\":\"V3-CUSTOMER-EVIDENCE-1\",\"financeStatus\":\"pending_non_posting\",\"invoiceEvent\":null,\"limitations\":[\"This projection reports only existing run facts; it does not determine legal/accounting performance, invoice eligibility, an invoice amount, tax status, due-date anchor, payment, COGS, or posting.\",\"The accepted offer is referenced by offerId only. D-0162 R remains the immutable net offer snapshot and is not promoted to an invoice position by this projection.\",\"A03 must keep the finance handoff pending/non-posting until separately authorized invoice/payment source events and accounting treatment exist.\"],\"operations\":[{\"completionDate\":\"2027-01-07\",\"completionEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-07|customer-operation|WORK%7CT0149-FINANCE-EVENT-LEDGER-1%7CVM%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257Ccustomer_decision%257CINQ%25257CV3-MARKET-2%25257CT0149-short-finance-fixture%25257CT0149-FINANCE-EVENT-LEDGER-1%25257Ct0149-fixed-seed%25257C2027-01-04%25257Cinquiry-1%25257C0|cut\",\"completionSourceRef\":\"WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0|cut\",\"equipmentId\":\"machine-1\",\"hours\":3,\"materialsConsumed\":{\"steel\":1},\"operationId\":\"cut\",\"personId\":\"worker-1\",\"plannedDate\":\"2027-01-07\",\"status\":\"completed\"},{\"completionDate\":\"2027-01-07\",\"completionEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-07|customer-operation|WORK%7CT0149-FINANCE-EVENT-LEDGER-1%7CVM%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257Ccustomer_decision%257CINQ%25257CV3-MARKET-2%25257CT0149-short-finance-fixture%25257CT0149-FINANCE-EVENT-LEDGER-1%25257Ct0149-fixed-seed%25257C2027-01-04%25257Cinquiry-1%25257C0|finish\",\"completionSourceRef\":\"WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0|finish\",\"equipmentId\":\"machine-1\",\"hours\":2,\"materialsConsumed\":{\"steel\":1},\"operationId\":\"finish\",\"personId\":\"worker-1\",\"plannedDate\":\"2027-01-07\",\"status\":\"completed\"}],\"orderRefs\":{\"acceptedAt\":\"2027-01-06\",\"acceptedNetR\":{\"amountCents\":90000,\"currency\":\"EUR\",\"offerSnapshotRef\":\"OFF|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|offer-submission-t0149\",\"submissionEventId\":\"VM|V3-MARKET-2|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|t0149-fixed-seed|submit_offer|offer-submission-t0149\"},\"customerPartyId\":\"customer-1\",\"inquiryId\":\"INQ|V3-MARKET-2|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|t0149-fixed-seed|2027-01-04|inquiry-1|0\",\"marketDecisionId\":\"VM|V3-MARKET-2|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|t0149-fixed-seed|customer_decision|INQ%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7C2027-01-04%7Cinquiry-1%7C0\",\"offerId\":\"OFF|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|offer-submission-t0149\",\"workOrderEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-06|work-order|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0\"},\"paymentEvent\":null,\"postingEffect\":\"none\",\"runId\":\"T0149-FINANCE-EVENT-LEDGER-1\",\"workOrderId\":\"WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0\"}:performance",
+      "effectiveDate": "2027-01-08",
+      "period": "2027-01",
+      "amountCents": 90000,
+      "balancesBefore": {
+        "bankCents": 1000000,
+        "receivablesCents": 0,
+        "supplierAccountsPayableCents": 0,
+        "simTaxPayableCents": 0
+      },
+      "balancesAfter": {
+        "bankCents": 1000000,
+        "receivablesCents": 90000,
+        "supplierAccountsPayableCents": 0,
+        "simTaxPayableCents": 0
+      },
+      "recognizedRevenueBeforeCents": 0,
+      "recognizedRevenueAfterCents": 90000
+    },
+    {
+      "eventType": "customerInvoiceIssued",
+      "financeType": "scenario-invoice-issued",
+      "currency": "EUR",
+      "eventId": "INV:T0149-FINANCE-EVENT-LEDGER-1:WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0",
+      "sourceRef": "D-0166:T0149-FINANCE-EVENT-LEDGER-1:WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0:{\"contract\":{\"acceptanceCriterionRef\":\"acceptance:1\",\"acceptancePartyId\":\"customer-1\",\"authorizedForRef\":null,\"buyerPartyId\":\"buyer-1\",\"contractRef\":\"contract:T0149-FINANCE-EVENT-LEDGER-1\",\"contractType\":\"werklieferung-movable-metal-goods-purchase-law\",\"customerPartyId\":\"customer-1\",\"partyAuthorityRef\":null,\"performanceCriterionRef\":\"performance:1\",\"planEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-07|customer-plan|WORK%7CT0149-FINANCE-EVENT-LEDGER-1%7CVM%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257Ccustomer_decision%257CINQ%25257CV3-MARKET-2%25257CT0149-short-finance-fixture%25257CT0149-FINANCE-EVENT-LEDGER-1%25257Ct0149-fixed-seed%25257C2027-01-04%25257Cinquiry-1%25257C0\",\"quantity\":2,\"unit\":\"pieces\"},\"customerDecision\":{\"acceptanceCriterionRef\":\"acceptance:1\",\"actorPartyId\":\"customer-1\",\"actorRole\":\"customer\",\"authorizedForRef\":null,\"customerRef\":\"customer-1\",\"decision\":\"accept\",\"decisionDate\":\"2027-01-08\",\"decisionId\":\"decision:T0149-FINANCE-EVENT-LEDGER-1\",\"eventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-08|customer-acceptance|decision%3AT0149-FINANCE-EVENT-LEDGER-1\",\"partyAuthorityRef\":null,\"sourceRef\":\"decision-source:T0149-FINANCE-EVENT-LEDGER-1\",\"status\":\"accepted_non_posting\"},\"delivery\":{\"acceptanceCriterionRef\":\"acceptance:1\",\"deliveryCriterionRef\":\"performance:1\",\"deliveryDate\":\"2027-01-08\",\"deliveryId\":\"delivery:T0149-FINANCE-EVENT-LEDGER-1\",\"eventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-08|customer-delivery|delivery%3AT0149-FINANCE-EVENT-LEDGER-1\",\"quantity\":2,\"recipientPartyId\":\"customer-1\",\"sourceRef\":\"delivery-source:T0149-FINANCE-EVENT-LEDGER-1\",\"status\":\"delivered_pending_customer_decision\",\"unit\":\"pieces\"},\"evidenceStatus\":\"customer_decision_recorded\",\"evidenceVersion\":\"V3-CUSTOMER-EVIDENCE-1\",\"financeStatus\":\"pending_non_posting\",\"invoiceEvent\":null,\"limitations\":[\"This projection reports only existing run facts; it does not determine legal/accounting performance, invoice eligibility, an invoice amount, tax status, due-date anchor, payment, COGS, or posting.\",\"The accepted offer is referenced by offerId only. D-0162 R remains the immutable net offer snapshot and is not promoted to an invoice position by this projection.\",\"A03 must keep the finance handoff pending/non-posting until separately authorized invoice/payment source events and accounting treatment exist.\"],\"operations\":[{\"completionDate\":\"2027-01-07\",\"completionEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-07|customer-operation|WORK%7CT0149-FINANCE-EVENT-LEDGER-1%7CVM%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257Ccustomer_decision%257CINQ%25257CV3-MARKET-2%25257CT0149-short-finance-fixture%25257CT0149-FINANCE-EVENT-LEDGER-1%25257Ct0149-fixed-seed%25257C2027-01-04%25257Cinquiry-1%25257C0|cut\",\"completionSourceRef\":\"WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0|cut\",\"equipmentId\":\"machine-1\",\"hours\":3,\"materialsConsumed\":{\"steel\":1},\"operationId\":\"cut\",\"personId\":\"worker-1\",\"plannedDate\":\"2027-01-07\",\"status\":\"completed\"},{\"completionDate\":\"2027-01-07\",\"completionEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-07|customer-operation|WORK%7CT0149-FINANCE-EVENT-LEDGER-1%7CVM%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257Ccustomer_decision%257CINQ%25257CV3-MARKET-2%25257CT0149-short-finance-fixture%25257CT0149-FINANCE-EVENT-LEDGER-1%25257Ct0149-fixed-seed%25257C2027-01-04%25257Cinquiry-1%25257C0|finish\",\"completionSourceRef\":\"WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0|finish\",\"equipmentId\":\"machine-1\",\"hours\":2,\"materialsConsumed\":{\"steel\":1},\"operationId\":\"finish\",\"personId\":\"worker-1\",\"plannedDate\":\"2027-01-07\",\"status\":\"completed\"}],\"orderRefs\":{\"acceptedAt\":\"2027-01-06\",\"acceptedNetR\":{\"amountCents\":90000,\"currency\":\"EUR\",\"offerSnapshotRef\":\"OFF|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|offer-submission-t0149\",\"submissionEventId\":\"VM|V3-MARKET-2|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|t0149-fixed-seed|submit_offer|offer-submission-t0149\"},\"customerPartyId\":\"customer-1\",\"inquiryId\":\"INQ|V3-MARKET-2|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|t0149-fixed-seed|2027-01-04|inquiry-1|0\",\"marketDecisionId\":\"VM|V3-MARKET-2|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|t0149-fixed-seed|customer_decision|INQ%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7C2027-01-04%7Cinquiry-1%7C0\",\"offerId\":\"OFF|T0149-short-finance-fixture|T0149-FINANCE-EVENT-LEDGER-1|offer-submission-t0149\",\"workOrderEventId\":\"RUN|T0149-FINANCE-EVENT-LEDGER-1|2027-01-06|work-order|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0\"},\"paymentEvent\":null,\"postingEffect\":\"none\",\"runId\":\"T0149-FINANCE-EVENT-LEDGER-1\",\"workOrderId\":\"WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0\"}:invoice",
+      "effectiveDate": "2027-01-08",
+      "period": "2027-01",
+      "amountCents": 107100,
+      "balancesBefore": {
+        "bankCents": 1000000,
+        "receivablesCents": 90000,
+        "supplierAccountsPayableCents": 0,
+        "simTaxPayableCents": 0
+      },
+      "balancesAfter": {
+        "bankCents": 1000000,
+        "receivablesCents": 107100,
+        "supplierAccountsPayableCents": 0,
+        "simTaxPayableCents": 17100
+      },
+      "recognizedRevenueBeforeCents": 90000,
+      "recognizedRevenueAfterCents": 90000
+    },
+    {
+      "eventType": "supplierInvoiceAccepted",
+      "financeType": "supplier-invoice-ap",
+      "currency": "EUR",
+      "eventId": "D-0174:SUPPLIER-INVOICE:T0149-FINANCE-EVENT-LEDGER-1:T0149-FINANCE-EVENT-LEDGER-1%7Csupplier-invoice%7CT0149-STEEL-ORDER-1",
+      "sourceRef": "synthetic:D-0173:T0149-steel-order:invoice",
+      "effectiveDate": "2027-01-08",
+      "period": "2027-01",
+      "amountCents": 392,
+      "balancesBefore": {
+        "bankCents": 1000000,
+        "receivablesCents": 107100,
+        "supplierAccountsPayableCents": 0,
+        "simTaxPayableCents": 17100
+      },
+      "balancesAfter": {
+        "bankCents": 1000000,
+        "receivablesCents": 107100,
+        "supplierAccountsPayableCents": 392,
+        "simTaxPayableCents": 17100
+      },
+      "amountBasis": "net_before_tax",
+      "taxStatus": "unknown"
+    },
+    {
+      "eventType": "customerPaymentReceived",
+      "financeType": "customer-payment",
+      "currency": "EUR",
+      "eventId": "PAY:D-0168:T0149-FINANCE-EVENT-LEDGER-1:SCENARIO-INVOICE:T0149-FINANCE-EVENT-LEDGER-1:WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0:2027-01-21",
+      "sourceRef": "SOURCE:D-0168:T0149-FINANCE-EVENT-LEDGER-1:SCENARIO-INVOICE:T0149-FINANCE-EVENT-LEDGER-1:WORK|T0149-FINANCE-EVENT-LEDGER-1|VM%7CV3-MARKET-2%7CT0149-short-finance-fixture%7CT0149-FINANCE-EVENT-LEDGER-1%7Ct0149-fixed-seed%7Ccustomer_decision%7CINQ%257CV3-MARKET-2%257CT0149-short-finance-fixture%257CT0149-FINANCE-EVENT-LEDGER-1%257Ct0149-fixed-seed%257C2027-01-04%257Cinquiry-1%257C0:2027-01-21",
+      "effectiveDate": "2027-01-21",
+      "period": "2027-01",
+      "amountCents": 107100,
+      "balancesBefore": {
+        "bankCents": 1000000,
+        "receivablesCents": 107100,
+        "supplierAccountsPayableCents": 392,
+        "simTaxPayableCents": 17100
+      },
+      "balancesAfter": {
+        "bankCents": 1107100,
+        "receivablesCents": 0,
+        "supplierAccountsPayableCents": 392,
+        "simTaxPayableCents": 17100
+      }
+    },
+    {
+      "eventType": "supplierPaymentExecuted",
+      "financeType": "supplier-payment-executed",
+      "currency": "EUR",
+      "eventId": "D-0174:SUPPLIER-PAYMENT-EVENT:T0149-FINANCE-EVENT-LEDGER-1:T0149-FINANCE-EVENT-LEDGER-1%7Csupplier-invoice%7CT0149-STEEL-ORDER-1:2027-01-21",
+      "sourceRef": "D-0174:SUPPLIER-PAYMENT:T0149-FINANCE-EVENT-LEDGER-1:T0149-FINANCE-EVENT-LEDGER-1%7Csupplier-invoice%7CT0149-STEEL-ORDER-1:2027-01-21",
+      "effectiveDate": "2027-01-21",
+      "period": "2027-01",
+      "amountCents": 392,
+      "balancesBefore": {
+        "bankCents": 1107100,
+        "receivablesCents": 0,
+        "supplierAccountsPayableCents": 392,
+        "simTaxPayableCents": 17100
+      },
+      "balancesAfter": {
+        "bankCents": 1106708,
+        "receivablesCents": 0,
+        "supplierAccountsPayableCents": 0,
+        "simTaxPayableCents": 17100
+      }
+    }
+  ],
+  "reconciliation": {
+    "asOf": "2027-01-21",
+    "flows": {
+      "recognizedRevenueCents": 90000,
+      "customerReceiptsCents": 107100,
+      "supplierInvoicesCents": 392,
+      "supplierPaymentsCents": 392,
+      "dispoDrawsCents": 0,
+      "dispoRepaymentsCents": 0,
+      "simTaxAccruedCents": 17100
+    },
+    "stocks": {
+      "bankCents": 1106708,
+      "receivablesCents": 0,
+      "supplierAccountsPayableCents": 0,
+      "simTaxPayableCents": 17100,
+      "dispoPrincipalCents": 0,
+      "dispoLimitCents": 100000,
+      "dispoAvailableCents": 100000,
+      "openingDate": "2027-01-01",
+      "openingSourceRef": "D-0180:opening-profile-v3-2027"
+    },
+    "monthly": {
+      "recognizedRevenueCents": 90000,
+      "customerReceiptsCents": 107100,
+      "supplierInvoicesCents": 392,
+      "supplierPaymentsCents": 392,
+      "simTaxAccruedCents": 17100,
+      "closingStocks": {
+        "date": "2027-01-21",
+        "bankCents": 1106708,
+        "receivablesCents": 0,
+        "supplierAccountsPayableCents": 0,
+        "dispoPrincipalCents": 0
+      }
+    }
+  },
+  "pending": [
+    "Dispo not triggered in this fixture",
+    "Payroll/payroll cash",
+    "statutory tax remittance",
+    "operational BAB/COGS",
+    "full GL/year close"
+  ]
+}

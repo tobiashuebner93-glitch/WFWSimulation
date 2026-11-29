@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createV3MarketState, createV3MarketOfferId, getV3MarketPlayerView, validateV3MarketState, V3_COMMERCIAL_TERMS_VERSION, V3_METAL_GOODS_CONTRACT_CLASSIFICATION, V3_D0157_F3_CONDITION } from '../v3-market-simulation.js';
 import { createV3ProductState } from '../v3-product-lifecycle.js';
-import { createV3Run, openV3RunDay, closeV3RunDay, submitV3RunOffer, planV3RunWorkOrder, validateV3RunState } from '../v3-run-orchestrator.js';
+import { createV3Run, openV3RunDay, closeV3RunDay, submitV3RunOffer, planV3RunWorkOrder, validateV3RunState, planV3RunEquipmentInstruction, completeV3RunEquipmentInstruction } from '../v3-run-orchestrator.js';
 import { renderRunCommercialOfferForm, createRunOfferEventId, renderWorkOrderCard, planRunOrderAutomatically, getRunProjection, completeRunOrderStep, submitRunDelivery, createRunSaveEnvelope, restoreRunSaveEnvelope } from './run.js';
 
 const parameters = {
@@ -23,7 +23,9 @@ const product = createV3ProductState({ runId: 't0112-run', currentDate: '2027-01
 let run = createV3Run({ runId: 't0112-run', scenarioId: 't0112-scenario', seed: 't0112-seed', startDate: '2027-01-04', endDate: '2027-12-31', marketState: market, productState: product });
 const templates = Array.from({ length: 5 }, (_, index) => ({ templateId: `inquiry-${index + 1}`, customerId: `customer-${index + 1}`, segmentId: 'small', sizeClass: 'small', requiredCapabilities: ['turning'], requiredCapacity: 2, referencePriceCents: 110000, macroPeriod: '2027-01' }));
 const opened = openV3RunDay(run, { date: '2027-01-04', marketWeekTemplates: templates });
-run = opened.state;
+const instructionId = 't0112-instruction-p1-m1';
+const instructionPlan = planV3RunEquipmentInstruction(opened.state, { instructionId, personId: 'P1', equipmentId: 'M1', plannedDate: '2027-01-04', sourceRef: `instruction:${instructionId}` });
+run = completeV3RunEquipmentInstruction(instructionPlan.state, { instructionId }).state;
 const inquiry = opened.result.playerInquiries.find(row => row.status === 'open');
 assert.ok(inquiry, 'fixture provides an open inquiry for the player');
 const form = renderRunCommercialOfferForm(inquiry);

@@ -230,6 +230,7 @@ function renderFreeOrderClose() {
   $('productionBookStatus').textContent = productionBookingDates.length
     ? `Letzte Herstellkostenbuchung: ${fmtDate(productionBookingDates.at(-1))}.` : '';
   $('freeOrderCloseBalances').hidden = true;
+  $('freeOrderPostingDetails').hidden = true;
   if (!freeOrders) {
     monthCloseCache = null;
     return;
@@ -260,11 +261,12 @@ function renderFreeOrderClose() {
           pendingConsumptionDates: valuation.pendingConsumptions.map(entry => entry.date), workshopJournal,
           productionPostings, pendingProduction: unappliedPostings.length > 0 }) };
     }
-    const { reconciled, coveredStatus, customerStatus, supplierStatus, pendingReasons, workshopPayableCents } = monthCloseCache.projection;
+    const { reconciled, coveredStatus, customerStatus, supplierStatus, pendingReasons, workshopPayableCents, monthPostings } = monthCloseCache.projection;
     status.textContent = coveredStatus === 'PASS' ? 'Belegter Abschluss abgestimmt'
       : customerStatus === 'PASS' ? 'Kundenbuch abgeglichen' : 'Kundenbuch prüfen';
     detail.textContent = `${period} · ${pendingReasons.join(' ')}`;
     $('freeOrderCloseBalances').hidden = false;
+    $('freeOrderPostingDetails').hidden = false;
     $('freeOrderCloseAp').textContent = supplierStatus === 'PASS'
       ? euro.format(reconciled.checks.payableCents.actualCents / 100) : 'Offen';
     $('freeOrderCloseWorkshopAp').textContent = euro.format(workshopPayableCents / 100);
@@ -273,6 +275,13 @@ function renderFreeOrderClose() {
     $('freeOrderCloseResult').textContent = euro.format(reconciled.resultCents / 100);
     $('freeOrderCloseMovement').textContent = euro.format(reconciled.bankChangeCents / 100);
     $('freeOrderCloseCogs').textContent = euro.format(reconciled.movements['Herstellkosten des Umsatzes'] / 100);
+    $('freeOrderPostingTrace').innerHTML = monthPostings.map(posting => {
+      const correction = posting.correctionOf ? ` · Korrektur zu ${posting.correctionOf}` : '';
+      return `<li><strong>${escapeHtml(posting.date)} · ${escapeHtml(posting.sourceEventId)}</strong>
+        <span class="event-detail">Beleg ${escapeHtml(posting.sourceRef)}${escapeHtml(correction)}</span><ul>${posting.lines.map(line =>
+          `<li>${line.debitCents ? 'Soll' : 'Haben'} ${escapeHtml(line.account)} ${euro.format((line.debitCents || line.creditCents) / 100)}</li>`
+        ).join('')}</ul></li>`;
+    }).join('') || '<li>In diesem Monat wurden keine Belege gebucht.</li>';
     $('freeOrderCloseCorrections').textContent = monthCloseCache.productionPostings
       .filter(posting => posting.sourceEventId.startsWith('korrektur:') && posting.date.slice(0, 7) === period)
       .map(posting => {

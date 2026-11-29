@@ -1,0 +1,7 @@
+{
+  "status": "RECOVERED_BYTE_IDENTICAL",
+  "sha256": "0BD15E5CA3241B103C63BFEFF2E7BDE7D5ACF9EE3491A99D0F7F53311367E29E",
+  "source": "original generator semantics including CRLF instrumentation omission",
+  "path": "docs/qa/performance/fixtures/t0127-memory-workload-v1.mjs.b64",
+  "usage": "Decode base64 without newline conversion to prototype/v3-t0127-memory-workload.mjs in git archive63c4550; verify decoded SHA256 before use."
+}

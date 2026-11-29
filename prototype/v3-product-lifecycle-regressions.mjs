@@ -4,8 +4,9 @@ import {
   planV3ProductStep, completeV3ProductStep, cancelV3ProductStep, advanceV3ProductDate, getV3ProductMarketOpportunities,
   planV3CustomerWorkOrder, completeV3CustomerWorkOrderOperation,
   placeV3InternationalMaterialOrder, receiveV3InternationalMaterialShipment,
-  submitV3ProductSaleOffer, decideV3ProductSaleOffer, dispatchV3ProductSale, validateV3ProductWorkdayAssignments,
-  estimateV3ProductWithBab, completeV3SyntheticSkillCourse, planV3EquipmentInstruction, recordV3EquipmentInstruction,
+  submitV3ProductSaleOffer as rawSubmitV3ProductSaleOffer, decideV3ProductSaleOffer, dispatchV3ProductSale, validateV3ProductWorkdayAssignments,
+  estimateV3ProductWithBab, completeV3SyntheticSkillCourse as completePlannedCourse, planV3SyntheticSkillCourse, planV3EquipmentInstruction, recordV3EquipmentInstruction,
+  proposeV3SyntheticAlternativeRecipe, reviseV3SyntheticAlternativeRecipe, confirmV3SyntheticAlternativeRecipe,
 } from './v3-product-lifecycle.js';
 import { createDocumentedMarketFixture, advanceMarketDate } from './v3/market.js';
 import { getV3MarketPlayerView } from './v3-market-simulation.js';
@@ -14,6 +15,13 @@ import { createV3StartingResources, getV3ProductArchetype, getV3RequirementGaps 
 
 const syntheticCostLine = (line, source = line.id) => ({ ...line, unit: 'EUR', sourceRef: `synthetic:test:${source}`, roundingPolicy: 'already_integer_cents_no_rounding', roundingResultCents: line.amountCents });
 const syntheticCostLines = lines => lines.map(line => syntheticCostLine(line));
+function completeV3SyntheticSkillCourse(state, input) {
+  if (state.syntheticTrainingCompletions?.some(row => row.completionId === input.completionId)) return completePlannedCourse(state, input);
+  const completedPlan = state.syntheticTrainingPlans?.find(row => row.planId === input.completionId && row.courseId === input.courseId && row.personId === input.personId && row.status === 'completed');
+  if (completedPlan) return completePlannedCourse(state, { ...input, completionId: completedPlan.completionId });
+  const planned = planV3SyntheticSkillCourse(state, { planId: input.completionId, courseId: input.courseId, personId: input.personId, plannedDate: state.currentDate });
+  return advanceV3ProductDate(planned);
+}
 
 // Operational fixtures start with documented initial instruction completed on
 // the previous workday, so safety training does not distort capacity controls.
@@ -40,6 +48,11 @@ function assertThrowsWithMessage(fn, pattern, message) {
   return error;
 }
 
+function submitV3ProductSaleOffer(inputState, input) {
+  const { testAccepted = true, ...offer } = input;
+  return rawSubmitV3ProductSaleOffer(inputState, { ...offer, automaticDecision: { buyerPartyId: offer.buyerPartyId, decisionDate: offer.decisionDate, accepted: testAccepted, decisionRef: `test-auto|${offer.saleId}` } });
+}
+
 function productivityPlan({ competencies = { fach: 70, methoden: 70, sozial: 70, individual: 70 }, motivation = 70, equipmentBonus = {}, condition = 100, standardHours = 4, commitments = [] } = {}) {
   let state = createV3ProductState({
     runId: 'run-productivity-control', currentDate: '2027-01-04',
@@ -50,7 +63,8 @@ function productivityPlan({ competencies = { fach: 70, methoden: 70, sozial: 70,
   state = createV3Product(state, { productId: 'control-product', name: 'Kontrollprodukt', targetSegment: 'small', marketCapabilities: ['turning'], unitStorage: 1 });
   state = defineV3ProductSteps(state, 'control-product', [{ stepId: 'make', kind: 'production', hours: standardHours, requiredSkills: ['turning'], requiredEquipment: ['turning'], predecessors: [] }]);
   state = estimateV3Product(state, 'control-product', { netPriceCents: 10000, directCosts: syntheticCostLines([{ id: 'direct', amountCents: 1000, variable: true }]), costVersion: 'control-cost-v1', babVersion: 'control-bab-v1' });
-  return planV3ProductStep(state, { productId: 'control-product', stepId: 'make', date: '2027-01-04', personId: 'worker', equipmentId: 'lathe', outputQuantity: 1 }).assignments[0];
+  const planned = planV3ProductStep(state, { productId: 'control-product', stepId: 'make', date: '2027-01-04', personId: 'worker', equipmentId: 'lathe', outputQuantity: 1 });
+  return { ...planned.assignments[0], segments: planned.assignments };
 }
 
 const productivityBaseline = productivityPlan();
@@ -67,7 +81,10 @@ assert.ok(equipmentControl.productivityFactor > productivityBaseline.productivit
 assert.equal(skillControl.standardWorkHours, productivityBaseline.standardWorkHours, 'control pair changes only the selected skill input');
 assert.equal(motivationControl.standardWorkHours, productivityBaseline.standardWorkHours, 'control pair changes only motivation');
 assert.ok(productivityBaseline.productivityFactor > 0 && productivityBaseline.productivityFactor <= 1.32, 'planner records the bounded V2 formula factor');
-assert.throws(() => productivityPlan({ competencies: { fach: 100, methoden: 100, sozial: 100, individual: 100 }, motivation: 100, equipmentBonus: productionWorkbench.bonus, standardHours: 6, commitments: [{ date: '2027-01-04', personId: 'worker', equipmentId: 'lathe', hours: 4, status: 'planned' }] }), /daily capacity exceeded/, 'productivity-adjusted planning still respects worker and machine daily capacity');
+const constrainedPlan = productivityPlan({ competencies: { fach: 100, methoden: 100, sozial: 100, individual: 100 }, motivation: 100, equipmentBonus: productionWorkbench.bonus, standardHours: 6, commitments: [{ date: '2027-01-04', personId: 'worker', equipmentId: 'lathe', hours: 4, status: 'planned' }] });
+assert.equal(constrainedPlan.segments.length, 2, 'remaining work is split when only four employee/machine hours are free');
+assert.deepEqual(constrainedPlan.segments.map(row => row.date), ['2027-01-04', '2027-01-05'], 'capacity-constrained work continues on the next workday');
+assert.ok(constrainedPlan.segments.every(row => row.hours <= 8), 'each split respects the employee and machine daily caps');
 assert.ok(productivityPlan({ standardHours: 9.5, competencies: { fach: 100, methoden: 100, sozial: 100, individual: 100 }, motivation: 100, equipmentBonus: productionWorkbench.bonus }).hours <= 8, 'planned duration uses productivity while remaining within daily resource capacity');
 
 function skillOnlyFixture(skills) {
@@ -235,7 +252,11 @@ assert.equal(babProduct.products.find(row => row.productId === 'prod-b').costEst
 assert.equal(state.products.find(row => row.productId === 'prod-b').costEstimate, null, 'product estimate remains an immutable snapshot');
 
 assert.throws(() => planV3ProductStep(state, { productId: 'prod-a', stepId: 'make', date: '2027-01-05', personId: 'p1', equipmentId: 'lathe', outputQuantity: 2, materialQuantities: { steel: 2 } }), /predecessor dev must be scheduled first/);
-assert.throws(() => planV3ProductStep(state, { productId: 'prod-a', stepId: 'dev', date: '2027-01-05', personId: 'p1', equipmentId: 'lathe' }), /daily capacity exceeded/);
+const reservedCapacityPlan = planV3ProductStep(state, { productId: 'prod-a', stepId: 'dev', date: '2027-01-05', personId: 'p1', equipmentId: 'lathe' });
+assert.deepEqual(reservedCapacityPlan.assignments.map(row => row.date), ['2027-01-05', '2027-01-06'], 'own-product work splits around existing employee/machine reservations');
+assert.equal(reservedCapacityPlan.assignments[0].hours, 2, 'first day uses only the two free reserved-capacity hours');
+assert.ok(Math.abs(reservedCapacityPlan.assignments.reduce((sum, row) => sum + row.hours, 0) - 3 / reservedCapacityPlan.assignments[0].productivityFactor) < 1e-9, 'split preserves the complete productivity-adjusted work duration');
+assert.ok(reservedCapacityPlan.assignments.every(row => row.hours <= 8), 'no segment exceeds a resource daily capacity');
 const equipmentMismatchBefore = JSON.stringify(state);
 assert.throws(() => planV3ProductStep(state, { productId: 'prod-a', stepId: 'dev', date: '2027-01-05', personId: 'p2', equipmentId: 'bench' }), /lacks capability turning/);
 assert.equal(JSON.stringify(state), equipmentMismatchBefore, 'incompatible required equipment fails without mutation');
@@ -305,11 +326,11 @@ assert.equal(validateV3ProductWorkdayAssignments(changedPlanAfterOffer), true, '
 assert.equal(submitV3ProductSaleOffer(changedPlanAfterOffer, { saleId: 'sale-a-1', productId: 'prod-a', sellerPartyId: 'player-firm', buyerPartyId: 'buyer-1', inquiryId: 'inquiry-product-a', quantity: 1, offerDate: '2027-01-07', decisionDate: '2027-01-08', netPriceCents: 2500, offerSnapshotId: 'plan-snapshot-a' }), changedPlanAfterOffer, 'exact offer replay preserves its original snapshot after a later plan edit');
 const tamperedSaleSnapshot = structuredClone(saleState); tamperedSaleSnapshot.productSales[0].offerSnapshot.offerPriceCents = 1;
 assert.throws(() => validateV3ProductWorkdayAssignments(tamperedSaleSnapshot), /no matching immutable offer event/);
-assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'player-firm', decisionDate: '2027-01-08', accepted: true, decisionRef: 'wrong-actor' }), /only the named buyer/);
-assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'buyer-1', decisionDate: '2027-01-07', accepted: true, decisionRef: 'too-early' }), /not due until/);
-assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'buyer-1', decisionDate: '2027-01-08', accepted: true, decisionRef: 'future' }), /before the simulation reaches/);
+assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'player-firm', simulationDate: '2027-01-08', accepted: true }), /only saleId and the reached simulationDate/);
+assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', simulationDate: '2027-01-07' }), /stored due date/);
+assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', simulationDate: '2027-01-09' }), /stored due date/);
 saleState = advanceV3ProductDate(saleState);
-saleState = decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'buyer-1', decisionDate: '2027-01-08', accepted: true, decisionRef: 'buyer-decision-a1' });
+saleState = decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', simulationDate: '2027-01-08' });
 assert.equal(saleState.products[0].outputQuantity, 1, 'only buyer acceptance removes the sold quantity');
 assert.equal(saleState.finishedGoodsUsed, 2, 'buyer acceptance reserves quantity without physical stock release');
 saleState = dispatchV3ProductSale(saleState, { saleId: 'sale-a-1', dispatchId: 'dispatch-a-1', date: '2027-01-08', sourceRef: 'dispatch-source-a1' });
@@ -330,15 +351,15 @@ assert.deepEqual(saleRestored.productSales.map(sale => [sale.offerSnapshot.snaps
 assert.deepEqual(saleRestored.productSales.map(sale => sale.offerSnapshot.storageConversion), saleState.productSales.map(sale => sale.offerSnapshot.storageConversion), 'restore preserves explicit storage conversion, units, and source references');
 assert.equal(saleState.productSales[0].revenueStatus, 'pending_non_posting');
 assert.equal(saleState.productSales[0].cogsStatus, 'pending_deferred_bab');
-assert.deepEqual(decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'buyer-1', decisionDate: '2027-01-08', accepted: true, decisionRef: 'buyer-decision-a1' }), saleState, 'exact buyer decision replay is idempotent');
-assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', buyerPartyId: 'buyer-1', decisionDate: '2027-01-08', accepted: false, decisionRef: 'changed-decision' }), /replay payload conflict/);
+assert.deepEqual(decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', simulationDate: '2027-01-08' }), saleState, 'system buyer decision replay is idempotent');
+assert.throws(() => decideV3ProductSaleOffer(saleState, { saleId: 'sale-a-1', simulationDate: '2027-01-08', accepted: false }), /only saleId and the reached simulationDate/);
 const tamperedSale = structuredClone(saleState); tamperedSale.products[0].outputQuantity += 1;
 assert.throws(() => validateV3ProductWorkdayAssignments(tamperedSale), /accepted sales exceed produced quantity/);
 const tamperedOffer = structuredClone(saleState); tamperedOffer.productSales[0].netPriceCents += 1;
 assert.throws(() => validateV3ProductWorkdayAssignments(tamperedOffer), /no matching immutable offer event/);
-let rejectedSale = submitV3ProductSaleOffer(saleState, { saleId: 'sale-a-2', productId: 'prod-a', sellerPartyId: 'player-firm', buyerPartyId: 'buyer-2', inquiryId: 'inquiry-product-a2', quantity: 1, offerDate: '2027-01-08', decisionDate: '2027-01-09', netPriceCents: 2000, offerSnapshotId: 'plan-snapshot-a' });
+let rejectedSale = submitV3ProductSaleOffer(saleState, { saleId: 'sale-a-2', productId: 'prod-a', sellerPartyId: 'player-firm', buyerPartyId: 'buyer-2', inquiryId: 'inquiry-product-a2', quantity: 1, offerDate: '2027-01-08', decisionDate: '2027-01-09', netPriceCents: 2000, offerSnapshotId: 'plan-snapshot-a', testAccepted: false });
 rejectedSale = advanceV3ProductDate(rejectedSale);
-rejectedSale = decideV3ProductSaleOffer(rejectedSale, { saleId: 'sale-a-2', buyerPartyId: 'buyer-2', decisionDate: '2027-01-09', accepted: false, decisionRef: 'buyer-decision-a2' });
+rejectedSale = decideV3ProductSaleOffer(rejectedSale, { saleId: 'sale-a-2', simulationDate: '2027-01-09' });
 assert.equal(rejectedSale.products[0].outputQuantity, 1, 'rejection keeps finished goods on hand');
 
 function capacityFixture({ materials = [], capacity = 20 } = {}) {
@@ -352,12 +373,19 @@ function capacityFixture({ materials = [], capacity = 20 } = {}) {
 let personCapacity = capacityFixture();
 personCapacity = planV3ProductStep(personCapacity, { productId: 'capacity-a', stepId: 'work', date: '2027-01-04', personId: 'person-a', equipmentId: 'machine-a' });
 const personCapacityBefore = JSON.stringify(personCapacity);
-assertThrowsWithMessage(() => planV3ProductStep(personCapacity, { productId: 'capacity-b', stepId: 'work', date: '2027-01-04', personId: 'person-a', equipmentId: 'machine-b' }), /person person-a daily capacity exceeded on 2027-01-04/, 'person overbooking is isolated and reports its effective date');
-assert.equal(JSON.stringify(personCapacity), personCapacityBefore, 'person overbooking rejection does not mutate state');
+const personSplit = planV3ProductStep(personCapacity, { productId: 'capacity-b', stepId: 'work', date: '2027-01-04', personId: 'person-a', equipmentId: 'machine-b' });
+assert.deepEqual(personSplit.assignments.filter(row => row.productId === 'capacity-b').map(row => row.date), ['2027-01-04', '2027-01-05'], 'a booked employee continues the remaining work on the next day');
+assert.ok(personSplit.assignments.find(row => row.productId === 'capacity-b').hours < 8, 'the employee is not planned above daily capacity');
+assert.equal(validateV3ProductWorkdayAssignments(personSplit), true, 'employee-split schedule validates without daily overbooking');
+assert.equal(JSON.stringify(personCapacity), personCapacityBefore, 'employee split leaves the prior immutable state unchanged');
 let machineCapacity = capacityFixture();
 machineCapacity = planV3ProductStep(machineCapacity, { productId: 'capacity-a', stepId: 'work', date: '2027-01-04', personId: 'person-a', equipmentId: 'machine-a' });
 const machineCapacityBefore = JSON.stringify(machineCapacity);
-assertThrowsWithMessage(() => planV3ProductStep(machineCapacity, { productId: 'capacity-b', stepId: 'work', date: '2027-01-04', personId: 'person-b', equipmentId: 'machine-a' }), /equipment machine-a daily capacity exceeded on 2027-01-04/, 'machine overbooking is isolated and reports its effective date');
+const machineSplit = planV3ProductStep(machineCapacity, { productId: 'capacity-b', stepId: 'work', date: '2027-01-04', personId: 'person-b', equipmentId: 'machine-a' });
+assert.deepEqual(machineSplit.assignments.filter(row => row.productId === 'capacity-b').map(row => row.date), ['2027-01-04', '2027-01-05'], 'work on an occupied machine continues on the next day');
+assert.ok(machineSplit.assignments.find(row => row.productId === 'capacity-b').hours < 8, 'the machine is not planned above daily capacity');
+assert.equal(validateV3ProductWorkdayAssignments(machineSplit), true, 'machine-split schedule validates without daily overbooking');
+assert.equal(JSON.stringify(machineCapacity), machineCapacityBefore, 'machine split leaves the prior immutable state unchanged');
 assert.equal(JSON.stringify(machineCapacity), machineCapacityBefore, 'machine overbooking rejection does not mutate state');
 let materialCapacity = capacityFixture({ materials: [{ id: 'steel', quantity: 1 }] });
 materialCapacity = createV3Product(materialCapacity, { productId: 'material-short', name: 'Material short', targetSegment: 'small', marketCapabilities: [], unitStorage: 1, recipe: [{ materialId: 'steel', quantityPerUnit: 2 }] });
@@ -394,8 +422,8 @@ assert.deepEqual(dual.products.map(row => row.outputQuantity), [2, 2], 'both pro
 dual = submitV3ProductSaleOffer(dual, { saleId: 'dual-sale-a', productId: 'dual-a', sellerPartyId: 'player', buyerPartyId: 'buyer-a', inquiryId: 'inquiry-a', quantity: 1, offerDate: '2027-01-05', decisionDate: '2027-01-06', netPriceCents: 10000, offerSnapshotId: 'dual-a-plan' });
 dual = submitV3ProductSaleOffer(dual, { saleId: 'dual-sale-b', productId: 'dual-b', sellerPartyId: 'player', buyerPartyId: 'buyer-b', inquiryId: 'inquiry-b', quantity: 1, offerDate: '2027-01-05', decisionDate: '2027-01-06', netPriceCents: 1000, offerSnapshotId: 'dual-b-plan' });
 dual = advanceV3ProductDate(dual);
-dual = decideV3ProductSaleOffer(dual, { saleId: 'dual-sale-a', buyerPartyId: 'buyer-a', decisionDate: '2027-01-06', accepted: true, decisionRef: 'buyer-a-accepts' });
-dual = decideV3ProductSaleOffer(dual, { saleId: 'dual-sale-b', buyerPartyId: 'buyer-b', decisionDate: '2027-01-06', accepted: true, decisionRef: 'buyer-b-accepts' });
+dual = decideV3ProductSaleOffer(dual, { saleId: 'dual-sale-a', simulationDate: '2027-01-06' });
+dual = decideV3ProductSaleOffer(dual, { saleId: 'dual-sale-b', simulationDate: '2027-01-06' });
 assert.deepEqual(dual.products.map(row => row.outputQuantity), [1, 1], 'both named buyers accept one product each');
 assert.equal(dual.finishedGoodsUsed, 4, 'accepted sale remains physically in finished-goods stock until dispatch');
 assert.equal(dual.finishedGoodsMovements.filter(row => row.kind === 'product_goods_reserved').length, 2, 'each accepted own-product sale has a dated reservation movement separate from physical stock');
@@ -424,10 +452,10 @@ assert.equal(sharedProduct.products[0].outputQuantity, 4, 'single product has fo
 for (const [index, buyerPartyId] of ['buyer-one', 'buyer-two'].entries()) sharedProduct = submitV3ProductSaleOffer(sharedProduct, { saleId: `same-sale-${index}`, productId: 'same-product', sellerPartyId: 'player', buyerPartyId, inquiryId: `same-inquiry-${index}`, quantity: 2, offerDate: '2027-01-04', decisionDate: '2027-01-05', netPriceCents: 5000, offerSnapshotId: `same-plan-${index}` });
 assert.equal(sharedProduct.productSales.filter(sale => sale.status === 'pending').reduce((sum, sale) => sum + sale.quantity, 0), 4, 'two open offers reserve all four units exactly once');
 sharedProduct = advanceV3ProductDate(sharedProduct);
-sharedProduct = decideV3ProductSaleOffer(sharedProduct, { saleId: 'same-sale-0', buyerPartyId: 'buyer-one', decisionDate: '2027-01-05', accepted: true, decisionRef: 'same-decision-0' });
+sharedProduct = decideV3ProductSaleOffer(sharedProduct, { saleId: 'same-sale-0', simulationDate: '2027-01-05' });
 const beforeExcessAcceptance = structuredClone(sharedProduct);
-assert.throws(() => decideV3ProductSaleOffer({ ...sharedProduct, products: sharedProduct.products.map(product => ({ ...product, outputQuantity: 1 })) }, { saleId: 'same-sale-1', buyerPartyId: 'buyer-two', decisionDate: '2027-01-05', accepted: true, decisionRef: 'same-decision-overdraw' }), /exceeds available unreserved/ , 'accepted quantity cannot exceed remaining unreserved quantity');
-sharedProduct = decideV3ProductSaleOffer(sharedProduct, { saleId: 'same-sale-1', buyerPartyId: 'buyer-two', decisionDate: '2027-01-05', accepted: true, decisionRef: 'same-decision-1' });
+assert.throws(() => decideV3ProductSaleOffer({ ...sharedProduct, products: sharedProduct.products.map(product => ({ ...product, outputQuantity: 1 })) }, { saleId: 'same-sale-1', simulationDate: '2027-01-05' }), /exceeds available unreserved/ , 'accepted quantity cannot exceed remaining unreserved quantity');
+sharedProduct = decideV3ProductSaleOffer(sharedProduct, { saleId: 'same-sale-1', simulationDate: '2027-01-05' });
 assert.equal(sharedProduct.products[0].outputQuantity, 0, 'both accepted offers reserve each unit only once');
 assert.equal(sharedProduct.finishedGoodsUsed, 4, 'accepted quantities remain physically stored before dispatch');
 assert.equal(sharedProduct.productSales.filter(sale => sale.status === 'accepted').reduce((sum, sale) => sum + sale.quantity, 0), 4, 'accepted reservation quantity reconciles to four units');
@@ -485,7 +513,9 @@ assert.equal(customerState.customerWorkOrderPlans[0].status, 'in_progress');
 assert.throws(() => planV3CustomerWorkOrder(customerState, { workOrderId: 'work-2', contractSnapshot: customerContract, operations: [{ ...customerOperations[0], operationId: 'customer-op-2', hours: 5, materials: {} }] }), /daily capacity exceeded/, 'customer plans cannot overbook a person');
 let reservedProduct = createV3Product(customerState, { productId: 'prod-reserved', name: 'Reserved capacity', targetSegment: 'small', marketCapabilities: [], unitStorage: 1 });
 reservedProduct = defineV3ProductSteps(reservedProduct, 'prod-reserved', [{ stepId: 'reserved-step', kind: 'development', hours: 5, requiredSkills: ['assembly'], requiredEquipment: ['assembly'], predecessors: [] }]);
-assert.throws(() => planV3ProductStep(reservedProduct, { productId: 'prod-reserved', stepId: 'reserved-step', date: '2027-01-05', personId: 'p2', equipmentId: 'bench' }), /daily capacity exceeded/, 'T-0066 own-product scheduling sees customer-order reservations');
+const customerReservedSplit = planV3ProductStep(reservedProduct, { productId: 'prod-reserved', stepId: 'reserved-step', date: '2027-01-05', personId: 'p2', equipmentId: 'bench' });
+assert.deepEqual(customerReservedSplit.assignments.filter(row => row.productId === 'prod-reserved').map(row => row.date), ['2027-01-05', '2027-01-06'], 'T-0066 own-product work splits around an accepted customer-order reservation');
+assert.equal(validateV3ProductWorkdayAssignments(customerReservedSplit), true, 'cross-work scheduling respects employee and machine capacity');
 customerState = advanceV3ProductDate(customerState);
 customerState = completeV3CustomerWorkOrderOperation(customerState, { workOrderId: 'work-1', operationId: 'customer-op-1' });
 assert.equal(customerState.materials[0].quantity, 8, 'customer operation consumes explicit material once when completed');
@@ -519,4 +549,49 @@ assert.equal(restoredSupply.materialMovements.length, 1, 'replay cannot double-c
 assert.equal(restoredSupply.materialMovements[0].monetaryStatus, 'nonposting_pending_cost_source', 'receipt has no assumed vendor cost or posting');
 assert.equal(restoredSupply.supplierInvoiceEvidence[0].status, 'pending_non_posting');
 assert.equal(restoredSupply.supplierInvoiceEvidence[0].amountCents, 905, 'online invoice evidence includes the supplier quote plus shipping');
+
+// T-0131: an alternative material recipe is a confirmed, abstract game proposal,
+// never a physical recipe, stock movement or cost basis until separately calibrated.
+let alternativeRecipeState = createV3ProductState({
+  runId: 'alternative-recipe-run', currentDate: '2027-01-04',
+  people: [{ id: 'P1', hoursPerDay: 8, skills: [] }], equipment: [],
+  materials: [{ id: 'steel', quantity: 14 }, { id: 'aluminium', quantity: 3 }],
+  finishedGoodsCapacity: 8, finishedGoodsUsed: 0, commitments: [],
+});
+const initialAlternativeResources = JSON.stringify({ people: alternativeRecipeState.people, equipment: alternativeRecipeState.equipment, materials: alternativeRecipeState.materials, commitments: alternativeRecipeState.commitments, finishedGoodsUsed: alternativeRecipeState.finishedGoodsUsed });
+alternativeRecipeState = proposeV3SyntheticAlternativeRecipe(alternativeRecipeState, { proposalId: 'alt-recipe-1', archetypeId: 'bench-bracket', materialId: 'aluminium' });
+assert.equal(alternativeRecipeState.syntheticAlternativeRecipeProposals[0].quantityPerProductUnitMilli, 1000, 'proposal defaults to 1.00 freely scaled recipe unit per product unit');
+assert.equal(alternativeRecipeState.syntheticAlternativeRecipeProposals[0].confirmationStatus, 'pending', 'proposal requires player confirmation');
+assert.equal(JSON.stringify({ people: alternativeRecipeState.people, equipment: alternativeRecipeState.equipment, materials: alternativeRecipeState.materials, commitments: alternativeRecipeState.commitments, finishedGoodsUsed: alternativeRecipeState.finishedGoodsUsed }), initialAlternativeResources, 'proposal creation has no resource or capacity mutation');
+assert.throws(() => createV3Product(alternativeRecipeState, { productId: 'alt-product', name: 'Alternative product', targetSegment: 'small', marketCapabilities: ['manual-fabrication'], unitStorage: 1, archetypeId: 'bench-bracket', syntheticRecipeProposalId: 'alt-recipe-1' }), /must be confirmed/, 'unconfirmed proposal cannot create product concept');
+alternativeRecipeState = reviseV3SyntheticAlternativeRecipe(alternativeRecipeState, { proposalId: 'alt-recipe-1', quantityPerProductUnit: 1.25 });
+assert.equal(alternativeRecipeState.syntheticAlternativeRecipeProposals[0].version, 2, 'recipe quantity edit creates a new proposal version');
+assert.equal(alternativeRecipeState.syntheticAlternativeRecipeProposals[0].confirmationStatus, 'pending', 'editing quantity clears prior confirmation');
+assert.throws(() => confirmV3SyntheticAlternativeRecipe(alternativeRecipeState, { proposalId: 'alt-recipe-1', confirmedQuantityPerProductUnit: 1 }), /must match/, 'player cannot confirm a stale amount');
+alternativeRecipeState = confirmV3SyntheticAlternativeRecipe(alternativeRecipeState, { proposalId: 'alt-recipe-1', confirmedQuantityPerProductUnit: 1.25 });
+assert.equal(alternativeRecipeState.syntheticAlternativeRecipeProposals[0].confirmationStatus, 'confirmed', 'player confirms the displayed alternative recipe amount');
+const confirmedResourcesBeforeProduct = JSON.stringify({ people: alternativeRecipeState.people, equipment: alternativeRecipeState.equipment, materials: alternativeRecipeState.materials, commitments: alternativeRecipeState.commitments, finishedGoodsUsed: alternativeRecipeState.finishedGoodsUsed });
+alternativeRecipeState = createV3Product(alternativeRecipeState, { productId: 'alt-product', name: 'Alternative product', targetSegment: 'small', marketCapabilities: ['manual-fabrication'], unitStorage: 1, archetypeId: 'bench-bracket', syntheticRecipeProposalId: 'alt-recipe-1' });
+assert.deepEqual(alternativeRecipeState.products[0].recipe, [], 'synthetic proposal is not persisted as a physical recipe');
+assert.equal(alternativeRecipeState.products[0].syntheticRecipeProposal.quantityPerProductUnitMilli, 1250, 'product concept stores the confirmed proposal snapshot separately');
+assert.equal(alternativeRecipeState.products[0].syntheticRecipeProposal.unitLabel, 'Rezeptmengeneinheit je Produkteinheit');
+assert.match(alternativeRecipeState.products[0].syntheticRecipeProposal.assumptionLabel, /keine kg-\/physische Menge; keine Kosten- oder Lagerwirkung/);
+assert.equal(alternativeRecipeState.products[0].syntheticRecipeProposal.calibrationStatus, 'pending');
+assert.equal(JSON.stringify({ people: alternativeRecipeState.people, equipment: alternativeRecipeState.equipment, materials: alternativeRecipeState.materials, commitments: alternativeRecipeState.commitments, finishedGoodsUsed: alternativeRecipeState.finishedGoodsUsed }), confirmedResourcesBeforeProduct, 'saving the concept does not change inventory, capacity, or resources');
+alternativeRecipeState = defineV3ProductSteps(alternativeRecipeState, 'alt-product', [{ stepId: 'concept', kind: 'development', hours: 1, requiredSkills: [], requiredEquipment: [], predecessors: [] }, { stepId: 'make', kind: 'production', hours: 1, requiredSkills: [], requiredEquipment: [], predecessors: ['concept'] }]);
+alternativeRecipeState = planV3ProductStep(alternativeRecipeState, { productId: 'alt-product', stepId: 'concept', date: '2027-01-05', personId: 'P1' });
+assert.throws(() => planV3ProductStep(alternativeRecipeState, { productId: 'alt-product', stepId: 'make', date: '2027-01-06', personId: 'P1', outputQuantity: 1 }), /blocked until.*calibration/, 'uncalibrated synthetic recipe blocks production planning');
+const tamperedAlternativeProposal = JSON.parse(JSON.stringify(alternativeRecipeState));
+tamperedAlternativeProposal.syntheticAlternativeRecipeProposals[0].quantityPerProductUnitMilli = 2000;
+assert.throws(() => validateV3ProductWorkdayAssignments(tamperedAlternativeProposal), /contradictory evidence/, 'restore rejects recipe proposal quantity tampering');
+const tamperedAlternativeProduct = JSON.parse(JSON.stringify(alternativeRecipeState));
+delete tamperedAlternativeProduct.products[0].syntheticRecipeProposal;
+assert.throws(() => validateV3ProductWorkdayAssignments(tamperedAlternativeProduct), /lost its bound product/, 'restore rejects deletion of proposal snapshot from bound product');
+const tamperedAlternativeAssignment = JSON.parse(JSON.stringify(alternativeRecipeState));
+tamperedAlternativeAssignment.assignments.push({ assignmentId: 'tampered-production', productId: 'alt-product', stepId: 'make', date: '2027-01-06', personId: 'P1', equipmentId: null, hours: 1, materials: { aluminium: 0 }, outputQuantity: 1, status: 'planned' });
+assert.throws(() => validateV3ProductWorkdayAssignments(tamperedAlternativeAssignment), /unsupported physical production assignment/, 'restore rejects a tampered production assignment while calibration is pending');
+const tamperedAlternativeBoundary = JSON.parse(JSON.stringify(alternativeRecipeState));
+tamperedAlternativeBoundary.events.find(event => event.type === 'synthetic_alternative_recipe_bound_to_product').inventoryEffect = 'decrement';
+assert.throws(() => validateV3ProductWorkdayAssignments(tamperedAlternativeBoundary), /invalid product binding evidence/, 'restore rejects changed inventory-effect boundary evidence');
+assert.equal(validateV3ProductWorkdayAssignments(JSON.parse(JSON.stringify(alternativeRecipeState))), true, 'confirmed synthetic proposal and concept survive supported JSON restore');
 console.log('V3 product lifecycle regressions: PASS');

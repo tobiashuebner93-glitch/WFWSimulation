@@ -86,10 +86,11 @@ export function projectV4LiveMonthClose({ orders, invoiceSource, financeLedger, 
   const workshopBankClosing = addCents(workshopBankOpening,
     accountChange(workshopPostings.flatMap(posting => posting.lines), 'Bank'));
   const monthProduction = productionPostings.filter(posting => posting.date.slice(0, 7) === period);
+  const monthPostings = [...customerPostings, ...supplier.postings, ...workshopPostings, ...monthProduction];
   const priorProductionLines = productionPostings.filter(posting => posting.date.slice(0, 7) < period)
     .flatMap(posting => posting.lines);
   const reconciled = reconcileV4MonthlyJournal({
-    runId, period, postings: [...customerPostings, ...supplier.postings, ...workshopPostings, ...monthProduction],
+    runId, period, postings: monthPostings,
     opening: { Bank: addCents(addCents(before.bankCents, priorSupplier.bankEffectCents ?? 0), workshopBankOpening),
       Eigenkapital: -opening.bankCents, Forderungen: before.receivableCents,
       Umsatz: -before.revenueCents, SimTAX: -before.simTaxCents, Forderungsausfall: openingNetLossCents,
@@ -132,7 +133,7 @@ export function projectV4LiveMonthClose({ orders, invoiceSource, financeLedger, 
     coveredStatus: reconciled.status === 'PASS' && workshopJournal?.status === 'PASS' && !pendingProduction
       && !pendingConsumptionDates.some(date => date.slice(0, 7) <= period)
       && !unvaluedShipmentIds.length && !unvaluedLotIds.length ? 'PASS' : reconciled.status === 'NONPASS' ? 'NONPASS' : 'PENDING',
-    customerStatus, supplierStatus, supplier, reconciled, workshopPayableCents,
+    customerStatus, supplierStatus, supplier, reconciled, workshopPayableCents, monthPostings,
     orders: { invoiceIds: sales.filter(sale => sale.invoicePeriod === period).map(sale => sale.invoiceId),
       unvaluedShipmentIds, unvaluedLotIds },
     pendingReasons,

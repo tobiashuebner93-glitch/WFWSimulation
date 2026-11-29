@@ -1,23 +1,30 @@
+import { createV3ManagementContractSnapshot } from './v3-management-order-planner.js';
 import assert from 'node:assert/strict';
 import {
-  closeRunDay, createFinanceStateForRun, createRunFromInputs, createRunSaveEnvelope,
+  V3_RUN_SAVE_VERSION, closeRunDay, createFinanceStateForRun, createRunFromInputs, createRunSaveEnvelope,
   getV3RunOperatingImpact, installRunOperatingResources, openNextRunDay,
   restoreRunSaveEnvelope,
 } from './v3/run.js';
-import { createV3MarketOfferId } from './v3-market-simulation.js';
-import { planV3RunWorkOrder, submitV3RunOffer } from './v3-run-orchestrator.js';
+import { V3_COMMERCIAL_TERMS_VERSION, V3_METAL_GOODS_CONTRACT_CLASSIFICATION, V3_D0157_F3_CONDITION, createV3MarketOfferId } from './v3-market-simulation.js';
+import { planV3RunWorkOrder, submitV3RunOffer, planV3RunEquipmentInstruction, completeV3RunEquipmentInstruction } from './v3-run-orchestrator.js';
 
 const stable = value => {
   if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
   if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
   return JSON.stringify(value);
 };
-const people = [{ id: 'worker-1', hoursPerDay: 8, skills: ['turning'] }];
-const equipment = [{ id: 'machine-1', hoursPerDay: 8, capabilities: ['turning'] }];
+const people = [{ id: 'worker-1', hoursPerDay: 8, skills: ['turning', 'turning_manual', 'manual_fabrication'] }];
+const equipment = [{ id: 'machine-1', hoursPerDay: 8, capabilities: ['turning', 'manual-lathe', 'bench-tools'] }];
+const commercialTerms={version:V3_COMMERCIAL_TERMS_VERSION,scope:'Synthetisches Prüfwerkstück',quantity:1,unit:'pieces',qualityTarget:'standard',acceptanceCriteria:'Sichtprüfung gemäß Prüffixture',deliveryDate:'2027-01-15',contractClassification:structuredClone(V3_METAL_GOODS_CONTRACT_CLASSIFICATION),acceptanceScenario:structuredClone(V3_D0157_F3_CONDITION)};
 const makeRun = (macroPath = 'UPSWING', commitments = []) => installRunOperatingResources(
   createRunFromInputs({ scenarioId: `IMPACT-${macroPath}-${commitments.length}`, seed: 'fixed-impact-seed', startDate: '2027-01-04', endDate: '2027-01-16', macroPath }),
   { peopleJson: JSON.stringify(people), equipmentJson: JSON.stringify(equipment), materialsJson: '[]', commitmentsJson: JSON.stringify(commitments), finishedGoodsCapacity: 0, finishedGoodsUsed: 0 },
 );
+const instruct = state => {
+ const instructionId='operating-impact-initial';
+ const planned=planV3RunEquipmentInstruction(state,{instructionId,personId:'worker-1',equipmentId:'machine-1',plannedDate:state.activeDay.date,sourceRef:`instruction:${instructionId}`}).state;
+ return completeV3RunEquipmentInstruction(planned,{instructionId}).state;
+};
 const advanceClosedDay = state => closeRunDay(openNextRunDay(state).state).state;
 
 // Initial setup and save/restore must fail closed for weekends; normal weekday plans still count.
@@ -25,7 +32,7 @@ for (const weekendDate of ['2027-01-09', '2027-01-10']) {
   assert.throws(() => makeRun('UPSWING', [{ id: `weekend-${weekendDate}`, date: weekendDate, personId: 'worker-1', equipmentId: 'machine-1', hours: 8 }]), /Saturday or Sunday/, `initial commitments reject ${weekendDate}`);
   const corrupt = structuredClone(makeRun('UPSWING'));
   corrupt.modules.product.commitments.push({ id: `restored-weekend-${weekendDate}`, date: weekendDate, personId: 'worker-1', equipmentId: 'machine-1', hours: 8, status: 'planned' });
-  const envelope = { saveVersion: 'V3-RUN-SAVE-1', runState: corrupt, financeState: null };
+  const envelope = { saveVersion: V3_RUN_SAVE_VERSION, runState: corrupt, financeState: null };
   assert.throws(() => createRunSaveEnvelope(corrupt, null), /Saturday or Sunday/, `save envelope validation rejects ${weekendDate}`);
   assert.throws(() => restoreRunSaveEnvelope(envelope), /Saturday or Sunday/, `restore validation rejects ${weekendDate}`);
 }
@@ -81,13 +88,13 @@ assert.equal(neutralTemplates[0].macroDemand.realizedInquiryCount, 5);
 // A genuine player award is counted from the market decision, not inferred from an inquiry; absent awards remain zero.
 let run = makeRun('BOOM');
 let opened = openNextRunDay(run);
-run = opened.state;
+run = instruct(opened.state);
 const inquiry = opened.result.playerInquiries[0];
 assert.ok(inquiry, 'fixture provides a player-addressed inquiry');
 const offerEventId = 'impact-player-offer-1';
 const offerId = createV3MarketOfferId(run.modules.market, offerEventId);
 run = submitV3RunOffer(run, {
-  eventId: offerEventId, inquiryId: inquiry.inquiryId, firmId: 'player', submittedAt: '2027-01-04',
+  eventId: offerEventId, inquiryId: inquiry.inquiryId, firmId: 'player', submittedAt: '2027-01-04', commercialTerms,
   calculationSnapshot: { modelVersion: 'V3-FINANCIAL-CALCULATION-1', offerId, submittedAt: '2027-01-04', netPriceCents: 5000, costVersion: 'impact-cost-v1', babVersion: 'impact-bab-v1', calculation: { netPriceCents: 5000, dbICents: 1000 } },
 }).state;
 run = closeRunDay(run).state;
@@ -100,24 +107,24 @@ assert.equal(impact.after.unresolvedPlanCount, 1, 'an accepted but unplanned ord
 // Planning attaches workload to its actual workweek and computes utilization against declared weekly personnel capacity.
 opened = openNextRunDay(run); run = opened.state;
 const order = run.customerWorkOrders[0];
-const contractSnapshot = { contractRef: 'impact-contract-1', inquiryId: order.inquiryId, offerId: order.offerId, decisionId: order.decisionId, contractType: 'fixture', customerPartyId: order.customerPartyId, buyerPartyId: 'buyer-1', acceptancePartyId: order.customerPartyId, performanceCriterionRef: 'performance-1', acceptanceCriterionRef: 'acceptance-1', orderQuantity: 1, orderUnit: 'piece' };
+const contractSnapshot = createV3ManagementContractSnapshot(order);
 run = planV3RunWorkOrder(run, { workOrderId: order.workOrderId, contractSnapshot, operations: [{ operationId: 'turn-1', date: '2027-01-07', personId: 'worker-1', equipmentId: 'machine-1', hours: 4, requiredSkills: ['turning'], requiredEquipmentCapabilities: ['turning'], predecessors: [], materials: {} }] }).state;
 impact = getV3RunOperatingImpact(run)[0];
-assert.equal(impact.after.plannedHours, 4);
+assert.equal(impact.after.plannedHours, 5, 'four production hours plus one initial instruction hour');
 assert.equal(impact.after.availableCapacityHours, 40);
-assert.equal(impact.after.utilization, 0.1);
+assert.equal(impact.after.utilization, 0.125);
 assert.equal(impact.after.wonOrders, 1);
 assert.equal(impact.directFinanceEffect, false);
 
 // A separate run with a full declared weekly commitment surfaces 100% utilization and rejects over-capacity planning.
-const fullCommitments = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'].map((date, index) => ({ id: `cap-${index}`, date, personId: 'worker-1', equipmentId: 'machine-1', hours: 8, status: 'planned' }));
+const fullCommitments = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'].map((date, index) => ({ id: `cap-${index}`, date, personId: 'worker-1', equipmentId: 'machine-1', hours: index === 0 ? 7 : 8, status: 'planned' }));
 let constrained = makeRun('UPSWING', fullCommitments);
-opened = openNextRunDay(constrained); constrained = opened.state;
+opened = openNextRunDay(constrained); constrained = instruct(opened.state);
 const constrainedInquiry = opened.result.playerInquiries[0];
 const constrainedOfferEventId = 'impact-constrained-offer-1';
 const constrainedOfferId = createV3MarketOfferId(constrained.modules.market, constrainedOfferEventId);
 constrained = submitV3RunOffer(constrained, {
-  eventId: constrainedOfferEventId, inquiryId: constrainedInquiry.inquiryId, firmId: 'player', submittedAt: '2027-01-04',
+  eventId: constrainedOfferEventId, inquiryId: constrainedInquiry.inquiryId, firmId: 'player', submittedAt: '2027-01-04', commercialTerms,
   calculationSnapshot: { modelVersion: 'V3-FINANCIAL-CALCULATION-1', offerId: constrainedOfferId, submittedAt: '2027-01-04', netPriceCents: 5000, costVersion: 'impact-cost-v1', babVersion: 'impact-bab-v1', calculation: { netPriceCents: 5000, dbICents: 1000 } },
 }).state;
 constrained = closeRunDay(constrained).state;
@@ -125,7 +132,7 @@ for (const date of ['2027-01-05', '2027-01-06']) constrained = advanceClosedDay(
 opened = openNextRunDay(constrained); constrained = opened.state;
 const constrainedOrder = constrained.customerWorkOrders[0];
 assert.ok(constrainedOrder, 'capacity fixture also obtains an accepted order for the planning gate');
-const constrainedContract = { ...contractSnapshot, contractRef: 'impact-contract-full', inquiryId: constrainedOrder.inquiryId, offerId: constrainedOrder.offerId, decisionId: constrainedOrder.decisionId, customerPartyId: constrainedOrder.customerPartyId, acceptancePartyId: constrainedOrder.customerPartyId };
+const constrainedContract = createV3ManagementContractSnapshot(constrainedOrder);
 const fullImpact = getV3RunOperatingImpact(constrained)[0];
 assert.equal(fullImpact.after.plannedHours, 40);
 assert.equal(fullImpact.after.availableCapacityHours, 40);

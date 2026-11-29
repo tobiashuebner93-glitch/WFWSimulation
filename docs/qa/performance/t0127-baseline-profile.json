@@ -1,0 +1,190 @@
+{
+  "sections": [
+    {
+      "path": "run.dayEvents",
+      "serializedBytes": 5122297
+    },
+    {
+      "path": "run.dayEvents.phase:day_result",
+      "serializedBytes": 3893287
+    },
+    {
+      "path": "run.modules",
+      "serializedBytes": 1917463
+    },
+    {
+      "path": "run.modules.product",
+      "serializedBytes": 1060122
+    },
+    {
+      "path": "run.modules.market",
+      "serializedBytes": 857279
+    },
+    {
+      "path": "run.dayEvents.phase:customer_work_order_plan",
+      "serializedBytes": 456337
+    },
+    {
+      "path": "run.dayEvents.phase:customer_delivery",
+      "serializedBytes": 187357
+    },
+    {
+      "path": "run.dayEvents.phase:customer_acceptance_decision",
+      "serializedBytes": 183757
+    },
+    {
+      "path": "run.dayEvents.phase:player_offer",
+      "serializedBytes": 148668
+    },
+    {
+      "path": "run.dayEvents.phase:work_order_created",
+      "serializedBytes": 118417
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "serializedBytes": 115117
+    },
+    {
+      "path": "run.dayEvents.phase:customer_operation_completed",
+      "serializedBytes": 93037
+    },
+    {
+      "path": "run.dayEvents.phase:market_decisions_and_inquiries",
+      "serializedBytes": 78299
+    },
+    {
+      "path": "run.financeHandoffs",
+      "serializedBytes": 78157
+    },
+    {
+      "path": "run.processedDays",
+      "serializedBytes": 26132
+    },
+    {
+      "path": "run.dayInputFingerprints",
+      "serializedBytes": 26132
+    },
+    {
+      "path": "run.dayOpenFingerprints",
+      "serializedBytes": 20083
+    },
+    {
+      "path": "run.dayEvents.phase:market_schedule",
+      "serializedBytes": 14377
+    },
+    {
+      "path": "run.dayEvents.phase:market_expiry",
+      "serializedBytes": 5948
+    },
+    {
+      "path": "run.dayEvents.phase:product_calendar",
+      "serializedBytes": 4354
+    },
+    {
+      "path": "run.dayEvents.phase:product_sale_offer",
+      "serializedBytes": 3280
+    },
+    {
+      "path": "run.dayEvents.phase:supplier_invoice_evidence",
+      "serializedBytes": 1641
+    },
+    {
+      "path": "run.dayEvents.phase:international_material_order",
+      "serializedBytes": 1479
+    },
+    {
+      "path": "run.dayEvents.phase:equipment_instruction_planned",
+      "serializedBytes": 915
+    },
+    {
+      "path": "run.dayEvents.phase:product_sale_dispatch",
+      "serializedBytes": 735
+    },
+    {
+      "path": "run.dayEvents.phase:equipment_instruction_completed",
+      "serializedBytes": 705
+    },
+    {
+      "path": "run.learning",
+      "serializedBytes": 681
+    },
+    {
+      "path": "run.dayEvents.phase:product_sale_buyer_decision",
+      "serializedBytes": 677
+    },
+    {
+      "path": "run.dayEvents.phase:international_material_receipt",
+      "serializedBytes": 569
+    },
+    {
+      "path": "run.seed",
+      "serializedBytes": 45
+    },
+    {
+      "path": "run.runId",
+      "serializedBytes": 38
+    },
+    {
+      "path": "run.scenarioId",
+      "serializedBytes": 28
+    },
+    {
+      "path": "run.startDate",
+      "serializedBytes": 14
+    },
+    {
+      "path": "run.endDate",
+      "serializedBytes": 14
+    },
+    {
+      "path": "run.currentDate",
+      "serializedBytes": 14
+    },
+    {
+      "path": "run.modelVersion",
+      "serializedBytes": 12
+    },
+    {
+      "path": "run.costPlanFixtureId",
+      "serializedBytes": 11
+    },
+    {
+      "path": "run.foreignDemandFixtureId",
+      "serializedBytes": 11
+    },
+    {
+      "path": "run.importPriceBenchmarkId",
+      "serializedBytes": 11
+    },
+    {
+      "path": "run.fxOfferPlanFixtureId",
+      "serializedBytes": 11
+    },
+    {
+      "path": "run.marketInvitationProfileId",
+      "serializedBytes": 11
+    },
+    {
+      "path": "run.activeDay",
+      "serializedBytes": 3
+    },
+    {
+      "path": "run.modules.macro",
+      "serializedBytes": 3
+    },
+    {
+      "path": "run.modules.formation",
+      "serializedBytes": 3
+    }
+  ],
+  "inquiryViewRows": 1306,
+  "uniqueInquiryViewObjects": 1306,
+  "afterGc": {
+    "rss": 479563776,
+    "heapTotal": 236142592,
+    "heapUsed": 92318784,
+    "external": 2527457,
+    "arrayBuffers": 143823
+  },
+  "note": "serialized sizes are not retained heap bytes; overlapping sections must not be summed"
+}

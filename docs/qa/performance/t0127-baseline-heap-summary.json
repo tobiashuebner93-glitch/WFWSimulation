@@ -1,0 +1,1370 @@
+{
+  "snapshotSha256": "811c4760d11e56ce6d9da2c3ea615c60c8c4057c7a87b03ababcdd0638cbebb9",
+  "nodes": 948791,
+  "strongReachableNodes": 948783,
+  "heapSelfBytes": 94622188,
+  "method": "Lengauer-Tarjan immediate dominators over strong edges (weak edges excluded); snapshot includes benchmark save/restore copies; section retained bytes are exclusive dominator subtrees, nested entries overlap.",
+  "byType": {
+    "synthetic": {
+      "nodes": 33,
+      "selfBytes": 3080
+    },
+    "hidden": {
+      "nodes": 101960,
+      "selfBytes": 6109736
+    },
+    "string": {
+      "nodes": 606187,
+      "selfBytes": 72276504
+    },
+    "code": {
+      "nodes": 47784,
+      "selfBytes": 4888488
+    },
+    "array": {
+      "nodes": 22320,
+      "selfBytes": 1728952
+    },
+    "object shape": {
+      "nodes": 11528,
+      "selfBytes": 1268456
+    },
+    "number": {
+      "nodes": 5382,
+      "selfBytes": 85968
+    },
+    "symbol": {
+      "nodes": 336,
+      "selfBytes": 7680
+    },
+    "object": {
+      "nodes": 143089,
+      "selfBytes": 7532672
+    },
+    "closure": {
+      "nodes": 8730,
+      "selfBytes": 518360
+    },
+    "concatenated string": {
+      "nodes": 1149,
+      "selfBytes": 36768
+    },
+    "sliced string": {
+      "nodes": 7,
+      "selfBytes": 224
+    },
+    "bigint": {
+      "nodes": 40,
+      "selfBytes": 912
+    },
+    "native": {
+      "nodes": 188,
+      "selfBytes": 161140
+    },
+    "regexp": {
+      "nodes": 58,
+      "selfBytes": 3248
+    }
+  },
+  "sections": [
+    {
+      "path": "run",
+      "nodeIndex": 3628,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 401088
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 3628,
+      "nodeIndex": 689681,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 125744
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 3628,
+      "nodeIndex": 690140,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 236816
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 3628,
+      "nodeIndex": 690142,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 11888
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 3628,
+      "nodeIndex": 689722,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 7248
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 3628,
+      "nodeIndex": 690143,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 6128
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 3628,
+      "nodeIndex": 690690,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 212880
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 3628,
+      "nodeIndex": 690691,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 23880
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 3628,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 3628,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 34128,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1430712
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 34128,
+      "nodeIndex": 34145,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 743176
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 34128,
+      "nodeIndex": 34141,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 590320
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 34128,
+      "nodeIndex": 34143,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 37904
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 34128,
+      "nodeIndex": 34144,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 28848
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 34128,
+      "nodeIndex": 34146,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 6968
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 34128,
+      "nodeIndex": 34273,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 402160
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 34128,
+      "nodeIndex": 34274,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 188104
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 34128,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 34128,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 463236,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9276872
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 463236,
+      "nodeIndex": 463278,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6708112
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 463236,
+      "nodeIndex": 463274,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 2265168
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 463236,
+      "nodeIndex": 463276,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 141648
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 463236,
+      "nodeIndex": 463277,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 86448
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 463236,
+      "nodeIndex": 463279,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 26560
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 463236,
+      "nodeIndex": 463468,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1072240
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 463236,
+      "nodeIndex": 463469,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1192872
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 463236,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 463236,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 556367,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8970528
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 556367,
+      "nodeIndex": 358502,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6427880
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 556367,
+      "nodeIndex": 358365,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 2239280
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 556367,
+      "nodeIndex": 358378,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 141648
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 556367,
+      "nodeIndex": 358440,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 86448
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 556367,
+      "nodeIndex": 358996,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 26336
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 556367,
+      "nodeIndex": 358366,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1046352
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 556367,
+      "nodeIndex": 358367,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1192872
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 556367,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 556367,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 556375,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8995040
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 556375,
+      "nodeIndex": 841192,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6426168
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 556375,
+      "nodeIndex": 841188,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 2265632
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 556375,
+      "nodeIndex": 841190,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 141648
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 556375,
+      "nodeIndex": 841191,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 86448
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 556375,
+      "nodeIndex": 841193,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 26336
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 556375,
+      "nodeIndex": 640678,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1072704
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 556375,
+      "nodeIndex": 640684,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1192872
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 556375,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 556375,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 627021,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8927472
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 627021,
+      "nodeIndex": 627826,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6417376
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 627021,
+      "nodeIndex": 627822,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 2206912
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 627021,
+      "nodeIndex": 627824,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 141648
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 627021,
+      "nodeIndex": 627825,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 86448
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 627021,
+      "nodeIndex": 627827,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 26336
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 627021,
+      "nodeIndex": 627020,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1009912
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 627021,
+      "nodeIndex": 628364,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1196944
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 627021,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 627021,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 703412,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 116392
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 703412,
+      "nodeIndex": 703494,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 8416
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 703412,
+      "nodeIndex": 703490,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 95808
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 703412,
+      "nodeIndex": 703492,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 32
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 703412,
+      "nodeIndex": 703493,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 32
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 703412,
+      "nodeIndex": 703495,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 56
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 703412,
+      "nodeIndex": 703542,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 73672
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 703412,
+      "nodeIndex": 703543,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 22080
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 703412,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 703412,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 703414,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 104032
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 703414,
+      "nodeIndex": 703471,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 7416
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 703414,
+      "nodeIndex": 703467,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 84448
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 703414,
+      "nodeIndex": 703469,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 32
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 703414,
+      "nodeIndex": 703470,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 32
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 703414,
+      "nodeIndex": 703472,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 56
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 703414,
+      "nodeIndex": 703524,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 73672
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 703414,
+      "nodeIndex": 703525,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 10720
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 703414,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 703414,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 704672,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 101184
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 704672,
+      "nodeIndex": 704745,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6192
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 704672,
+      "nodeIndex": 704741,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 82824
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 704672,
+      "nodeIndex": 704743,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 32
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 704672,
+      "nodeIndex": 704744,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 32
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 704672,
+      "nodeIndex": 704746,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 56
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 704672,
+      "nodeIndex": 704766,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 73672
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 704672,
+      "nodeIndex": 704767,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9096
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 704672,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 704672,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 760023,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1437432
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 760023,
+      "nodeIndex": 760040,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 742928
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 760023,
+      "nodeIndex": 760036,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 587920
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 760023,
+      "nodeIndex": 760038,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 47344
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 760023,
+      "nodeIndex": 760039,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 28848
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 760023,
+      "nodeIndex": 760041,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 6968
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 760023,
+      "nodeIndex": 760087,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 402160
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 760023,
+      "nodeIndex": 760088,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 185704
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 760023,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 760023,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 842765,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1724560
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 842765,
+      "nodeIndex": 842782,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 913448
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 842765,
+      "nodeIndex": 842778,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 698256
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 842765,
+      "nodeIndex": 842780,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 47312
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 842765,
+      "nodeIndex": 842781,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 28848
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 842765,
+      "nodeIndex": 842783,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 12320
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 842765,
+      "nodeIndex": 840821,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 419104
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 842765,
+      "nodeIndex": 840822,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 279096
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 842765,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 842765,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 862777,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 855744
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 862777,
+      "nodeIndex": 862873,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 383904
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 862777,
+      "nodeIndex": 862869,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 407448
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 862777,
+      "nodeIndex": 862871,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 23728
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 862777,
+      "nodeIndex": 862872,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 20208
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 862777,
+      "nodeIndex": 862874,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 6616
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 862777,
+      "nodeIndex": 863007,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 297440
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 862777,
+      "nodeIndex": 863008,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 109952
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 862777,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 862777,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run",
+      "nodeIndex": 897710,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9376288
+    },
+    {
+      "path": "run.dayEvents",
+      "rootNode": 897710,
+      "nodeIndex": 861728,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6792648
+    },
+    {
+      "path": "run.modules",
+      "rootNode": 897710,
+      "nodeIndex": 861724,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 2280048
+    },
+    {
+      "path": "run.customerWorkOrders",
+      "rootNode": 897710,
+      "nodeIndex": 861726,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 141648
+    },
+    {
+      "path": "run.financeHandoffs",
+      "rootNode": 897710,
+      "nodeIndex": 861727,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 86448
+    },
+    {
+      "path": "run.processedDays",
+      "rootNode": 897710,
+      "nodeIndex": 861618,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 26560
+    },
+    {
+      "path": "run.modules.market",
+      "rootNode": 897710,
+      "nodeIndex": 897715,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1072240
+    },
+    {
+      "path": "run.modules.product",
+      "rootNode": 897710,
+      "nodeIndex": 838377,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 1207752
+    },
+    {
+      "path": "run.modules.macro",
+      "rootNode": 897710,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    },
+    {
+      "path": "run.modules.formation",
+      "rootNode": 897710,
+      "nodeIndex": 35,
+      "type": "hidden",
+      "name": "null",
+      "selfBytes": 0,
+      "retainedBytes": 0
+    }
+  ],
+  "topRetainers": [
+    {
+      "nodeIndex": 0,
+      "type": "synthetic",
+      "name": "",
+      "selfBytes": 0,
+      "retainedBytes": 94622188
+    },
+    {
+      "nodeIndex": 1,
+      "type": "synthetic",
+      "name": "(GC roots)",
+      "selfBytes": 0,
+      "retainedBytes": 71150527
+    },
+    {
+      "nodeIndex": 20,
+      "type": "synthetic",
+      "name": "(Stack roots)",
+      "selfBytes": 0,
+      "retainedBytes": 70597528
+    },
+    {
+      "nodeIndex": 3650,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 48,
+      "retainedBytes": 18397392
+    },
+    {
+      "nodeIndex": 3651,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 18298016
+    },
+    {
+      "nodeIndex": 897710,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9376288
+    },
+    {
+      "nodeIndex": 463236,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9276872
+    },
+    {
+      "nodeIndex": 3645,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9167288
+    },
+    {
+      "nodeIndex": 463237,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9020744
+    },
+    {
+      "nodeIndex": 861735,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9020744
+    },
+    {
+      "nodeIndex": 3664,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 9005320
+    },
+    {
+      "nodeIndex": 3618,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8997296
+    },
+    {
+      "nodeIndex": 556375,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8995040
+    },
+    {
+      "nodeIndex": 556367,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8970528
+    },
+    {
+      "nodeIndex": 627021,
+      "type": "object",
+      "name": "Object",
+      "selfBytes": 56,
+      "retainedBytes": 8927472
+    },
+    {
+      "nodeIndex": 861728,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6792648
+    },
+    {
+      "nodeIndex": 463278,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6708112
+    },
+    {
+      "nodeIndex": 358502,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6427880
+    },
+    {
+      "nodeIndex": 841192,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6426168
+    },
+    {
+      "nodeIndex": 627826,
+      "type": "object",
+      "name": "Array",
+      "selfBytes": 32,
+      "retainedBytes": 6417376
+    }
+  ]
+}

@@ -248,7 +248,11 @@ export function runV3YearSmoke({ scenario = 'UPSWING', seed = 'T-0069-seed-1', e
     market: { scheduledWeeks: Object.keys(state.modules.market.scheduledWeeks).length, inquiries: state.modules.market.inquiries.length, decisions: state.modules.market.events.filter(event => event.type === 'customer_decision').length },
     product: { currentDate: state.modules.product.currentDate, assignedCustomerOperations: state.modules.product.customerAssignments.length, producedFinishedGoods: 0 },
     financeReconciliation: 'NOT_SUPPORTED: no A03 journal/ledger/AR/cash/stock valuation API is wired into this run; no finance state or posting was created',
-    dailyLog, monthlyLog, stateHash: sha256(state),
+    dailyLog, monthlyLog,
+    stateHash: sha256(state),
+    eventHash: sha256(state.dayEvents),
+    dailyHash: sha256(dailyLog),
+    monthlyHash: sha256(monthlyLog),
   };
 }
 

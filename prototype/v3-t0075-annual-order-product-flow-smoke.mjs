@@ -3,19 +3,21 @@ import { createHash } from 'node:crypto';
 import { createV3MarketState, createV3MarketOfferId, V3_COMMERCIAL_TERMS_VERSION, V3_METAL_GOODS_CONTRACT_CLASSIFICATION, V3_D0157_F3_CONDITION } from './v3-market-simulation.js';
 import { createV3ManagementContractSnapshot } from './v3-management-order-planner.js';
 import {
-  createV3Run, openV3RunDay, closeV3RunDay, submitV3RunOffer,
+  createV3Run, openV3RunDay, closeV3RunDay, advanceV3RunDay, submitV3RunOffer,
   planV3RunWorkOrder, completeV3RunWorkOrderOperation,
   deliverV3RunCustomerWorkOrder, recordV3RunCustomerAcceptanceDecision,
   submitV3RunProductSaleOffer, recordV3RunProductSaleBuyerDecision,
   dispatchV3RunProductSale, getV3RunCustomerEvidence, validateV3RunState,
   planV3RunEquipmentInstruction, completeV3RunEquipmentInstruction,
+  placeV3RunInternationalMaterialOrder, receiveV3RunInternationalMaterialShipment,
 } from './v3-run-orchestrator.js';
 import {
   createV3ProductState, createV3Product, defineV3ProductSteps, estimateV3Product,
   planV3ProductStep, completeV3ProductStep,
 } from './v3-product-lifecycle.js';
 import { createFinanceStateForRun, createRunSaveEnvelope, restoreRunSaveEnvelope, issueAcceptedScenarioInvoices, processRunDayCustomerReceipts } from './v3/run.js';
-import { reconcileV3Finance } from './v3-finance-runtime.js';
+import { reconcileV3Finance, recordV3SupplierInvoiceFromRunEvidence, recordV3SupplierPayment } from './v3-finance-runtime.js';
+import { reconcileV3T0069SyntheticYear, V3_T0069_FINANCE_PROFILE } from './v3-t0069-finance-scenario.js';
 import { assessV3T0074EconomicScenario } from './v3-t0074-economic-viability-scenario.js';
 const syntheticCostLines = lines => lines.map(line => ({ ...line, unit: 'EUR', sourceRef: `synthetic:t0069-flow:${line.id}`, roundingPolicy: 'already_integer_cents_no_rounding', roundingResultCents: line.amountCents }));
 
@@ -51,12 +53,14 @@ const firms = [
   ...['a', 'b', 'c'].map(suffix => ({ firmId: `competitor-${suffix}`, role: 'competitor', reputation: 0.5, capacityUnits: 10, capabilities: ['turning'], segmentFit: { small: 0.5 }, offerPriceCentsBySizeClass: { small: 15000 } })),
 ];
 const marketState = createV3MarketState({ runId: RUN_ID, scenarioId: 'T0075-G5-ANNUAL', seed: SEED, parameterSetId: 'synthetic-annual-flow-v1', startDate: START, parameters, segments, firms });
-const productState = createV3ProductState({ runId: RUN_ID, currentDate: START, people: [{ id: 'worker-1', hoursPerDay: 8, skills: ['turning'] }], equipment: [{ id: 'machine-1', hoursPerDay: 8, capabilities: ['turning'] }], materials: [{ id: 'steel', quantity: 100 }], finishedGoodsCapacity: 30, finishedGoodsUsed: 0, commitments: [] });
+const productState = createV3ProductState({ runId: RUN_ID, currentDate: START, people: [{ id: 'worker-1', hoursPerDay: 8, skills: ['turning'] }], equipment: [{ id: 'machine-1', hoursPerDay: 8, capabilities: ['turning'] }], materials: [{ id: 'steel', quantity: 0 }], finishedGoodsCapacity: 30, finishedGoodsUsed: 0, commitments: [] });
 let run = createV3Run({ runId: RUN_ID, scenarioId: 'T0075-G5-ANNUAL', seed: SEED, startDate: START, endDate: END, marketState, productState });
 let financeState = createFinanceStateForRun(run);
 const createdInvoiceIds = [];
 const receivedCustomerPaymentIds = [];
 const monthlyFinanceChecks = [];
+let syntheticSupplierInvoice = null;
+let syntheticSupplierPaymentRecorded = false;
 
 const templatesFor = period => [
   { templateId: `customer-order-${period}`, customerId: `customer-${period}`, segmentId: 'small', sizeClass: 'small', requiredCapabilities: ['turning'], requiredCapacity: 1, referencePriceCents: 12000, macroPeriod: period },
@@ -71,7 +75,6 @@ let resourceConflictChecked = false;
 let midyearRestored = false;
 let midyearRestoreHash = null;
 const decisionDateFor = (inquiry, submittedAt = inquiry.receivedAt) => nextWorkday(addDays(submittedAt, 2));
-const productAcceptance = Object.fromEntries(periods.map((period, index) => [period, index % 2 === 0]));
 const productIdFor = period => `standard-part-${period}`;
 
 for (let date = START; date <= END; date = nextDay(date)) {
@@ -84,6 +87,19 @@ for (let date = START; date <= END; date = nextDay(date)) {
   const receiptRun = processRunDayCustomerReceipts(financeState, date);
   financeState = receiptRun.financeState;
   receivedCustomerPaymentIds.push(...receiptRun.receipts.map(event => event.eventId));
+  if (syntheticSupplierInvoice && !syntheticSupplierPaymentRecorded && syntheticSupplierInvoice.dueDate === date) {
+    const paymentId = `D-0174:SUPPLIER-PAYMENT:${encodeURIComponent(RUN_ID)}:${encodeURIComponent(syntheticSupplierInvoice.invoiceId)}:${date}`;
+    financeState = recordV3SupplierPayment(financeState, {
+      eventId: `D-0174:SUPPLIER-PAYMENT-EVENT:${encodeURIComponent(RUN_ID)}:${encodeURIComponent(syntheticSupplierInvoice.invoiceId)}:${date}`,
+      eventType: 'supplierPaymentExecuted', runId: RUN_ID, sourceRef: paymentId, paymentId,
+      invoiceId: syntheticSupplierInvoice.invoiceId, supplierId: syntheticSupplierInvoice.supplierId,
+      paymentDate: date, effectiveDate: date, amountCents: syntheticSupplierInvoice.amountCents,
+      currency: 'EUR', bankAccountRef: 'company-bank', bankTransactionRef: paymentId,
+      execution: { status: 'executed', actorRole: 'player', actorRef: 'player' },
+      authorization: { owner: 'A03', status: 'authorized', decisionRef: 'D-0174', sourceRef: 'A03-D-0174-SUPPLIER-PAYMENT' },
+    });
+    syntheticSupplierPaymentRecorded = true;
+  }
   if (date === START) {
     const instructionId = 'T0075-initial-instruction-worker-1-machine-1';
     const instruction = planV3RunEquipmentInstruction(run, {
@@ -94,6 +110,19 @@ for (let date = START; date <= END; date = nextDay(date)) {
     const completedInstruction = completeV3RunEquipmentInstruction(instruction.state, { instructionId });
     assert.equal(completedInstruction.ok, true, 'D-0183 first-use instruction is completed before machine use');
     run = completedInstruction.state;
+    const order = placeV3RunInternationalMaterialOrder(run, {
+      orderId: 'T0075-STEEL-ORDER-1', shipmentId: 'T0075-STEEL-SHIPMENT-1', materialId: 'steel', quantity: 24,
+      supplierId: 'local', sourceRef: 'synthetic:D-0173:T0075-steel-opening-purchase',
+      fixtureId: 'synthetic:D-0173:supplier-profile-v1', baselineEtaDate: date, etaDate: date, lagDays: 0,
+    });
+    assert.equal(order.ok, true, 'zero opening steel is replenished through a sourced D-0173 order');
+    run = order.state;
+    const received = receiveV3RunInternationalMaterialShipment(run, 'T0075-STEEL-SHIPMENT-1');
+    assert.equal(received.ok, true, 'steel enters physical stock only on an explicit accepted receipt');
+    run = received.state;
+    syntheticSupplierInvoice = run.modules.product.supplierInvoiceEvidence.find(row => row.orderId === 'T0075-STEEL-ORDER-1');
+    assert.ok(syntheticSupplierInvoice, 'receipt creates source-bound supplier invoice evidence');
+    financeState = recordV3SupplierInvoiceFromRunEvidence(financeState, { runState: run, invoiceId: syntheticSupplierInvoice.invoiceId });
   }
   assert.equal(run.modules.market.runId, run.runId);
   assert.equal(run.modules.product.runId, run.runId);
@@ -118,7 +147,7 @@ for (let date = START; date <= END; date = nextDay(date)) {
       const submitted = submitV3RunOffer(run, offer);
       assert.equal(submitted.ok, true);
       run = submitted.state;
-      submittedOffers.set(period, { offer, inquiryId: inquiry.inquiryId, decisionDate: decisionDateFor(inquiry, date) });
+      submittedOffers.set(period, { offer, inquiryId: inquiry.inquiryId });
 
       if (period === '2027-01') {
         // A 7-hour own-product assignment deliberately competes with the new
@@ -136,31 +165,26 @@ for (let date = START; date <= END; date = nextDay(date)) {
     if (inquiry.customerId === `buyer-${period}` && !productOffers.has(period)) {
       const product = run.modules.product.products.find(row => row.productId === productIdFor(period));
       assert.ok(product.outputQuantity >= 1, `${period} own product is in finished goods before offer`);
-      const sale = { saleId: `product-sale-${period}`, productId: product.productId, sellerPartyId: 'player', buyerPartyId: inquiry.customerId, inquiryId: inquiry.inquiryId, quantity: 1, offerDate: date, decisionDate: decisionDateFor(inquiry, date), netPriceCents: 9000, offerSnapshotId: `direct-cost-${period}|${period}|no-bab` };
+      const sale = { saleId: `product-sale-${period}`, productId: product.productId, sellerPartyId: 'player', buyerPartyId: inquiry.customerId, inquiryId: inquiry.inquiryId, quantity: 1, offerDate: date, netPriceCents: 9000, offerSnapshotId: `direct-cost-${period}|${period}|no-bab` };
       const submitted = submitV3RunProductSaleOffer(run, sale);
       assert.equal(submitted.ok, true);
       run = submitted.state;
-      productOffers.set(period, { sale, inquiryId: inquiry.inquiryId });
+      const savedSale = run.modules.product.productSales.find(row => row.saleId === sale.saleId);
+      productOffers.set(period, { sale: savedSale, inquiryId: inquiry.inquiryId });
     }
   }
 
   // A product buyer decision is independent from customer-order acceptance;
   // both remain non-posting and are persisted in this same shared run.
   const pendingSale = productOffers.get(period);
-  if (pendingSale && pendingSale.sale.decisionDate === date) {
-    const accepted = productAcceptance[period];
-    const decision = { saleId: pendingSale.sale.saleId, buyerPartyId: pendingSale.sale.buyerPartyId, decisionDate: date, accepted, decisionRef: `buyer-decision-${period}` };
-    const decided = recordV3RunProductSaleBuyerDecision(run, decision);
-    assert.equal(decided.ok, true);
-    run = decided.state;
-    pendingSale.decision = decision;
-    pendingSale.dispatched = false;
-    if (accepted) {
-      const dispatched = dispatchV3RunProductSale(run, { saleId: pendingSale.sale.saleId, dispatchId: `dispatch-${period}`, date, sourceRef: `dispatch-source-${period}` });
-      assert.equal(dispatched.ok, true);
-      run = dispatched.state;
-      pendingSale.dispatched = true;
-    }
+  const buyerDecisionEvent = pendingSale && run.dayEvents.find(event => event.phase === 'product_sale_buyer_decision' && event.sourceRef === pendingSale.sale.saleId);
+  if (buyerDecisionEvent) pendingSale.decision = buyerDecisionEvent.result.input;
+  const isCurrentWorkday = ![0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay());
+  if (pendingSale?.decision?.accepted && !pendingSale.dispatched && isCurrentWorkday && date >= pendingSale.sale.decisionDate) {
+    const dispatched = dispatchV3RunProductSale(run, { saleId: pendingSale.sale.saleId, dispatchId: `dispatch-${period}`, date, sourceRef: `dispatch-source-${period}` });
+    assert.equal(dispatched.ok, true);
+    run = dispatched.state;
+    pendingSale.dispatched = true;
   }
 
   // The market's accepted player offer creates exactly one operational work
@@ -200,20 +224,22 @@ for (let date = START; date <= END; date = nextDay(date)) {
     const monthProductOffers = [...productOffers.entries()].filter(([key]) => key === period).map(([, row]) => row);
     assert.equal(monthOrders.length, 1, `${period} has one accepted, delivered customer order; market=${JSON.stringify(run.modules.market.inquiries.filter(row => row.templateId.includes(period)).map(row => ({ templateId: row.templateId, status: row.status, winner: row.winnerFirmId, decidedAt: row.decidedAt, offers: row.offers.length })))}`);
     assert.equal(monthProductOffers.length, 1, `${period} has one own-product buyer decision`);
-    assert.equal(monthProductOffers[0].decision?.accepted, productAcceptance[period], `sale=${JSON.stringify(run.modules.product.productSales)} offer=${JSON.stringify(monthProductOffers[0])}`);
-    assert.equal(monthProductOffers[0].dispatched, productAcceptance[period]);
+    assert.equal(typeof monthProductOffers[0].decision?.accepted, 'boolean', `sale=${JSON.stringify(run.modules.product.productSales)} offer=${JSON.stringify(monthProductOffers[0])}`);
+    assert.equal(monthProductOffers[0].dispatched, monthProductOffers[0].decision.accepted);
     assert.equal(run.modules.product.finishedGoodsUsed >= 0, true);
     assert.equal(run.financeHandoffs.filter(handoff => monthOrders.some(row => row.order.workOrderId === handoff.workOrderId)).every(handoff => handoff.status === 'pending_non_posting'), true);
     const monthFinance = reconcileV3Finance(financeState, date);
     const sourceRevenue = financeState.orders.filter(order => order.recognitionDate.slice(0, 7) === period).reduce((sum, order) => sum + order.amountCents, 0);
     const sourceReceipts = financeState.events.filter(event => event.financeType === 'customer-payment' && event.paymentDate.slice(0, 7) === period).reduce((sum, event) => sum + event.amountCents, 0);
     const sourceSimTax = financeState.invoices.filter(invoice => invoice.invoiceDate.slice(0, 7) === period).reduce((sum, invoice) => sum + invoice.simTaxCents, 0);
+    const sourceSupplierInvoices = financeState.supplierInvoices.filter(invoice => invoice.invoiceDate.slice(0, 7) === period).reduce((sum, invoice) => sum + invoice.amountCents, 0);
+    const sourceSupplierPayments = financeState.events.filter(event => event.financeType === 'supplier-payment-executed' && event.paymentDate.slice(0, 7) === period).reduce((sum, event) => sum + event.amountCents, 0);
     assert.equal(monthFinance.monthlyFlows[period]?.recognizedRevenueCents ?? 0, sourceRevenue, `${period} finance revenue reconciles to stored performance source events`);
     assert.equal(monthFinance.monthlyFlows[period]?.customerReceiptsCents ?? 0, sourceReceipts, `${period} finance receipts reconcile to stored payment source events`);
     assert.equal(monthFinance.monthlyFlows[period]?.simTaxAccruedCents ?? 0, sourceSimTax, `${period} SimTAX reconciles to stored D-0166 invoice positions`);
-    assert.equal(monthFinance.monthlyFlows[period]?.supplierInvoicesCents ?? 0, 0, `${period} had no supplier invoice source event`);
-    assert.equal(monthFinance.monthlyFlows[period]?.supplierPaymentsCents ?? 0, 0, `${period} had no supplier payment source event`);
-    monthlyFinanceChecks.push({ period, revenueCents: sourceRevenue, receiptsCents: sourceReceipts, simTaxCents: sourceSimTax, closingBankCents: monthFinance.monthlyFlows[period].closingStocks.bankCents, closingReceivablesCents: monthFinance.monthlyFlows[period].closingStocks.receivablesCents });
+    assert.equal(monthFinance.monthlyFlows[period]?.supplierInvoicesCents ?? 0, sourceSupplierInvoices, `${period} supplier AP invoices reconcile to their source evidence`);
+    assert.equal(monthFinance.monthlyFlows[period]?.supplierPaymentsCents ?? 0, sourceSupplierPayments, `${period} supplier payments reconcile to their executed source events`);
+    monthlyFinanceChecks.push({ period, revenueCents: sourceRevenue, receiptsCents: sourceReceipts, simTaxCents: sourceSimTax, supplierInvoicesCents: sourceSupplierInvoices, supplierPaymentsCents: sourceSupplierPayments, closingBankCents: monthFinance.monthlyFlows[period].closingStocks.bankCents, closingReceivablesCents: monthFinance.monthlyFlows[period].closingStocks.receivablesCents });
   }
   if (date === '2027-06-30') {
     const beforeRestoreHash = hash(run);
@@ -233,6 +259,16 @@ for (let date = START; date <= END; date = nextDay(date)) {
 assert.equal(run.currentDate, END);
 assert.equal(validateV3RunState(JSON.parse(JSON.stringify(run))), true, 'year-end JSON restore validates');
 const annualFinance = reconcileV3Finance(financeState, END);
+const annualT0069Finance = reconcileV3T0069SyntheticYear({ runState: run, financeState });
+assert.equal(annualT0069Finance.status, 'PASS', 'isolated T-0069 synthetic payroll, valuation, COGS and journal controls reconcile');
+assert.equal(annualT0069Finance.controls.journal?.balanced ?? annualT0069Finance.journal.balanced, true, 'complete synthetic journal balances');
+assert.equal(annualT0069Finance.controls.bank.actualCents, annualT0069Finance.controls.bank.expectedCents, 'complete synthetic journal bank matches cash and payment sources');
+assert.equal(annualT0069Finance.controls.workInProgressCents, 0, 'all completed delivered/finished production clears WIP');
+assert.equal(annualT0069Finance.controls.monthly.length, 12, 'annual finance adapter emits every calendar month even when a month has no production source');
+assert.deepEqual(annualT0069Finance.controls.monthly.map(row => row.period), periods, 'finance monthly control periods exactly cover January through December 2027');
+assert.equal(annualT0069Finance.summary.payrollCashCents, 0, 'no payroll cash is posted without an authorized settlement schedule');
+assert.equal(annualT0069Finance.summary.payrollCashStatus, 'PENDING-no-authorized-settlement-schedule', 'payroll cash timing remains explicitly pending');
+assert.throws(() => reconcileV3T0069SyntheticYear({ runState: run, financeState, profile: { ...V3_T0069_FINANCE_PROFILE, grossHourlyRateCents: 999999 } }), /exactly match the approved D-0197 profile/, 'tampered profile parameters are rejected even if the caller retains the approved profile ID');
 const economicScenario = assessV3T0074EconomicScenario(monthlyFinanceChecks.map(row => ({ period: row.period, netRevenueCents: row.revenueCents })));
 const sourceRevenueCents = financeState.orders.reduce((sum, order) => sum + order.amountCents, 0);
 const sourceReceiptsCents = financeState.events.filter(event => event.financeType === 'customer-payment').reduce((sum, event) => sum + event.amountCents, 0);
@@ -246,25 +282,27 @@ assert.equal(economicScenario.annual.netRevenueCents, sourceRevenueCents, 'synth
 assert.equal(economicScenario.periods.length, 12, 'synthetic G3 scenario reports all twelve months');
 assert.equal(annualFinance.flows.customerReceiptsCents, sourceReceiptsCents, 'annual receipts equal the sum of sourced customer-payment events');
 assert.equal(annualFinance.flows.simTaxAccruedCents, sourceSimTaxCents, 'annual SimTAX equals the sum of D-0166 invoice tax components');
-assert.equal(annualFinance.stocks.bankCents, financeState.opening.bankCents + sourceReceiptsCents, 'closing bank reconciles from sourced opening plus customer receipts; no other cash event occurred');
+assert.equal(annualFinance.stocks.bankCents, financeState.opening.bankCents + sourceReceiptsCents - syntheticSupplierInvoice.amountCents, 'closing bank reconciles from opening, customer receipts and the separately executed supplier payment');
 assert.equal(annualFinance.stocks.receivablesCents, 0, 'all twelve source-bound scenario receivables are fully paid by year-end');
 assert.equal(annualFinance.stocks.simTaxPayableCents, sourceSimTaxCents, 'closing SimTAX payable reconciles to the unpaid scenario tax components');
-assert.equal(annualFinance.flows.supplierInvoicesCents, 0, 'no supplier invoice source event was present in this annual path');
-assert.equal(annualFinance.flows.supplierPaymentsCents, 0, 'no supplier payment source event was present in this annual path');
+assert.equal(annualFinance.flows.supplierInvoicesCents, syntheticSupplierInvoice.amountCents, 'annual supplier AP invoice total reconciles to the accepted material receipt');
+assert.equal(annualFinance.flows.supplierPaymentsCents, syntheticSupplierInvoice.amountCents, 'annual supplier payment total reconciles to its one explicit executed payment');
+assert.equal(syntheticSupplierPaymentRecorded, true, 'supplier AP is settled on its evidenced due date');
+assert.equal(run.modules.product.materials.find(row => row.id === 'steel').quantity, 0, 'zero opening steel plus sourced receipt less completed production consumption reconciles to zero');
 assert.equal(annualFinance.flows.dispoDrawsCents, 0, 'no approved draw event occurred in this annual path');
 assert.equal(annualFinance.flows.dispoRepaymentsCents, 0, 'no approved repayment event occurred in this annual path');
 assert.equal(annualFinance.monthlyFlows['2027-12']?.closingStocks.bankCents, annualFinance.stocks.bankCents, 'December close matches year-end bank position');
 assert.equal(annualFinance.monthlyFlows['2027-12']?.closingStocks.receivablesCents, annualFinance.stocks.receivablesCents, 'December close matches year-end receivables');
 assert.equal(monthlyFinanceChecks.length, 12, 'all twelve monthly finance periods were reconciled');
-assert.deepEqual(financeState.events.map(event => event.financeType).sort(), Array(12).fill('customer-payment').concat(Array(12).fill('recognized-performance'), Array(12).fill('scenario-invoice-issued')).sort(), 'FinanceState contains only sourced customer-performance, D-0166 invoices, and D-0168 receipts');
+assert.deepEqual(financeState.events.map(event => event.financeType).sort(), Array(12).fill('customer-payment').concat(Array(12).fill('recognized-performance'), Array(12).fill('scenario-invoice-issued'), ['supplier-invoice-ap', 'supplier-payment-executed']).sort(), 'FinanceState contains sourced customer, D-0166/D-0168 and D-0174 AP/payment events');
 assert.equal(resourceConflictChecked, true, 'competing worker/machine capacity was exercised');
 assert.equal(completedCustomerOrders.size, 12, 'each month completed one market-derived customer order');
 assert.equal(productOffers.size, 12, 'each month completed an own-product buyer decision');
-assert.deepEqual([...productOffers.values()].map(row => row.decision.accepted), periods.map(period => productAcceptance[period]));
+assert.ok([...productOffers.values()].every(row => typeof row.decision?.accepted === 'boolean' && row.dispatched === row.decision.accepted), 'each D-0230 buyer outcome is automatic and dispatch follows acceptance');
 assert.equal(run.dayEvents.filter(event => event.phase === 'customer_acceptance_decision' && event.result.decision === 'accept').length, 12);
 assert.equal(run.dayEvents.filter(event => event.phase === 'product_sale_buyer_decision').length, 12);
-const acceptedProductCount = periods.filter(period => productAcceptance[period]).length;
-const rejectedProductCount = periods.length - acceptedProductCount;
+const acceptedProductCount = [...productOffers.values()].filter(row => row.decision?.accepted).length;
+const rejectedProductCount = productOffers.size - acceptedProductCount;
 assert.equal(run.dayEvents.filter(event => event.phase === 'product_sale_dispatch').length, acceptedProductCount);
 assert.equal(run.modules.product.finishedGoodsUsed, rejectedProductCount, 'accepted dispatches remove units while declined units remain in finished goods');
 assert.equal(run.modules.product.products.reduce((sum, product) => sum + product.outputQuantity, 0), rejectedProductCount, 'ending product quantity matches declined monthly offers');
@@ -277,7 +315,7 @@ assert.equal('cash' in run, false);
 
 // Replay/restore must keep a single event and a single physical movement.
 const firstSale = productOffers.get('2027-01');
-assert.equal(recordV3RunProductSaleBuyerDecision(run, structuredClone(firstSale.decision)).duplicate, true);
+assert.equal(recordV3RunProductSaleBuyerDecision(run, { saleId: firstSale.sale.saleId }).duplicate, true);
 assert.equal(closeV3RunDay(run, { date: END }).duplicate, true);
 assert.equal(validateV3RunState(run), true);
 assert.equal(run.modules.product.finishedGoodsMovements.filter(row => row.kind === 'product_goods_shipped').length, acceptedProductCount);
@@ -294,6 +332,20 @@ const tamperedFinishedGoods = structuredClone(run);
 tamperedFinishedGoods.modules.product.finishedGoodsUsed += 1;
 assert.throws(() => validateV3RunState(tamperedFinishedGoods), { code: 'invalid_run_state' }, 'finished-goods stock tampering is rejected');
 
+// A fully idle month still accrues its monthly fixed overhead pool.
+const idleRunId = 'T0069-IDLE-MONTH-FIXTURE';
+const idleMarket = createV3MarketState({ runId: idleRunId, scenarioId: 'T0069-IDLE-MONTH', seed: 'idle-month-seed', startDate: '2027-01-04', parameterSetId: 't0069-idle-test-v1', parameters, segments, firms });
+const idleProduct = createV3ProductState({ runId: idleRunId, currentDate: '2027-01-04', people: [{ id: 'idle-worker', hoursPerDay: 8, skills: ['turning'] }], equipment: [{ id: 'idle-machine', hoursPerDay: 8, capabilities: ['turning'] }], materials: [], finishedGoodsCapacity: 30, finishedGoodsUsed: 0, commitments: [] });
+let idleRun = createV3Run({ runId: idleRunId, scenarioId: 'T0069-IDLE-MONTH', seed: 'idle-month-seed', startDate: '2027-01-04', endDate: '2027-02-28', marketState: idleMarket, productState: idleProduct });
+for (let date = '2027-01-04'; date <= '2027-02-28'; date = nextDay(date)) idleRun = advanceV3RunDay(idleRun, { date }).state;
+const idleFinance = reconcileV3T0069SyntheticYear({ runState: idleRun, financeState: createFinanceStateForRun(idleRun) });
+assert.equal(idleFinance.status, 'PASS');
+assert.deepEqual(idleFinance.controls.monthly.map(row => row.period), ['2027-01', '2027-02']);
+assert.deepEqual(idleFinance.production.overhead.map(row => ({ period: row.period, poolCents: row.poolCents, allocatedCents: row.allocatedCents, unallocatedCents: row.unallocatedCents })), [
+  { period: '2027-01', poolCents: 85000, allocatedCents: 0, unallocatedCents: 85000 },
+  { period: '2027-02', poolCents: 85000, allocatedCents: 0, unallocatedCents: 85000 },
+]);
+
 console.log(JSON.stringify({
   status: 'PASS', periodCount: periods.length, periods, startDate: START, endDate: END,
   customerOrders: completedCustomerOrders.size,
@@ -302,13 +354,15 @@ console.log(JSON.stringify({
   ownProductDispatches: run.modules.product.finishedGoodsMovements.filter(row => row.kind === 'product_goods_shipped').length,
   resourceConflict: resourceConflictChecked,
   midyearRestore: { passed: midyearRestored, sha256: midyearRestoreHash },
-  financeStatus: 'partial customer subledger reconciled; other flows pending',
+  financeStatus: 'D-0166 customer/AP runtime plus D-0197 isolated synthetic payroll-accrual/COGS/GL test reconciled; payroll cash timing and operational V3 costing stay pending',
   pendingFinance: true,
-  financeScope: 'D-0166 customer scenario invoices and D-0168 receipts only; no supplier AP, GL, payroll, statutory tax, COGS/BAB or dispo event in source path',
+  financeScope: 'D-0166 customer scenario, D-0174 one sourced steel invoice/payment, and D-0197 test-only synthetic payroll-accrual/COGS/GL mirror; payroll settlement timing remains PENDING, while statutory payroll/tax, production V3 posting, BAB, financing and full release accounting remain outside this test scope',
   financialInvoices: createdInvoiceIds.length,
   financialReceipts: receivedCustomerPaymentIds.length,
   annualFinance: annualFinance.flows,
   annualClosingStocks: annualFinance.stocks,
+  t0069SyntheticFinance: { status: annualT0069Finance.status, profileId: annualT0069Finance.profileId, journal: annualT0069Finance.journal, controls: annualT0069Finance.controls, summary: annualT0069Finance.summary, limitations: annualT0069Finance.limitations },
+  idleMonthFinance: { status: idleFinance.status, periods: idleFinance.controls.monthly.map(row => row.period), overhead: idleFinance.production.overhead },
   economicScenario,
   monthlyFinanceChecks,
   bab: 'deferred / no BAB calculation',

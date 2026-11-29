@@ -78,6 +78,7 @@ const boomA = runJanuary('BOOM');
 const boomB = runJanuary('BOOM');
 const low = runJanuary('LOW');
 const baseline = runJanuary('UPSWING');
+const baselineSave = createRunSaveEnvelope(baseline.run, baseline.finance);
 assert.deepEqual(boomA.weeklyTrace, boomB.weeklyTrace, 'same seed and model must replay identical weekly inquiries');
 // Use valid Monday dates across the 2027 calendar rather than interpolating months.
 const mondayDates = [];
@@ -118,7 +119,7 @@ coordinatedSchedule.result.macroDemand = structuredClone(coordinatedTrace);
 coordinatedRestore.modules.market.scheduledWeeks[coordinatedSchedule.payload.weekStart] = stable(coordinatedSchedule.payload.templates);
 coordinatedRestore.dayEvents.find(event => event.phase === 'market_schedule' && event.occurredAt === coordinatedSchedule.payload.weekStart).result = structuredClone(coordinatedSchedule.result);
 assert.throws(
-  () => restoreRunSaveEnvelope(JSON.parse(JSON.stringify({ saveVersion: 'V3-RUN-SAVE-1', runState: coordinatedRestore, financeState: baseline.finance }))),
+  () => restoreRunSaveEnvelope(JSON.parse(JSON.stringify({ ...baselineSave, runState: coordinatedRestore }))),
   /macro event history|macro-month snapshot|authoritative macro-month|recorded source input|day-open replay input/i,
   'restore rejects a coordinated macro snapshot/source/gap plus trace/template mutation against the recorded month input',
 );
@@ -129,7 +130,7 @@ traceFreeSchedule.payload.templates.forEach(template => { delete template.macroD
 traceFreeSchedule.result.macroDemand = null;
 traceFreeRestore.modules.market.scheduledWeeks[traceFreeSchedule.payload.weekStart] = stable(traceFreeSchedule.payload.templates);
 assert.throws(
-  () => restoreRunSaveEnvelope(JSON.parse(JSON.stringify({ saveVersion: 'V3-RUN-SAVE-1', runState: traceFreeRestore, financeState: baseline.finance }))),
+  () => restoreRunSaveEnvelope(JSON.parse(JSON.stringify({ ...baselineSave, runState: traceFreeRestore }))),
   /requires a D-0169 demand trace/i,
   'restore rejects a shared V3 demand week whose trace was removed',
 );

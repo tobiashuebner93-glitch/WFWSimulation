@@ -1,0 +1,40 @@
+{
+  "status": "BASELINE",
+  "baseline": [
+    {
+      "days": 30,
+      "peaks": [
+        594378752,
+        600371200,
+        612253696
+      ],
+      "medianPeakBytes": 600371200,
+      "maxPeakBytes": 612253696,
+      "spread": 0.0297731536755927,
+      "stable": true,
+      "medianCpuMs": 28718,
+      "medianWallMs": 24663.5237,
+      "medianAfterGcHeapBytes": 92163976,
+      "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+      "signature": "{\"stateHash\":\"8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694\",\"orders\":60,\"invoices\":60,\"receipts\":40,\"runEvents\":492,\"marketInquiries\":84,\"monthlyFinanceChecks\":[{\"period\":\"2027-01\",\"revenueCents\":480000,\"receiptsCents\":266560,\"simTaxCents\":91200,\"closingBankCents\":1266560,\"closingReceivablesCents\":304640}]}"
+    },
+    {
+      "days": 90,
+      "peaks": [
+        2354552832,
+        2198282240,
+        2339233792
+      ],
+      "medianPeakBytes": 2339233792,
+      "maxPeakBytes": 2354552832,
+      "spread": 0.06680417858806308,
+      "stable": false,
+      "medianCpuMs": 294454,
+      "medianWallMs": 236293.5412,
+      "medianAfterGcHeapBytes": 423324312,
+      "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+      "signature": "{\"stateHash\":\"41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5\",\"orders\":180,\"invoices\":180,\"receipts\":172,\"runEvents\":1436,\"marketInquiries\":186,\"monthlyFinanceChecks\":[{\"period\":\"2027-01\",\"revenueCents\":480000,\"receiptsCents\":266560,\"simTaxCents\":91200,\"closingBankCents\":1266560,\"closingReceivablesCents\":304640},{\"period\":\"2027-02\",\"revenueCents\":480000,\"receiptsCents\":609280,\"simTaxCents\":91200,\"closingBankCents\":1875840,\"closingReceivablesCents\":266560},{\"period\":\"2027-03\",\"revenueCents\":480000,\"receiptsCents\":723520,\"simTaxCents\":91200,\"closingBankCents\":2599360,\"closingReceivablesCents\":114240}]}"
+    }
+  ],
+  "optimized": null
+}

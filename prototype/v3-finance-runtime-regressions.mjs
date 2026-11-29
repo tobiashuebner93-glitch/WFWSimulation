@@ -64,6 +64,20 @@ assert.throws(() => createV3FinanceState({ runId: 'RUN', opening: { date: '2027-
 
 const opening = sourceState();
 assert.equal(Object.isFrozen(opening), true);
+// T0127: the event belongs to its caller, including nested authority records.
+const isolatedEvent=performance();
+const isolatedBefore=structuredClone(isolatedEvent);
+const isolatedFinance=recordV3CustomerPerformance(opening,isolatedEvent);
+assert.deepEqual(isolatedEvent,isolatedBefore);
+assert.equal(Object.isFrozen(isolatedEvent),false);
+assert.equal(Object.isFrozen(isolatedEvent.acceptance),false);
+assert.equal(Object.isFrozen(isolatedEvent.authorization),false);
+const persistedBeforeCallerMutation=JSON.stringify(isolatedFinance);
+isolatedEvent.acceptance.actorRef='caller changed acceptance';
+isolatedEvent.authorization.sourceRef='caller changed authorization';
+assert.equal(JSON.stringify(isolatedFinance),persistedBeforeCallerMutation,'stored events and fingerprints must not retain mutable caller aliases');
+assert.equal(opening.events.length,0,'input finance state stays unchanged');
+
 const invoiceTerms = calculateV3InvoiceTerms({
   dueDateAnchor: '2027-01-04',
   positions: [

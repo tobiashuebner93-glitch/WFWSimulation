@@ -5,9 +5,16 @@ import {
   V3_METAL_OCCUPATIONS,
   V3_SYNTHETIC_SKILL_COURSES,
 } from '../v3-occupational-competencies.js';
-import { createV3ProductState, completeV3SyntheticSkillCourse } from '../v3-product-lifecycle.js';
+import { createV3ProductState, completeV3SyntheticSkillCourse as completePlannedCourse, planV3SyntheticSkillCourse, advanceV3ProductDate } from '../v3-product-lifecycle.js';
 import { renderOwnProducts } from './run.js';
 import { createDocumentedMarketFixture } from './market.js';
+
+function completeV3SyntheticSkillCourse(state, input) {
+  if (state.syntheticTrainingCompletions?.some(row => row.completionId === input.completionId)) return completePlannedCourse(state, input);
+  const completedPlan = state.syntheticTrainingPlans?.find(row => row.planId === input.completionId && row.courseId === input.courseId && row.personId === input.personId && row.status === 'completed');
+  if (completedPlan) return completePlannedCourse(state, { ...input, completionId: completedPlan.completionId });
+  return advanceV3ProductDate(planV3SyntheticSkillCourse(state, { planId: input.completionId, courseId: input.courseId, personId: input.personId, plannedDate: state.currentDate }));
+}
 
 const requiredFamilies = [...new Set(V3_METAL_OCCUPATIONS.flatMap(row => row.skills.map(item => item.id)))].sort();
 const coursesBySkill = new Map();

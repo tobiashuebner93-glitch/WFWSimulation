@@ -36,6 +36,9 @@ const css = fs.readFileSync(path.join(prototypeRoot, 'v3/run.css'), 'utf8');
 html = html.replace(/\s*<link[^>]+href=["']\.\/run\.css(?:\?[^"']*)?["'][^>]*>/i, '');
 html = html.replace(/\s*<script[^>]+src=["']\.\/run\.js(?:\?[^"']*)?["'][^>]*><\/script>/i, '');
 html = html.replace('</head>', `<style>\n${css}\n</style>\n</head>`);
+// The offline package has no sibling run.html. Keep pre-start logo navigation
+// inside the bundled document; the active game still handles its office shortcut.
+html = html.replace(/(<a\b[^>]*class="brand"[^>]*href=")[^"]+(")/, '$1./werkstatt-v3-iphone-ipad.html$2');
 
 const encodedSources = JSON.stringify(Object.fromEntries(sources)).replace(/</g, '\\u003c');
 const bootstrap = `<script type="application/json" id="wfwsim-sources">${encodedSources}</script>

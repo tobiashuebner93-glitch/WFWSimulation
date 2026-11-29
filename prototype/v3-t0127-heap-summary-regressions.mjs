@@ -1,0 +1,12 @@
+import { writeFileSync, readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+const root=mkdtempSync(join(tmpdir(),'t0127-heap-test-'));
+const fixture={snapshot:{meta:{node_fields:['type','name','id','self_size','edge_count'],node_types:[['synthetic','object']],edge_fields:['type','name_or_index','to_node'],edge_types:[['property','weak']]}},strings:['root','A','B','C','D','E','a','b','c','d','e'],nodes:[0,0,1,0,3, 1,1,2,10,2, 1,2,3,20,1, 1,3,4,100,0, 1,4,5,300,0, 1,5,6,400,0],edges:[0,6,5,0,7,10,1,10,25, 0,8,15,0,9,20, 0,9,20]};
+const input=join(root,'fixture.heapsnapshot'),output=join(root,'result.json');writeFileSync(input,JSON.stringify(fixture));
+const done=spawnSync(process.execPath,[new URL('./v3-t0127-heap-summary.mjs',import.meta.url).pathname.replace(/^\/([A-Z]:)/,'$1'),input,output],{encoding:'utf8'});
+assert.equal(done.status,0,done.stderr);const result=JSON.parse(readFileSync(output));
+assert.equal(result.strongReachableNodes,5);assert.equal(result.heapSelfBytes,430,'shared D counted once; weak-only E excluded');
+console.log('PASS heap dominators shared-diamond and weak-reference fixture');

@@ -1,0 +1,364 @@
+{
+  "status": "PASS",
+  "label": "baseline",
+  "sourceRevision": "63c4550ffe93b38d3c12461d792aca7662215371",
+  "sourceRoot": "C:\\Users\\Tobia\\AppData\\Local\\Temp\\WFWSimulation-T0127-baseline-c79b783ec49f47d8b2d684c9a2fa6297",
+  "runnerSha256": "0BD15E5CA3241B103C63BFEFF2E7BDE7D5ACF9EE3491A99D0F7F53311367E29E",
+  "node": "v24.22.1",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "options": [
+    "--expose-gc",
+    "--max-old-space-size=8192"
+  ],
+  "samplingMs": 250,
+  "runs": [
+    {
+      "repeat": 1,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-1",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 30,
+        "startDate": "2027-01-04",
+        "endDate": "2027-02-02",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+        "orders": 60,
+        "invoices": 60,
+        "receipts": 40,
+        "runEvents": 492,
+        "marketInquiries": 84,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 25245.5864,
+        "cpu": {
+          "user": 26859000,
+          "system": 2125000
+        },
+        "nativeMaxRssBytes": 594378752,
+        "afterGc": {
+          "rss": 460234752,
+          "heapTotal": 236666880,
+          "heapUsed": 92153896,
+          "external": 2419956,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": []
+      },
+      "nativeMaxRssBytes": 594378752,
+      "days": 30,
+      "peakWorkingSetBytes": 562188288,
+      "wallMs": 25640,
+      "exitCode": 0
+    },
+    {
+      "repeat": 2,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-1",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 30,
+        "startDate": "2027-01-04",
+        "endDate": "2027-02-02",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+        "orders": 60,
+        "invoices": 60,
+        "receipts": 40,
+        "runEvents": 492,
+        "marketInquiries": 84,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 24663.5237,
+        "cpu": {
+          "user": 27515000,
+          "system": 1203000
+        },
+        "nativeMaxRssBytes": 600371200,
+        "afterGc": {
+          "rss": 471310336,
+          "heapTotal": 242958336,
+          "heapUsed": 92163976,
+          "external": 2419956,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": []
+      },
+      "nativeMaxRssBytes": 600371200,
+      "days": 30,
+      "peakWorkingSetBytes": 600371200,
+      "wallMs": 25172,
+      "exitCode": 0
+    },
+    {
+      "repeat": 3,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-1",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 30,
+        "startDate": "2027-01-04",
+        "endDate": "2027-02-02",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+        "orders": 60,
+        "invoices": 60,
+        "receipts": 40,
+        "runEvents": 492,
+        "marketInquiries": 84,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 24326.4008,
+        "cpu": {
+          "user": 26890000,
+          "system": 1219000
+        },
+        "nativeMaxRssBytes": 612253696,
+        "afterGc": {
+          "rss": 494379008,
+          "heapTotal": 232472576,
+          "heapUsed": 92168072,
+          "external": 2419956,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": []
+      },
+      "nativeMaxRssBytes": 612253696,
+      "days": 30,
+      "peakWorkingSetBytes": 536035328,
+      "wallMs": 24698,
+      "exitCode": 0
+    },
+    {
+      "repeat": 1,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-1",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 90,
+        "startDate": "2027-01-04",
+        "endDate": "2027-04-03",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+        "orders": 180,
+        "invoices": 180,
+        "receipts": 172,
+        "runEvents": 1436,
+        "marketInquiries": 186,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          },
+          {
+            "period": "2027-02",
+            "revenueCents": 480000,
+            "receiptsCents": 609280,
+            "simTaxCents": 91200,
+            "closingBankCents": 1875840,
+            "closingReceivablesCents": 266560
+          },
+          {
+            "period": "2027-03",
+            "revenueCents": 480000,
+            "receiptsCents": 723520,
+            "simTaxCents": 91200,
+            "closingBankCents": 2599360,
+            "closingReceivablesCents": 114240
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 243740.3712,
+        "cpu": {
+          "user": 287328000,
+          "system": 14000000
+        },
+        "nativeMaxRssBytes": 2354552832,
+        "afterGc": {
+          "rss": 1788735488,
+          "heapTotal": 576667648,
+          "heapUsed": 422589664,
+          "external": 2418666,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": []
+      },
+      "nativeMaxRssBytes": 2354552832,
+      "days": 90,
+      "peakWorkingSetBytes": 2354552832,
+      "wallMs": 244454,
+      "exitCode": 0
+    },
+    {
+      "repeat": 2,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-1",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 90,
+        "startDate": "2027-01-04",
+        "endDate": "2027-04-03",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+        "orders": 180,
+        "invoices": 180,
+        "receipts": 172,
+        "runEvents": 1436,
+        "marketInquiries": 186,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          },
+          {
+            "period": "2027-02",
+            "revenueCents": 480000,
+            "receiptsCents": 609280,
+            "simTaxCents": 91200,
+            "closingBankCents": 1875840,
+            "closingReceivablesCents": 266560
+          },
+          {
+            "period": "2027-03",
+            "revenueCents": 480000,
+            "receiptsCents": 723520,
+            "simTaxCents": 91200,
+            "closingBankCents": 2599360,
+            "closingReceivablesCents": 114240
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 233644.1368,
+        "cpu": {
+          "user": 283453000,
+          "system": 9218000
+        },
+        "nativeMaxRssBytes": 2198282240,
+        "afterGc": {
+          "rss": 1747931136,
+          "heapTotal": 580599808,
+          "heapUsed": 423510216,
+          "external": 2418666,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": []
+      },
+      "nativeMaxRssBytes": 2198282240,
+      "days": 90,
+      "peakWorkingSetBytes": 2198282240,
+      "wallMs": 234109,
+      "exitCode": 0
+    },
+    {
+      "repeat": 3,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-1",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 90,
+        "startDate": "2027-01-04",
+        "endDate": "2027-04-03",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+        "orders": 180,
+        "invoices": 180,
+        "receipts": 172,
+        "runEvents": 1436,
+        "marketInquiries": 186,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          },
+          {
+            "period": "2027-02",
+            "revenueCents": 480000,
+            "receiptsCents": 609280,
+            "simTaxCents": 91200,
+            "closingBankCents": 1875840,
+            "closingReceivablesCents": 266560
+          },
+          {
+            "period": "2027-03",
+            "revenueCents": 480000,
+            "receiptsCents": 723520,
+            "simTaxCents": 91200,
+            "closingBankCents": 2599360,
+            "closingReceivablesCents": 114240
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 236293.5412,
+        "cpu": {
+          "user": 285016000,
+          "system": 9438000
+        },
+        "nativeMaxRssBytes": 2339233792,
+        "afterGc": {
+          "rss": 1773166592,
+          "heapTotal": 569851904,
+          "heapUsed": 423324312,
+          "external": 2418666,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": []
+      },
+      "nativeMaxRssBytes": 2339233792,
+      "days": 90,
+      "peakWorkingSetBytes": 2339233792,
+      "wallMs": 236980,
+      "exitCode": 0
+    }
+  ]
+}

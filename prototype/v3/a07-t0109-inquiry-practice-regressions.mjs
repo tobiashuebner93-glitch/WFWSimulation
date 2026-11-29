@@ -2,17 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRunFromInputs, installRunOperatingResources, openNextRunDay, createFinanceStateForRun, createRunSaveEnvelope, restoreRunSaveEnvelope } from './run.js';
 import { getV3MarketPlayerView } from '../v3-market-simulation.js';
+import { createV3StartingResources } from '../v3-occupational-competencies.js';
 import { evaluateInquiryPractice, renderInquiryPractice } from './inquiry-practice.js';
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 let run = createRunFromInputs({ scenarioId: 't0109-practice-regression', seed: 't0109-seed', startDate: '2027-01-04', endDate: '2027-01-29' });
 const financeState = createFinanceStateForRun(run);
-run = installRunOperatingResources(run, {
-  peopleJson: '[{"id":"P1","hoursPerDay":8,"skills":["turning"]}]',
-  equipmentJson: '[{"id":"M1","hoursPerDay":8,"capabilities":["turning"]}]',
-  materialsJson: '[{"id":"steel","quantity":10}]',
-  commitmentsJson: '[]', finishedGoodsCapacity: '10', finishedGoodsUsed: '0',
-});
+run = installRunOperatingResources(run, { ...createV3StartingResources('metallbauer', 'geselle-fachwirt'), finishedGoodsCapacity: 10, finishedGoodsUsed: 0 });
 run = openNextRunDay(run).state;
 const before = structuredClone(run);
 const beforeHash = hash(run);
@@ -23,13 +19,16 @@ assert.ok(inquiry, 'fixture produces a live open inquiry without an offer');
 const practice = renderInquiryPractice(inquiry, run.activeDay.date);
 assert.match(practice, /Üben: Anfrage prüfen/);
 assert.match(practice, /Welche Prüfung ist vor einer Angebotsentscheidung/);
-assert.match(practice, /turning/);
+assert.match(practice, /manual-fabrication/, 'exercise displays the capability available in the actual starter profile');
 assert.match(practice, /garantierter Umsatz/);
 assert.match(practice, /ändert weder Anfrage noch Unternehmenslauf/);
 
 const correct = evaluateInquiryPractice(inquiry, run.activeDay.date, 'A');
 const wrong = evaluateInquiryPractice(inquiry, run.activeDay.date, 'C');
 assert.equal(correct.correct, true);
+const correctProgressMarkup = renderInquiryPractice(inquiry, run.activeDay.date, { ...correct, attemptCount: 1 });
+assert.match(correctProgressMarkup, /<strong>Richtig\.<\/strong>/);
+assert.doesNotMatch(correctProgressMarkup, /Richtig\. Richtig\./, 'correct feedback does not repeat its status label');
 assert.equal(wrong.correct, false);
 assert.match(correct.feedback, /noch kein Auftrag/);
 assert.match(wrong.feedback, /benötigten Fähigkeiten.*Kapazität/);
@@ -39,6 +38,17 @@ assert.equal(correct.sourceRevision, JSON.stringify({ inquiryId: inquiry.inquiry
 const progress = { ...wrong, attemptCount: 1 };
 assert.match(renderInquiryPractice(inquiry, run.activeDay.date, progress), /Noch nicht richtig/);
 assert.match(renderInquiryPractice(inquiry, run.activeDay.date, progress), /Zurück zur Anfrage/);
+for (const tamperedProgress of [
+  { ...progress, correct: true },
+  { ...progress, feedback: 'Manipulierte Rückmeldung' },
+  { ...progress, selectedOption: 'Z' },
+  { ...progress, attemptCount: -1 },
+  { ...progress, completedAt: '2027-01-05' },
+]) {
+  const card = renderInquiryPractice(inquiry, run.activeDay.date, tamperedProgress);
+  assert.match(card, /data-inquiry-practice-answer="A"/, 'tampered progress is discarded and the question remains answerable');
+  assert.doesNotMatch(card, /Manipulierte Rückmeldung|Noch nicht richtig\./, 'tampered progress cannot display fabricated feedback');
+}
 const missing = renderInquiryPractice({ ...inquiry, requiredCapabilities: null }, run.activeDay.date);
 assert.match(missing, /geforderte Fähigkeiten/);
 assert.match(missing, /data-inquiry-practice-answer="A"[^>]*disabled/);

@@ -1,0 +1,3250 @@
+{
+  "status": "PASS",
+  "label": "candidate-ap3",
+  "sourceRevision": "63c4550+AP3:C4571291257978088C3C5236D0A783F25A0C623E7F590F7F51061862236D9CC5",
+  "sourceRoot": "C:\\Users\\Tobia\\AppData\\Local\\Temp\\WFWSimulation-T0127-candidate-ap3-573d4bb5306d4d5b817346d99a0c3198",
+  "runnerSha256": "C65C31EDBFA63A875A0D3AB995090D35106E1D63CFF94EF5BCEB8B49E4106D01",
+  "node": "v24.22.1",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "options": [
+    "--expose-gc",
+    "--max-old-space-size=8192"
+  ],
+  "samplingMs": 250,
+  "runs": [
+    {
+      "exitCode": 0,
+      "nativeMaxRssBytes": 448348160,
+      "wallMs": 20417,
+      "days": 30,
+      "peakWorkingSetBytes": 426041344,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-2",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 30,
+        "startDate": "2027-01-04",
+        "endDate": "2027-02-02",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+        "orders": 60,
+        "invoices": 60,
+        "receipts": 40,
+        "runEvents": 492,
+        "marketInquiries": 84,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 20046.7338,
+        "cpu": {
+          "user": 21562000,
+          "system": 1032000
+        },
+        "nativeMaxRssBytes": 448348160,
+        "afterGc": {
+          "rss": 313561088,
+          "heapTotal": 209018880,
+          "heapUsed": 68646088,
+          "external": 2419996,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": [
+          {
+            "date": "2027-01-04",
+            "rss": 57036800,
+            "heapTotal": 14110720,
+            "heapUsed": 10497296,
+            "external": 3081345,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-05",
+            "rss": 67162112,
+            "heapTotal": 20926464,
+            "heapUsed": 15400696,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-06",
+            "rss": 76623872,
+            "heapTotal": 30625792,
+            "heapUsed": 20675424,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-07",
+            "rss": 79175680,
+            "heapTotal": 33247232,
+            "heapUsed": 17036992,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-08",
+            "rss": 100315136,
+            "heapTotal": 52645888,
+            "heapUsed": 31856696,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-09",
+            "rss": 137596928,
+            "heapTotal": 87773184,
+            "heapUsed": 28477576,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-10",
+            "rss": 136847360,
+            "heapTotal": 87773184,
+            "heapUsed": 38396776,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-11",
+            "rss": 136413184,
+            "heapTotal": 87773184,
+            "heapUsed": 50909448,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-12",
+            "rss": 144465920,
+            "heapTotal": 160436224,
+            "heapUsed": 50833984,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-13",
+            "rss": 218497024,
+            "heapTotal": 167182336,
+            "heapUsed": 65570776,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-14",
+            "rss": 225038336,
+            "heapTotal": 172580864,
+            "heapUsed": 91098072,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-15",
+            "rss": 232591360,
+            "heapTotal": 180183040,
+            "heapUsed": 67028976,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-16",
+            "rss": 240472064,
+            "heapTotal": 187785216,
+            "heapUsed": 74053608,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-17",
+            "rss": 239919104,
+            "heapTotal": 188784640,
+            "heapUsed": 93487552,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-18",
+            "rss": 241545216,
+            "heapTotal": 188784640,
+            "heapUsed": 54910784,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-19",
+            "rss": 242229248,
+            "heapTotal": 188784640,
+            "heapUsed": 66888408,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-20",
+            "rss": 243245056,
+            "heapTotal": 190095360,
+            "heapUsed": 81153624,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-21",
+            "rss": 262205440,
+            "heapTotal": 208969728,
+            "heapUsed": 91980600,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-22",
+            "rss": 282112000,
+            "heapTotal": 227770368,
+            "heapUsed": 125265552,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-23",
+            "rss": 300769280,
+            "heapTotal": 225218560,
+            "heapUsed": 67071904,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-24",
+            "rss": 300310528,
+            "heapTotal": 225353728,
+            "heapUsed": 88380128,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-25",
+            "rss": 300396544,
+            "heapTotal": 225353728,
+            "heapUsed": 99475576,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-26",
+            "rss": 301637632,
+            "heapTotal": 225615872,
+            "heapUsed": 97606824,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-27",
+            "rss": 301867008,
+            "heapTotal": 238460928,
+            "heapUsed": 148681904,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-28",
+            "rss": 313163776,
+            "heapTotal": 240820224,
+            "heapUsed": 101691808,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-29",
+            "rss": 313843712,
+            "heapTotal": 240820224,
+            "heapUsed": 127445840,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-30",
+            "rss": 313843712,
+            "heapTotal": 240820224,
+            "heapUsed": 90712296,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-31",
+            "rss": 313843712,
+            "heapTotal": 240820224,
+            "heapUsed": 110005632,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-01",
+            "rss": 313663488,
+            "heapTotal": 207790080,
+            "heapUsed": 35598224,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-02",
+            "rss": 313606144,
+            "heapTotal": 207790080,
+            "heapUsed": 119633040,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "exitCode": 0,
+      "nativeMaxRssBytes": 473911296,
+      "wallMs": 20476,
+      "days": 30,
+      "peakWorkingSetBytes": 473911296,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-2",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 30,
+        "startDate": "2027-01-04",
+        "endDate": "2027-02-02",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+        "orders": 60,
+        "invoices": 60,
+        "receipts": 40,
+        "runEvents": 492,
+        "marketInquiries": 84,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 19982.8491,
+        "cpu": {
+          "user": 21203000,
+          "system": 734000
+        },
+        "nativeMaxRssBytes": 473911296,
+        "afterGc": {
+          "rss": 339132416,
+          "heapTotal": 207708160,
+          "heapUsed": 68532448,
+          "external": 2419996,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": [
+          {
+            "date": "2027-01-04",
+            "rss": 56954880,
+            "heapTotal": 14110720,
+            "heapUsed": 10554312,
+            "external": 3081345,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-05",
+            "rss": 66383872,
+            "heapTotal": 21450752,
+            "heapUsed": 15530152,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-06",
+            "rss": 76693504,
+            "heapTotal": 30625792,
+            "heapUsed": 17246664,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-07",
+            "rss": 80031744,
+            "heapTotal": 34033664,
+            "heapUsed": 21429760,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-08",
+            "rss": 101036032,
+            "heapTotal": 52908032,
+            "heapUsed": 27369544,
+            "external": 2420032,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-09",
+            "rss": 136081408,
+            "heapTotal": 86462464,
+            "heapUsed": 30560992,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-10",
+            "rss": 135299072,
+            "heapTotal": 86462464,
+            "heapUsed": 40513320,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-11",
+            "rss": 136413184,
+            "heapTotal": 88297472,
+            "heapUsed": 52998896,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-12",
+            "rss": 147095552,
+            "heapTotal": 161746944,
+            "heapUsed": 51836360,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-13",
+            "rss": 219533312,
+            "heapTotal": 168230912,
+            "heapUsed": 65229096,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-14",
+            "rss": 225865728,
+            "heapTotal": 174153728,
+            "heapUsed": 92028696,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-15",
+            "rss": 230088704,
+            "heapTotal": 175153152,
+            "heapUsed": 47913608,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-16",
+            "rss": 230490112,
+            "heapTotal": 175153152,
+            "heapUsed": 55879432,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-17",
+            "rss": 230608896,
+            "heapTotal": 175153152,
+            "heapUsed": 81886368,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-18",
+            "rss": 230907904,
+            "heapTotal": 177250304,
+            "heapUsed": 48490544,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-19",
+            "rss": 237359104,
+            "heapTotal": 184328192,
+            "heapUsed": 67888432,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-20",
+            "rss": 247513088,
+            "heapTotal": 194551808,
+            "heapUsed": 86352920,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-21",
+            "rss": 267382784,
+            "heapTotal": 213426176,
+            "heapUsed": 96498600,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-22",
+            "rss": 286330880,
+            "heapTotal": 232226816,
+            "heapUsed": 127626808,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-23",
+            "rss": 306688000,
+            "heapTotal": 250576896,
+            "heapUsed": 149510856,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-24",
+            "rss": 316076032,
+            "heapTotal": 259887104,
+            "heapUsed": 170889200,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-25",
+            "rss": 318488576,
+            "heapTotal": 224305152,
+            "heapUsed": 83965912,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-26",
+            "rss": 318226432,
+            "heapTotal": 224305152,
+            "heapUsed": 81492776,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-27",
+            "rss": 318619648,
+            "heapTotal": 224305152,
+            "heapUsed": 132799080,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-28",
+            "rss": 318623744,
+            "heapTotal": 246849536,
+            "heapUsed": 164625584,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-29",
+            "rss": 318984192,
+            "heapTotal": 257859584,
+            "heapUsed": 187630248,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-30",
+            "rss": 328667136,
+            "heapTotal": 272277504,
+            "heapUsed": 150950104,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-31",
+            "rss": 333709312,
+            "heapTotal": 277258240,
+            "heapUsed": 170222136,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-01",
+            "rss": 339001344,
+            "heapTotal": 243179520,
+            "heapUsed": 35490024,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-02",
+            "rss": 339976192,
+            "heapTotal": 243179520,
+            "heapUsed": 119486128,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          }
+        ]
+      },
+      "repeat": 2
+    },
+    {
+      "exitCode": 0,
+      "nativeMaxRssBytes": 494403584,
+      "wallMs": 21256,
+      "days": 30,
+      "peakWorkingSetBytes": 472100864,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-2",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 30,
+        "startDate": "2027-01-04",
+        "endDate": "2027-02-02",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "8f32afa4bccc3c3f9f7209f4a857cf15fc6563ae7468fe6522c9233c175ca694",
+        "orders": 60,
+        "invoices": 60,
+        "receipts": 40,
+        "runEvents": 492,
+        "marketInquiries": 84,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 20862.9185,
+        "cpu": {
+          "user": 21734000,
+          "system": 1031000
+        },
+        "nativeMaxRssBytes": 494403584,
+        "afterGc": {
+          "rss": 359673856,
+          "heapTotal": 208494592,
+          "heapUsed": 68654696,
+          "external": 2419996,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": [
+          {
+            "date": "2027-01-04",
+            "rss": 56872960,
+            "heapTotal": 14110720,
+            "heapUsed": 10472160,
+            "external": 3081345,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-05",
+            "rss": 66871296,
+            "heapTotal": 20926464,
+            "heapUsed": 15487024,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-06",
+            "rss": 76730368,
+            "heapTotal": 30363648,
+            "heapUsed": 17071000,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-07",
+            "rss": 80252928,
+            "heapTotal": 33509376,
+            "heapUsed": 21238688,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-08",
+            "rss": 101081088,
+            "heapTotal": 53170176,
+            "heapUsed": 27254688,
+            "external": 2420032,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-09",
+            "rss": 136388608,
+            "heapTotal": 86724608,
+            "heapUsed": 30563904,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-10",
+            "rss": 135327744,
+            "heapTotal": 86724608,
+            "heapUsed": 40602648,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-11",
+            "rss": 137015296,
+            "heapTotal": 88559616,
+            "heapUsed": 53076528,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-12",
+            "rss": 147668992,
+            "heapTotal": 162533376,
+            "heapUsed": 52228288,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-13",
+            "rss": 219598848,
+            "heapTotal": 168230912,
+            "heapUsed": 66839224,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-14",
+            "rss": 226648064,
+            "heapTotal": 173367296,
+            "heapUsed": 92227400,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-15",
+            "rss": 230780928,
+            "heapTotal": 175677440,
+            "heapUsed": 48318616,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-16",
+            "rss": 228892672,
+            "heapTotal": 175677440,
+            "heapUsed": 56373720,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-17",
+            "rss": 230019072,
+            "heapTotal": 175677440,
+            "heapUsed": 82388104,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-18",
+            "rss": 229101568,
+            "heapTotal": 177774592,
+            "heapUsed": 49123408,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-19",
+            "rss": 236122112,
+            "heapTotal": 185114624,
+            "heapUsed": 68306392,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-20",
+            "rss": 248225792,
+            "heapTotal": 194813952,
+            "heapUsed": 86835656,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-21",
+            "rss": 267571200,
+            "heapTotal": 213688320,
+            "heapUsed": 96863952,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-22",
+            "rss": 287420416,
+            "heapTotal": 232488960,
+            "heapUsed": 128028584,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-23",
+            "rss": 305569792,
+            "heapTotal": 250839040,
+            "heapUsed": 149909264,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-24",
+            "rss": 316387328,
+            "heapTotal": 259887104,
+            "heapUsed": 171503920,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-25",
+            "rss": 320229376,
+            "heapTotal": 263819264,
+            "heapUsed": 181466736,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-26",
+            "rss": 342540288,
+            "heapTotal": 285315072,
+            "heapUsed": 174092320,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-27",
+            "rss": 360013824,
+            "heapTotal": 251830272,
+            "heapUsed": 84846960,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-28",
+            "rss": 360054784,
+            "heapTotal": 251830272,
+            "heapUsed": 111855928,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-29",
+            "rss": 360054784,
+            "heapTotal": 251830272,
+            "heapUsed": 144259120,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-30",
+            "rss": 360054784,
+            "heapTotal": 251830272,
+            "heapUsed": 107472672,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-31",
+            "rss": 360206336,
+            "heapTotal": 251830272,
+            "heapUsed": 126722304,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-01",
+            "rss": 359714816,
+            "heapTotal": 227975168,
+            "heapUsed": 35604656,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-02",
+            "rss": 359194624,
+            "heapTotal": 227975168,
+            "heapUsed": 119702688,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          }
+        ]
+      },
+      "repeat": 3
+    },
+    {
+      "exitCode": 0,
+      "nativeMaxRssBytes": 1496354816,
+      "wallMs": 161906,
+      "days": 90,
+      "peakWorkingSetBytes": 1299193856,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-2",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 90,
+        "startDate": "2027-01-04",
+        "endDate": "2027-04-03",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+        "orders": 180,
+        "invoices": 180,
+        "receipts": 172,
+        "runEvents": 1436,
+        "marketInquiries": 186,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          },
+          {
+            "period": "2027-02",
+            "revenueCents": 480000,
+            "receiptsCents": 609280,
+            "simTaxCents": 91200,
+            "closingBankCents": 1875840,
+            "closingReceivablesCents": 266560
+          },
+          {
+            "period": "2027-03",
+            "revenueCents": 480000,
+            "receiptsCents": 723520,
+            "simTaxCents": 91200,
+            "closingBankCents": 2599360,
+            "closingReceivablesCents": 114240
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 161533.7284,
+        "cpu": {
+          "user": 176781000,
+          "system": 5515000
+        },
+        "nativeMaxRssBytes": 1496354816,
+        "afterGc": {
+          "rss": 844955648,
+          "heapTotal": 373514240,
+          "heapUsed": 215331872,
+          "external": 2418706,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": [
+          {
+            "date": "2027-01-04",
+            "rss": 56901632,
+            "heapTotal": 13848576,
+            "heapUsed": 10501176,
+            "external": 3081345,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-05",
+            "rss": 66387968,
+            "heapTotal": 20926464,
+            "heapUsed": 15419864,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-06",
+            "rss": 76554240,
+            "heapTotal": 30363648,
+            "heapUsed": 17077072,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-07",
+            "rss": 79446016,
+            "heapTotal": 33771520,
+            "heapUsed": 21118520,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-08",
+            "rss": 100560896,
+            "heapTotal": 53432320,
+            "heapUsed": 27338768,
+            "external": 2420032,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-09",
+            "rss": 134643712,
+            "heapTotal": 86986752,
+            "heapUsed": 30564960,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-10",
+            "rss": 135319552,
+            "heapTotal": 86986752,
+            "heapUsed": 40592560,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-11",
+            "rss": 136605696,
+            "heapTotal": 88297472,
+            "heapUsed": 53092536,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-12",
+            "rss": 147406848,
+            "heapTotal": 162009088,
+            "heapUsed": 51939776,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-13",
+            "rss": 219361280,
+            "heapTotal": 167444480,
+            "heapUsed": 66550816,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-14",
+            "rss": 225464320,
+            "heapTotal": 173891584,
+            "heapUsed": 92108072,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-15",
+            "rss": 230985728,
+            "heapTotal": 173842432,
+            "heapUsed": 48303552,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-16",
+            "rss": 230342656,
+            "heapTotal": 173842432,
+            "heapUsed": 56148800,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-17",
+            "rss": 228675584,
+            "heapTotal": 173842432,
+            "heapUsed": 82097344,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-18",
+            "rss": 230047744,
+            "heapTotal": 177774592,
+            "heapUsed": 48846008,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-19",
+            "rss": 237060096,
+            "heapTotal": 184328192,
+            "heapUsed": 68324520,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-20",
+            "rss": 247799808,
+            "heapTotal": 194551808,
+            "heapUsed": 86486912,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-21",
+            "rss": 267190272,
+            "heapTotal": 213426176,
+            "heapUsed": 96637984,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-22",
+            "rss": 286904320,
+            "heapTotal": 232488960,
+            "heapUsed": 128189520,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-23",
+            "rss": 307085312,
+            "heapTotal": 250576896,
+            "heapUsed": 150174016,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-24",
+            "rss": 316473344,
+            "heapTotal": 259887104,
+            "heapUsed": 171515528,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-25",
+            "rss": 320581632,
+            "heapTotal": 263819264,
+            "heapUsed": 181589488,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-26",
+            "rss": 344707072,
+            "heapTotal": 284790784,
+            "heapUsed": 174079552,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-27",
+            "rss": 358572032,
+            "heapTotal": 254189568,
+            "heapUsed": 85103344,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-28",
+            "rss": 358133760,
+            "heapTotal": 254189568,
+            "heapUsed": 111748576,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-29",
+            "rss": 358883328,
+            "heapTotal": 254189568,
+            "heapUsed": 144178112,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-30",
+            "rss": 358887424,
+            "heapTotal": 254189568,
+            "heapUsed": 107359480,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-31",
+            "rss": 359530496,
+            "heapTotal": 254189568,
+            "heapUsed": 126536312,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-01",
+            "rss": 359084032,
+            "heapTotal": 228237312,
+            "heapUsed": 35597456,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-02",
+            "rss": 358944768,
+            "heapTotal": 228237312,
+            "heapUsed": 119528624,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-03",
+            "rss": 358121472,
+            "heapTotal": 228691968,
+            "heapUsed": 144403400,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-04",
+            "rss": 359292928,
+            "heapTotal": 248627200,
+            "heapUsed": 102606280,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-05",
+            "rss": 360513536,
+            "heapTotal": 251404288,
+            "heapUsed": 165900600,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-06",
+            "rss": 359026688,
+            "heapTotal": 266776576,
+            "heapUsed": 99897720,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-07",
+            "rss": 368930816,
+            "heapTotal": 266776576,
+            "heapUsed": 113021648,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-08",
+            "rss": 369844224,
+            "heapTotal": 266776576,
+            "heapUsed": 114095648,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-09",
+            "rss": 360714240,
+            "heapTotal": 259694592,
+            "heapUsed": 126936760,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-10",
+            "rss": 364572672,
+            "heapTotal": 294297600,
+            "heapUsed": 127313952,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-11",
+            "rss": 375410688,
+            "heapTotal": 294563840,
+            "heapUsed": 182115672,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-12",
+            "rss": 431026176,
+            "heapTotal": 362196992,
+            "heapUsed": 284029872,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-13",
+            "rss": 537665536,
+            "heapTotal": 476954624,
+            "heapUsed": 370106760,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-14",
+            "rss": 556691456,
+            "heapTotal": 381829120,
+            "heapUsed": 88762592,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-15",
+            "rss": 576663552,
+            "heapTotal": 381984768,
+            "heapUsed": 133768416,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-16",
+            "rss": 576999424,
+            "heapTotal": 381984768,
+            "heapUsed": 230703152,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-17",
+            "rss": 556003328,
+            "heapTotal": 486055936,
+            "heapUsed": 391546200,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-18",
+            "rss": 564211712,
+            "heapTotal": 389849088,
+            "heapUsed": 262858480,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-19",
+            "rss": 587898880,
+            "heapTotal": 461676544,
+            "heapUsed": 155284248,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-20",
+            "rss": 588599296,
+            "heapTotal": 461676544,
+            "heapUsed": 316096544,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-21",
+            "rss": 588599296,
+            "heapTotal": 461676544,
+            "heapUsed": 312803120,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-22",
+            "rss": 604442624,
+            "heapTotal": 461676544,
+            "heapUsed": 344310360,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-23",
+            "rss": 693719040,
+            "heapTotal": 609357824,
+            "heapUsed": 510426024,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-24",
+            "rss": 771440640,
+            "heapTotal": 478978048,
+            "heapUsed": 218928776,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-25",
+            "rss": 771440640,
+            "heapTotal": 478978048,
+            "heapUsed": 238154160,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-26",
+            "rss": 770859008,
+            "heapTotal": 346333184,
+            "heapUsed": 121991464,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-27",
+            "rss": 770859008,
+            "heapTotal": 346333184,
+            "heapUsed": 158897544,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-28",
+            "rss": 770859008,
+            "heapTotal": 346333184,
+            "heapUsed": 134841344,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-01",
+            "rss": 770936832,
+            "heapTotal": 247767040,
+            "heapUsed": 59588016,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-02",
+            "rss": 770940928,
+            "heapTotal": 251699200,
+            "heapUsed": 165718192,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-03",
+            "rss": 770936832,
+            "heapTotal": 283680768,
+            "heapUsed": 124758360,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-04",
+            "rss": 773881856,
+            "heapTotal": 327307264,
+            "heapUsed": 237951192,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-05",
+            "rss": 752070656,
+            "heapTotal": 383037440,
+            "heapUsed": 313032336,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-06",
+            "rss": 773750784,
+            "heapTotal": 408199168,
+            "heapUsed": 202370968,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-07",
+            "rss": 773758976,
+            "heapTotal": 408199168,
+            "heapUsed": 194427640,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-08",
+            "rss": 773758976,
+            "heapTotal": 408199168,
+            "heapUsed": 213064576,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-09",
+            "rss": 775151616,
+            "heapTotal": 570134528,
+            "heapUsed": 496361728,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-10",
+            "rss": 781398016,
+            "heapTotal": 356749312,
+            "heapUsed": 146943608,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-11",
+            "rss": 777150464,
+            "heapTotal": 455778304,
+            "heapUsed": 384817040,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-12",
+            "rss": 775987200,
+            "heapTotal": 417681408,
+            "heapUsed": 223007936,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-13",
+            "rss": 774561792,
+            "heapTotal": 364990464,
+            "heapUsed": 259517664,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-14",
+            "rss": 774553600,
+            "heapTotal": 362369024,
+            "heapUsed": 155123752,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-15",
+            "rss": 774553600,
+            "heapTotal": 362369024,
+            "heapUsed": 159435968,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-16",
+            "rss": 774574080,
+            "heapTotal": 487936000,
+            "heapUsed": 405615288,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-17",
+            "rss": 774578176,
+            "heapTotal": 490295296,
+            "heapUsed": 319224136,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-18",
+            "rss": 774578176,
+            "heapTotal": 519655424,
+            "heapUsed": 437632648,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-19",
+            "rss": 774590464,
+            "heapTotal": 394350592,
+            "heapUsed": 193220288,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-20",
+            "rss": 774590464,
+            "heapTotal": 533811200,
+            "heapUsed": 453105920,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-21",
+            "rss": 774590464,
+            "heapTotal": 576540672,
+            "heapUsed": 492945296,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-22",
+            "rss": 774590464,
+            "heapTotal": 595415040,
+            "heapUsed": 481401216,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-23",
+            "rss": 845586432,
+            "heapTotal": 476925952,
+            "heapUsed": 361933312,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-24",
+            "rss": 845783040,
+            "heapTotal": 481288192,
+            "heapUsed": 326328872,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-25",
+            "rss": 845586432,
+            "heapTotal": 409030656,
+            "heapUsed": 261802248,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-26",
+            "rss": 845586432,
+            "heapTotal": 428429312,
+            "heapUsed": 350827472,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-27",
+            "rss": 845586432,
+            "heapTotal": 447565824,
+            "heapUsed": 349483952,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-28",
+            "rss": 845598720,
+            "heapTotal": 465129472,
+            "heapUsed": 343299896,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-29",
+            "rss": 845598720,
+            "heapTotal": 480595968,
+            "heapUsed": 396595576,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-30",
+            "rss": 845598720,
+            "heapTotal": 661737472,
+            "heapUsed": 558513752,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-31",
+            "rss": 845598720,
+            "heapTotal": 519131136,
+            "heapUsed": 200531392,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-01",
+            "rss": 845598720,
+            "heapTotal": 265375744,
+            "heapUsed": 91280368,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-02",
+            "rss": 845602816,
+            "heapTotal": 298143744,
+            "heapUsed": 220654592,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-03",
+            "rss": 845602816,
+            "heapTotal": 314396672,
+            "heapUsed": 216843072,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "exitCode": 0,
+      "nativeMaxRssBytes": 1406779392,
+      "wallMs": 157870,
+      "days": 90,
+      "peakWorkingSetBytes": 1406779392,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-2",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 90,
+        "startDate": "2027-01-04",
+        "endDate": "2027-04-03",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+        "orders": 180,
+        "invoices": 180,
+        "receipts": 172,
+        "runEvents": 1436,
+        "marketInquiries": 186,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          },
+          {
+            "period": "2027-02",
+            "revenueCents": 480000,
+            "receiptsCents": 609280,
+            "simTaxCents": 91200,
+            "closingBankCents": 1875840,
+            "closingReceivablesCents": 266560
+          },
+          {
+            "period": "2027-03",
+            "revenueCents": 480000,
+            "receiptsCents": 723520,
+            "simTaxCents": 91200,
+            "closingBankCents": 2599360,
+            "closingReceivablesCents": 114240
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 157322.0162,
+        "cpu": {
+          "user": 172641000,
+          "system": 5203000
+        },
+        "nativeMaxRssBytes": 1406779392,
+        "afterGc": {
+          "rss": 754663424,
+          "heapTotal": 363290624,
+          "heapUsed": 214864904,
+          "external": 2418706,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": [
+          {
+            "date": "2027-01-04",
+            "rss": 56942592,
+            "heapTotal": 14110720,
+            "heapUsed": 10524400,
+            "external": 3081345,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-05",
+            "rss": 67362816,
+            "heapTotal": 20664320,
+            "heapUsed": 11699192,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-06",
+            "rss": 76881920,
+            "heapTotal": 30363648,
+            "heapUsed": 17376560,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-07",
+            "rss": 80203776,
+            "heapTotal": 33771520,
+            "heapUsed": 21986280,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-08",
+            "rss": 101203968,
+            "heapTotal": 53956608,
+            "heapUsed": 22591544,
+            "external": 2420032,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-09",
+            "rss": 137936896,
+            "heapTotal": 87511040,
+            "heapUsed": 42259192,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-10",
+            "rss": 136744960,
+            "heapTotal": 88035328,
+            "heapUsed": 21272768,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-11",
+            "rss": 137420800,
+            "heapTotal": 88821760,
+            "heapUsed": 32414352,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-12",
+            "rss": 184492032,
+            "heapTotal": 161484800,
+            "heapUsed": 64496984,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-13",
+            "rss": 219545600,
+            "heapTotal": 167706624,
+            "heapUsed": 78168080,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-14",
+            "rss": 225701888,
+            "heapTotal": 173367296,
+            "heapUsed": 102357232,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-15",
+            "rss": 230592512,
+            "heapTotal": 174104576,
+            "heapUsed": 64166256,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-16",
+            "rss": 230518784,
+            "heapTotal": 174104576,
+            "heapUsed": 77357680,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-17",
+            "rss": 231452672,
+            "heapTotal": 176726016,
+            "heapUsed": 43878552,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-18",
+            "rss": 232046592,
+            "heapTotal": 178036736,
+            "heapUsed": 70412376,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-19",
+            "rss": 237596672,
+            "heapTotal": 186163200,
+            "heapUsed": 82942608,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-20",
+            "rss": 251404288,
+            "heapTotal": 197959680,
+            "heapUsed": 102756832,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-21",
+            "rss": 269512704,
+            "heapTotal": 215523328,
+            "heapUsed": 116518616,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-22",
+            "rss": 288321536,
+            "heapTotal": 233275392,
+            "heapUsed": 162695840,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-23",
+            "rss": 301309952,
+            "heapTotal": 246906880,
+            "heapUsed": 134312464,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-24",
+            "rss": 311894016,
+            "heapTotal": 256217088,
+            "heapUsed": 150929136,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-25",
+            "rss": 316821504,
+            "heapTotal": 261197824,
+            "heapUsed": 161813312,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-26",
+            "rss": 335982592,
+            "heapTotal": 279547904,
+            "heapUsed": 192499904,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-27",
+            "rss": 358354944,
+            "heapTotal": 254713856,
+            "heapUsed": 70255824,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-28",
+            "rss": 360517632,
+            "heapTotal": 254713856,
+            "heapUsed": 97973952,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-29",
+            "rss": 360517632,
+            "heapTotal": 254713856,
+            "heapUsed": 132860912,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-30",
+            "rss": 360521728,
+            "heapTotal": 254713856,
+            "heapUsed": 156659816,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-31",
+            "rss": 360759296,
+            "heapTotal": 254713856,
+            "heapUsed": 113500568,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-01",
+            "rss": 360419328,
+            "heapTotal": 230596608,
+            "heapUsed": 35619312,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-02",
+            "rss": 359698432,
+            "heapTotal": 230596608,
+            "heapUsed": 120268696,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-03",
+            "rss": 358170624,
+            "heapTotal": 231051264,
+            "heapUsed": 144295904,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-04",
+            "rss": 359673856,
+            "heapTotal": 248365056,
+            "heapUsed": 103087440,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-05",
+            "rss": 359305216,
+            "heapTotal": 251666432,
+            "heapUsed": 166021328,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-06",
+            "rss": 359710720,
+            "heapTotal": 266252288,
+            "heapUsed": 99771704,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-07",
+            "rss": 358547456,
+            "heapTotal": 266252288,
+            "heapUsed": 114144112,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-08",
+            "rss": 358412288,
+            "heapTotal": 266252288,
+            "heapUsed": 114618832,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-09",
+            "rss": 359034880,
+            "heapTotal": 257597440,
+            "heapUsed": 134989064,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-10",
+            "rss": 362582016,
+            "heapTotal": 304521216,
+            "heapUsed": 215423560,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-11",
+            "rss": 383590400,
+            "heapTotal": 296136704,
+            "heapUsed": 158667472,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-12",
+            "rss": 385196032,
+            "heapTotal": 259039232,
+            "heapUsed": 180447016,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-13",
+            "rss": 384073728,
+            "heapTotal": 286502912,
+            "heapUsed": 164721424,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-14",
+            "rss": 422379520,
+            "heapTotal": 289816576,
+            "heapUsed": 88285280,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-15",
+            "rss": 381820928,
+            "heapTotal": 289972224,
+            "heapUsed": 133286464,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-16",
+            "rss": 395100160,
+            "heapTotal": 335847424,
+            "heapUsed": 231040976,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-17",
+            "rss": 553734144,
+            "heapTotal": 485793792,
+            "heapUsed": 390776208,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-18",
+            "rss": 560480256,
+            "heapTotal": 374644736,
+            "heapUsed": 262254192,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-19",
+            "rss": 581619712,
+            "heapTotal": 443326464,
+            "heapUsed": 154804216,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-20",
+            "rss": 573083648,
+            "heapTotal": 443326464,
+            "heapUsed": 315629840,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-21",
+            "rss": 573681664,
+            "heapTotal": 443326464,
+            "heapUsed": 312643648,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-22",
+            "rss": 599068672,
+            "heapTotal": 451977216,
+            "heapUsed": 344171280,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-23",
+            "rss": 691994624,
+            "heapTotal": 608833536,
+            "heapUsed": 509872312,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-24",
+            "rss": 765591552,
+            "heapTotal": 460890112,
+            "heapUsed": 224371920,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-25",
+            "rss": 764919808,
+            "heapTotal": 322478080,
+            "heapUsed": 88062008,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-26",
+            "rss": 765075456,
+            "heapTotal": 322478080,
+            "heapUsed": 128379056,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-27",
+            "rss": 765075456,
+            "heapTotal": 322478080,
+            "heapUsed": 169336784,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-28",
+            "rss": 765075456,
+            "heapTotal": 322478080,
+            "heapUsed": 141403808,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-01",
+            "rss": 764997632,
+            "heapTotal": 275816448,
+            "heapUsed": 59596176,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-02",
+            "rss": 765087744,
+            "heapTotal": 275816448,
+            "heapUsed": 166281080,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-03",
+            "rss": 765087744,
+            "heapTotal": 289185792,
+            "heapUsed": 116622784,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-04",
+            "rss": 765935616,
+            "heapTotal": 316452864,
+            "heapUsed": 220819248,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-05",
+            "rss": 775991296,
+            "heapTotal": 355176448,
+            "heapUsed": 167863976,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-06",
+            "rss": 750317568,
+            "heapTotal": 453681152,
+            "heapUsed": 362535480,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-07",
+            "rss": 750325760,
+            "heapTotal": 484614144,
+            "heapUsed": 410659784,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-08",
+            "rss": 750333952,
+            "heapTotal": 501391360,
+            "heapUsed": 366518696,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-09",
+            "rss": 773586944,
+            "heapTotal": 445165568,
+            "heapUsed": 253255680,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-10",
+            "rss": 771944448,
+            "heapTotal": 337088512,
+            "heapUsed": 190627640,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-11",
+            "rss": 772038656,
+            "heapTotal": 496996352,
+            "heapUsed": 423606752,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-12",
+            "rss": 772104192,
+            "heapTotal": 422879232,
+            "heapUsed": 262765208,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-13",
+            "rss": 772730880,
+            "heapTotal": 449294336,
+            "heapUsed": 366346728,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-14",
+            "rss": 772730880,
+            "heapTotal": 487567360,
+            "heapUsed": 392428872,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-15",
+            "rss": 772730880,
+            "heapTotal": 504082432,
+            "heapUsed": 397241424,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-16",
+            "rss": 771649536,
+            "heapTotal": 424235008,
+            "heapUsed": 221898632,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-17",
+            "rss": 771661824,
+            "heapTotal": 453595136,
+            "heapUsed": 369720304,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-18",
+            "rss": 771657728,
+            "heapTotal": 498946048,
+            "heapUsed": 286909528,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-19",
+            "rss": 770564096,
+            "heapTotal": 526209024,
+            "heapUsed": 444505560,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-20",
+            "rss": 774500352,
+            "heapTotal": 447827968,
+            "heapUsed": 253415816,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-21",
+            "rss": 774500352,
+            "heapTotal": 447827968,
+            "heapUsed": 293381120,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-22",
+            "rss": 774504448,
+            "heapTotal": 341135360,
+            "heapUsed": 123542432,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-23",
+            "rss": 774414336,
+            "heapTotal": 452284416,
+            "heapUsed": 372811880,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-24",
+            "rss": 774414336,
+            "heapTotal": 470896640,
+            "heapUsed": 259433512,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-25",
+            "rss": 774414336,
+            "heapTotal": 351358976,
+            "heapUsed": 171777928,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-26",
+            "rss": 774414336,
+            "heapTotal": 351358976,
+            "heapUsed": 254887736,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-27",
+            "rss": 774414336,
+            "heapTotal": 354242560,
+            "heapUsed": 253849304,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-28",
+            "rss": 774414336,
+            "heapTotal": 372592640,
+            "heapUsed": 247404232,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-29",
+            "rss": 774414336,
+            "heapTotal": 387534848,
+            "heapUsed": 302064416,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-30",
+            "rss": 774414336,
+            "heapTotal": 568414208,
+            "heapUsed": 468661760,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-31",
+            "rss": 774414336,
+            "heapTotal": 666456064,
+            "heapUsed": 585961992,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-01",
+            "rss": 773369856,
+            "heapTotal": 231821312,
+            "heapUsed": 90798992,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-02",
+            "rss": 754503680,
+            "heapTotal": 297619456,
+            "heapUsed": 219979864,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-03",
+            "rss": 754507776,
+            "heapTotal": 314134528,
+            "heapUsed": 216143904,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          }
+        ]
+      },
+      "repeat": 2
+    },
+    {
+      "exitCode": 0,
+      "nativeMaxRssBytes": 1395265536,
+      "wallMs": 153842,
+      "days": 90,
+      "peakWorkingSetBytes": 1395265536,
+      "workload": {
+        "status": "PASS",
+        "runnerVersion": "T0127-BOUNDED-2",
+        "originalWorkloadSha256": "cf01d1acccd550cb207879fc34792a8b5d1094cef2f5fa5035b4c4bfec3e7a1e",
+        "days": 90,
+        "startDate": "2027-01-04",
+        "endDate": "2027-04-03",
+        "seed": "fixed-positive-annual-60-orders-per-month",
+        "runId": "T0074-G3-POSITIVE-ANNUAL-60-ORDERS",
+        "stateHash": "41f111223afb11ba45fb2b885d933a026827904f7eb62e0589338f0eb9c984e5",
+        "orders": 180,
+        "invoices": 180,
+        "receipts": 172,
+        "runEvents": 1436,
+        "marketInquiries": 186,
+        "monthlyFinanceChecks": [
+          {
+            "period": "2027-01",
+            "revenueCents": 480000,
+            "receiptsCents": 266560,
+            "simTaxCents": 91200,
+            "closingBankCents": 1266560,
+            "closingReceivablesCents": 304640
+          },
+          {
+            "period": "2027-02",
+            "revenueCents": 480000,
+            "receiptsCents": 609280,
+            "simTaxCents": 91200,
+            "closingBankCents": 1875840,
+            "closingReceivablesCents": 266560
+          },
+          {
+            "period": "2027-03",
+            "revenueCents": 480000,
+            "receiptsCents": 723520,
+            "simTaxCents": 91200,
+            "closingBankCents": 2599360,
+            "closingReceivablesCents": 114240
+          }
+        ],
+        "annualSmokeExecuted": false,
+        "pendingFinance": true,
+        "wallMs": 153284.8089,
+        "cpu": {
+          "user": 169406000,
+          "system": 4500000
+        },
+        "nativeMaxRssBytes": 1395265536,
+        "afterGc": {
+          "rss": 757968896,
+          "heapTotal": 406020096,
+          "heapUsed": 214856992,
+          "external": 2418706,
+          "arrayBuffers": 143823
+        },
+        "dailyMemory": [
+          {
+            "date": "2027-01-04",
+            "rss": 56991744,
+            "heapTotal": 13848576,
+            "heapUsed": 10560968,
+            "external": 3081345,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-05",
+            "rss": 67072000,
+            "heapTotal": 20926464,
+            "heapUsed": 15427192,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-06",
+            "rss": 76423168,
+            "heapTotal": 30887936,
+            "heapUsed": 20697400,
+            "external": 2388581,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-07",
+            "rss": 79708160,
+            "heapTotal": 33247232,
+            "heapUsed": 16879120,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-08",
+            "rss": 99368960,
+            "heapTotal": 52908032,
+            "heapUsed": 31286312,
+            "external": 2420053,
+            "arrayBuffers": 143859
+          },
+          {
+            "date": "2027-01-09",
+            "rss": 135864320,
+            "heapTotal": 87773184,
+            "heapUsed": 44158584,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-10",
+            "rss": 136183808,
+            "heapTotal": 87773184,
+            "heapUsed": 22982400,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-11",
+            "rss": 136937472,
+            "heapTotal": 87773184,
+            "heapUsed": 34617152,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-12",
+            "rss": 147148800,
+            "heapTotal": 162009088,
+            "heapUsed": 34511160,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-13",
+            "rss": 221048832,
+            "heapTotal": 168230912,
+            "heapUsed": 50112760,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-14",
+            "rss": 226816000,
+            "heapTotal": 174415872,
+            "heapUsed": 72069664,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-15",
+            "rss": 233922560,
+            "heapTotal": 180969472,
+            "heapUsed": 56786376,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-16",
+            "rss": 239685632,
+            "heapTotal": 180133888,
+            "heapUsed": 41138240,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-17",
+            "rss": 239046656,
+            "heapTotal": 180133888,
+            "heapUsed": 68696312,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-18",
+            "rss": 239046656,
+            "heapTotal": 180133888,
+            "heapUsed": 98391048,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-19",
+            "rss": 238948352,
+            "heapTotal": 180133888,
+            "heapUsed": 104567192,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-20",
+            "rss": 244744192,
+            "heapTotal": 191406080,
+            "heapUsed": 119938384,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-21",
+            "rss": 265195520,
+            "heapTotal": 211329024,
+            "heapUsed": 136173872,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-22",
+            "rss": 291696640,
+            "heapTotal": 236945408,
+            "heapUsed": 123675320,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-23",
+            "rss": 315027456,
+            "heapTotal": 258179072,
+            "heapUsed": 158965408,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-24",
+            "rss": 324661248,
+            "heapTotal": 267751424,
+            "heapUsed": 179846136,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-25",
+            "rss": 328523776,
+            "heapTotal": 271683584,
+            "heapUsed": 190878984,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-26",
+            "rss": 349995008,
+            "heapTotal": 293441536,
+            "heapUsed": 182897056,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-27",
+            "rss": 367620096,
+            "heapTotal": 254189568,
+            "heapUsed": 84970304,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-28",
+            "rss": 366534656,
+            "heapTotal": 254189568,
+            "heapUsed": 112145792,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-29",
+            "rss": 367026176,
+            "heapTotal": 254189568,
+            "heapUsed": 144313368,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-30",
+            "rss": 367026176,
+            "heapTotal": 254189568,
+            "heapUsed": 107432584,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-01-31",
+            "rss": 367091712,
+            "heapTotal": 254189568,
+            "heapUsed": 126465200,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-01",
+            "rss": 366727168,
+            "heapTotal": 230072320,
+            "heapUsed": 35616664,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-02",
+            "rss": 366694400,
+            "heapTotal": 230072320,
+            "heapUsed": 119643528,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-03",
+            "rss": 366489600,
+            "heapTotal": 230526976,
+            "heapUsed": 144660256,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-04",
+            "rss": 369561600,
+            "heapTotal": 247054336,
+            "heapUsed": 103318608,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-05",
+            "rss": 368783360,
+            "heapTotal": 251928576,
+            "heapUsed": 167098448,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-06",
+            "rss": 369618944,
+            "heapTotal": 267038720,
+            "heapUsed": 100300264,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-07",
+            "rss": 366809088,
+            "heapTotal": 267038720,
+            "heapUsed": 114025376,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-08",
+            "rss": 375525376,
+            "heapTotal": 267038720,
+            "heapUsed": 114745688,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-09",
+            "rss": 370786304,
+            "heapTotal": 262053888,
+            "heapUsed": 127709376,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-10",
+            "rss": 370733056,
+            "heapTotal": 298491904,
+            "heapUsed": 208895032,
+            "external": 2419996,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-11",
+            "rss": 385003520,
+            "heapTotal": 301641728,
+            "heapUsed": 173532184,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-12",
+            "rss": 384581632,
+            "heapTotal": 282632192,
+            "heapUsed": 202962632,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-13",
+            "rss": 469438464,
+            "heapTotal": 409710592,
+            "heapUsed": 302849016,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-14",
+            "rss": 529477632,
+            "heapTotal": 431206400,
+            "heapUsed": 311845712,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-15",
+            "rss": 497844224,
+            "heapTotal": 437391360,
+            "heapUsed": 358143576,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-16",
+            "rss": 538079232,
+            "heapTotal": 338206720,
+            "heapUsed": 171329176,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-17",
+            "rss": 537358336,
+            "heapTotal": 325361664,
+            "heapUsed": 230854520,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-18",
+            "rss": 538349568,
+            "heapTotal": 369139712,
+            "heapUsed": 208313360,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-19",
+            "rss": 545030144,
+            "heapTotal": 360488960,
+            "heapUsed": 259191688,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-20",
+            "rss": 580284416,
+            "heapTotal": 517513216,
+            "heapUsed": 417178392,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-21",
+            "rss": 599154688,
+            "heapTotal": 409772032,
+            "heapUsed": 146056648,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-22",
+            "rss": 632807424,
+            "heapTotal": 409772032,
+            "heapUsed": 114184640,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-23",
+            "rss": 617644032,
+            "heapTotal": 410652672,
+            "heapUsed": 287971128,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-24",
+            "rss": 622465024,
+            "heapTotal": 434413568,
+            "heapUsed": 170976504,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-25",
+            "rss": 622481408,
+            "heapTotal": 434413568,
+            "heapUsed": 190429096,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-26",
+            "rss": 622481408,
+            "heapTotal": 434413568,
+            "heapUsed": 251278768,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-27",
+            "rss": 622485504,
+            "heapTotal": 434413568,
+            "heapUsed": 226470016,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-02-28",
+            "rss": 622485504,
+            "heapTotal": 434413568,
+            "heapUsed": 264412616,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-01",
+            "rss": 621973504,
+            "heapTotal": 304128000,
+            "heapUsed": 59594280,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-02",
+            "rss": 619810816,
+            "heapTotal": 304128000,
+            "heapUsed": 165449512,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-03",
+            "rss": 619810816,
+            "heapTotal": 274505728,
+            "heapUsed": 133896256,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-04",
+            "rss": 620187648,
+            "heapTotal": 437489664,
+            "heapUsed": 350484568,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-05",
+            "rss": 602836992,
+            "heapTotal": 402362368,
+            "heapUsed": 254010832,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-06",
+            "rss": 604741632,
+            "heapTotal": 313040896,
+            "heapUsed": 172587504,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-07",
+            "rss": 604741632,
+            "heapTotal": 313040896,
+            "heapUsed": 166495920,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-08",
+            "rss": 604753920,
+            "heapTotal": 313040896,
+            "heapUsed": 186954904,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-09",
+            "rss": 656302080,
+            "heapTotal": 438349824,
+            "heapUsed": 179040728,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-10",
+            "rss": 657489920,
+            "heapTotal": 469213184,
+            "heapUsed": 395437088,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-11",
+            "rss": 756846592,
+            "heapTotal": 488984576,
+            "heapUsed": 152220256,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-12",
+            "rss": 757858304,
+            "heapTotal": 488984576,
+            "heapUsed": 376073704,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-13",
+            "rss": 757514240,
+            "heapTotal": 468013056,
+            "heapUsed": 221518792,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-14",
+            "rss": 757514240,
+            "heapTotal": 468013056,
+            "heapUsed": 273596360,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-15",
+            "rss": 757514240,
+            "heapTotal": 468013056,
+            "heapUsed": 277899848,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-16",
+            "rss": 758087680,
+            "heapTotal": 323047424,
+            "heapUsed": 222428616,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-17",
+            "rss": 758136832,
+            "heapTotal": 453857280,
+            "heapUsed": 370276784,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-18",
+            "rss": 758177792,
+            "heapTotal": 474828800,
+            "heapUsed": 279608328,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-19",
+            "rss": 758185984,
+            "heapTotal": 428429312,
+            "heapUsed": 346349816,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-20",
+            "rss": 758185984,
+            "heapTotal": 348999680,
+            "heapUsed": 237661248,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-21",
+            "rss": 758194176,
+            "heapTotal": 361320448,
+            "heapUsed": 276956920,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-22",
+            "rss": 758194176,
+            "heapTotal": 346902528,
+            "heapUsed": 112117784,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-23",
+            "rss": 758194176,
+            "heapTotal": 452284416,
+            "heapUsed": 372676392,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-24",
+            "rss": 758059008,
+            "heapTotal": 467750912,
+            "heapUsed": 259896112,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-25",
+            "rss": 758059008,
+            "heapTotal": 355291136,
+            "heapUsed": 171698728,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-26",
+            "rss": 758059008,
+            "heapTotal": 355291136,
+            "heapUsed": 257806144,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-27",
+            "rss": 758059008,
+            "heapTotal": 355291136,
+            "heapUsed": 256400760,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-28",
+            "rss": 758059008,
+            "heapTotal": 372592640,
+            "heapUsed": 250102408,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-29",
+            "rss": 758059008,
+            "heapTotal": 387534848,
+            "heapUsed": 303441056,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-30",
+            "rss": 758059008,
+            "heapTotal": 568414208,
+            "heapUsed": 470591400,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-03-31",
+            "rss": 758054912,
+            "heapTotal": 666193920,
+            "heapUsed": 588789248,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-01",
+            "rss": 758493184,
+            "heapTotal": 256200704,
+            "heapUsed": 90796528,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-02",
+            "rss": 758493184,
+            "heapTotal": 297619456,
+            "heapUsed": 220340432,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          },
+          {
+            "date": "2027-04-03",
+            "rss": 758493184,
+            "heapTotal": 313872384,
+            "heapUsed": 216540872,
+            "external": 2418706,
+            "arrayBuffers": 143823
+          }
+        ]
+      },
+      "repeat": 3
+    }
+  ]
+}

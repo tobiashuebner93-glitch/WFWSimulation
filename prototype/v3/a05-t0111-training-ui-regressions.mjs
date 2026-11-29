@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
-import { renderOwnProducts, createRunFromInputs, installRunOperatingResources, createFinanceStateForRun, createRunSaveEnvelope, restoreRunSaveEnvelope } from './run.js';
-import { createV3ProductState, completeV3SyntheticSkillCourse } from '../v3-product-lifecycle.js';
+import { renderOwnProducts, createRunFromInputs, openNextRunDay, closeRunDay, installRunOperatingResources, createFinanceStateForRun, createRunSaveEnvelope, restoreRunSaveEnvelope } from './run.js';
+import { createV3ProductState, createV3Product, defineV3ProductSteps, completeV3SyntheticSkillCourse as completePlannedCourse, planV3SyntheticSkillCourse, advanceV3ProductDate } from '../v3-product-lifecycle.js';
 import { createDocumentedMarketFixture } from './market.js';
+
+function completeV3SyntheticSkillCourse(state, input) {
+  if (state.syntheticTrainingCompletions?.some(row => row.completionId === input.completionId)) return completePlannedCourse(state, input);
+  const completedPlan = state.syntheticTrainingPlans?.find(row => row.planId === input.completionId && row.courseId === input.courseId && row.personId === input.personId && row.status === 'completed');
+  if (completedPlan) return completePlannedCourse(state, { ...input, completionId: completedPlan.completionId });
+  return advanceV3ProductDate(planV3SyntheticSkillCourse(state, { planId: input.completionId, courseId: input.courseId, personId: input.personId, plannedDate: state.currentDate }));
+}
 
 const initial = createV3ProductState({
   runId: 'a05-t0111-training-ui', currentDate: '2027-01-04',
@@ -11,7 +18,7 @@ const initial = createV3ProductState({
 });
 const market = createDocumentedMarketFixture().state;
 const active = renderOwnProducts(initial, market, true);
-assert.match(active, /Weiterbildung · Spielsimulation/);
+assert.match(active, /Weiterbildung/);
 assert.match(active, /synthetic-skill-course-form/);
 assert.match(active, /Aufbaukurs Baugruppenmontage/);
 assert.match(active, /Aufbaukurs Messen und Prüfen/);
@@ -19,8 +26,20 @@ assert.match(active, /synthetic-course-machine-operation/);
 assert.match(active, /Grundkurs Maschinenbedienung/);
 assert.match(active, /Testperson/);
 assert.match(active, /Präzisionsdrehen Stufe 2/);
-assert.match(active, /kein Zertifikat, keine AEVO-\/Befähigungsprüfung und verleihen keinen Maschinenzugang/);
-assert.match(active, /keine Kosten oder Arbeitsstunden/);
+assert.match(active, /keine formalen Abschlüsse, Maschinenberechtigungen oder rechtlichen Befähigungsnachweise/);
+assert.match(active, /8 Stunden/);
+
+const withPlanningStep = defineV3ProductSteps(createV3Product(initial, {
+  productId: 'UI-PRODUCT', name: 'Prüfprodukt', targetSegment: 'small', marketCapabilities: ['turning'], unitStorage: 1,
+}), 'UI-PRODUCT', [{ stepId: 'concept', label: 'Teamkonzept entwickeln', kind: 'development', hours: 2, predecessors: [], requiredSkills: ['turning_manual'], requiredEquipment: ['manual-lathe'] }]);
+const planningUi = renderOwnProducts(withPlanningStep, market, true);
+const planFormMarker = planningUi.indexOf('product-step-plan-form');
+const planFormStart = planFormMarker < 0 ? -1 : planningUi.lastIndexOf('<form', planFormMarker);
+assert.notEqual(planFormStart, -1, 'product work-block planning is visible');
+const planForm = planningUi.slice(planFormStart, planningUi.indexOf('</form>', planFormStart) + '</form>'.length);
+assert.match(planForm, /value="P1">Testperson · Konventionell drehen Stufe 2/);
+assert.match(planForm, /value="M1">Konventionelle Drehmaschine · Drehen/);
+assert.doesNotMatch(planForm, />[^<]*(?:turning_manual|manual-lathe|steel)[^<]*</);
 
 const courseCard = (html, label) => {
   const heading = html.indexOf(`<h3>${label}</h3>`);
@@ -163,16 +182,18 @@ const equipmentBeforeCourse = structuredClone(envelopeRun.modules.product.equipm
 const qualificationsBeforeCourse = structuredClone(envelopeRun.modules.product.people[0].qualifications);
 const trainerStatusBeforeCourse = envelopeRun.modules.product.people[0].trainerQualified;
 const financeStateBeforeCourse = JSON.parse(JSON.stringify(envelopeFinance));
-const trainedEnvelopeRun = structuredClone(envelopeRun);
-trainedEnvelopeRun.modules.product = completeV3SyntheticSkillCourse(trainedEnvelopeRun.modules.product, {
-  completionId: 'TRAINING|a05-course-envelope|synthetic-course-welding-basics|PE1',
-  courseId: 'synthetic-course-welding-basics', personId: 'PE1',
+let trainedEnvelopeRun = structuredClone(envelopeRun);
+trainedEnvelopeRun = openNextRunDay(trainedEnvelopeRun).state;
+trainedEnvelopeRun.modules.product = planV3SyntheticSkillCourse(trainedEnvelopeRun.modules.product, {
+  planId: 'synthetic-course-welding-basics|PE1', courseId: 'synthetic-course-welding-basics', personId: 'PE1', plannedDate: trainedEnvelopeRun.currentDate,
 });
+trainedEnvelopeRun = closeRunDay(trainedEnvelopeRun).state;
+trainedEnvelopeRun = openNextRunDay(trainedEnvelopeRun).state;
 const outerEnvelope = createRunSaveEnvelope(trainedEnvelopeRun, envelopeFinance);
 const restoredOuterEnvelope = restoreRunSaveEnvelope(JSON.parse(JSON.stringify(outerEnvelope)));
 const restoredProduct = restoredOuterEnvelope.runState.modules.product;
 assert.equal(restoredProduct.people.find(person => person.id === 'PE1')?.skillLevels?.welding_migmag, 2);
-assert.equal(restoredProduct.syntheticTrainingCompletions.filter(row => row.completionId === 'TRAINING|a05-course-envelope|synthetic-course-welding-basics|PE1').length, 1);
+assert.equal(restoredProduct.syntheticTrainingCompletions.filter(row => row.courseId === 'synthetic-course-welding-basics' && row.personId === 'PE1').length, 1);
 const restoredCourseEvents = restoredProduct.events.filter(event => event.type === 'synthetic_skill_course_completed');
 assert.equal(restoredCourseEvents.length, 1);
 assert.equal(restoredCourseEvents[0].courseId, 'synthetic-course-welding-basics');

@@ -9,7 +9,7 @@ const OPTIONS = Object.freeze({
 });
 const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && Number.isFinite(Date.parse(value + 'T00:00:00.000Z')) && new Date(value + 'T00:00:00.000Z').toISOString().slice(0, 10) === value;
 const FEEDBACK = Object.freeze({
-  A: 'Richtig. Eine offene, fristgerechte Anfrage ist noch kein Auftrag. Prüfe die Anforderungen und verfügbare Kapazität; Segment und Größe helfen bei der Einordnung, garantieren aber keinen Zuschlag.',
+  A: 'Eine offene, fristgerechte Anfrage ist noch kein Auftrag. Prüfe die Anforderungen und verfügbare Kapazität; Segment und Größe helfen bei der Einordnung, garantieren aber keinen Zuschlag.',
   B: 'Eine Anfrage ist weder Vertrag noch Umsatz. Erst eine spätere Kundenannahme kann den Auftragsablauf öffnen; bis dahin gibt es keine Arbeitsfreigabe oder Buchung.',
   C: 'Eine positive Kalkulation ersetzt nicht die Prüfung von Angebotsfrist, benötigten Fähigkeiten und verfügbarer Kapazität. Beides muss vor der Angebotsentscheidung getrennt geprüft werden.',
   D: 'Größe und Segment sind Nachfragekontext, keine Zuschlagsgarantie. Status, Frist und konkrete Fertigungsanforderungen bleiben entscheidend.',
@@ -54,10 +54,17 @@ export function evaluateInquiryPractice(inquiry, currentDate, selectedOption) {
 export function renderInquiryPractice(inquiry, currentDate, progress = null) {
   if (!inquiry || inquiry.status !== 'open') return '';
   const sourceRevision = getInquiryPracticeSourceRevision(inquiry, currentDate);
-  const matchingProgress = progress?.exerciseVersion === V3_INQUIRY_PRACTICE_VERSION
-    && progress?.inquiryId === inquiry.inquiryId
-    && progress?.sourceRevision === sourceRevision
-    ? progress : null;
+  const selectedOption = progress?.selectedOption;
+  const validProgress = Boolean(progress && typeof progress === 'object'
+    && progress.exerciseVersion === V3_INQUIRY_PRACTICE_VERSION
+    && progress.inquiryId === inquiry.inquiryId
+    && progress.sourceRevision === sourceRevision
+    && Object.hasOwn(OPTIONS, selectedOption)
+    && progress.correct === (selectedOption === 'A')
+    && progress.feedback === FEEDBACK[selectedOption]
+    && progress.completedAt === currentDate
+    && Number.isSafeInteger(progress.attemptCount) && progress.attemptCount > 0);
+  const matchingProgress = validProgress ? progress : null;
   const missing = [];
   if (!validDate(currentDate)) missing.push('Simulationstag');
   if (!validDate(inquiry.expiresAt)) missing.push('Angebotsfrist');

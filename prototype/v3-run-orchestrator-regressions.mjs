@@ -22,14 +22,15 @@ const firms = [
   { firmId: 'competitor-b', role: 'competitor', reputation: 0.55, capacityUnits: 8, capabilities: ['turning'], segmentFit: { small: 0.6 }, offerPriceCentsBySizeClass: { small: 1200000 } },
   { firmId: 'competitor-c', role: 'competitor', reputation: 0.6, capacityUnits: 9, capabilities: ['turning'], segmentFit: { small: 0.7 }, offerPriceCentsBySizeClass: { small: 1150000 } },
 ];
-const newRun = () => {
-  const marketState = createV3MarketState({ runId: 'run-1', scenarioId: 'scenario-1', seed: 'seed-1', parameterSetId: 'market-test-v1', startDate: '2027-01-04', parameters, segments, firms });
-  const productState = createV3ProductState({ runId: 'run-1', currentDate: '2027-01-04', people: [{ id: 'worker-1', hoursPerDay: 8, skills: ['turning'] }], equipment: [{ id: 'machine-1', hoursPerDay: 8, capabilities: ['turning'] }], materials: [{ id: 'steel', quantity: 10 }], finishedGoodsCapacity: 10, finishedGoodsUsed: 0, commitments: [] });
-  return createV3Run({ runId: 'run-1', scenarioId: 'scenario-1', seed: 'seed-1', startDate: '2027-01-04', endDate: '2027-12-31', marketState, productState });
+const newRun = ({ startDate = '2027-01-04', seed = 'seed-1' } = {}) => {
+  const marketState = createV3MarketState({ runId: 'run-1', scenarioId: 'scenario-1', seed, parameterSetId: 'market-test-v1', startDate, parameters, segments, firms });
+  const productState = createV3ProductState({ runId: 'run-1', currentDate: startDate, people: [{ id: 'worker-1', hoursPerDay: 8, skills: ['turning'] }], equipment: [{ id: 'machine-1', hoursPerDay: 8, capabilities: ['turning'] }], materials: [{ id: 'steel', quantity: 10 }], finishedGoodsCapacity: 10, finishedGoodsUsed: 0, commitments: [] });
+  return createV3Run({ runId: 'run-1', scenarioId: 'scenario-1', seed, startDate, endDate: '2027-12-31', marketState, productState });
 };
-const productSaleRun = () => {
-  const base = newRun();
-  const opened = openV3RunDay(base, { date: base.startDate, marketWeekTemplates: templates });
+const productSaleRun = (startDate = '2027-01-04', seed = 'seed-1') => {
+  const base = newRun({ startDate, seed });
+  const openInput = { date: base.startDate, ...(new Date(`${base.startDate}T12:00:00Z`).getUTCDay() === 1 ? { marketWeekTemplates: templates } : {}) };
+  const opened = openV3RunDay(base, openInput);
   let run = opened.state;
   const instructionId = 'run-regression-product-sale-instruction';
   run = planV3RunEquipmentInstruction(run, { instructionId, personId: 'worker-1', equipmentId: 'machine-1', plannedDate: base.startDate, sourceRef: `instruction:${instructionId}` }).state;
@@ -38,13 +39,18 @@ const productSaleRun = () => {
   productState = createV3Product(productState, { productId: 'product-1', name: 'Own product', targetSegment: 'small', marketCapabilities: ['turning'], unitStorage: 1, recipe: [] });
   productState = defineV3ProductSteps(productState, 'product-1', [{ stepId: 'make', kind: 'production', hours: 1, requiredSkills: ['turning'], requiredEquipment: ['turning'], predecessors: [] }]);
   productState = estimateV3Product(productState, 'product-1', { netPriceCents: 10000, directCosts: syntheticCostLines([{ id: 'material', amountCents: 1000, variable: true }]), costVersion: 'COST-1' });
-  productState = planV3ProductStep(productState, { productId: 'product-1', stepId: 'make', date: '2027-01-04', personId: 'worker-1', equipmentId: 'machine-1', outputQuantity: 4 });
+  productState = planV3ProductStep(productState, { productId: 'product-1', stepId: 'make', date: base.startDate, personId: 'worker-1', equipmentId: 'machine-1', outputQuantity: 4 });
   productState = completeV3ProductStep(productState, productState.assignments[0].assignmentId);
   run.modules.product = productState;
   return { state: run, openingResult: opened.result };
 };
 const template = { templateId: 'inquiry-1', customerId: 'customer-1', segmentId: 'small', sizeClass: 'small', requiredCapabilities: ['turning'], requiredCapacity: 2, referencePriceCents: 110000, macroPeriod: '2027-01' };
 const templates = Array.from({ length: 5 }, (_, index) => ({ ...template, templateId: `inquiry-${index + 1}`, customerId: `customer-${index + 1}` }));
+const fnv32 = text => { let h = 2166136261; for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const saleIdForDelay = (delay, seed = 'seed-1') => {
+  for (let index = 0; index < 1000; index += 1) { const saleId = `D-0230-DELAY-${delay}-${index}`; if (1 + fnv32(`${seed}|D-0230|delay|${saleId}`) % 3 === delay) return saleId; }
+  throw new Error(`unable to produce D-0230 test ID for delay ${delay}`);
+};
 const snapshot = (offerId, date) => ({ modelVersion: 'V3-FINANCIAL-CALCULATION-1', offerId, submittedAt: date, netPriceCents: 90000, costVersion: 'cost-fixture-v1', babVersion: 'bab-fixture-v1', calculation: { netPriceCents: 90000, dbICents: 3000 } });
 const commercialTerms = { version: V3_COMMERCIAL_TERMS_VERSION, scope: 'Fertigung eines Präzisionsdrehteils nach Kundenvorgabe', quantity: 2, unit: 'pieces', qualityTarget: 'standard', acceptanceCriteria: 'Maße gemäß vereinbarter Zeichnung und Sichtprüfung', deliveryDate: '2027-01-12', contractClassification: structuredClone(V3_METAL_GOODS_CONTRACT_CLASSIFICATION), acceptanceScenario: structuredClone(V3_D0157_F3_CONDITION) };
 const day = (state, date, input = {}) => advanceV3RunDay(state, { date, ...input });
@@ -145,7 +151,7 @@ let productRun = productFixture.state;
 const productDayOpened = { state: productRun, result: productFixture.openingResult };
 const productInquiry = productDayOpened.result.playerInquiries.find(row => row.requiredCapacity <= 2 && row.segmentId === 'small');
 assert.ok(productInquiry, 'shared run fixture exposes a matching product buyer inquiry');
-const productOfferInput = { saleId: 'SALE|run-1|inquiry-product|product-1', productId: 'product-1', sellerPartyId: 'player', buyerPartyId: productInquiry.customerId, inquiryId: productInquiry.inquiryId, quantity: productInquiry.requiredCapacity, offerDate: '2027-01-04', decisionDate: '2027-01-06', netPriceCents: 9000, offerSnapshotId: 'PRODUCT-PLAN|COST-1|2027-01-04|V3-FINANCIAL-CALCULATION-1' };
+const productOfferInput = { saleId: 'SALE|run-1|inquiry-product|product-1', productId: 'product-1', sellerPartyId: 'player', buyerPartyId: productInquiry.customerId, inquiryId: productInquiry.inquiryId, quantity: productInquiry.requiredCapacity, offerDate: '2027-01-04', netPriceCents: 9000, offerSnapshotId: 'PRODUCT-PLAN|COST-1|2027-01-04|V3-FINANCIAL-CALCULATION-1' };
 const productOfferResult = submitV3RunProductSaleOffer(productRun, productOfferInput);
 productRun = productOfferResult.state;
 assert.equal(productOfferResult.result.status, 'pending');
@@ -154,6 +160,10 @@ assert.equal(productOfferResult.result.offerSnapshot.calculation.netPriceCents, 
 assert.equal(productOfferResult.result.offerSnapshot.calculation.dbICents, 8000, 'shared-run DB I is recomputed from the submitted price and stored variable costs');
 assert.equal(productOfferResult.result.offerSnapshot.babCalculation, null, 'BAB-free shared-run offer does not invent a BAB allocation');
 assert.equal(productOfferResult.result.offerSnapshot.babStatus, 'pending_deferred_bab');
+const offeredProductSale = productRun.modules.product.productSales[0];
+const delayDays = (Date.parse(`${offeredProductSale.decisionDate}T12:00:00Z`) - Date.parse(`${offeredProductSale.offerDate}T12:00:00Z`)) / 86400000;
+assert.ok(delayDays >= 1 && delayDays <= 3, 'D-0230 stores a deterministic decision date 1–3 calendar days after offer');
+assert.throws(() => submitV3RunProductSaleOffer(productRun, { ...productOfferInput, decisionDate: '2027-01-05' }), { code: 'invalid_product_sale_offer_input' }, 'the player cannot choose the automatic buyer decision date');
 assert.equal(productRun.dayEvents.filter(event => event.phase === 'product_sale_offer').length, 1, 'product offer is stored in the run event log');
 assert.equal(submitV3RunProductSaleOffer(productRun, structuredClone(productOfferInput)).duplicate, true, 'identical shared-run product offer replay is idempotent');
 assert.throws(() => submitV3RunProductSaleOffer(productRun, { ...productOfferInput, saleId: 'SALE|invalid-quantity', quantity: 1 }), { code: 'product_sale_market_fit_mismatch' }, 'product offer must match the buyer inquiry quantity exactly');
@@ -166,22 +176,78 @@ revisedPlanAfterOffer.modules.product = estimateV3Product(revisedPlanAfterOffer.
 assert.equal(validateV3RunState(revisedPlanAfterOffer), true, 'later product plan revisions do not rewrite the immutable submitted offer snapshot');
 assert.throws(() => submitV3RunProductSaleOffer(productRun, { ...productOfferInput, netPriceCents: 10001 }), { code: 'run_product_sale_offer_payload_conflict' }, 'same sale ID with changed offer terms is rejected');
 productRun = closeV3RunDay(productRun, { date: '2027-01-04' }).state;
-productRun = openV3RunDay(productRun, { date: '2027-01-05' }).state;
-productRun = closeV3RunDay(productRun, { date: '2027-01-05' }).state;
-productRun = openV3RunDay(productRun, { date: '2027-01-06' }).state;
-const buyerDecisionInput = { saleId: productOfferInput.saleId, buyerPartyId: productOfferInput.buyerPartyId, decisionDate: '2027-01-06', accepted: true, decisionRef: 'buyer-e2e-acceptance' };
-assert.throws(() => recordV3RunProductSaleBuyerDecision(productRun, { ...buyerDecisionInput, buyerPartyId: 'player' }), { code: 'product_sale_buyer_authority_mismatch' }, 'seller cannot act as the product buyer');
-const productDecisionResult = recordV3RunProductSaleBuyerDecision(productRun, buyerDecisionInput);
-productRun = productDecisionResult.state;
+let decisionCursor = '2027-01-05';
+while (decisionCursor <= offeredProductSale.decisionDate) {
+  productRun = openV3RunDay(productRun, { date: decisionCursor }).state;
+  if (decisionCursor < offeredProductSale.decisionDate) productRun = closeV3RunDay(productRun, { date: decisionCursor }).state;
+  decisionCursor = new Date(Date.parse(`${decisionCursor}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+}
+const productDecisionResult = { state: productRun, result: productRun.dayEvents.find(event => event.phase === 'product_sale_buyer_decision' && event.sourceRef === productOfferInput.saleId)?.result };
+assert.ok(productDecisionResult.result, 'opening the stored due date automatically records the buyer outcome');
+assert.equal(recordV3RunProductSaleBuyerDecision(productRun, { saleId: productOfferInput.saleId }).duplicate, true, 'automatic decision replay cannot apply twice');
+assert.throws(() => recordV3RunProductSaleBuyerDecision(productRun, { saleId: productOfferInput.saleId, accepted: false }), { code: 'invalid_product_sale_decision_input' }, 'caller-supplied buyer decisions are rejected');
 assert.equal(productRun.modules.product.products[0].outputQuantity, 2, 'buyer acceptance reserves the accepted finished quantity');
 assert.equal(productRun.modules.product.finishedGoodsUsed, 4, 'buyer acceptance does not physically remove finished stock');
 assert.equal(productRun.modules.product.productSales[0].financeStatus, 'pending_non_posting', 'buyer acceptance remains outside finance posting');
 assert.equal(productRun.dayEvents.filter(event => event.phase === 'product_sale_buyer_decision').length, 1, 'buyer decision is stored in the run event log');
 assert.equal(validateV3RunState(structuredClone(productRun)), true, 'accepted product sale passes save/restore-shaped run validation');
-assert.equal(recordV3RunProductSaleBuyerDecision(productRun, structuredClone(buyerDecisionInput)).duplicate, true, 'identical buyer decision replay is idempotent');
-const runDecisionTamper = structuredClone(productRun); runDecisionTamper.dayEvents.find(event => event.phase === 'product_sale_buyer_decision').result.input.decisionRef = 'rewritten-buyer-event';
+const runDecisionTamper = structuredClone(productRun); runDecisionTamper.dayEvents.find(event => event.phase === 'product_sale_buyer_decision').result.evaluation.draw = 0.5;
 assert.throws(() => validateV3RunState(runDecisionTamper), { code: 'invalid_run_state' }, 'run buyer decision must remain tied to product module evidence');
-const dispatchInput = { saleId: productOfferInput.saleId, dispatchId: 'dispatch-product-1', date: '2027-01-06', sourceRef: 'fixture-product-dispatch-1' };
+for (const expectedDelay of [1, 2, 3]) {
+  const boundaryFixture = productSaleRun();
+  const saleId = saleIdForDelay(expectedDelay);
+  const inquiry = boundaryFixture.openingResult.playerInquiries.find(row => row.segmentId === 'small' && row.requiredCapacity <= 2 && row.expiresAt >= new Date(Date.parse('2027-01-04T12:00:00Z') + expectedDelay * 86400000).toISOString().slice(0, 10));
+  assert.ok(inquiry, `fixture has an inquiry open through the ${expectedDelay}-day buyer decision`);
+  const boundaryState = submitV3RunProductSaleOffer(boundaryFixture.state, { saleId, productId: 'product-1', sellerPartyId: 'player', buyerPartyId: inquiry.customerId, inquiryId: inquiry.inquiryId, quantity: inquiry.requiredCapacity, offerDate: '2027-01-04', netPriceCents: 9000, offerSnapshotId: `PLAN|${expectedDelay}` }).state;
+  const boundarySale = boundaryState.modules.product.productSales.find(row => row.saleId === saleId);
+  assert.equal((Date.parse(`${boundarySale.decisionDate}T12:00:00Z`) - Date.parse(`${boundarySale.offerDate}T12:00:00Z`)) / 86400000, expectedDelay, `D-0230 supports the ${expectedDelay}-calendar-day boundary`);
+  assert.equal(validateV3RunState(JSON.parse(JSON.stringify(boundaryState))), true, `pending ${expectedDelay}-day decision survives JSON save/restore validation`);
+}
+const evaluateD0230 = ({ priceCents, fit }) => {
+  const fixture = productSaleRun();
+  fixture.state.modules.market.firms.find(firm => firm.firmId === 'player').segmentFit.small = fit;
+  const saleId = 'D-0230-PRICE-FIT-SAME-DRAW';
+  const dueDays = 1 + fnv32(`seed-1|D-0230|delay|${saleId}`) % 3;
+  const inquiry = fixture.openingResult.playerInquiries.find(row => row.segmentId === 'small' && row.requiredCapacity <= 2 && row.expiresAt >= new Date(Date.parse(`2027-01-04T12:00:00Z`) + dueDays * 86400000).toISOString().slice(0, 10));
+  const sale = { saleId, productId: 'product-1', sellerPartyId: 'player', buyerPartyId: inquiry.customerId, inquiryId: inquiry.inquiryId, quantity: inquiry.requiredCapacity, offerDate: '2027-01-04', netPriceCents: priceCents, offerSnapshotId: `PLAN|${priceCents}|${fit}` };
+  let state = submitV3RunProductSaleOffer(fixture.state, sale).state;
+  state = closeV3RunDay(state, { date: '2027-01-04' }).state;
+  let date = '2027-01-05';
+  const due = state.modules.product.productSales[0].decisionDate;
+  while (date <= due) {
+    state = openV3RunDay(state, { date }).state;
+    if (date < due) state = closeV3RunDay(state, { date }).state;
+    date = new Date(Date.parse(`${date}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  }
+  return state.dayEvents.find(event => event.phase === 'product_sale_buyer_decision').result.evaluation;
+};
+const d0230Baseline = evaluateD0230({ priceCents: 9000, fit: 0.75 });
+const d0230HigherPrice = evaluateD0230({ priceCents: 200000, fit: 0.75 });
+const d0230LowerFit = evaluateD0230({ priceCents: 9000, fit: 0.25 });
+assert.ok(d0230HigherPrice.score < d0230Baseline.score, 'higher offer price reduces the existing weighted buyer score');
+assert.ok(d0230LowerFit.score < d0230Baseline.score, 'lower segment fit reduces the existing weighted buyer score');
+assert.equal(d0230HigherPrice.draw, d0230Baseline.draw, 'same seed and sale ID yield the same decision draw across offer scenarios');
+let weekendFixture = null; let weekendCandidate = null;
+for (let index = 1; index <= 20 && !weekendCandidate; index += 1) {
+  const candidateFixture = productSaleRun('2027-01-11', `weekend-seed-${index}`);
+  let candidateRun = candidateFixture.state; let cursor = '2027-01-11';
+  while (cursor < '2027-01-15') {
+    candidateRun = closeV3RunDay(candidateRun, { date: cursor }).state;
+    cursor = new Date(Date.parse(`${cursor}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    candidateRun = openV3RunDay(candidateRun, { date: cursor }).state;
+  }
+  const candidateId = saleIdForDelay(1, candidateRun.seed);
+  const candidateInquiry = candidateRun.modules.market.inquiries.find(row => row.status === 'open' && row.segmentId === 'small' && row.requiredCapacity <= 2 && row.expiresAt >= '2027-01-16');
+  if (candidateInquiry) { weekendFixture = { state: candidateRun, inquiry: candidateInquiry, saleId: candidateId }; weekendCandidate = true; }
+}
+assert.ok(weekendFixture, 'a Monday-issued fixture has a matching catalog inquiry open through Saturday');
+weekendFixture.state = submitV3RunProductSaleOffer(weekendFixture.state, { saleId: weekendFixture.saleId, productId: 'product-1', sellerPartyId: 'player', buyerPartyId: weekendFixture.inquiry.customerId, inquiryId: weekendFixture.inquiry.inquiryId, quantity: weekendFixture.inquiry.requiredCapacity, offerDate: '2027-01-15', netPriceCents: 9000, offerSnapshotId: 'PLAN|WEEKEND' }).state;
+assert.equal(weekendFixture.state.modules.product.productSales[0].decisionDate, '2027-01-16', 'Friday offer retains Saturday as the one-calendar-day due date');
+weekendFixture.state = closeV3RunDay(weekendFixture.state, { date: '2027-01-15' }).state;
+weekendFixture.state = openV3RunDay(weekendFixture.state, { date: '2027-01-16' }).state;
+assert.equal(weekendFixture.state.dayEvents.find(event => event.phase === 'product_sale_buyer_decision').occurredAt, '2027-01-16', 'weekend buyer decision is not shifted to Monday');
+assert.equal(weekendFixture.state.modules.product.currentDate, '2027-01-15', 'weekend buyer decision does not advance the operational work calendar');
+const dispatchInput = { saleId: productOfferInput.saleId, dispatchId: 'dispatch-product-1', date: offeredProductSale.decisionDate, sourceRef: 'fixture-product-dispatch-1' };
 const dispatched = dispatchV3RunProductSale(productRun, dispatchInput);
 productRun = dispatched.state;
 assert.equal(productRun.modules.product.finishedGoodsUsed, 2, 'only explicit product dispatch removes warehouse capacity');
@@ -302,7 +368,7 @@ assert.ok(mixedBuyerCandidates.length >= 2, 'shared run fixture provides two rea
 for (const [index, productId] of ['mixed-positive', 'mixed-negative'].entries()) {
   const buyer = mixedBuyerCandidates[index];
   const priceCents = productId === 'mixed-positive' ? 10000 : 1000;
-  mixedDay = submitV3RunProductSaleOffer(mixedDay, { saleId: 'MIXED-SALE|' + productId, productId, sellerPartyId: 'player', buyerPartyId: buyer.customerId, inquiryId: buyer.inquiryId, quantity: 2, offerDate: '2027-01-07', decisionDate: '2027-01-08', netPriceCents: priceCents, offerSnapshotId: 'MIXED-PLAN|' + productId }).state;
+  mixedDay = submitV3RunProductSaleOffer(mixedDay, { saleId: 'MIXED-SALE|' + productId, productId, sellerPartyId: 'player', buyerPartyId: buyer.customerId, inquiryId: buyer.inquiryId, quantity: 2, offerDate: '2027-01-07', netPriceCents: priceCents, offerSnapshotId: 'MIXED-PLAN|' + productId }).state;
 }
 assert.equal(mixedDay.modules.product.productSales.length, 2, 'both own products submitted an offer in the same shared run as the customer order');
 assert.ok(mixedDay.modules.product.productSales.find(sale => sale.productId === 'mixed-positive').offerSnapshot.calculation.dbICents > 0, 'mixed-positive offer snapshot has a positive frozen DB I');
@@ -312,10 +378,12 @@ assert.equal(mixedDay.modules.product.productSales.find(sale => sale.productId =
 assert.ok(mixedDay.modules.product.productSales.every(sale => sale.offerSnapshot.babStatus === 'pending_deferred_bab' && sale.offerSnapshot.babCalculation === null));
 const mixedFinanceBeforeSales = structuredClone(mixedDay.financeHandoffs);
 mixedDay = closeV3RunDay(mixedDay, { date: '2027-01-07' }).state;
-mixedDay = openV3RunDay(mixedDay, { date: '2027-01-08' }).state;
-for (const [index, productId] of ['mixed-positive', 'mixed-negative'].entries()) {
-  const sale = mixedDay.modules.product.productSales.find(row => row.productId === productId);
-  mixedDay = recordV3RunProductSaleBuyerDecision(mixedDay, { saleId: sale.saleId, buyerPartyId: sale.buyerPartyId, decisionDate: '2027-01-08', accepted: true, decisionRef: 'MIXED-DECISION-' + index }).state;
+const mixedDecisionEnd = mixedDay.modules.product.productSales.map(row => row.decisionDate).sort().at(-1);
+let mixedCursor = '2027-01-08';
+while (mixedCursor <= mixedDecisionEnd) {
+  mixedDay = openV3RunDay(mixedDay, { date: mixedCursor }).state;
+  if (mixedCursor < mixedDecisionEnd) mixedDay = closeV3RunDay(mixedDay, { date: mixedCursor }).state;
+  mixedCursor = new Date(Date.parse(`${mixedCursor}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
 }
 assert.deepEqual(mixedDay.modules.product.products.map(product => product.outputQuantity), [0, 0], 'both named buyers accept and reserve the offered product quantities');
 assert.equal(mixedDay.modules.product.finishedGoodsUsed, 6, 'accepted own-product sales remain physically stored until dispatch');

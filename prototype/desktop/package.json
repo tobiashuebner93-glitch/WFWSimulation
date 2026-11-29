@@ -1,0 +1,8 @@
+{
+  "name": "werkstatt-desktop-pilot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:frontend": "node prepare-frontend.mjs"
+  }
+}

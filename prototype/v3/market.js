@@ -15,8 +15,9 @@ const statusText={scheduled:'Geplant',open:'Offen',resolved:'Entschieden',expire
 const sizeText={small:'Klein',medium:'Mittel',large:'Groß'};
 
 // Mirrors explicit A02 market regression fixtures; values remain synthetic test inputs.
-export function createDocumentedMarketFixture(mode='competition'){
+export function createDocumentedMarketFixture(mode='competition', orderType='custom_request'){
   if(!['competition','no_competitor_bids'].includes(mode)) throw new TypeError('Unbekannte Fixture-Variante');
+  if(!['catalog_order','custom_request'].includes(orderType)) throw new TypeError('Unbekannte Auftragsart');
   const parameters={weekdayWeights:{mon:.2,tue:.2,wed:.2,thu:.2,fri:.2},invitationWeights:{capacity:.25,reputation:.35,segmentFit:.4},minimumInvitationScore:.2,maximumInvitations:4,offerWindowCalendarDays:{min:3,max:5},customerDecisionDelayCalendarDays:{min:2,max:2},minimumMonthlyCompetitorSample:3};
   const segments=[
     {segmentId:'small',decisionWeights:{price:.6,reputation:.2,segmentFit:.2}},
@@ -33,7 +34,7 @@ export function createDocumentedMarketFixture(mode='competition'){
   let state=createV3MarketState({runId:mode==='no_competitor_bids'?'market-expiry-run':'market-run-1',scenarioId:mode==='no_competitor_bids'?'market-expiry-scenario':'market-scenario',seed:'seed-a',parameterSetId:mode==='no_competitor_bids'?'market-expiry-fixture-v1':'market-fixture-v1',startDate:'2027-01-04',parameters,segments,firms:scenarioFirms});
   const sizes=['small','medium','large'];
   const sizeInputs={small:{capacity:2,referencePriceCents:11000},medium:{capacity:4,referencePriceCents:33000},large:{capacity:5,referencePriceCents:55000}};
-  const templatesFor=week=>Array.from({length:5},(_,i)=>{const sizeClass=sizes[i%3],input=sizeInputs[sizeClass];return {templateId:`${week}-request-${i}`,customerId:`customer-${week}-${i}`,segmentId:sizeClass,sizeClass,requiredCapabilities:['turning'],requiredCapacity:input.capacity,referencePriceCents:input.referencePriceCents,macroPeriod:'2027-01'};});
+  const templatesFor=week=>Array.from({length:5},(_,i)=>{const sizeClass=sizes[i%3],input=sizeInputs[sizeClass];return {templateId:`${week}-request-${i}`,customerId:`customer-${week}-${i}`,orderType,segmentId:sizeClass,sizeClass,requiredCapabilities:['turning'],requiredCapacity:input.capacity,referencePriceCents:input.referencePriceCents,macroPeriod:'2027-01'};});
   for(const week of ['2027-01-04','2027-01-11','2027-01-18','2027-01-25']){
     const scheduled=scheduleV3MarketWeek(state,{weekStart:week,templates:templatesFor(week)});
     if(!scheduled.ok) throw new Error(scheduled.error?.message??'Fixture-Wochen konnten nicht geplant werden');

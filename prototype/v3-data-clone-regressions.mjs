@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {cloneV3Data} from './v3-data-clone.js';
+const shared={id:'a'.repeat(20000),data:[1,undefined,NaN,-0,Infinity,5n]};
+const input={first:shared,second:shared,array:new Array(4),nullPrototype:Object.assign(Object.create(null),{x:1})};input.self=input;input.array[2]='slot';input.array.extra=shared;
+Object.defineProperty(input,'__proto__',{value:{ordinaryOwnProperty:true},enumerable:true});input[Symbol('ignored')]='symbol key';
+const output=cloneV3Data(input),expected=structuredClone(input);assert.deepEqual(output,expected);
+assert.notStrictEqual(output,input);assert.notStrictEqual(output.first,shared);assert.strictEqual(output.first,output.second);assert.strictEqual(output.self,output);assert.strictEqual(output.array.extra,output.first);assert.ok(!(0 in output.array));
+output.first.data[0]=999;assert.equal(shared.data[0],1);assert.equal(Object.getPrototypeOf(output.nullPrototype),Object.prototype);assert.equal(Object.getPrototypeOf(output),Object.prototype);assert.ok(Object.hasOwn(output,'__proto__'));
+const frozen=Object.freeze({nested:Object.freeze({x:1})}),copy=cloneV3Data(frozen);assert.ok(Object.isFrozen(frozen.nested));assert.ok(!Object.isFrozen(copy.nested));copy.nested.x=2;assert.equal(frozen.nested.x,1);
+let getterCalls=0;const accessor={get x(){getterCalls++;return {value:7}}};const getterCopy=cloneV3Data({accessor});assert.equal(getterCalls,1);assert.deepEqual(getterCopy,{accessor:{x:{value:7}}});
+const buffer=new ArrayBuffer(8),view=new Uint8Array(buffer);view[2]=42;const unusual={buffer,view,date:new Date('2027-01-04'),map:new Map(),set:new Set(['a']),regex:/abc/gi};unusual.map.set('self',unusual);
+const unusualCopy=cloneV3Data(unusual);assert.deepEqual(unusualCopy,structuredClone(unusual));assert.strictEqual(unusualCopy.view.buffer,unusualCopy.buffer);assert.strictEqual(unusualCopy.map.get('self'),unusualCopy);unusualCopy.view[2]=9;assert.equal(view[2],42);
+for(const value of [()=>1,Symbol('bad'),{nested:()=>1},new WeakMap()])assert.throws(()=>cloneV3Data(value),{name:'DataCloneError'});
+class Record {constructor(){this.x=1;}}assert.deepEqual(cloneV3Data(new Record()),structuredClone(new Record()));
+for(const primitive of [undefined,null,true,1,-0,NaN,Infinity,9n,'text'])assert.ok(Object.is(cloneV3Data(primitive),structuredClone(primitive)));
+console.log('PASS T0127 plain-data clone: native-value equivalence, mutable isolation, aliases/cycles/sparse arrays, own __proto__, freeze metadata, getter-once, exotic graph fallback and DataCloneError');

@@ -88,7 +88,6 @@ let resourceConflictChecked = false;
 let midyearRestored = false;
 let midyearRestoreHash = null;
 const decisionDateFor = (inquiry, submittedAt = inquiry.receivedAt) => nextWorkday(addDays(submittedAt, 2));
-const productAcceptance = Object.fromEntries(periods.map((period, index) => [period, index % 2 === 0]));
 const productIdFor = period => `standard-part-${period}`;
 
 for (let date = START; date <= END; date = nextDay(date)) {
@@ -149,7 +148,7 @@ for (let date = START; date <= END; date = nextDay(date)) {
       const submitted = submitV3RunOffer(run, offer);
       assert.equal(submitted.ok, true);
       run = submitted.state;
-      submittedOffers.set(inquiry.inquiryId, { offer, period, inquiryId: inquiry.inquiryId, customerId: inquiry.customerId, decisionDate: decisionDateFor(inquiry, date) });
+      submittedOffers.set(inquiry.inquiryId, { offer, period, inquiryId: inquiry.inquiryId, customerId: inquiry.customerId });
 
       if (period === '2027-01' && !blocker) {
         // A 7-hour own-product assignment deliberately competes with the new
@@ -167,31 +166,26 @@ for (let date = START; date <= END; date = nextDay(date)) {
     if (inquiry.customerId === `buyer-${period}` && !productOffers.has(period)) {
       const product = run.modules.product.products.find(row => row.productId === productIdFor(period));
       assert.ok(product.outputQuantity >= 1, `${period} own product is in finished goods before offer`);
-      const sale = { saleId: `product-sale-${period}`, productId: product.productId, sellerPartyId: 'player', buyerPartyId: inquiry.customerId, inquiryId: inquiry.inquiryId, quantity: 1, offerDate: date, decisionDate: decisionDateFor(inquiry, date), netPriceCents: 9000, offerSnapshotId: `direct-cost-${period}|${period}|no-bab` };
+      const sale = { saleId: `product-sale-${period}`, productId: product.productId, sellerPartyId: 'player', buyerPartyId: inquiry.customerId, inquiryId: inquiry.inquiryId, quantity: 1, offerDate: date, netPriceCents: 9000, offerSnapshotId: `direct-cost-${period}|${period}|no-bab` };
       const submitted = submitV3RunProductSaleOffer(run, sale);
       assert.equal(submitted.ok, true);
       run = submitted.state;
-      productOffers.set(period, { sale, inquiryId: inquiry.inquiryId });
+      const savedSale = run.modules.product.productSales.find(row => row.saleId === sale.saleId);
+      productOffers.set(period, { sale: savedSale, inquiryId: inquiry.inquiryId });
     }
   }
 
   // A product buyer decision is independent from customer-order acceptance;
   // both remain non-posting and are persisted in this same shared run.
   const pendingSale = productOffers.get(period);
-  if (pendingSale && pendingSale.sale.decisionDate === date) {
-    const accepted = productAcceptance[period];
-    const decision = { saleId: pendingSale.sale.saleId, buyerPartyId: pendingSale.sale.buyerPartyId, decisionDate: date, accepted, decisionRef: `buyer-decision-${period}` };
-    const decided = recordV3RunProductSaleBuyerDecision(run, decision);
-    assert.equal(decided.ok, true);
-    run = decided.state;
-    pendingSale.decision = decision;
-    pendingSale.dispatched = false;
-    if (accepted) {
-      const dispatched = dispatchV3RunProductSale(run, { saleId: pendingSale.sale.saleId, dispatchId: `dispatch-${period}`, date, sourceRef: `dispatch-source-${period}` });
-      assert.equal(dispatched.ok, true);
-      run = dispatched.state;
-      pendingSale.dispatched = true;
-    }
+  const buyerDecisionEvent = pendingSale && run.dayEvents.find(event => event.phase === 'product_sale_buyer_decision' && event.sourceRef === pendingSale.sale.saleId);
+  if (buyerDecisionEvent) pendingSale.decision = buyerDecisionEvent.result.input;
+  const isCurrentWorkday = ![0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay());
+  if (pendingSale?.decision?.accepted && !pendingSale.dispatched && isCurrentWorkday && date >= pendingSale.sale.decisionDate) {
+    const dispatched = dispatchV3RunProductSale(run, { saleId: pendingSale.sale.saleId, dispatchId: `dispatch-${period}`, date, sourceRef: `dispatch-source-${period}` });
+    assert.equal(dispatched.ok, true);
+    run = dispatched.state;
+    pendingSale.dispatched = true;
   }
 
   // One employee and one machine can each execute four two-hour customer jobs
@@ -241,8 +235,8 @@ for (let date = START; date <= END; date = nextDay(date)) {
     const monthProductOffers = [...productOffers.entries()].filter(([key]) => key === period).map(([, row]) => row);
     assert.equal(monthOrders.length, CUSTOMER_ORDERS_PER_MONTH, `${period} has sixty accepted, delivered customer orders`);
     assert.equal(monthProductOffers.length, 1, `${period} has one own-product buyer decision`);
-    assert.equal(monthProductOffers[0].decision?.accepted, productAcceptance[period], `sale=${JSON.stringify(run.modules.product.productSales)} offer=${JSON.stringify(monthProductOffers[0])}`);
-    assert.equal(monthProductOffers[0].dispatched, productAcceptance[period]);
+    assert.equal(typeof monthProductOffers[0].decision?.accepted, 'boolean', `sale=${JSON.stringify(run.modules.product.productSales)} offer=${JSON.stringify(monthProductOffers[0])}`);
+    assert.equal(monthProductOffers[0].dispatched, monthProductOffers[0].decision.accepted);
     assert.equal(run.modules.product.finishedGoodsUsed >= 0, true);
     assert.equal(run.financeHandoffs.filter(handoff => monthOrders.some(row => row.order.workOrderId === handoff.workOrderId)).every(handoff => handoff.status === 'pending_non_posting'), true);
     const monthFinance = reconcileV3Finance(financeState, date);
@@ -314,11 +308,11 @@ assert.equal(monthlyFinanceChecks.length, 12, 'all twelve monthly finance period
 assert.equal(resourceConflictChecked, true, 'competing worker/machine capacity was exercised');
   assert.equal(completedCustomerOrders.size, CUSTOMER_ORDERS_PER_MONTH * 12, 'each month completed sixty market-derived customer orders');
 assert.equal(productOffers.size, 12, 'each month completed an own-product buyer decision');
-assert.deepEqual([...productOffers.values()].map(row => row.decision.accepted), periods.map(period => productAcceptance[period]));
+assert.ok([...productOffers.values()].every(row => typeof row.decision?.accepted === 'boolean' && row.dispatched === row.decision.accepted), 'each D-0230 buyer outcome is automatic and dispatch follows acceptance');
   assert.equal(run.dayEvents.filter(event => event.phase === 'customer_acceptance_decision' && event.result.decision === 'accept').length, CUSTOMER_ORDERS_PER_MONTH * 12);
 assert.equal(run.dayEvents.filter(event => event.phase === 'product_sale_buyer_decision').length, 12);
-const acceptedProductCount = periods.filter(period => productAcceptance[period]).length;
-const rejectedProductCount = periods.length - acceptedProductCount;
+const acceptedProductCount = [...productOffers.values()].filter(row => row.decision?.accepted).length;
+const rejectedProductCount = productOffers.size - acceptedProductCount;
 assert.equal(run.dayEvents.filter(event => event.phase === 'product_sale_dispatch').length, acceptedProductCount);
   assert.equal(run.modules.product.finishedGoodsUsed, rejectedProductCount, 'accepted dispatches remove units while declined units remain in finished goods');
 assert.equal(run.modules.product.products.reduce((sum, product) => sum + product.outputQuantity, 0), rejectedProductCount, 'ending product quantity matches declined monthly offers');
@@ -337,7 +331,7 @@ assert.equal('cash' in run, false);
 
 // Replay/restore must keep a single event and a single physical movement.
 const firstSale = productOffers.get('2027-01');
-assert.equal(recordV3RunProductSaleBuyerDecision(run, structuredClone(firstSale.decision)).duplicate, true);
+assert.equal(recordV3RunProductSaleBuyerDecision(run, { saleId: firstSale.sale.saleId }).duplicate, true);
 assert.equal(closeV3RunDay(run, { date: END }).duplicate, true);
 assert.equal(validateV3RunState(run), true);
   assert.equal(run.modules.product.finishedGoodsMovements.filter(row => row.kind === 'product_goods_shipped').length, acceptedProductCount);

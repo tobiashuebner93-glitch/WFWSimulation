@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {writeFileSync,readFileSync,mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const folder=mkdtempSync(join(tmpdir(),'t0127-comparison-tests-'));
+const file=(name,data)=>{const p=join(folder,name);writeFileSync(p,JSON.stringify(data));return p;};
+const report=(peaks,cpu=100)=>({status:'PASS',runnerSha256:'runner-v2',node:process.version,os:'test',options:['identical'],samplingMs:250,runs:[30,90].flatMap(days=>peaks.map((peak,index)=>({days,repeat:index+1,exitCode:0,nativeMaxRssBytes:peak,peakWorkingSetBytes:peak-1,workload:{status:'PASS',days,runnerVersion:'v2',originalWorkloadSha256:'source',seed:'fixed',runId:'fixture',startDate:'2027-01-04',endDate:days===30?'2027-02-02':'2027-04-03',stateHash:`same-${days}`,orders:60,cpu:{user:cpu*1000,system:0},wallMs:cpu,afterGc:{heapUsed:10}}})))});
+const invoke=(b,c,previous=null)=>{
+ const args=[fileURLToPath(new URL('./v3-t0127-compare.mjs',import.meta.url)),file('baseline.json',b),file('candidate.json',c),join(folder,'out.json')];
+ if(previous)args.push('--conservative-repeat='+file('previous.json',previous));
+ const done=spawnSync(process.execPath,args,{encoding:'utf8'});
+ return {exit:done.status,result:done.status===0?JSON.parse(readFileSync(join(folder,'out.json'))):null};
+};
+assert.equal(invoke(report([1000,1010,1020]),report([600,610,620],80)).result.status,'PASS_MINIMUM');
+assert.equal(invoke(report([1000,1010,1020]),report([300,303,306],80)).result.status,'PASS_OPTIMAL');
+assert.equal(invoke(report([1000,1010,1020]),report([600,610,620],120)).result.status,'CPU_REVIEW_REQUIRED');
+const badSeed=report([600,610,620],80);badSeed.runs[2].workload.seed='changed-only-third-repeat';assert.notEqual(invoke(report([1000,1010,1020]),badSeed).exit,0);
+const badRunner=report([600,610,620],80);badRunner.runnerSha256='different';assert.notEqual(invoke(report([1000,1010,1020]),badRunner).exit,0);
+const b=report([1000,1150,1200]),c=report([500,550,600],80);
+assert.equal(invoke(b,c).result.status,'NONPASS');
+const conservative=invoke(b,c,report([1000,1110,1200]));assert.equal(conservative.result.status,'PASS_CONSERVATIVE_ENVELOPE');assert.equal(conservative.result.comparison[1].stable,false);
+assert.equal(invoke(b,report([200,250,300],80),report([1000,1110,1200])).result.status,'PASS_OPTIMAL_CONSERVATIVE_ENVELOPE');
+console.log('PASS T0127 comparison: same workload/provenance, all-repeat seed guard, CPU conflict, unstable refusal, conservative repeated envelope');

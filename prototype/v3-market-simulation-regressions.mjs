@@ -87,6 +87,13 @@ function restoreWithReferencePrice(value) {
 }
 assert.equal(validateV3MarketState(restoreWithReferencePrice(1)), true, 'restored positive safe-integer reference prices remain valid');
 assert.equal(validateV3MarketState(restoreWithReferencePrice(Number.MAX_SAFE_INTEGER)), true, 'the largest positive safe-integer reference price remains valid');
+const typedTemplates = [{ ...templates('typed', 1)[0], orderType: 'catalog_order' }];
+const typedSchedule = scheduleV3MarketWeek(createV3MarketState(profile('typed-order')), { weekStart: '2027-01-04', templates: typedTemplates });
+assert.equal(typedSchedule.ok, true);
+assert.equal(typedSchedule.state.inquiries[0].orderType, 'catalog_order', 'customer order type persists on the inquiry');
+assert.equal(validateV3MarketState(JSON.parse(JSON.stringify(typedSchedule.state))), true, 'order type survives save/restore');
+const defaultTypeSchedule = scheduleV3MarketWeek(createV3MarketState(profile('legacy-order')), { weekStart: '2027-01-04', templates: templates('legacy', 1) });
+assert.equal(defaultTypeSchedule.state.inquiries[0].orderType, 'custom_request', 'legacy templates remain readable as custom requests');
 for (const invalidReferencePrice of [0, -1, null, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
   assert.throws(() => validateV3MarketState(restoreWithReferencePrice(invalidReferencePrice)), /positive safe integer/i,
     'restore rejects invalid reference price ' + String(invalidReferencePrice));

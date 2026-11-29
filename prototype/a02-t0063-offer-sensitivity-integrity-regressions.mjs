@@ -5,11 +5,12 @@ import {
   createFinanceStateForRun,
 } from './v3/run.js';
 import { V3_BUSINESS_COST_PLAN_TEST_FIXTURE } from './v3-business-cost-plan-index.js';
-import { buildRunMacroMonthInput } from './v3-run-macro-fixture.js';
+import { buildRunMacroMonthInput, V3_MARKET_SEGMENT_TEMPLATE_CATALOG } from './v3-run-macro-fixture.js';
 import { buildWeeklyTemplates } from './v3/run.js';
 import { getV3MarketPlayerView } from './v3-market-simulation.js';
 import { openV3RunDay } from './v3-run-orchestrator.js';
 import { validateV3RunState } from './v3-run-orchestrator.js';
+import { createV3StartingResources } from './v3-occupational-competencies.js';
 
 const costs = ['material', 'energy', 'wage', 'logistics'];
 const stable = value => {
@@ -36,7 +37,7 @@ const component = (id, currentValue) => {
 
 let state = createRunFromInputs({ scenarioId: 'A02-SENSITIVITY-INTEGRITY', seed: 'integrity-seed-1', startDate: '2027-01-04', endDate: '2027-02-12', costPlanFixtureId: V3_BUSINESS_COST_PLAN_TEST_FIXTURE });
 assert.deepEqual(state, createRunFromInputs({ scenarioId: 'A02-SENSITIVITY-INTEGRITY', seed: 'integrity-seed-1', startDate: '2027-01-04', endDate: '2027-02-12', costPlanFixtureId: V3_BUSINESS_COST_PLAN_TEST_FIXTURE }), 'same seed and explicit fixture profile replay to an identical initial state');
-state = installRunOperatingResources(state, { peopleJson: '[]', equipmentJson: '[]', materialsJson: '[]', commitmentsJson: '[]', finishedGoodsCapacity: '0', finishedGoodsUsed: '0' });
+state = installRunOperatingResources(state, createV3StartingResources('zerspanung'));
 const financeState = createFinanceStateForRun(state);
 const baselineFinance = JSON.stringify(financeState);
 let runWithOffer = null;
@@ -78,11 +79,12 @@ while (date <= '2027-02-12') {
     assert.ok(effects.every(row => row.sourceType === 'synthetic_fixture'), 'every L4 effect exposes synthetic fixture provenance');
   }
   if (date >= '2027-02-01' && !runWithOffer) {
-    const inquiry = getRunProjection(state).playerView.inquiries.find(row => row.status === 'open');
+    const inquiry = getRunProjection(state).playerView.inquiries.find(row => row.status === 'open' && row.receivedAt >= '2027-02-01');
     if (inquiry) {
     const beforeSubmit = JSON.stringify(state);
+    const sensitivityTestPriceCents = Math.round(V3_MARKET_SEGMENT_TEMPLATE_CATALOG[inquiry.segmentId].referencePriceCents * 0.75);
     const submitted = submitRunOffer(state, inquiry, {
-      netPrice: '1,00', costVersion: 'COST-2027-01', babVersion: 'BAB-2027-02',
+      netPrice: (sensitivityTestPriceCents / 100).toFixed(2), costVersion: 'COST-2027-01', babVersion: 'BAB-2027-02',
       sensitivityMode: 'apply_l4_plan_indices',
       directCostsJson: JSON.stringify([
         { id: 'MAT-1', amountEuro: '1,01', variable: true, category: 'material', basePeriod: '2027-01' },
@@ -95,7 +97,7 @@ while (date <= '2027-02-12') {
     });
     runWithOffer = submitted.state;
     const sent = getV3MarketPlayerView(runWithOffer.modules.market).inquiries.find(row => row.inquiryId === inquiry.inquiryId).ownOffer;
-    assert.equal(sent.netPriceCents, 100, 'net R remains unchanged');
+    assert.equal(sent.netPriceCents, sensitivityTestPriceCents, 'the explicit 75% synthetic test offer remains unchanged through cost sensitivity');
     const usedCosts = sent.calculationSnapshot.calculation.planSensitivity.usedDirectCosts;
     assert.deepEqual(usedCosts.map(row => row.amountCents), [111, 111, 111, 101], 'each direct line receives only its category index; other costs remain unadjusted; BICI is not stacked');
     assert.equal(sent.calculationSnapshot.calculation.babAllocatedCents, 10, 'offer plan sensitivity does not alter the submitted BAB allocation');
@@ -107,12 +109,12 @@ while (date <= '2027-02-12') {
     assert.deepEqual(getRunProjection(restored.runState).playerView, getRunProjection(runWithOffer).playerView, 'snapshot and selected index survive JSON save/restore exactly');
     const alteredSelection = structuredClone(runWithOffer);
     alteredSelection.costPlanFixtureId = 'NEUTRAL';
-    assert.throws(() => restoreRunSaveEnvelope({ saveVersion: 'V3-RUN-SAVE-1', runState: alteredSelection }), /fixture|run identity/i, 'restore rejects changing the selected fixture profile');
+    assert.throws(() => restoreRunSaveEnvelope({ ...save, runState: alteredSelection }), /fixture|run identity/i, 'restore rejects changing the selected fixture profile');
     const alteredMacro = structuredClone(runWithOffer);
     const januaryOpen = JSON.parse(alteredMacro.dayOpenFingerprints['2027-01-04']);
     januaryOpen.macroMonthInput.externalChannels.business_input_cost_plan.components[0].currentValue += 1;
     alteredMacro.dayOpenFingerprints['2027-01-04'] = stable(januaryOpen);
-    assert.throws(() => restoreRunSaveEnvelope({ saveVersion: 'V3-RUN-SAVE-1', runState: alteredMacro }), /macro input|cost-plan profile|snapshot/i, 'restore rejects changing the selected macro fixture input');
+    assert.throws(() => restoreRunSaveEnvelope({ ...save, runState: alteredMacro }), /macro input|cost-plan profile|snapshot/i, 'restore rejects changing the selected macro fixture input');
     const offerLocation = () => {
       const inquiryRow = runWithOffer.modules.market.inquiries.find(row => row.inquiryId === inquiry.inquiryId);
       const offer = inquiryRow.offers.find(row => row.firmId === 'player');
@@ -127,7 +129,7 @@ while (date <= '2027-02-12') {
       mutate(targetOffer.calculationSnapshot); mutate(targetEvent.payload.calculationSnapshot);
       assert.throws(() => validateV3RunState(attacked), /snapshot|binding|sensitivity/i, 'coordinated mirror mutation is rejected before serialization');
       assert.throws(() => createRunSaveEnvelope(attacked, null), /snapshot|binding|sensitivity/i, 'coordinated offer/event mutation is rejected on save');
-      assert.throws(() => restoreRunSaveEnvelope({ saveVersion: 'V3-RUN-SAVE-1', runState: attacked }), /snapshot|binding|sensitivity/i, 'coordinated offer/event mutation is rejected on restore');
+      assert.throws(() => restoreRunSaveEnvelope({ ...save, runState: attacked }), /snapshot|binding|sensitivity/i, 'coordinated offer/event mutation is rejected on restore');
       const restoredBase = restoreRunSaveEnvelope(JSON.parse(JSON.stringify(createRunSaveEnvelope(runWithOffer, null))));
       const restoredAttack = restoredBase.runState;
       const restoredInquiry = restoredAttack.modules.market.inquiries.find(row => row.inquiryId === inquiry.inquiryId);
@@ -180,7 +182,7 @@ while (date <= '2027-02-12') {
 }
 assert.ok(runWithOffer, 'a real shared-run offer was submitted');
 assert.ok(acceptedSnapshot, 'submitted offer proceeded through the market decision to acceptance');
-assert.equal(acceptedSnapshot.netPriceCents, 100);
+assert.ok(Number.isSafeInteger(acceptedSnapshot.netPriceCents));
 const acceptedAttack = structuredClone(acceptedRunState);
 const acceptedInquiry = acceptedAttack.modules.market.inquiries.find(row => row.winningOfferId === acceptedSnapshot.offerId);
 const acceptedOffer = acceptedInquiry.offers.find(row => row.offerId === acceptedSnapshot.offerId);

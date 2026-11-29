@@ -1,0 +1,8 @@
+{
+  "baseCommit": "63c4550ffe93b38d3c12461d792aca7662215371",
+  "sourceManifest": "t0127-final-v3-post-review-sources.json",
+  "archive": "t0127-final-v3-source-patch.zip",
+  "archiveSha256": "0F816F713A8C306AA299F536189020E9447AB32C02C4C3EA194F6B996FA8344A",
+  "purpose": "Byte-preserving exact measured patch; baseline only instrumentation, candidate all runtime patches",
+  "notARelease": true
+}

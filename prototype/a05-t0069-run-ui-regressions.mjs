@@ -15,8 +15,8 @@ assert.match(runCss, /input,select,textarea\{min-width:0;max-width:100%\}/, 'for
 assert.match(runCss, /body\{overflow-x:clip\}/, 'the page never exposes a horizontal viewport scroll track');
 assert.match(runCss, /@media\(max-width:700px\)\{\.offer-gate \.panel-heading\{flex-wrap:wrap\}\.offer-gate \.panel-heading>\.tag\.pending\{white-space:normal;max-width:100%;text-align:center;overflow-wrap:anywhere\}\}/, 'the long offer-gate status badge wraps on narrow viewports instead of forcing horizontal overflow');
 assert.match(runCss, /@media\(max-width:700px\)\{\.live-status\{position:static;margin:16px 0\}\}/, 'the mobile live status returns to normal document flow so it cannot overlay scrollable BAB details');
-assert.match(runJs, /rateBasis:\s*\{\s*basisKind:\s*['"]driver['"],\s*value:\s*['"]50['"]/, 'the system generates one common driver basis internally');
-assert.match(runJs, /Kostenstand, BAB-Aufteilung und Auftragstreiber entstehen automatisch aus dem Kostenprofil/, 'the player sees a guided cost profile instead of technical JSON');
+assert.match(runJs, /name="laborHoursPerUnit"[\s\S]*name="laborRateEuro"[\s\S]*name="materialRateEuro"/, 'the player enters readable labor and material planning assumptions instead of a hidden fixed rate basis');
+assert.doesNotMatch(runJs, /name="(?:directCostsJson|sourcePoolsJson|offerDriversJson)"/, 'technical BAB JSON fields are not exposed as player inputs');
 assert.doesNotMatch(runJs, /<label>[^<]*rateBasis|name="rateBasis"/, 'technical rate basis fields are not exposed as player inputs');
 assert.match(runJs, /processRunDayCustomerReceipts\(financeState,opened\.result\.date\)/, 'opening a run day invokes the due-date customer receipt processor');
 assert.match(runHtml, /id="customer-receipts"/, 'the finance panel has a dedicated customer receipts view');
@@ -24,7 +24,7 @@ assert.doesNotMatch(runJs, /recipientRateBases/, 'the offer form and normalizati
 assert.match(runJs, /escapeHtml\(item\.(?:id|competenceText|difficulty|context|question|explanation)/, 'learning catalog text is escaped before insertion as HTML');
 assert.match(runJs, /answerRunLearning\(run,target\.dataset\.learningEvent,target\.dataset\.learningOption/, 'dashboard learning option clicks use the run answer API');
 assert.match(runJs, /#close-day'\)\.disabled = !active/, 'day completion remains independent from learning answers');
-assert.match(runJs, /Käufer hat angenommen: Menge ist reserviert; Fertigware bleibt bis zum expliziten Versand im Lager/, 'buyer acceptance status does not claim a physical warehouse issue');
+assert.match(runJs, /Angenommen · reserviert · noch nicht versandt/, 'buyer acceptance status does not claim a physical warehouse issue');
 assert.match(runJs, /deliverV3RunCustomerWorkOrder\(state,/, 'seller delivery UI adapter calls the reviewed run API');
 assert.match(runJs, /Kunden-\/Empfängerentscheidung ausstehend/, 'delivery UI leaves the customer decision pending');
 assert.doesNotMatch(runJs, /button[^>]*(?:Annahme|Abnahme|Zurückweisung|akzeptieren|ablehnen)/i, 'no seller-side button can accept or reject delivery');
