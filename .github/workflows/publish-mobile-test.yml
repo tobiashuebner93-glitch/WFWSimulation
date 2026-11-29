@@ -28,8 +28,12 @@ jobs:
     steps:
       - name: Check out current test version
         uses: actions/checkout@v4
-        with:
-          ref: main
+
+      - name: Build and verify the mobile package
+        shell: bash
+        run: |
+          node prototype/build-v3-iphone-package.mjs
+          node prototype/v3-t0133-method-comparison-regressions.mjs
 
       - name: Prepare standalone game page
         shell: bash

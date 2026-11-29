@@ -10,4 +10,4 @@ Enthalten sind zwei Offline-HTML-Dateien: die Spielanwendung (gemeinsamer V3-Tag
 
 Die HTML-Datei bündelt Styles und alle lokalen JavaScript-Module. Beim Öffnen ist keine Verbindung zum Entwicklungsserver nötig. Das Paket wurde technisch auf Modulvollständigkeit und ZIP-Integrität geprüft; ein physischer iPhone-/iPad-Safari-Test wurde nicht durchgeführt.
 
-Buildbasis: main@fdc4960d4bf92fb13f6802e8d0738eb3d9110097; die enthaltenen Quellhashes und der HTML-Hash stehen im Manifest. Das Paket enthält den lokalen Working-Tree-Stand und ist noch kein Commit-/Releaseartefakt.
+Buildbasis: main@65e4fd1516d27075569b11ea310dcd99154b9321; die enthaltenen Quellhashes und der HTML-Hash stehen im Manifest. Das Paket enthält den lokalen Working-Tree-Stand und ist noch kein Commit-/Releaseartefakt.
