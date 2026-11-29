@@ -119,6 +119,10 @@ Jedes Deliverable erhält einen Autorisierungseintrag für die zutreffenden Eben
 A09 prüft reproduzierbare automatisierte Eigenschaften und Release-Gates. A12 prüft das Produkt explorativ und visuell im Browser, richtet isolierte Start-/Fehlerzustände ein und schreibt eine nachvollziehbare Nutzerübergabe. A12 darf keine dauerhaften Nutzerspielstände, Produktregeln oder Releases verändern; Rollenprofil: [A12 Browser-Playtest](a12-browser-playtest.md).
 ## Verbindliche Fachübergaben und Qualitätsnachweise
 
+### Grenzfälle, Live-Browser und Annahmen
+
+Nach D-0239 koordiniert A01 vor zeit- oder periodenabhängigen Nutzerfragen die Grenzfallprüfung mit den zuständigen Fachrollen. A05 stellt die Route und Dateireferenzen bereit, A10 prüft die Auslieferung im betreuten Zielsystem, A12 prüft die benötigte Interaktion. A09 weist bei automatisierten Negativfällen gültigen Ausgangsstand, konkreten Fehler und unveränderten Zustand nach. Der fachlich zuständige Agent hält die erneute Prüfung reversibler Annahmen am ersten spielbaren Stand fest und berichtet an A01. Bestehende Zuständigkeiten und Freigaberechte gelten weiter.
+
 ### A02/A03 vor A05-Integration
 
 Bei Änderungen, die Simulation und Finanzwirkung verbinden, legen A02 und A03 vor der Frontend-Integration einen gemeinsamen Ereignisvertrag fest. Er benennt mindestens Ereignisphase und Reihenfolge, wirksames Datum/Fälligkeit, Periodenzuordnung, Ledger-/Cashwirkung sowie Fehler- und Wiederholungsfolgen. A01 koordiniert die Übergabe; A05 integriert gegen den bestätigten Vertrag und erfindet keine Fachregel.
@@ -137,6 +141,8 @@ A10 dokumentiert beim Offlinepaket Quellrevision und Manifest mit Inhalts-Hashes
 
 
 ## Review- und Analyseauslöser
+
+**A09** meldet nach jeder abgeschlossenen Prüfung Ziel-ID, Ergebnis, Nachweis und Prüfumfang an A01. **A01** pflegt die Versionsbasis und veröffentlicht als Teil derselben Übergabe die Prozentwerte für Mindest- und Optimalziele sowie alle Einzelzieländerungen. Review-PASS und Teilfortschritt werden getrennt ausgewiesen. Details und Berechnung stehen im [Berichtsstandard](version-goal-progress.md).
 
 A01 plant die gebündelte Checkpoint-Review/Retro nach jedem 250. CP (CP-0250, CP-0500 usw.). Eine Review/Retro wird außerdem nach jedem erfolgreich erstellten Commit und jedem erfolgreich ausgeführten Push ausgelöst. Zwischen diesen Meilensteinen wird keine Analyse allein nach einem einzelnen CP oder Arbeitsauftrag angefragt. Nummern werden nie zurückgesetzt; spätere Nutzeranweisungen gelten vor älteren CP-/MCP-Texten. Bestätigte Nachweise bleiben unverändert.
 

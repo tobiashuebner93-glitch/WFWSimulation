@@ -69,17 +69,19 @@ Die folgenden Kriterien entsprechen inhaltlich den bestehenden Gates G1–G10; d
 
 ## T-0069 – Integration und Jahresgate: 10 Kriterien
 
-1. **Vier Jahresprofile:** Vier vorab fixierte Konjunkturprofile durchlaufen jeweils mindestens zwölf Simulationsmonate bis zum dokumentierten Enddatum; Timeout, Abbruch oder übersprungener Tag = FAIL.
+1. **Voller Jahreslauf:** Für den aktuellen V3-Release ist der erneute vollständige 12-Monats-Smoke gemäß D-0188 `WAIVED`; er gilt ausdrücklich nicht als ausgeführt oder PASS. Vorhandene CP-0642/T-0138-Harnessbelege bleiben getrennt zitierbar und heben den Waiver nicht auf.
 2. **Wiederholung:** Jedes Profil wird mit gleichem Seed zweimal ausgeführt; fachlicher State-/Event-Hash und Tages-/Monatsresultate sind identisch.
-3. **Ergebnisvielfalt:** Mindestens ein tragfähiger und ein wirtschaftlich scheiternder Verlauf entstehen; beide Ursachen sind durch konkrete Spielerentscheidungen und Kennzahlen erklärbar.
+3. **Jahreswirtschaftlichkeit:** Das T-0074-Jahresergebnis bleibt im aktuellen V3-Release gemäß D-0188 `WAIVED`; es darf kein positiver/negativer Jahreserfolg behauptet werden. Nichtjährige Wirtschaftlichkeitsfälle aus T-0065/T-0067 bleiben ihre eigenen Gates.
 4. **Tages-/Ereignisvollständigkeit:** Erwartete Simulationstage und Tagesphasen werden lückenlos protokolliert; kein doppeltes, verlorenes oder rückdatiertes Ereignis bleibt ungeklärt.
 5. **Auftrags-/Produktfluss:** Aufträge und Eigenprodukte stimmen von Anfrage/Angebot über Planung, Produktion, Fertigbestand, Abnahme/Versand bis zum jeweiligen Abschluss mengen- und statusgenau ab.
 6. **Material-/Bestandsabgleich:** Material, Fertigware, Reservierung, Quarantäne und Lagerkapazität erfüllen die jeweiligen Roll-forward-Gleichungen an jedem Monatsende; ungeklärte Differenz = FAIL.
-7. **Finanzabgleich:** Rechnungen, Forderungen/Verbindlichkeiten, Kundeneingänge, Auszahlungen, Bank/Dispo, Steuern und Ledger stimmen nach geltendem Simulationsvertrag und Periodenzuordnung ab; unbelegte Buchung oder ungeklärte Differenz = FAIL.
+7. **Finanzabgleich (D-0186-Scope):** Alle im geprüften V3-Build tatsächlich implementierten und im Testlauf ausgelösten Finanzereignisse werden mit Source, Periode, Betrag und passendem Nebenbuch-/Bankroll-forward centgenau abgeglichen. Nicht implementierte oder nicht ausgelöste Flüsse bleiben sichtbar `PENDING` und dürfen nicht durch Null-/Ersatzwerte ersetzt werden; sie liegen außerhalb dieses V3-Minimalgates. Kein vollständiger operativer Jahresabschluss wird behauptet.
 8. **Fehlerfreiheit und Recovery:** Kein Lauf endet mit technischer Ausnahme, unzulässigem Negativbestand, Doppelbuchung oder unvollständigem Save/Restore; mindestens ein Save/Restore-und-Fortsetzen-Fall je Profil besteht.
 9. **Laufzeit:** Vor dem Lauf wird eine konkrete maximale Laufzeit pro Profil und Zielumgebung im Ticket festgeschrieben; alle vier Läufe bleiben darunter und protokollieren Laufzeit, Validierungszahl und Abbruchstatus.
-10. **Browser-/Unabhängigkeitsgate:** Kernpfade Start, Angebot, Planung/Produktion, Lager/Beschaffung, Finanzen und Lernen bestehen bei 390×844 sowie 768×1024 ohne abgeschnittene Aktion, horizontales Seitenoverflow oder Browserfehler; A09 prüft Jahres-/Abstimmungsbelege unabhängig, A12 dokumentiert die Browserprüfung.
+10. **Browser-/Unabhängigkeitsgate:** Kernpfade Start, Angebot/Vertrag, Planung/Produktion, Lager/Beschaffung, Empfängerentscheidung, Finanzen, Speichern/Laden und Lernen bestehen im aktuellen Build bei 390×844 sowie 768×1024 ohne abgeschnittene Aktion, horizontalen Seitenüberlauf oder Browserfehler. A12 dokumentiert den unabhängigen Browserpfad; A09 revidiert die aktuelle D-0186-Finanzabstimmung.
 
+
+**T-0069-Ausnahmeregel für den aktuellen V3-Release:** Die Gates 1 und der T-0074-Jahreswirtschaftlichkeitsanteil von Gate 3 sind `WAIVED` nach D-0188, niemals PASS. D-0186 begrenzt Gate 7 auf die tatsächlich implementierten und ausgelösten V3-Finanzflüsse. T-0069 kann nur als `COMPLETED` abgeschlossen werden, wenn alle nicht erlassenen Gates PASS und reviewed sind, ihre Reviews belegt sind und offene Finanzumfänge weiter als `PENDING` ausgewiesen werden. Diese Ausnahme behauptet weder 10/10 PASS noch Volljahres-/Vollbuchhaltungsabdeckung.
 ## Status und Abgrenzung
 
 - T-0066 übernimmt die zehn Gates in derselben Zählung. Die Gate-10-Abgrenzung ist mit dem Nutzerhinweis aus CP-0472 angepasst: V3 prüft FIFO-Mengenfluss und lässt vollständiges COGS bis zur späteren BAB-/Ist-Kostensatzbasis pending. CP-0471 bleibt als historischer Befund unverändert; der neue Implementierungs-/Reviewstand ist in CP-0472 dokumentiert.

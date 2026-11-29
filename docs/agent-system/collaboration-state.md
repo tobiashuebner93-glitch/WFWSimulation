@@ -1,3 +1,23 @@
+## CP-0651 – A06 Lern-/Kompetenzbewertung T-0109/T-0131/T-0136 (2026-11-16)
+
+A06 bewertet den T-0109-Einzelfall fachlich PASS; A09 gab unabhängigen Inhalts-/Berichtsreview PASS sowie Endreview der aktuellen Implementierung/Test-/Browserbelege PASS, die gezielte Regression lief Exit 0. T-0109 ist für den definierten Einzel-Inquiryfall COMPLETED. Mapping: V3-06 `vw-value-chain` primär, V3-03/V3-08 sekundär. Die Übung bildet nur `identify_inquiry` ab, nicht den kompletten Prozess bis Zahlung oder Kosten-/Controllingkompetenz. Kein exakter aktueller Server-Assethash und keine Mobilmatrix behauptet. T-0131 ist WFachwPrV § 5 Abs. 4 und V3-03/04/08 zugeordnet; Katalogverkauf, Kalibrierung und Reviews bleiben offen. Für T-0136 sind V4-M1/M6/M9 sowie O4/O5/O9 an WFachwPrV §§ 4 Abs. 2 und 5 Abs. 2 gebunden; PENDING- und Szenariogrenzen bleiben maßgeblich. Fragenbasis unverändert. A09-Handoff und Acht-Dateien-Manifest v1 in [A06-Bericht](../learning/a06-t0109-t0131-t0136-competency-review-cp0651.md); [CP-0651](checkpoints/CP-0651.md) bleibt ENTWURF bis Nutzerbestätigung. Kein Code, Commit oder Push.
+
+## CP-0601 – A12 Browserreview (2026-11-13)
+
+A12 verifizierte die aktualisierten Ticketboard-/Collaboration-Hashes, hatte im Subagent-Kontext aber keinen Browserzugriff (`listBrowsers()` leer; IAB nicht verfügbar). Ein ausschließlich lokaler Loopback-Server für `prototype/` konnte deshalb nicht geöffnet werden. Keine A12-Viewport-, Aktions- oder Screenshot-Evidenz für T-0129/T-0131/T-0132/T-0133; alle vier bleiben IN_PROGRESS. Frühere A01-Smokes bleiben als Selbstprüfung markiert. Server beendet, keine Spielcodeänderung. Details: [CP-0601](checkpoints/CP-0601.md). Kein Commit/Push.
+## CP-0600 – A01-Fortsetzung T-0131 (2026-11-11)
+
+A02s synthetischer Alternativrezeptur-Slice ist in `prototype/v3/run.js` eingebunden: auswählbarer Werkstoff, editierbarer Vorschlag 1,00 abstrakte Rezeptmengeneinheiten je Produkteinheit, separate Bestätigung, sichtbarer gespeicherter Hinweis und fail-closed echte Produktionsplanung. Keine physische, Lager- oder Finanzwirkung. Gezielte Produkt-/T-0131-Regressionen und Paketaufbau PASS. T-0131 bleibt offen für A09/A08/A12, reale Mengenkalibrierung und vollständigen Katalogverkauf. T-0129/T-0132/T-0133 behalten ihre A12-Gates; T-0130 COMPLETED; T-0134 V7-BACKLOG. Details und Hashes in [CP-0600](checkpoints/CP-0600.md). Kein Commit/Push.
+## MG-002 / CP-0587 – Browser-Feedback in Tickets überführt (10.11.2026)
+
+A01 hat die nummerierten Nutzerbefunde in fünf zugewiesene V3-Nacharbeitstickets und ein bewusst inaktives V7-Backlogticket überführt: T-0129–T-0133 PENDING; T-0134 BACKLOG. Die Detailaufträge und Akzeptanzkriterien stehen in `a01-browser-feedback-ticket-package-cp0587.md`. Keine Implementierung, Produktentscheidung, Schema-/Architekturänderung, Rechtsfreigabe, Commit oder Push erfolgt.
+
+T-0129 deckt unbegrenzten Betrieb und automatischen Folgetag ab. T-0130 bindet Kompetenzfreischaltung an Weiterbildung, Zeit/Kapazität und belegte Kosten-/Qualifikationsvoraussetzungen. T-0131 verbindet Marktpreiskorridor, geführte Produktentwicklung und kundenseitig bestimmte Katalog- oder Individualanfrage. T-0132 bündelt Personalbereich, deutsche Materialanzeige, Entfernung interner Meta-Texte und verständliche Plankosten. T-0133 macht Hand-/Maschinenverfahren nach Produktivität, Qualität und Kosten vergleichbar. T-0134 ist Herstellungsrechte-/Lizenzhandel für V7 mit V5-Rechts- und V10-Vermarktungsbezug; es wird erst bei Aktivierung von V7 begonnen.
+
+T-0065/0066/0067 bleiben gemäß bestehendem Boardstatus abgeschlossen; die neuen Tickets öffnen deren alte Gates nicht rückwirkend. T-0069 sowie T-0111/T-0112 bleiben unabhängig offen und sind als Abhängigkeiten verknüpft. D-0188s Verzicht auf einen neuen vollständigen 12-Monats-Smoke wurde nicht erweitert oder aufgehoben.
+
+Autor/Ausführung: A01 (Ticketanlage/Koordination). Fachreviews, unabhängige QA, Implementierung, Browser-/Gerätetest: noch nicht ausgeführt. Branch `main`, HEAD `63c4550`; vorbestehende lokale Änderungen erhalten; kein Commit/Push.
+
 ## MG-002 / T-0112 – automatischer Management-Arbeitsplan (Fortschreibung CP-0508)
 
 - Das bestätigte kommerzielle Angebot (Leistung, Menge/Einheit, Qualitätsziel, Abnahmekriterium, Liefertermin) bleibt als unveränderlicher Quell-Snapshot erhalten und ist vom Finanzsnapshot getrennt.
@@ -1674,3 +1694,621 @@ Releasecommit1cb7390f3ea737ce8a0905059162121d8cac2469 sichert V3 mit D-0188-Ausn
 ## CP-0568 – Push bestätigt (10.11.2026)
 
 GitHub Desktop push complete; anschließender Remotevergleich bestätigt main6cabb687eaf9be3d5ddbe3038c57cb57836e19a3 (Releasecode1cb7390), ahead/behind0/0 und sauberen Arbeitsbaum. Commit-/Push-Review und Retro CP-0567/0568. V3-Mindestumfang mit D-0188-Ausnahme gesichert; nächste ArbeitT-0127 Performance. T-0113 Pageshosting404 bleibt separat offen. Bestehender Desktopstash erhalten.
+
+## CP-0569 / T-0127 RAM-Plan (10.11.2026)
+
+V3 bleibt auf63c4550gesichert. A01 empfiehlt8Arbeitspakete (6Minimum30%,2zusätzlich60%), mit zuerst vergleichbarer PeakRSS-Baseline/Heapdiagnose und semantischem Vergleich statt Wiederholung ungleicher Jahresläufe. Plan=t0127-ram-reduktionsplan.md. Noch keine Codeänderung/Messung oder bewiesene RAMreduktion. Historische5,5GB nur Illustration, keine gültige Vergleichsbasis.
+
+## CP-0570 – AP1/AP2 begonnen
+
+T-0127AP1 führt isolierteBaseline aus Release63c4550 mit unveränderterLast aus. AP2statischeTopologieA11: kumulierteTagesansichten und volleJSONFingerprints zuerst messen. Keine produktivePerformanceänderung vorBaselineabschluss. Ergebnisbericht docs/qa/performance/t0127-baseline-v1.json. Kein12Monatslauf.
+
+## T-0127 / CP-0572
+A01→A02: AP3immutableRunhistorie nach gemessenemAP2Hotspot;A11reviewtGrenzen/Code. AP1v2Wiederholung isoliert ausRelease63c4550 läuft. Keine30/60%-Behauptung;v1SemantikPASS,90TageStreuungNONPASS.
+
+## T-0127 / CP-0580
+A01: Mindestgate30%technischundLiveBrowserbelegt;A09QA/A11statischeReviewsPASS. AP7neuebeidseitigev3Messserie mitbytegleichemStreaminghash aktiv;kein60%-Claim. KeinCommit/Push,aktuellesMobilpaketfolgt.
+
+## T-0127 – Abschluss CP-0586 (10.11.2026)
+
+COMPLETED im vereinbarten technischen Scope. AP1–8 durchgeführt; 90-Tage-Node-Peak −76,2324%, CPU-Zeit −53,5554%, exakt gleiche Zustände/Finanzwerte. A09 unabhängige End-QA PASS_OPTIMAL; A03 Finanzkopierbedingungen und A11 technische Reviews PASS; A10 finaler Paket-/Hash-/CRC-Abgleich PASS. Browser und gebündeltes Paket bei390/768 einschließlich Save/Restore/Weiterlauf/Logo ohneReset geprüft. Aktuelles gemeinsames iPhone-/iPad-Paket liegt unter prototype/v3-mobile-package/. Kein physischer Geräte-RAMnachweis, kein neuer12Monatslauf, keine Schema-/Finanzregeländerung, keinCommit/Push.
+
+Alte v2-Quote38,23% bleibt als separater Messnachweis erhalten; neue76,23% ausschließlich v3Baseline→v3Kandidat mit identischer Streaminginstrumentierung. Historische Runner-/Baselineabweichungen und vollständige Wiederholung der instabilen30Tage-Serie sind dokumentiert, keine günstige Einzellaufauswahl. Ergebnisbericht: docs/qa/performance/t0127-ergebnisbericht.md. Kein technischer Blocker oder notwendiger weiterer Fachauftrag in T-0127. Andere Tickets/Goals wurden nicht geschlossen.
+
+## T-0129 bis T-0133 / CP-0588 (10.11.2026)
+
+A01 hat die umsetzbaren Runtime-/UI-Slices begonnen und fokussierte Regressionen ausgeführt. Alle fünf Tickets bleiben IN_PROGRESS, weil die im Ticketpaket verlangten Fach-/unabhängigen Reviews und der Browserabschluss fehlen und T-0131/T-0132 noch Funktionsumfang offen haben. Details, Deltas, konkrete Übergaben und Scopegrenzen: [CP-0588](checkpoints/CP-0588.md) und [Arbeitsbericht](a01-t0129-0133-progress-cp0588.md). T-0134 bleibt BACKLOG V7.
+
+
+## T-0129 bis T-0133 – Fortsetzung CP-0589 (2026-11-11)
+
+A01 ergänzte T-0131-Validierung von Katalogangeboten gegen die offene passende Kundenanfrage und implementierte für T-0132 ganztägige Abwesenheitsplanung mit Kapazitätsblock, Absage und Restore-Evidenz. Browser-Smoke startet jetzt nach Bestätigung und öffnet alle acht Bereiche; unabhängige A09/A12-Reviews, mobiler Viewport, T-0129 Tagesabschluss im Browser und fachliche A03/A08-Reviews bleiben offen. T-0130–0133 bleiben IN_PROGRESS. T-0134 bleibt BACKLOG V7. Nachweise: [CP-0589](checkpoints/CP-0589.md) und [Arbeitsbericht](a01-t0129-0133-progress-cp0589.md). Keine Commit-/Push-Aktion.
+
+
+## Mobiles Paket CP-0590 (2026-11-11)
+
+Der aktuelle V3-Stand wurde neu in das iPhone-/iPad-Offlinepaket gebaut: 32 Module, HTML-SHA-256 `30dc4ff6bea86e9640150fa03a1d6b58435b4c9cd7335063e0c8b3bded29c5f1`, ZIP-SHA-256 `8751cbf6c5b062b9892845d4215c948994049159ea1d01d84a21bacb7df94469`; ZIP-CRC und Manifestartefakt-Hashes PASS. Ein Versuch, die gebündelte Datei im In-App-Browser über `file://` zu öffnen, wurde durch die Browser-Sicherheitsrichtlinie blockiert; kein Umgehungsversuch. Daher kein Browsernachweis für das Offlinepaket und weiterhin kein physischer iPhone-/iPad-Test. Quelle/Arbeitsstand: [CP-0590](checkpoints/CP-0590.md). Keine Commit-/Push-Aktion.
+
+
+## CP-0591 – T-0129 bis T-0133 (2026-11-11)
+
+Die Regressionen für T-0129–T-0133 und angrenzende Produkt-/Markt-/Vertrags-/Run-UI-Pfade bestehen. Der Browser-Smoke zeigt den geführten Teamvorschlag im Produktionsbereich. Alle fünf Tickets bleiben IN_PROGRESS: Tagesübergang im Browser, T-0130 Fach-/Rechtsreviews, T-0131 Materialmengen-/Kosten-/Budgetprognose und visueller Katalogverkauf, T-0132 Kosten-/Fachreviews und T-0133 unabhängige Kosten-/QA-Reviews sowie responsive Prüfung sind offen. T-0134 bleibt BACKLOG V7. Details und konkrete Übergaben in [CP-0591](checkpoints/CP-0591.md) und [Arbeitsbericht](a01-t0129-0133-progress-cp0591.md). Working-Tree-Paket ist neu gebaut, nicht commit-/releasegebunden. Keine Änderungen verworfen; kein Commit/Push.
+
+
+## CP-0592 – T-0131 Werkstoffwechsel (2026-11-11)
+
+Die nicht belegte Werkstoffmengenübernahme ist fail-closed: Bei alternativem Werkstoff zeigt die Vorschau eine offene Rezeptur ohne Menge; die Konzeptbeauftragung wird bis zur Teamrezeptur blockiert. UI-Regression und sichtbarer Browserfall PASS. Keine Umrechnung erfunden. T-0131 bleibt IN_PROGRESS, weil Teamrezeptur, Kosten-/Budgetwirkung, visueller Verkaufspfad und Fach-/QA-/Responsive-Reviews fehlen; T-0129–0133 bleiben offen. Der 32-Modul-Graph und das iPhone/iPad-Working-Tree-Paket wurden neu gebaut und Hash/CRC-geprüft. Details: [CP-0592](checkpoints/CP-0592.md) und [Arbeitsbericht](a01-t0131-material-guard-cp0592.md). Kein Commit/Push.
+
+
+## CP-0593 – T-0129 Belegpräzisierung (2026-11-11)
+
+Der automatische Browserübergang 04.01.2027 → 05.01.2027 war in einem früheren A01-Lauf sichtbar; CP-0591 beschrieb nur den neueren Produktvorschau-Lauf ohne Tagesabschluss. T-0129 bleibt allein wegen des unabhängigen A12 responsiven Browser-/Mobilreviews IN_PROGRESS. Siehe [CP-0593](checkpoints/CP-0593.md).
+
+
+## CP-0594 – T-0133 responsiver Tabellenfix (2026-11-11)
+
+Im 390×844 Browser-Smoke zogen drei Vergleichstabellen das Dokument auf 954 px. Die Tabellenhülle scrollt nun intern; Dokument-/Clientbreite bleiben 375 px, die drei 288-px-Container scrollen ihre Inhalte. T-0133 Regression und betroffene Integrationssuiten PASS. A12 unabhängiges Review weiterhin offen. Mobiles Paket aktualisiert und CRC-geprüft. Details: [CP-0594](checkpoints/CP-0594.md). Kein Commit/Push.
+
+
+## CP-0595 – Review-Loop und T-0130-Abschluss (2026-11-11)
+
+T-0130 ist COMPLETED im begrenzten synthetischen Nichtbuchungsumfang: A03 Finanzgrenze, A08 Rechts-/Qualifikationsgrenze und A09 Regression-QA PASS; Kosten bleiben pending und es wird keine formale Qualifikation verliehen. A02/A09 bestätigten T-0131 Werkstoffgate: nicht ausführbare Materialien sind konzeptabhängig deaktiviert/erklärt, Submit bleibt fail-closed. A03/A09 bestätigen T-0132/T-0133 Finanz- und Regressiongrenzen; T-0133 A01-Mobil-Smoke bei 390 px ohne Dokumentüberlauf. T-0129 und T-0131–T-0133 bleiben wegen A12 und verbleibender Funktions-/UI-Gates offen. T-0134 bleibt V7-Backlog. Details: [CP-0595](checkpoints/CP-0595.md), [Arbeitsbericht](a01-t0129-0133-progress-cp0595.md). Kein Commit/Push.
+
+
+## CP-0596 – Smartphone-Navigation und Methodenansicht (2026-11-11)
+
+A01 änderte die 9er-Navigation zu einer wischbaren Leiste mit 68-px-Zielen und zeigt den Methodenvergleich auf Smartphonebreite als Karten. A01 Browser-Smoke 390×844/768×1024 PASS, A09 Code-/Regression-Review PASS. A12 unabhängiger Re-Review BLOCKED, weil der Agent in seiner Taskinstanz keinen Browserzugriff erhielt; die betreffenden Tickets bleiben IN_PROGRESS. T-0130 bleibt gemäß CP-0595 abgeschlossen. Details: [CP-0596](checkpoints/CP-0596.md) und [Arbeitsbericht](a01-t0129-0133-mobile-cp0596.md). Kein Commit/Push.
+
+## Fortschreibung CP-0597 – T-0131/T-0132 Kostenplan
+
+A05s Eigenprodukt-Kostenplan ist centgenau (Integer-Milli-Mengen × Integer-Cents, half-up), persistiert Menge/Einheit/Satz/Betrag/Rundungsregel und bleibt `scenarioOnly`/nichtbuchend. A03 und A09 PASS. A06 PARTIAL PASS: didaktische Erklärungen und Budget-Plankostenvergleich fehlen. A02 empfiehlt alternative Werkstoffvorschläge nur synthetisch/spielerbestätigt und ohne physische Materialbewegung. Im Kundenangebotsformular fehlen weiter sichtbare getrennte Zeit×Satz- und Material×Satz-Kalkulation; aktuelle prozentuale Kostenerzeugung aus dem Angebotspreis ist nicht ausreichend. T-0129/T-0131–T-0133 bleiben offen, T-0130 abgeschlossen, T-0134 V7-Backlog. A12 Browserreview weiterhin mangels Browserkontext nicht ausführbar. Details im Entwurf [CP-0597](checkpoints/CP-0597.md). Keine Commit-/Push-Aktion.
+
+## Fortschreibung CP-0598 – T-0132 Angebotskosten
+
+T-0132 Angebotsplan-Slice von A05 abgeschlossen; A02/A03/A09 PASS. Arbeitsstunden sind explizite Planstunden je Angebotseinheit und skalieren mit der Menge; `requiredCapacity` bleibt Kapazitäts-/Einladungswert. Materialrezepte bleiben synthetisch und abstrakt, Rundung auf 0,001 Rezeptmengeneinheiten; Basis und Regeln werden im unveränderlichen Snapshot gespeichert. Keine Istkosten- oder Finanzbuchung. A06-Lernhinweise, A12 responsive Prüfung, T-0131 Alternativrezeptur und A08-Nachreview bleiben offen. T-0129/T-0131–T-0133 IN_PROGRESS; T-0130 COMPLETED; T-0134 V7-Backlog. Siehe [CP-0598](checkpoints/CP-0598.md). Keine Commit-/Push-Aktion.
+
+## Fortschreibung CP-0599 – Lernhilfe T-0131/T-0132
+
+A05 hat die Kalkulationshilfe in Angebot und Eigenprodukt ergänzt; Planungssatz, variable direkte Kosten und DB I werden erläutert, Entwicklungsbudget bleibt ohne separate Basis von Produktionskosten getrennt. A06 und A09 bestätigen den UX-/Lernhilfe-Slice PASS. T-0132 Kostenplan bleibt A02/A03/A09 PASS im abgegrenzten nichtbuchenden Modell. T-0129, T-0131, T-0132 und T-0133 bleiben wegen fehlender Alternativrezeptur-/Katalog- und unabhängiger A12-Browsergates offen; T-0130 abgeschlossen, T-0134 V7-Backlog. Siehe [CP-0599](checkpoints/CP-0599.md). Kein Commit/Push.
+
+## V4 aktiviert / SLG-002.6 Steam (2026-11-13; CP-0602 ENTWURF)
+
+V4-Rechnungswesen ist die nächste Arbeitsstufe mit messbaren 10er-Minimal- und Optimalgates in `v4-goal-steam-roadmap.md`. Offene V3-/Querschnittstickets werden als V4-Übergaben mit Original-IDs geroutet; V3-Historie bleibt unverändert. T-0135 ist ein zusätzlicher Produktionsplanungs-Fix: 10 Stunden Gesamtserie werden aktuell an ein Datum gebunden und kollidieren mit der zulässigen Tageskapazität von 8 Stunden; vollständige Serie lässt sich nicht auf Folgearbeitstage splitten. T-0136 führt das V4-Rechnungswesen, T-0137 den parallelen Windows-/Steam-Early-Access-Track.
+
+Steam-Bereitschaft ist laut A10-Repoaudit **NOT READY**: kein Windows-Installationsbuild oder SteamPipe-Konfigurations-/Appnachweis; Storepage, Onboarding, Q&A, Gameplaytrailer und Valve-Reviews fehlen. Offizielle Anforderungen und der jährliche/versionsweise Wiederabgleich sind im V4-/Steam-Roadmap-Dokument erfasst. Kein Steam-Konto oder Releasevorgang wurde angelegt.
+
+A02-Codeaudit bestätigt: Gesamtschritt wird einer Person, Maschine und einem Tag zugeordnet; `stepId` kann nur einmal geplant werden, Kapazität wird gegen 8 h/Tag geprüft. Kein 10-h-über-zwei-Tage-Grenzfall in den bisherigen Regressionen.
+
+A09-Reviewkorrektur: T-0075 bleibt gemäß CP-0513 COMPLETED; der neue Harness-/Jahresbeleg erhält T-0138 und öffnet den Altauftrag nicht rückwirkend. SLG-002.6 ist in der zentralen Statusliste als IN_PROGRESS ergänzt. V4-M9 nutzt ein festes 4/4-Bewertungsraster; V4-O10 friert Benchmarkumgebung und numerische Budgets vor den Läufen ein.
+
+## CP-0603 – T-0135/T-0136 (2026-11-14)
+
+T-0135: Arbeitsteilung 10 h über 8 h + 2 h und Wiederplanung nach verspätetem Abschluss sind implementiert; Ticket bleibt IN_PROGRESS bis gezielte Regressionen, Save/Restore, unabhängiges QA und Browserbeleg ausgeführt sind. T-0136: A02-Quellereignis-/Periodenkarte und A03-Event-/Accounting-Vertragsentwurf liegen vor; derzeit dokumentarisch, ohne Runtime-/Schema-/Buchungsfreigabe. Payroll, Steuerzahlung, Darlehensdienst, bewertete Bestände/COGS und vollständige GL-Abstimmung bleiben PENDING. Zwei Dispoentscheidungen warten auf Nutzerantwort; Steam bleibt NOT READY. CP-0602 bleibt unverändert. Details: [CP-0603](checkpoints/CP-0603.md), [Finanzvertrag](../accounting/v4-finance-event-accounting-contract-t0136.md). Kein Test, Browserlauf, Commit oder Push.
+## CP-0604 – Dispo-Limitentscheidung (2026-11-14)
+
+D-0190 hält die Nutzerentscheidung fest: Bei einer quartalsweisen Limitunterschreitung bleibt die bestehende Schuld stehen; neue Ziehungen bleiben gesperrt, bis wieder freier Rahmen vorhanden ist. Keine automatische Tilgung/Fälligstellung. Der variable EZB-Dispozins ist noch nicht operationalisiert und bleibt bis zur Bestätigung einer genauen Formel `PENDING`. Details: [CP-0604](checkpoints/CP-0604.md), [D-0190](decision-log.md#d-0190-behandlung-einer-dispo-limitunterschreitung). Kein Runtime- oder Buchungscode geändert.
+## Fortschreibung CP-0605 – V4-Dispozins bestätigt
+
+Der Nutzer hat für V4 **MRO + 5,50 Prozentpunkte** bestätigt (D-0191). Der Satz wechselt am amtlichen MRO-Wirksamkeitsdatum; D-0177s tägliche Actual/365-Berechnung, keine Tagesrundung und monatliche Cent-Rundung gelten weiter. Ohne MRO-Referenz bleibt der betreffende Zins `PENDING`. Geltung ausschließlich V4; D-0023 für V1/V3 und D-0108/D-0109 FKQ bleiben unberührt. D-0190 bleibt die Regel für ein abgesenktes Limit. Nächster Schritt: A03 Vertragskonsistenz, A08 Rechtsaktualität, A09 unabhängiges QA; erst danach mögliche Runtime-Anforderung. T-0136 bleibt IN_PROGRESS. Keine Implementierung, Tests, Commit oder Push.
+
+## Fortschreibung CP-0606 – Rechts-/MRO-Review und Folgeauftrag
+
+A01 hat die aktuellen amtlichen Quellen gezielt geprüft und den Vertrag fachlich quergeprüft: BGB § 488 gibt keinen allgemeinen MRO-Dispozins vor; D-0191 bleibt eine synthetische V4-Spielannahme. ECB-MRO-Daten sind effektive datierte Werte; die aktuell geprüfte Tabelle reicht bis 16.09.2026, nicht bis zum V4-Start 01.01.2027. D-0102 fordert für spätere Spielperioden einen inflationsorientierten synthetischen MRO-Pfad, aber die Umrechnungsregel ist noch offen. Darum wurde T-0139 an A02 vorbereitet: Zeitreihe/Regel nachvollziehbar liefern; A08/A03/A09 reviewen. D-0191 Formel bleibt MRO + 5,50 pp, D-0177 Zinsmechanik bleibt; bis MRO-Provenienz vorliegt bleibt der betreffende Zins `PENDING`. A01-Desk-Review ist kein unabhängiger A08- oder A09-PASS. T-0136 bleibt IN_PROGRESS. Keine Runtimeänderung, keine Tests, kein Commit/Push.
+
+## Fortschreibung CP-0610 – T-0139-V4-Szenariopfad angenommen
+
+A01 hat D-0192 als dokumentierten V4-Basisfall angenommen, gestützt auf A02 CP-0607 bis CP-0609. Formel: `MRO_synth(t)=2,65%+0,50×(SPI Inflation_y/y(t−1)−2,00%)`; Dispozins nach D-0191 MRO + 5,50 pp. Der synthetische SPI-Warm-start verwendet SPI(2027-01)=100 und 2% effektive Jahresinflation als ausdrücklich nicht beobachtete Vorhistorie. Keine EZB-Prognose/Marktbehauptung, keine V1/V3-Änderung. T-0139 bleibt IN_PROGRESS bis A03/A04/A08/A09 ihre Gates reviewen; A04 muss Snapshot/Save/Restore/Replay belegen. T-0136 bleibt IN_PROGRESS. Keine Runtime-/Schema-/Buchungsfreigabe, keine Tests, kein Commit/Push.
+
+## Fortschreibung CP-0611 – Reviewdelta T-0139
+
+A03 Finance PASS mit offenen Negativzins-/Profilgates; A04 NONPASS für fehlendes V4 Save/Restore/Replayformat; A08 Rechts-/Quellenreview PASS mit dem Hinweis, die Kreditlinie als betrieblich zu kennzeichnen und bei Verbraucherkredit BGB §504/EGBGB Art.247 §§15–16 erneut zu prüfen; A09 unabhängige Review NONPASS für Ticketabschluss. D-0192 bleibt der V4-Basisparameterstand. Folgeaufträge: T-0140 A04 Persistenz/Replay; T-0141 A03 signierte Negativzinsbehandlung; T-0142 A02 Profilfelder/uncertaintyBand. A02-Bericht muss aktuellen Übernahmestatus nach D-0192 kenntlich machen. Nach Integration A09-Re-Review. T-0139/T-0136 IN_PROGRESS; keine Runtime-/Schema-/Buchungsfreigabe, kein Commit/Push.
+
+## Fortschreibung CP-0615 – T-0140 bis T-0142 integriert
+
+A04 T-0140 identifiziert NONPASS: V3-Save-/Replay kann synthetischen V4-Vorstartzustand nicht ungeprüft übernehmen; konkreter logischer Snapshotvertrag und Save/Restore-Assertions liegen vor, keine Schema-/Runtimefreigabe. A03 T-0141 schlägt signierte Monatsabrechnung vor; A01 übernimmt sie mit D-0193. A02 T-0142 weist V3-`uncertaintyBand`-Pflicht nach und trennt mit D-0194 V4-Sensitivitäten vom echten Unsicherheitsmodell. A08 bleibt PASS mit Releasehinweis. A09 hatte T-0139-NONPASS festgestellt; nach den neuen Deltas ist eine Re-Review erforderlich. T-0139/T-0136 weiter IN_PROGRESS; keine Tests, Code-/Schemaänderung oder Commit/Push.
+
+## Fortschreibung CP-0615 – A09-Re-Review läuft
+
+Nach der Übernahme von D-0193/D-0194 wurde A09 mit einem unabhängigen Re-Review beauftragt. D-0193 definiert die signierte Monatszinsbehandlung; D-0194 den logisch getrennten V4-Profilvertrag. T-0140 bleibt wegen fehlender V4-Save/Restore-/Replayintegration NONPASS. T-0139/T-0136 IN_PROGRESS bis A09-Nachreview und A04-Persistenzgate belegt sind. Keine Laufzeit-/Schema-/Buchungsfreigabe, keine Tests, kein Commit/Push.
+
+## Fortschreibung CP-0616 – A09-Re-Review T-0139/T-0140/T-0141/T-0142
+
+A09-Re-Review: T-0141 PASS dokumentarisch nach D-0193; T-0142 PASS dokumentarisch nach D-0194; T-0140 NONPASS mangels V4-Save/Restore/Replayimplementierung; T-0139 NONPASS bis V4-Profil-/Persistenzintegration und Replaybeleg; T-0136 NONPASS bis Finanzfluss-/Persistenz-/Monatsabschlussnachweise. Der historische A01-Abschnitt im T-0136-Finanzvertrag ist als CP-0606/Pre-D-0192 markiert. Nächster Arbeitsschritt: A04 T-0140 konkreten V4-Save-/Replaypfad vorlegen/umsetzen; A09 danach Funktionsreview. Keine Tests ausgeführt, keine Code-/Schemaänderung, kein Commit/Push.
+
+## A01 – Fortsetzung V4 T-0139/T-0140 (2026-11-14)
+
+D-0195 genehmigt den V4-only Browser-JSON-Vertrag nach A04 CP-0618, präzisiert um RFC 8785 JCS (`JCS-RFC8785`) für SHA-256-Fingerprints und strikte Zurückweisung doppelter Objektnamen/ungültiger I-JSON-Werte. Nur lokale JSON-Export-/Importfunktion, Save vor Start oder nach Tagesabschluss, keine V1–V3-Migration und V3 unverändert. A04 kann das isolierte V4-Savemodul samt gezielten Regressionen umsetzen; keine DB/API/Cloud/Schemafreigabe. Architektur V0.2/ADR-001–008 bleiben `PROPOSED`.
+
+T-0142 ist nach A03-Re-Review weiterhin NONPASS bis `sensitivityCases.executionMode="analysis_only"` im Profilbeispiel/Validatorvertrag steht und `rateResult` den Dispo-Gesamtsatz mit `rateKind="dispo_total"`, `mroRatePctPA`, `appliedSpreadPp=5.50` sowie `appliedDecisionId="D-0191"` eindeutig bindet. A02 ist zur CP-0619-Korrektur adressiert. Nächste Schritte: A02 CP-0619, A03 erneute Fachprüfung; A04 T-0140 Implementierung; A09 unabhängige Prüfung. T-0139/T-0136 bleiben IN_PROGRESS, bis Profil, Save/Restore/Replay und Finanzabgleich zusammen nachgewiesen sind.
+## A01 – T-0142 A03-Re-Review aus CP-0619 (2026-11-14)
+
+A03 bestätigt die CP-0619-Korrekturen dokumentarisch PASS: analyse-only ist Pflichtfeld im Beispiel/Validator; `rateResult` bindet den Gesamt-Dispozins eindeutig an MRO + D-0191-Aufschlag; Sensitivitätsfälle sind gegen Finanz-/Cash-/Vertragseffekte gesperrt. T-0142 wartet noch auf unabhängigen A09-Re-Review. D-0195 ermächtigt A04, T-0140 lokal und V4-isoliert zu implementieren; A04-Bericht/CP-0620 ist in Arbeit. T-0139/T-0136 bleiben IN_PROGRESS.
+## CP-0621 – T-0140 Utility-Zwischenstand (2026-11-14)
+
+A01 hat ein isoliertes V4-JSON-Save/Restore-Utility unter D-0195 implementiert und regressiert. A04 bestätigt Utility-PASS; T-0140 Gesamtgate NONPASS bis echter V4-Run-State/UI, Browserimport und atomarer Austausch des aktiven Runs integriert sind. V3 ist unberührt. T-0142 ist nach A03-Re-Review dokumentarisch PASS; A09-Nachreview ausstehend. T-0139/T-0136 IN_PROGRESS. Nächster Adressat: A02 für minimalen echten V4-Run-State und Makro-Tagesübergang; danach A01 UI-Integration, A04/A09 Re-Review. Details in [CP-0621](checkpoints/CP-0621.md).
+## A01 – Neues Ticket T-0143 an A02 (2026-11-14)
+
+T-0143 beauftragt A02 mit dem kleinsten echten V4-Makro-Run-Kernel als Voraussetzung für T-0139/T-0140: separate V4-Run-Module ohne V3-Run-Import, D-0192 Warm-start, Tages-/Eventtransitionen und nichtbuchende D-0191-RateRef, PENDING bei fehlenden Inputs sowie Save-Envelope-Brücke und gezielte Regressionen. Keine Finanzmutation, V3-Änderung, DB/API/Cloud oder UI-Behauptung. A02 liefert CP-0622 an A01; A01 integriert danach eine echte V4-Browseroberfläche/Save-Importaktion; A04/A09 reviewen.
+## D-0196 – V4 Save-Cursor-Klarstellung (2026-11-14)
+
+Nach Day-close zeigt V4 `currentDate` und `savedAtSimulationDate` auf den nächsten noch nicht geöffneten Arbeitstag; `lastClosedDate` verweist separat auf den gerade geschlossenen Tag. D-0011-Kalender: Mo–Fr, Wochenende überspringen. Pre-start: Startdatum, kein lastClosedDate, keine normalen Events. A02 richtet T-0143-Adapter/Kernel danach aus; die gleiche-Datum-Beispielbelegung aus CP-0618 ist für den V4-Day-close-Cursor überholt. V1/V3 unverändert.
+## Fortschreibung CP-0623 – A01 V4-Browserintegration
+
+A01 hat den A02-Kernel aus CP-0622 in `prototype/v4/run.html` / `run.js` / `run.css` eingebunden. Browser-Smoke: Januar-Warmstart zeigt 2,00 % Inflation, 2,65 % synthetischen MRO und 8,15 % nichtbuchenden Dispozins; Tagesabschluss setzt den Cursor Freitag 01.01. auf Montag 04.01.; lokaler JSON-Download meldet Erfolg. Kernel- und Save/Restore-Regressionssuiten bestanden. UI-Dateiimport wurde im Browser noch nicht ausgeführt. T-0143 und T-0140 bleiben bis A03/A04/A09-Re-Reviews offen; T-0139 bleibt bis Persistenz-/Replaysicherung offen; T-0136 bleibt wegen nicht implementierter Payroll-, Steuer-, Darlehens-, COGS- und GL-Flüsse offen. `git status` ist in dieser Sitzung nicht verwendbar („must be run in a work tree“); kein Commit/Push. Details: [CP-0623](checkpoints/CP-0623.md).
+
+## Fortschreibung CP-0624 – T-0139 Negativzinsgrenze / T-0140 Importgate
+
+Die V4-Kernelregression deckt nun zusätzlich einen synthetischen Deflations-Grenzfall ab: −16 % SPI-Jahresänderung ergibt nach D-0192 MRO −6,35 % und Dispo −0,85 % p.a.; keine Untergrenze, Bank- oder Ledgerbuchung; Save/Restore/Replay bleibt PASS. Die Browser-UI-Saveaktion war erfolgreich. Der Dateiauswahldialog ließ sich mit der aktuellen Browsersteuerung nicht öffnen, daher ist der UI-Import weiter offen und kein Fehler im Produkt festgestellt. A03/A04/A09-Re-Reviews stehen aus. Siehe [CP-0624](checkpoints/CP-0624.md). Kein Commit/Push.
+
+## Fortschreibung CP-0625 – T-0135 und abhängige V4-Regressions
+
+A01 ergänzte eine eigenständige T-0135-Regression: 10 h werden 8 h + 2 h, der Freitag-Folgeblock rückt auf Montag, sequenzielle Fertigstellung bleibt erforderlich, verspätete Vorgänger verschieben Folgeschritte; Materialverbrauch und Fertigwarenzugang geschehen nur einmal. T-0135 bleibt bis Run-Save/Restore, unabhängiger QA und Browserbeleg IN_PROGRESS.
+
+Vorhandene Regressionen T-0129 sowie T-0131/T-0132/T-0133 bestehen erneut. Das ist keine unabhängige Abnahme und schließt die Tickets nicht. T-0139/T-0140/T-0143 und T-0136 behalten ihre offenen Gates aus CP-0624. Siehe [CP-0625](checkpoints/CP-0625.md).
+
+## CP-0626 – Steam-Quellenkorrektur und T-0137-Fortschreibung (2026-11-14)
+
+Die Steam Direct Fee-URL wurde auf die offizielle Dokumentation korrigiert. Fristen und Requirements aus Onboarding, Early Access, getrennten Store-/Buildreviews und SteamPipe sind mit Steamworks-Quellen aktualisiert. T-0137 bleibt NOT READY; Plattform-/Readinessnachweise und unabhängiges Agentenreview fehlen. Keine Steamworks-Aktion, kein Release, kein Commit/Push. Vgl. [CP-0626](checkpoints/CP-0626.md) und `v4-goal-steam-roadmap.md`.
+
+## Fortschreibung CP-0626 – Regressionsergebnisse
+
+Gezielte V4-Kernel-/Save- und V3-Übergaberegressionen T-0135, T-0129, T-0131, T-0132 und T-0133: PASS. Der Browserzustand zeigt V4 am 04.01.2027 und Januar-Makrodaten; das UI-Dateiimport-Gate wurde nicht ausgeführt. Regressions-PASS ist keine unabhängige Agentenabnahme; betroffene Tickets bleiben IN_PROGRESS. T-0136 wartet auf zusätzliche Finanzflüsse. Kein Commit/Push.
+
+### T-0135 – JSON-Roundtrip der Segmentplanung
+
+Die Regression prüft geplante und teilweise abgeschlossene Produktionssegmente über JSON-Serialisierung/Parsing; Auftragsstatus und Bestandszustand bleiben unverändert. PASS für den Produkt-Substate. Kein Nachweis des vollständigen V3-Run-Save-/Restore-Vertrags; Ticket bleibt IN_PROGRESS bis Run-Envelope, QA und Browseransicht geprüft sind.
+
+### T-0135 – Kapazitätsfix nach Reviewregression
+
+Ein erneuter T-0135-Grenzfall zeigte, dass volle Tageskapazität beziehungsweise Krankheit die initiale Mehrtagesplanung noch abbrechen ließ. Der Planer überspringt diese Werktage nun und setzt Reststunden am nächsten Tag fort. Die angepassten Produktivitäts- und Kundenreservierungstests plus T-0135-, T-0132- und Produktlebenszyklusregressionen bestehen. Save/Restore im vollständigen Run, A09 unabhängige QA und A12-/Nutzeransicht bleiben offen. Ticket IN_PROGRESS.
+
+## CP-0627 – T-0135 Run-Persistenzfortschritt (2026-11-14)
+
+T-0135: voller Kapazitätstag und Krankheit verhindern die Segmentplanung nicht mehr; der Rest wird am nächsten Werktag geplant. Ein neuer Integrationstest belegt den echten V3 Save-Envelope-/Restore-Roundtrip für eine geplante Produktionssegmentierung. Segmentierungs-, Produktlebenszyklus- und T-0132-Abwesenheitssuiten sowie die V4-Kernel-/Save-Suiten bestehen. T-0135 bleibt IN_PROGRESS bis unabhängige A09-QA und Browserreview belegt sind. Der In-flight-Save-/Restore-Roundtrip ist inzwischen PASS. T-0136/T-0139/T-0140/T-0143 bleiben gemäß CP-0627 offen. Keine Agentenreviews, kein Commit/Push.
+
+### T-0140 – Handlerprüfung für V4-Dateiimport
+
+Neuer DOM-Harness führt den echten registrierten `change`-Handler der V4-Spielseite mit einer gültigen und ungültigen Datei aus. Restore-Erfolg aktualisiert den Lauf; fehlgeschlagene Validierung erhält den bisherigen Zustand; input reset funktioniert. PASS für den Handler. Der echte Dateidialog/visuelle Auswahlpfad sowie unabhängiges A04/A09-Review bleiben offen; keine Ticketabnahme.
+
+### T-0140 – DOM-Eventhandlernachweis aus CP-0627
+
+Die V4-UI-Dateiimportregression prüft den tatsächlichen `change`-Listener mit gültigem und manipuliertem JSON. Laden und atomare Ablehnung bestehen. T-0140 bleibt offen für visuellen Dateiauswahldialog sowie A04/A09 unabhängige Reviews.
+
+## CP-0628 – T-0123 D-0180 Restore-Verhalten (2026-11-14)
+
+Der neue T-0123-Test führt D-0180-Eröffnungswerte durch den echten V3 Save-/Restore-Envelope. Gültige Werte laden; manipulierte Bank-/Eigenkapitalcents, Datum/Quelle und fremde Runbindung failen geschlossen. Test- und bestehende Finanzruntime-Suite PASS. A09 unabhängiges Review bleibt erforderlich; Ticket nicht abgeschlossen. Keine Runtime- oder Schemaänderung.
+
+## CP-0629 – Regression-Abgleich A05/T-0069 und Angebots-Fixtures (2026-11-14)
+
+A05s T-0069-UI-Regression wurde von einem veralteten Literalwert und UI-Text auf die aktuelle verständliche Eingabe für Arbeitszeit, Arbeitskostensatz und Materialansatz umgestellt; technische BAB-JSON-Felder bleiben aus der Spieleroberfläche ausgeschlossen. A05-, T-0123-, Finanzruntime-, T-0135-Run-Save- und V4-Importhandlerregressionen PASS. Der T-0063-Smoke mit leeren Betriebsressourcen findet keine offene Anfrage; A09s Ein-Tages-Fixture `ui-reg-01` ebenfalls nicht. Beide bleiben offen, bis die Angebotstests einen expliziten Anfragetag mit geeigneter Kapazität verwenden. A09 unabhängige Reviews und sonstige CP-0627-Gates bleiben offen. Details: [CP-0629](checkpoints/CP-0629.md).
+
+## CP-0630 – Angebotsfixtures und V3-Regressionen nachreviewt (2026-11-14)
+
+CP-0629s Fixture-Auflagen wurden durch gültige Startberufsprofile und D-0169-generierte Anfragen bearbeitet. T-0063 Angebots-/Sensitivitäts-/Save-Manipulationstest und A09-Empfänger-/Vertragstest PASS; A05 UI, D-0169 Trace, Marktmaschine, T-0123, T-0135 und V4-Importhandler PASS. Vier Test-Suiten enthielten veraltete Literale/Fehlertext- oder Saveversion-Erwartungen; diese wurden auf die aktuelle Schnittstelle abgestimmt. A09-Datei wurde von A01 ausgeführt, nicht unabhängig reviewed. T-0063/T-0069 bleiben offen bis Rollenreviews und restliche Ticketgates. Kein Browser-/Geräte- oder Jahres-Smoke, kein Commit/Push. Details [CP-0630](checkpoints/CP-0630.md).
+
+
+## CP-0631 – V4-Ladepfad Browserbefund (2026-11-14)
+
+A01 konnte Speichern im Browser auslösen; die Dateiauswahl für Laden wurde durch den verfügbaren In-App-Browser nicht geöffnet. Kein echter Importtest, kein bestätigter Produktdefekt. T-0140 bleibt offen für Browserdateiauswahl, validen Restore, ungültige Datei bei atomarer Erhaltung des Laufs sowie A04/A09-Re-Reviews. Der Handler-Regressions-PASS aus CP-0630 bleibt davon getrennt. CP-0631 ist ENTWURF; keine Codeänderung, kein Commit/Push.
+
+## CP-0632 – T-0140 Importausgabe gehärtet (2026-11-14)
+
+Beim Code-Review von `prototype/v4/run.js` fiel auf, dass `sourceRef` aus importierten Makroereignissen in `innerHTML` gesetzt wurde. Das Save-Format schützt vor zufälliger Beschädigung, aber nicht vor gezielt neu berechneten Prüfsummen. Die V4-Ereigniskarten escapen nun Datum, Periode, Wirksamkeit, Quellenbezeichner und Typ. Eine adversariale Regression importiert ein synthetisches Save mit HTML-artigem `sourceRef`; der Handler akzeptiert die konsistente Datei und rendert den Wert als Text. Gezielte T-0140-Regression PASS. Der echte Browser-Dateidialog bleibt durch die verfügbare Steuerung unerreichbar; Browserimport und A04/A09-Re-Reviews sind offen. Nur A01-Ausführung/Selbstreview, keine unabhängige QA. Keine Schema-/Finanz-/Architekturänderung; kein Commit/Push. Siehe [CP-0632](checkpoints/CP-0632.md).
+
+## CP-0633 – T-0140 Ladebedienung (2026-11-14)
+
+Das Laden-Input wurde im V4-Markup barrierefrei fokussierbar und mit `aria-label` versehen, während es visuell verborgen bleibt. Nach Reload enthält die AX-Bedienstruktur jetzt einen Button `Spielstand laden`; die UI-Struktur ist damit nachweisbar interaktiv erreichbar. Aktivierung per AX-Klick oder Enter öffnete im Codex-In-App-Browser dennoch keinen Dateidialog. Daher kein Importbeleg und kein T-0140-Abschluss. Das kann eine Beschränkung der verwendeten Browsersteuerung sein; normaler Browserimport bleibt zu testen. Kein Agentenreview ausgeführt. Details in [CP-0633](checkpoints/CP-0633.md).
+
+## CP-0634 – T-0140 Reviews und Pre-Start-PENDING-Test
+
+A04 hat die V4-Save/Restore-Korrekturen einschließlich exakter Monatsabdeckung, Replay-Fingerprints, Run-Bindung, strikter JSON-Zahlenprüfung und escaped PENDING-Ausgabe read-only als PASS bestätigt. A09 fand im bisherigen Regressionstest eine Fixture-Lücke; A01 ergänzte den konkreten Fall mit einem formal gültigen Januar-PENDING auf der echten Before-Start-Fixture. A09 bestätigte den Test und den Pre-Start-Guard im Mini-Re-Review als PASS. Drei V4-Regressionen, zwei Syntaxchecks und `git diff --check -- prototype/v4` bestehen. T-0140 bleibt bis zum echten Browser-Dateidialog und einem validen/ungültigen Dateiimport offen. Keine unabhängige Browser-/Geräteabnahme. Details: [CP-0634](checkpoints/CP-0634.md).
+
+## CP-0635 – V4-Inputquelle und Übergaberegressionen
+
+T-0143-Integrationsprüfung fand zwei `macroInputsByPeriod`-Kopien mit divergierendem Runtime-/Persistenzpfad. Der V4-Kernel verwendet jetzt ausschließlich die im Run-State gespeicherte Inputmap; eine Save/Restore-Regression verarbeitet den Februarinput erst nach Wiederherstellung und besteht. V4-Kernel/Save/UI- und fokussierte T-0135/T-0129/T-0131/T-0132/T-0133-Suiten bestehen. A01-Browser-Smoke bestätigt den V3-Basisstart, automatischen Folgetag 04.01.→05.01.2027 und Navigation Personal/Produktion/Lager/Aufträge, ohne Mehrtagesserie oder Mobile-Viewport zu prüfen. A03/A04/A09-Reviews des Kernel-Deltas und unabhängige Browser-/Responsivegates der Übergabetickets bleiben offen. T-0136/0137/0138 sind durch fehlende fachliche bzw. externe Voraussetzungen weiterhin nicht abschließbar. Siehe [CP-0635](checkpoints/CP-0635.md).
+
+## CP-0636 – T-0109 Browser-/Reload-Smoke
+
+A01 führte den tatsächlichen V3-Lernkartenpfad im lokalen Browser aus: falsche Antwort C → kriterienspezifisches Feedback → Rücksprung zur selben offenen Anfrage → Reload und Neustart desselben reproduzierbaren Laufs → Wiederanzeige derselben gespeicherten Rückmeldung. Die Anfrage blieb offen und ohne eigenes Angebot. Die korrekte Antwort ist weiterhin durch die fokussierte Regression, nicht durch diesen Browserlauf, belegt. A09 unabhängiges Abschlussreview bleibt für T-0109 offen. T-0110 kann CP-0636 als vorhandenen Browser-/Persistenzbeleg referenzieren; Tamper-/Replay-Verhalten und andere Reviews bleiben offen. Details: [CP-0636](checkpoints/CP-0636.md). Keine Schema-/Produktentscheidung, kein Commit/Push.
+
+## CP-0637 – T-0123 Restoreguard und T-0140 Dialogversuch
+
+T-0123: aktuelle Regression besteht für gültigen Restore, manipulierte D-0180-Openingwerte/Quelle/Datum und Cross-Run-Bindung. Der unabhängige A09-Testreview bleibt erforderlich. T-0140: V4-Spielstand konnte lokal gespeichert werden, aber der In-App-Browser löste beim Ladenknopf kein `filechooser` aus; Import nicht ausgeführt. Der Wechsel zum normalen Windows-Browser wurde aus Sicherheitsgründen gestoppt, weil die URL nicht sicher feststand. Keine Bestätigung eines Produktfehlers. Details: [CP-0637](checkpoints/CP-0637.md). Kein Commit/Push.
+## CP-0638 – T-0109 Antwortpfade; T-0123/T-0140
+
+Der aktuelle V3-Browserbuild zeigt nun positive und negative Antwortpfade. Antwort A erzeugte positives kriterienspezifisches Feedback; Antwort C erzeugte Korrekturfeedback, blieb in der Anfrage und wurde nach Reload im reproduzierbaren Lauf wieder angezeigt. Beide ließen Unternehmensdaten unverändert. T-0109 braucht noch unabhängiges A09-Endreview. T-0123-Restoreguard-/Tamper-/Cross-Run-Regression besteht, unabhängiges A09-Review ausstehend. V4-Kernel/Save/Importhandler-Regressions bestehen; ein lokaler Save-Download gelang, der In-App-Browser öffnete beim Laden keinen Dateidialog, sodass kein Importbeleg entstand. T-0140 bleibt offen. Details: [CP-0638](checkpoints/CP-0638.md). Kein Commit/Push.
+**CP-0638-Nachtrag:** Der positive T-0109-Browserpfad zeigte eine doppelte „Richtig“-Einleitung. A01 hat den Feedbacktext bereinigt; die Regression prüft das einfache Statuslabel. T-0109 bleibt bis A09-Endreview IN_PROGRESS.
+## CP-0639 – T-0140 Browserimport abgeschlossen
+
+Der V4-Dateidialog funktionierte über das sichtbare Label. A01 hat gültige Pre-Start- und fortgeschrittene Run-Saves geladen und ein ungültiges JSON fail-closed importiert; der fortgeschrittene Zustand mit Januar-Makroereignis blieb erhalten. Damit ist T-0140 im V4-only Save/Restore/Replayumfang abgeschlossen; A04/A09-Code-/Guardreviews stehen in CP-0634 PASS. T-0143-Kernelreviews bleiben separat offen. Details: [CP-0639](checkpoints/CP-0639.md). Kein Schema-/Architekturclaim, kein Commit/Push.
+## CP-0640 – T-0123 Restoreguard-Erweiterung
+
+A01 hat die T-0123-Regression um manipulationsversuche an D-0180-Forderungsöffnung, Quellenreferenzen, Finanzmodellversion und Cent-Zahlentyp ergänzt. Die Suite besteht; A09-Re-Review dieses Testdeltas bleibt offen. Kein Finanzregel- oder Schema-Change. Details: [CP-0640](checkpoints/CP-0640.md).
+## CP-0641 – T-0109 local progress integrity
+
+Der V3-Lernfortschritt wird unabhängig vom Unternehmens-Run-Save gehalten und nun vor Anzeige validiert: Version, inquiry/sourceRevision, Antwortschlüssel, Korrektheit, kanonisches Feedback, Datum und positive sichere Versuchszahl müssen passen. Manipulierte/beschädigte Werte werden verworfen. Die T-0109-Regression besteht. T-0109 und T-0123 bleiben für unabhängiges A09-Endreview offen; T-0140 ist nach CP-0639 abgeschlossen. Details: [CP-0641](checkpoints/CP-0641.md).
+**CP-0641-Nachtrag:** Nach dem localStorage-Integritätsfix wurde Antwort A im aktuellen V3-Browser erneut geklickt. Es erschien genau ein „Richtig.“-Status mit kanonischem Feedback; Anfrage blieb offen, ohne Angebot/Auftrag.
+**CP-0641-Nachtrag 2:** Reload nach genau diesem Fix jetzt PASS: derselbe reproduzierbare Lauf zeigte nach Neustart die gespeicherte Antwort A mit einem Statuslabel und kanonischem Feedback; Anfrage weiterhin offen und ohne Angebot/Auftrag. Der bisher offene Browserbeleg ist geschlossen. A09 unabhängige Reviews für T-0109 und T-0123 bleiben offen.
+
+## Fortschreibung CP-0642 – T-0069 synthetische Finanzintegration (2026-11-15)
+
+Der Nutzer bestätigte das isolierte synthetische Testprofil D-0197. T-0069-Regression und die T-0075-Zwölfmonatsintegration bestehen; außerdem besteht der Makro-Jahres-Smoke mit vier Szenarien und identischem Same-seed-Replay. Der getrennte D-0197-Adapter gleicht Payroll-Testwerte, E3-Material, WIP/Fertigwaren/COGS, Monatsjournal und Jahresjournal nicht-postend ab. Das operative Modell bleibt `pendingFinance=true`; kein gesetzlicher Payroll-/Steuer- oder BAB-Claim. T-0069/T-0138 bleiben bis A03-/A09-Reviews sowie den übrigen Browser-/Finanzgates IN_PROGRESS. Einzelheiten und Testkommandos: `docs/accounting/a01-t0069-finance-reconciliation-pass.md`. Kein Commit/Push.
+
+## Fortschreibung CP-0642 – Reviewauflagen (2026-11-15)
+
+A02: PASS für getrennte Makro-Smoke- und T-0075-Fixtures sowie korrekte Claimgrenzen. A03 und A09: NONPASS, da der Adapter veränderte D-0197-Werte bei unveränderter Profil-ID zulässt und ein Payroll-Monatsend-Zahlungs-/Abführungstermin nicht bestätigt ist. A09 ergänzt P2-Lücken zur Monatsperiodenableitung und zum Quellenabgleich der Aufwandskonten. Folge: A02 soll die Profilintegrität fixieren; A03 soll die Payroll-Cash-Testkonvention bestätigen oder den Cashclaim als PENDING abgrenzen; danach A03/A09-Re-Review. T-0069/T-0138 bleiben IN_PROGRESS. Einzelbelege in `docs/accounting/a01-t0069-finance-reconciliation-pass.md` und `docs/agent-system/checkpoints/CP-0642.md`. Kein Commit/Push.
+
+## Fortschreibung CP-0642 – Reviewauflagen umgesetzt
+
+Nach A03/A09-NONPASS wurden D-0197-Profilbindung, fail-closed Tamper-Tests, alle 12 Periodenkontrollen und Quellenrollforwards der synthetischen Kostenkonten ergänzt. Der nicht bestätigte Payroll-Zahlungstermin wird nicht mehr simuliert; Payroll-Cash bleibt PENDING und nur Aufwand/offene Verbindlichkeiten werden abgeglichen. Regression und T-0075-Jahresintegration bestehen. A03-Fixreview und A09-Re-Review stehen noch aus; kein Commit/Push.
+
+## Fortschreibung CP-0642 – A03-Fixreview / A09-Restauflagen
+
+A03-Fixreview PASS im begrenzten synthetischen Accounting-Scope. A09-Re-Review fand veraltete Berichtshashes und einen Idle-Monat ohne Gemeinkostenpool. Hashes aktualisiert, Monatsperiodengenerator auf Runstart–Laufdatum umgestellt und eine Jan/Feb-Idle-Fixture ergänzt. Regression/T-0075 erneut PASS; A09 finaler Hash-/Idle-Monats-Re-Review steht aus. Maschinenlaufzeit wird als Operationsdauer-Proxy gekennzeichnet. Kein Commit/Push.
+
+## Fortschreibung CP-0642 – A09 final PASS / T-0138
+
+A09-Re-Review PASS mit verifizierten Berichtshashes, Profilbindung, PENDING Payroll-Cash, Monats-/Idle-Monatskontrollen und Kostenrollforwards. A03-Fixreview PASS, A02-Harnessreview PASS. T-0138 im vereinbarten begrenzten Nachweisumfang abgeschlossen; T-0069 bleibt für Browser-/operative Finanzgates offen. Maschinenzeit bleibt Proxy aus Operationsdauer. Kein Commit/Push.
+
+
+## CP-0643 – T-0080 A01-Browser-Follow-up (2026-11-15)
+
+A01 startete den V3-Basislauf und prüfte Navigation in Büro, Aufträge, Produktion, Personal, Lager/Inventar, Finanzen, Wirtschaft, Lernen und Verlauf bei 319×667. Die geprüften Ansichten hatten keinen horizontalen Seitenüberlauf; keine Browserkonsolenfehler. A12-unabhängiger Browser-/Mobilreview, A09-Reconciliationreview und operativer G3/G7-Abgleich fehlen weiterhin. T-0069 und T-0080 bleiben offen. Bericht: docs/agent-system/test-reports/a01-t0080-browser-followup-cp0643.md; CP-0643.
+
+
+## CP-0644 – T-0069/T-0080 Folgegates
+
+A03 bestätigte den abgegrenzten V3-AR/AP/Bank/SimTAX-Slice; volle Payroll-/Steuer-/BAB-/COGS-/GL-Buchführung bleibt pending. A09 fand die alte T-0069-Minimalmatrix im Konflikt mit D-0186/D-0188. A12 prüfte den vorherigen Build bei 1280×720; dabei wurde ein aktiver aussehender, aber handlerseitig gesperrter Startbutton gefunden. A01 hat ihn nun bis zu beiden Bestätigungen deaktiviert und die Profiländerungs-Resetlogik geprüft. Fokussierte Regression, Syntaxcheck, Graphbuild und Browserstatus PASS. Gate-Matrixreview, aktueller 390×844/768×1024-Funktionspfad und abschließender A09-Review bleiben offen. T-0144–T-0147 angelegt. Details: CP-0644 und docs/agent-system/test-reports/a01-t0069-t0080-followup-cp0644.md.
+
+
+**CP-0644-Nachtrag:** A09 bestätigte den regulären COMPLETED-Status mit getrennten WAIVED-Gates und die V4-Übergabekennzeichnung. Die Kriterienprüfung identifizierte zusätzlich T-0069-G2-Replayabdeckung für alle vier Profile als noch zu belegen; T-0148 wurde an A02 mit kurzem nichtjährlichem Replayauftrag ergänzt. Keine D-0188-Ausnahme wird als PASS gezählt.
+
+## CP-0645 – T-0069/T-0080 Fortschreibung
+
+A02 und unabhängiger A09 schlossen T-0148/T-0069-G2 im begrenzten Replay-Scope PASS: vier feste Profile × zwei identische 30-Tage-Läufe, gleiche State-/Event-/Tages-/Monatshashes je Profil; 118 Events und zwei Monatssnapshots pro Lauf. Kein Jahres-Smoke oder Finanzbuchungsclaim. A09 bestätigte zudem T-0144-Status-/Waiver-Abgrenzung.
+
+A03 bestätigte den Finance-Scope, stellte aber fest, dass der gespeicherte T-0075-Bericht keine Einzelereignisbeträge und Vorher-/Nachher-Salden enthält. T-0149 wurde auf einen kurzen synthetischen Finanzlauf (ohne Wiederholung des Jahres-Smokes) eingegrenzt und bleibt PENDING, bis das Finanzereignis-/Nebenbuch-Roll-forward samt Anfangsbeständen, Event-/Source-IDs, Perioden und getrenntem Erlös-/Rechnungsnachweis vorliegt. A09-Review des Artefakts ist danach erforderlich.
+
+T-0080/T-0146 bleibt offen, während A12 den aktuellen V3-Build in 390×844/768×1024 einschließlich Funktionspfad und Save/Restore reviewt. T-0147 ist bis zur integrierten Beleglage zurückgestellt. T-0069 und T-0080 sind nicht abgeschlossen. D-0188-Jahressmoke bleibt WAIVED und wird nicht als PASS behauptet. CP-0645; kein Commit/Push.
+
+## CP-0646 – A12-Blocker und T-0149-Beleg
+
+A12 schloss T-0146 als NONPASS ab: die Agentensession hatte keine Browserbindung und testete weder Viewports noch Angebots-/Zahlungskette/Save-Restore. Ein zunächst falsch zugeordneter UI-Testhash wurde als Übergabekorrektur erkannt und dokumentiert. T-0150 weist A01 die Hauptsession-Prüfung bei 390×844/768×1024 und A12 den unabhängigen Review zu; T-0146 bleibt offen bis dahin.
+
+A03 schloss den T-0149-Kurzlauf PASS ab; A09 bestätigte unabhängig Quellen/IDs, centgenaue Salden, Erlös-/Rechnungstrennung und Januarabgleich PASS. T-0145/T-0149 sowie T-0069/G7 im D-0186-begrenzten Finanzscope sind abgeschlossen. Der Roll-forward ist kein Hauptbuch, keine Vollbuchhaltung und kein Jahres-Smoke. T-0069 bleibt wegen übriger Gates und T-0080 wegen des Browser-NONPASS offen.
+
+A03s T-0144-Matrixreview lieferte zwei Dokumentationsauflagen; A01 arbeitete sie ein: T-0069-Zusammenfassung stimmt jetzt mit den Gate-Zeilen überein, und T-0149-Bericht weist aus, dass G7 auf T-0075-Jahresaggregaten plus T-0149-Einzelereignisdetails beruht. A09-Re-Review PASS. T-0144 ist abgeschlossen; T-0147 wartet nur noch auf T-0146/T-0150.
+
+## CP-0648 – A12-Browserbefund und UI-Folgegate (2026-11-15)
+
+Der Nutzer übermittelte A12s Browserbericht: Start-/Funktionspfad einschließlich Angebot, Produktion/Lieferung, Empfängerentscheidung und Zahlung PASS; Tablet 768×1024 PASS. NONPASS: Produktangebot wartet sichtbar auf Käuferentscheidung und reserviert zwei Stück, während die Kataloganfrage „abgelaufen / noch kein eigenes Angebot“ zeigt; bei 390×844 ist die untere Navigation horizontal überlaufend und rechts liegende Bereiche benötigen Scrollen. Save/Restore und Browserkonsole blieben BLOCKED.
+
+A01-Quellprüfung fand getrennte Anzeigequellen (`productSales` für Produktangebote und `inquiry.ownOffer` für die Anfragekarte) sowie eine schmale Navigation mit horizontalem Scrollen. Das ist keine Fachentscheidung zur Angebotslebensdauer. T-0151 wurde A05 als UI-Folgegate zugeordnet; bei nötiger Lifecycle-Semantik muss A05 an A01/A02 zurückgeben. T-0146 bleibt offen, T-0150 bleibt PENDING, T-0147 wartet weiter. A01 konnte den Browserbefund mangels laufendem lokalem Server und Run-Session nicht unabhängig retesten oder einem exakten Buildhash zuordnen. Keine Produkt-/Fach-/Architekturänderung; keine Commit-/Push-Aktion. CP-0648 ist der letzte Checkpoint.
+
+## CP-0647 – abgeschlossene Fachgates und offenes Browsergate
+
+T-0144 (Matrix), T-0145/T-0149 (begrenzter Finanzereignis-Roll-forward) und T-0148 (Vierprofil-Kurzreplay) sind nach A03/A02 und unabhängigen A09-Reviews abgeschlossen. T-0069/G2 und der D-0186-begrenzte G7-Nachweis sind PASS; G1 und G3-Jahresanteil bleiben D-0188-WAIVED. Kein 12-Monats-Smoke und kein operativer GL-/Payroll-/COGS-Claim.
+
+A12 meldete T-0146 NONPASS, weil der Agentenkontext keinen Browserzugriff besitzt; T-0150 ist für einen A01-Hauptsession-Browserlauf mit anschließendem A12-Review angelegt. T-0147 wartet auf dieses Browsergate. Deshalb bleiben T-0069 und T-0080 IN_PROGRESS. CP-0647; kein Commit/Push.
+
+## CP-0649 – A12-T-0151-Retest und Buildidentität (2026-11-16)
+
+A12 meldete beim frischen synthetischen Browserlauf PASS für die Anfragekartenanzeige nach Produktangebot, 768×1024 und die erfasste Browserkonsole. Bei 390×844 blieb die Navigation einzeilig; DOM-Messung: 375 px sichtbar, 632 px Inhalt, `overflow-x:auto`. Der Viewport wurde zurückgesetzt; A12 änderte keine Dateien.
+
+A01 prüfte den verfügbaren Checkout (`main`, HEAD `63c4550ffe93b38d3c12461d792aca7662215371`). Der Checkout enthält uncommittierte Änderungen an `run.html`, `run.css` und `run.js`; die Änderungen wurden nicht verändert. HEAD-CSS besitzt bei 700 px eine Flex-Navigation ohne Zeilenumbruch; die lokale geänderte CSS-Datei hat eine 5-Spalten-/2-Zeilen-Gridregel. Die lokale HTML-Datei referenziert CSS- und JS-Hash-Tokens, die nicht den aktuellen Bytes entsprechen. Die vorhandene Regression `node prototype/v3/a05-t0063-financing-entry-cache-regressions.mjs` scheitert bereits an „run.html is the deterministic current graph-build output“.
+
+Auf Port 8041 ist im A01-Workspace kein Listener sichtbar; die HTTP-Anfrage konnte wegen verweigerten Socketzugriffs nicht ausgeführt werden. Deshalb ist nicht nachgewiesen, welchen Build A12 tatsächlich geöffnet hat. Die Messung ist mit einer alten oder anderweitig abweichenden CSS-Auslieferung vereinbar, beweist aber weder `HEAD` noch den lokalen Arbeitsbaum als Quelle.
+
+T-0146 und T-0151 bleiben IN_PROGRESS; T-0150 bleibt PENDING. A05 muss den deterministischen HTML-/Asset-Hash-Abgleich für die vorhandenen UI-Änderungen herstellen und die mobile Navigation bei 390×844 erneut belegen. Anschließend sind Browserquelle/Buildhash durch A01 und unabhängiger A12-Retest erforderlich. Save/Restore bleibt ungeprüft. Keine Produktdatei durch A01 geändert, keine Fach-/Architekturentscheidung, kein Commit/Push.
+
+## CP-0650 – T-0151 abgeschlossen (2026-11-16)
+
+A05 meldete den deterministischen V3-Entry-/Asset-Abgleich PASS (32 Module), Entry-Cache-Regression PASS, fokussierte T-0151-UI-Regression PASS und `node --check prototype/v3/run.js` PASS. A12 meldete den unabhängigen visuellen Retest mit den bestätigten Arbeitsbaum-Assets: Anfragekarte zeigt das ausstehende Produktangebot; bei 390×844 liegen alle neun Ziele in zwei Zeilen ohne horizontalen Überlauf, „Verlauf“ ist bedienbar; 768×1024 zeigt alle neun Ziele in einer Zeile ohne Überlauf; keine Konsolenwarnungen/-fehler. A12 änderte keine Dateien.
+
+A01 verifizierte lokal die gemeldeten CSS- und JS-SHA-256-Werte gegen die aktuellen Bytes und fand beide Tokens in `run.html`; der dort referenzierte Modulgraph-Token stimmt mit dem von A05/A12 gemeldeten Wert überein. A01 führte keinen eigenen visuellen Browserlauf und keine unabhängige QA aus. T-0151 ist COMPLETED. T-0146 bleibt IN_PROGRESS, T-0150 bleibt PENDING und T-0147 wartet auf die vollständigen Gates; T-0069/T-0080 werden nicht geschlossen. CP-0649 bleibt unveränderte Historie des vorherigen Zwischenstands. Keine Architektur-/Simulationsentscheidung, kein Commit/Push. CP-0650 ist der letzte Checkpoint.
+## CP-0653 – T-0150 A01-Hauptsession und A12-Teilreview (2026-11-16)
+
+T-0114 ist gemäß CP-0556/CP-0560/CP-0602 COMPLETED; die alte IN_PROGRESS-Zeile im Ticket-Board war veraltet. T-0138 ist gemäß CP-0642 im begrenzten Jahresbelegumfang COMPLETED; T-0069 bleibt wegen weiterer Browser-/Finanzgates offen. T-0141 ist gemäß A09-Review CP-0616 für den dokumentarischen D-0193-Finanzvertrag PASS/COMPLETED; Runtime-/Ledgernachweise bleiben getrennt PENDING unter T-0136/T-0119. Ältere Fortschreibungen bleiben als Historie erkennbar.
+
+A01 hat den T-0150-Hauptsession-Browserlauf im lokalen, tokengebundenen V3-Build durchgeführt. Startbestätigungen, synthetische Produktentwicklung/Fertigung, Run sichern/laden, Navigation bei 390×844 und 768×1024, Overflow/Erreichbarkeit und Console PASS. Die Kataloganfrage wurde mit Menge 2 angeboten und reservierte zwei Stück; die Käuferentscheidung blieb trotz frühestem Datum 2027-01-06 am 2027-01-07 ausstehend. Damit wurden Auftragannahme, Lieferung/Abnahme, Rechnung und Zahlung nicht geprüft. A12s unabhängiger Teilreview bestätigte Start, beide Viewports und Console; A12 wiederholte Anfrage-bis-Zahlung und Save/Load nicht. T-0150 bleibt IN_PROGRESS, T-0146 IN_PROGRESS, T-0147 PENDING. T-0069/T-0080 bleiben IN_PROGRESS. D-0188-Jahressmoke ist WAIVED, kein PASS.
+
+Details, Buildtokens, Digest und Rollen-/Gateabgrenzung in [CP-0653](checkpoints/CP-0653.md). Kein Commit/Push; vorhandene Änderungen wurden erhalten.
+## CP-0654 – A05 UI-Regressions-/Offlinepaket-Übergabe (2026-11-16)
+
+A05 berichtet PASS für gezielte T-0111/T-0112/T-0131–T-0133/T-0135/T-0151- und Run-UI-Regressionen, Entry-Cache/Modulgraph, Syntax-/ZIP-/Manifestchecks. Die überholte T-0133-Scrollannahme wurde auf das zweizeilige Mobil-Layout umgestellt. Das iPhone/iPad-Offlinepaket wurde mit aktuellem Working-Tree-Quellstand neu erzeugt; Manifest und Paket-HTML verweisen auf JS `925a9fb2…acaaaef`, CSS `1502158d…fb5a8` und den aktuellen Modulgraph. A01 verifizierte in diesem Repository die genannten JS-/CSS-Hashes gegen die Quellen und die Manifest-Hashbindung für HTML/README; die Paketartefakte sind vorhanden.
+
+T-0151 bleibt gemäß CP-0650 COMPLETED. Diese Artefakte liefern statische/Regressionsevidenz, keinen visuellen Geräte- oder Browsernachweis des Offlinepakets. A05 meldet, dass der Browseradapter nicht verfügbar war; Browser-/Geräteabnahme und unabhängige QA für diese neue Paketfassung wurden nicht ausgeführt. T-0146 und T-0150 bleiben IN_PROGRESS: A01s CP-0653-Lauf deckte Start, Viewports, Console und Save/Load ab, aber der Auftragspfad blieb vor Käuferannahme und Zahlung offen; A12 wiederholte den gesamten Pfad nicht. T-0147 bleibt PENDING. Keine neue Simulation-/Finanzregel und keine Nutzerentscheidung; kein Commit/Push.
+
+Details und Digest in [CP-0654](checkpoints/CP-0654.md). A05-Änderungen im Arbeitsbaum wurden erhalten.
+## CP-0655 – T-0150 Käuferentscheidung: Read-only-Fachabgleich an A02 (2026-11-16)
+
+A05 meldet read-only aus UI/Implementierung: Das angezeigte Entscheidungsdatum ist die früheste mögliche Käuferentscheidung; der Zustand bleibt `pending`, bis „Annehmen“ oder „Ablehnen“ ausdrücklich über `recordV3RunProductSaleBuyerDecision(...)` erfasst wird. Das bloße Öffnen dieses oder eines Folgetages erzeugt keine Entscheidung. A05 änderte keine Lifecycle-Regel und keine Dateien. A01 dokumentiert dies als Implementierungsbefund, nicht als fachliche Freigabe oder Nutzerentscheidung.
+
+A02 erhält einen eng begrenzten Read-only-Abgleich der aktuellen A02-Spezifikation, der maßgeblichen bestätigten Nutzerregeln und des sichtbaren Käuferentscheidungsflusses: prüfen, ob V1 manuelle Käuferentscheidung oder automatische Entscheidung an einem festgelegten Tag fachlich bestimmt; Quellenbelege nennen. Keine Regel setzen, keine Spezifikation ändern. Wenn die Fachunterlagen/Nutzerfestlegungen dies nicht beantworten, Rückfrage ausschließlich an A01 mit Optionen, Auswirkungen und exakt offener Frage. T-0150 bleibt IN_PROGRESS, bis diese Semantik geklärt ist und anschließend der Browserpfad bis Zahlung geprüft werden kann. T-0146 bleibt IN_PROGRESS; T-0147 bleibt PENDING. T-0069/T-0080 offen; D-0188 weiterhin WAIVED.
+
+Details, Preflight-Digest und Autorisierung in [CP-0655](checkpoints/CP-0655.md). Keine Implementierung oder Architektur-/Produktentscheidung. `decision-log.md` unverändert. Kein Commit/Push.
+
+## CP-0656 – A02-Integrationsprüfung und verbleibende T-0150-Klärung (2026-11-16)
+
+A02 meldet gezielte PASS-Regressionen im Scope T-0112/T-0129/T-0131/T-0133/T-0135, T-0069-Testfixture/T-0148-Replay sowie V4-Kernel/JSON-Save/UI-Load. Diese Ausführungen sind keine unabhängige QA und schließen keine Tickets. A02s V3-Ereignisquellen sind von FinanceRuntime, Buchung und isoliertem D-0197-Testjournal abgegrenzt. D-0188-Jahressmoke bleibt WAIVED, kein PASS. T-0069/T-0080 bleiben IN_PROGRESS; T-0147 bleibt bis erfüllten Abhängigkeiten PENDING.
+
+A03 klärte, dass T-0145/T-0149 im begrenzten Umfang COMPLETED mit A03/A09 PASS sind. Der ältere dynamische T-0069-Tabellenvermerk wird für diesen Umfang von CP-0647 und dem detaillierten T-0144–T-0149-Abschnitt überholt; T-0069 insgesamt bleibt wegen T-0146/T-0150-Browsergates und T-0147-Endreview offen. G1 und der jährliche T-0074-G3-Anteil bleiben WAIVED. Für T-0136 ist keine V4-Finanzruntime-Integration belegt; nötig wären gebundene Event-/Perioden-/Quellbelege, Persistenz-/Replayreview und A09-QA, ohne dass dieser Koordinierungsstand eine Umsetzung freigibt.
+
+A04 bestätigt T-0140 als COMPLETED gemäß CP-0639 im vereinbarten V4-only Save/Restore/Replay-Scope. A02s lokales JSON belegt keine Datenbank-, Cloud-, API- oder Sync-Persistenz. A04 hat T-0143-Persistenz-/Replay-Review PASS gemeldet: getrennte Bindung der Vorstartbedingungen, kanonische Makroinputs, Replay-/Fingerprintvalidierung und fail-closed Behandlung sind im geprüften Umfang belegt; Hashes beweisen keine Herkunftsauthentizität. T-0143 wartet weiter auf A09-QA und Browser-/Gerätenachweis. T-0136 bleibt für Finanzbelege/-salden, Save/Restore und Monatsabschluss offen.
+
+A09 hat den A02-Bericht kriteriumsbezogen read-only geprüft. T-0112 bleibt PENDING/PARTIAL; T-0129/T-0131/T-0133/T-0135/T-0139/T-0142/T-0143 bleiben PENDING. A09 führte beim Berichtreview keine Tests oder Browser-/Gerätetests aus. Eine separate statische QA vorhandener Quell-/Regressionsevidenz ist nun an A09 beauftragt; die A02-Regressions-PASS sind keine unabhängigen Ticketabnahmen.
+
+**T-0150:** A02 findet in aktueller Spezifikation und bestätigten Entscheidungen keine Regel zur manuellen oder automatischen Käuferentscheidung bei Katalog-Produktangeboten. D-0143 ist V2-Kontext; D-0184/D-0185 betreffen Gegenangebote. A05s explizite UI-Aktion ist ein Implementierungsbefund. Nutzerentscheidung erforderlich; bis dahin T-0150 IN_PROGRESS und Auftragspfad bis Zahlung offen. Nach Klärung A01/A12 führen den Browserpfad fort; A12-Review bleibt unabhängig.
+
+**Nächste Adressaten:** A03 – nur konkrete T-0069-Review-Findings beantworten; A04 – T-0143-Persistenz-/Replay-Review PASS; A09 – ticketbezogene statische QA vorhandener Evidenz, jetzt beauftragt; A01/A12 – T-0112 und T-0146/T-0150 Browsergates. Vollständiger Status und Digest in [CP-0656](checkpoints/CP-0656.md); dieser CP ist ENTWURF.
+
+## Fortschreibung CP-0657 – T-0150 Nutzerentscheidung (2026-11-16)
+
+Nutzer bestätigte D-0198: automatische Käuferentscheidung für Katalogangebote nach fünf Arbeitstagen; alle zehn Angebotsmerkmale werden einbezogen. Einzelne Kundenanforderungen, Schwellen, Gewichtung und Konfliktauflösung sind weiterhin offen. Frühere Angebotsfristen wurden mangels belegter eindeutiger Anwendbarkeit nicht übertragen. T-0150 bleibt IN_PROGRESS. Neuer Checkpoint [CP-0657](checkpoints/CP-0657.md) hält die Statuskorrekturen und Grenzen fest; bestehende lokale Änderungen bleiben erhalten. Browser-/Gerätepfad, A12-Review und A09-Gates stehen aus.
+
+## Fortschreibung CP-0660 – T-0136 erster Finanzquellfall (2026-11-16)
+
+Nutzer wählte als ersten V4-Finanzquellfall den Kundenverkauf bis Zahlungseingang (D-0199). A02 erhält den read-only Auftrag, ausschließlich belegte Quellereignisse, IDs, Datum/Periode, Reihenfolge und A02→A03-Übergabe zu benennen; fehlende V4-Quellen oder Parameter bleiben `PENDING`. A03 bewertet erst denselben konkreten Fall. T-0150-Regeln aus D-0198 bleiben separat; keine Käuferentscheidung oder Finanzwirkung wird erfunden. T-0136 bleibt `IN_PROGRESS`. Details [CP-0660](checkpoints/CP-0660.md).
+
+## Fortschreibung CP-0661 – Auftragssnapshot nach positiver Käuferentscheidung (2026-11-16)
+
+Nutzer bestätigte D-0200: eine positive automatische Käuferentscheidung nach D-0198 erzeugt unmittelbar einen verbindlichen Auftragssnapshot, der angenommene Angebotsversion sowie Produkt-, Mengen- und Preisdaten festhält. Reservierung, Leistung, Abnahme, Rechnung und Zahlung bleiben offen. Es gibt weiterhin keinen konkreten operativen V4-Quellvorgang; T-0136/T-0150 bleiben IN_PROGRESS. Details [CP-0661](checkpoints/CP-0661.md).
+
+## Fortschreibung CP-0662 – Reservierung bei Auftragserstellung (2026-11-16)
+
+Nutzer bestätigte D-0201: die angebotene Menge wird bei Erstellung des Auftragssnapshots nach positiver Käuferentscheidung sofort im Bestand reserviert. Der Umgang mit Fehlbestand bleibt offen; keine Beschaffungs-, Produktions- oder Finanzwirkung abgeleitet. T-0136/T-0150 bleiben IN_PROGRESS.
+
+## Fortschreibung CP-0663 – Katalog-/Individualproduktion und Fehlbestand (2026-11-16)
+
+Nutzer bestätigte D-0202: Bei Fehlbestand wird Auftrag angelegt, verfügbare Menge sofort reserviert, Rest als offener Produktionsbedarf geführt. Katalogprodukte können laufend ohne Bestellung produziert werden; auftragsbezogene Individualteile dürfen nicht vorproduziert werden. Produktionsplanung, Kapazität, Reihenfolge, Versand und Finanzwirkung bleiben offen. T-0136/T-0150 bleiben IN_PROGRESS.
+
+## Fortschreibung CP-0664 – Lagerabgang beim Versand (2026-11-16)
+
+Nutzer bestätigte D-0203: reservierte Menge geht bei Versand/Lieferung physisch aus dem Fertigwarenbestand ab. Bewertungs-/Buchungswirkung, Eigentumsübergang, Abnahme und Rechnungszeitpunkt bleiben separat offen.
+
+## Fortschreibung CP-0665 – Rechnungsauslösung beim Versand (2026-11-16)
+
+Nutzer bestätigte D-0204: die Rechnung im V4-Katalogverkauf wird bei Versand/Lieferung ausgelöst. Rechnungsbetrag, Steuer, Zahlungsziel/Fälligkeit, Zahlungseingang und Buchungswirkung bleiben offen; alte V1/V3-Zahlungsziele werden nicht stillschweigend übertragen.
+
+## Fortschreibung CP-0667 – Fälligkeitstagszählung V4-Katalogforderung (2026-11-16)
+
+Nutzer bestätigte Anwendung von D-0017 auf V4-Katalogforderungen (D-0206): Rechnungsdatum ist Anker, Ankertag zählt als Tag 1, Wochenendtermin verschiebt sich auf nächsten Arbeitstag, Feiertage bleiben unberücksichtigt. Tatsächlicher Zahlungseingang bleibt offen.
+
+## Fortschreibung CP-0668 – Zahlung nach Kundenverhaltensmodell (2026-11-16)
+
+Nutzer bestätigte D-0207: Tatsächlicher Zahlungseingang im V4-Katalogverkauf folgt einem Kundenverhaltensmodell, nicht pauschal dem Fälligkeitstag. Modellform, Parameter und Verspätungsregeln sind offen.
+
+## Fortschreibung CP-0669 – Feste Kundenprofile
+
+Nutzer wählte feste Kundenprofile als Grundform des V4-Kundenverhaltensmodells für Zahlungseingänge (D-0208). Profilanzahl, Profildefinitionen und Zahlungstage bleiben offen.
+
+## Fortschreibung CP-0670 – Drei Zahlungsverhaltensprofile
+
+Nutzer wählte drei V4-Kundenprofile: pünktlich, gelegentlich verspätet, häufig verspätet (D-0209). Konkrete Zahlungstage und Verspätungsparameter bleiben offen.
+
+## Fortschreibung CP-0671 – Pünktliches Profil
+
+Nutzer bestätigte D-0210: das pünktliche V4-Kundenprofil zahlt am berechneten Fälligkeitstag. Verspätungsprofile bleiben offen.
+
+## Fortschreibung CP-0672 – Gelegentliche Verspätung
+
+Nutzer gab für das gelegentlich verspätete Profil Tag 12 bis Tag 20 nach Fälligkeit an und bestätigte Kalendertage. Verteilung und Inklusivität sind noch offen.
+
+## Fortschreibung CP-0673 – Variable Zahlungstage je Rechnung
+
+Nutzer bestätigte D-0212: innerhalb des gelegentlich verspäteten Profils wird der tatsächliche Zahlungstag für jede Rechnung variabel aus Tag 12–20 Kalendertagen nach Fälligkeit bestimmt. Verteilung, Endpunkte und Seed-/Reproduzierbarkeit bleiben offen.
+
+## Fortschreibung CP-0674 – Gleichverteilung der gelegentlichen Verspätung
+
+Nutzer bestätigte D-0213: Jeder Zahlungstag von Tag 12 bis Tag 20 nach Fälligkeit ist gleich wahrscheinlich. Seed-/Reproduzierbarkeit und weitere Profilparameter bleiben offen.
+
+## Fortschreibung CP-0675 – Verzögerung nicht Run-seed-gebunden
+
+Nutzer verneinte Bindung der zufälligen Verzögerung an den Run-Seed (D-0214). V4-Save/Restore/Replay muss trotzdem reproduzierbar bleiben; Speicherung des einmal gezogenen Zahlungstags ist als nächstes zu klären.
+
+## Fortschreibung CP-0676 – Zahlungstag einmalig im Lauf fixieren
+
+Nutzer bestätigte D-0215: Zahlungstag je Rechnung einmal bestimmen und im Laufzustand speichern, damit Restore/Replay ihn erhält; Auswahl nicht Run-seed-gebunden. Samplingzeitpunkt und Intervallendpunkte bleiben offen.
+
+## Fortschreibung CP-0677 – Verspätungsintervall inklusive
+
+Nutzer bestätigte D-0216: Tag 12 und Tag 20 sind eingeschlossen; die gleichverteilte Spanne enthält neun mögliche Kalendertage.
+
+## Fortschreibung CP-0678 – Häufig verspätetes Profil
+
+Nutzer legte D-0217 fest: 14–30 Kalendertage nach Fälligkeit, beide Grenzen eingeschlossen, variable gleichverteilte Ziehung je Rechnung, nicht an den Run-Seed gebunden und einmal im Lauf zu speichern wie beim gelegentlich verspäteten Profil. Kundenprofilzuordnung und Nichtzahlungsfolgen bleiben offen.
+
+## Fortschreibung CP-0679 – Szenariofeste Profilzuordnung
+
+Nutzer bestätigte D-0218: Das Szenario ordnet jedem Kunden eines der drei Zahlungsverhaltensprofile fest zu. Samplingzeitpunkt und Nichtzahlungsfolgen bleiben offen.
+
+## Fortschreibung CP-0680 – Ziehung bei Rechnungserstellung
+
+Nutzer bestätigte D-0219: Variabler Zahlungstag wird bei Rechnungserstellung gezogen und im Lauf gespeichert. Nichtzahlungs-/Mahnfolgen bleiben offen.
+
+## Fortschreibung CP-0681 – V4-Zahlungsausfälle
+
+Nutzer bestätigte D-0220: 2 % aller Rechnungen fallen aus; Ausfallfälle verteilen sich zu 60 % auf „häufig verspätet“, 30 % auf „gelegentlich verspätet“ und 10 % auf „pünktlich“. Die Verteilung ist keine gruppenspezifische Ausfallrate. Zeitpunkt, Heilbarkeit/Recovery, Mahn- und Finanzwirkung bleiben offen.
+
+## Fortschreibung CP-0682 – Endgültiger Zahlungsausfall
+
+Nutzer bestätigte D-0221: Im aktuellen V4 ist ein Zahlungsausfall endgültig; für diese Rechnung folgt keine spätere Zahlung. Zeitpunkt und Forderungs-/Ergebnis-/Finanzwirkung bleiben offen.
+
+## Fortschreibung CP-0683 – Zeitpunkt des Zahlungsausfalls
+
+Nutzer bestätigte D-0222: Endgültiger Ausfall tritt am bei Rechnungserstellung bestimmten Zahlungstag ein. Forderungs-/Ergebnis-/Steuerwirkung bleibt offen.
+
+## Fortschreibung CP-0666 – Zahlungsziel V4-Katalogrechnung (2026-11-16)
+
+Nutzer bestätigte D-0205: 14 Kalendertage Zahlungsziel für V4-Katalogrechnungen. Fälligkeitstagsanker/Zählbeginn und tatsächlicher Zahlungseingang bleiben noch zu klären bzw. anhand allgemeiner bestätigter Regeln auf Anwendbarkeit zu prüfen.
+
+## Fortschreibung CP-0684 – Forderungsausbuchung
+
+Nutzer bestätigte D-0223: endgültige Ausfälle werden aus der offenen Forderung ausgebucht und als Forderungsverlust im Ergebnis erfasst. SimTAX-Folge und konkrete Buchungsdetails bleiben offen.
+
+## Fortschreibung CP-0685 – SimTAX-Korrektur bei Forderungsausfall
+
+Nutzer bestätigte D-0224: Bei endgültigem Forderungsausfall soll V4 eine SimTAX-Korrektur der auf der Rechnung ausgewiesenen Umsatzsteuer vorsehen. Auslöser/Zeitpunkt, Betrag, Periode und Beleg-/Buchungsdetails sind durch A03/A08 zu prüfen; keine Rechts-/Steuerfreigabe behauptet.
+
+## Fortschreibung CP-0686 – D-0224 Fach- und Rechtsreview (2026-11-16)
+
+A03-Finanzreview und A08-Rechtsquellenreview sind read-only abgeschlossen. Gesetzliche USt-Korrektur nach § 17 UStG setzt objektiv belegbare Uneinbringlichkeit voraus und gehört grundsätzlich in deren Eintrittsperiode; spätere Vereinnahmung wird in ihrer Zahlungsperiode erneut berücksichtigt. Der V4-Szenarioausfall am zuvor gespeicherten Zahlungstag ist nicht automatisch dieser Rechtsnachweis. A03s Vorschlag, im vollständigen endgültigen V4-Ausfall den ursprünglichen gerundeten Rechnungs-SimTAX-Betrag negativ zu korrigieren, bleibt unbestätigte Arbeitshypothese. Die konkrete SimTAX-Höhe/-Periode sowie Ereignis-/Belegbindung müssen noch als V4-Fachregel geklärt werden. A01 hat die Befunde mit Grenzen und amtlichen Quellen in den T-0136-Finanzvertrag integriert; siehe [CP-0686](checkpoints/CP-0686.md). T-0136 bleibt IN_PROGRESS, T-0150 unberührt. Keine Buchung, Implementierung, Schema-/Architekturfreigabe oder Änderung des Decision Logs.
+
+## Fortschreibung CP-0687 – D-0225 SimTAX-Ausfallkorrektur (2026-11-16)
+
+Nutzer bestätigte D-0225: Bei dem in V4 als endgültig modellierten vollständigen Forderungsausfall wird der gesamte ursprünglich gerundete SimTAX-Betrag der Rechnung negativ korrigiert, wirksam am gespeicherten Ausfalltag und in dessen Ereignisperiode. Diese V4-Simulationsregel ist von gesetzlicher USt-Berichtigung nach § 17 UStG getrennt. Der A03-/A08-Reviewstand bleibt gemäß CP-0686 erhalten. D-0225 wurde im Decision Log ergänzt und im T-0136-Finanzvertrag dokumentiert. T-0136 bleibt IN_PROGRESS; keine Buchung, Implementierung, Schema-/Architekturfreigabe. T-0150 bleibt unabhängig offen.
+
+## Fortschreibung CP-0688 – D-0225-Re-Review (2026-11-16)
+
+A03 fand ältere aktive Vertragsformulierungen aus CP-0686, die Höhe und Periode noch als offen bezeichneten. Diese sind im aktiven Vertrag als historischer, durch D-0225 überholter Zwischenstand markiert; CP-0686 selbst bleibt unverändert. A03: Finanzvertrag, Rechnungs-/Ausfallbindung und Periodenregel PASS dokumentarisch; Runtime fehlt. SimTAX-/Forderungs-/Ergebnissalden und D-0225-spezifisches Save/Restore/Replay bleiben PENDING. A08 bestätigte PASS für die Trennung von SimTAX und gesetzlicher USt; keine gesetzliche USt-Korrekturfreigabe. T-0136 bleibt IN_PROGRESS bis Runtime- und Monatsabschlussintegration belegt sind. T-0150 unabhängig offen. Keine Tests, Buchung oder Implementierung.
+
+## Fortschreibung CP-0689 – D-0225 Runtimegates (2026-11-16)
+
+A02, A04 und A03 haben die offenen Runtimegates geprüft. V4 erzeugt derzeit keine Kundenrechnung, keinen gespeicherten Zahlungstag und keinen endgültigen Forderungsausfall; der einzige Kernel-Eventtyp ist `macro_month`. D-0225 darf nur durch ausdrücklich endgültigen Vollausfall der konkreten Rechnung am gespeicherten Zahlungstag ausgelöst werden; frühere/teilweise Uneinbringlichkeit ist ausgeschlossen. Save/Restore/Replay binden weder Ausfall noch Korrektur, Finanzsalden oder Idempotenz. A03s Implementierungsscope hängt deshalb von einer rungebundenen Simulationsquelle durch A02 ab. A09 wird erst nach tatsächlicher Runtimeumsetzung beauftragt. T-0136 bleibt IN_PROGRESS, T-0150 unberührt. Siehe [CP-0689](checkpoints/CP-0689.md).
+
+## Fortschreibung CP-0690 – A09 unabhängiger Gate-Abgleich (2026-11-16)
+
+A09 hat die CP-0689-Belege unabhängig abgeglichen. Es wurde kein Runtime-PASS erteilt: Rechnung-/Ausfallquelle, Finanzwirkung, Salden, Persistenz/Replay und Monatsabschluss fehlen weiterhin. PASS gilt nur für die dokumentarische Trennung von SimTAX und gesetzlicher USt. A09 führte keine Regressionen aus, weil die Implementierungsvoraussetzung fehlt. T-0136 bleibt IN_PROGRESS. A02 ist nächster Adressat für den rungebundenen V4-Rechnungs-/Zahlungstags-/finalen Vollausfall-Quellfluss; A03/A04 folgen danach und A09 prüft das umgesetzte Delta unabhängig. T-0150 bleibt unberührt offen. CP-0690 dokumentiert den Review.
+
+## Fortschreibung CP-0691 – D-0225 Quellen- und Auswahlblocker (2026-11-16)
+
+A02/A03/A04 bestätigen, dass der V4-Rechnungs-/Zahlungstags-/Vollausfall-Quellfluss, die Finanzwirkung und D-0225-spezifische Persistenz noch fehlen. A02 hat den logischen Ereignisablauf und die benötigten Bindungen beschrieben. D-0220 definiert 2 % aller Rechnungen sowie die Verteilung der Ausfallfälle über Profile (60/30/10), aber keine Regel zur Auswahl einzelner Ausfallrechnungen. Diese Produktfrage wurde an den Nutzer gegeben; bis zur Antwort und vorhandener Quellruntime keine Implementierung ausführen. A09 hat wegen fehlender Implementierung keine Regressionen ausgeführt. T-0136 IN_PROGRESS; T-0150 bleibt unabhängig offen.
+
+## Fortschreibung CP-0692 – D-0226 Statische Ausfallquoten (2026-11-16)
+
+Nutzer bestätigte D-0226 mit gemeinsamem Nenner je 1.000 Rechnungen insgesamt: 12 Ausfälle bei „häufig verspätet“, 6 bei „gelegentlich verspätet“, 2 bei „pünktlich“. Dies ergibt 2 % insgesamt und hält D-0220s 60/30/10-Verteilung der Ausfallfälle ein. Exakte Positionierung der Ausfälle im Rechnungsstrom und Verhalten bei nicht vollständigen 1.000er-Blöcken sind offen. V4-Rechnungs-/Zahlungstags-/Vollausfallquelle, Finanzwirkung und Persistenz bleiben PENDING. T-0136 IN_PROGRESS; T-0150 unberührt.
+
+## Fortschreibung CP-0693 – D-0227 Gleichmäßige Verteilung (2026-11-16)
+
+Nutzer bestätigte, die D-0226-Ausfälle statisch, ohne Zufall und möglichst gleichmäßig über den gemeinsamen 1.000-Rechnungs-Abschnitt zu verteilen. Die 12/6/2 Kategoriequoten bleiben erhalten. Operationalisierung unvollständiger Blöcke und fehlender Kategorie-Rechnungen bleibt offen. T-0136 bleibt IN_PROGRESS; keine Runtimeimplementierung.
+
+## Fortschreibung CP-0694 – D-0228 Restanteile (2026-11-16)
+
+Nutzer bestätigte die proportionale, deterministische Fortschreibung der 12/6/2-Ausfallquoten in unvollständigen Abschnitten; Restanteile werden in Folgeabschnitte getragen, nicht je Abschnitt aufgerundet. Ein Mangel an Rechnungen in einer Kategorie bleibt als Randfall offen. T-0136 IN_PROGRESS; kein Runtime-/Finanz-/Persistenznachweis. CP-0694 dokumentiert die Entscheidung.
+
+## Fortschreibung CP-0695 – A02 Algorithmusvorschlag (2026-11-16)
+
+A02 schlägt die kumulative Abrundungsformel `K_c(n)=floor(q_c*n/1000)` mit `q=(12,6,2)` vor; sie setzt D-0226–D-0228 mathematisch um, ohne eigenständige neue Regel. Die Profilplatzierung soll gleichmäßig und kategorietreu erfolgen; die schon bestätigte Kategorienfolge lautet häufig → gelegentlich → pünktlich. Der V4-Szenariomix und Rechnungsstrom fehlen weiterhin. Der Umgang mit einer zu kleinen Kategorie-Rechnungsmenge und die Übertragung unerfüllter ganzzahliger Sollfälle bleiben offen; A01 stellte diese Frage dem Nutzer. T-0136 IN_PROGRESS, T-0150 unabhängig offen.
+
+## Fortschreibung CP-0696 – D-0229 Nachholung je Kategorie (2026-11-17)
+
+Nutzer bestätigte D-0229: Nicht platzierbare ganze Ausfälle einer Kategorie werden in späteren Abschnitten derselben Kategorie nachgeholt, ohne Umverteilung. D-0229 wurde im Decision Log erfasst. A02s Quotenzählungs-/Platzierungsvorschlag bleibt eine technische Konkretisierung, keine Runtimeumsetzung. Kategorienmix und Rechnungsstrom der V4-Runtime fehlen weiterhin. T-0136 bleibt IN_PROGRESS, T-0150 unberührt.
+## Fortschreibung CP-0697 – D-0230 und T-0150-Übergabe (2026-11-18)
+
+Der Nutzer bestätigte für Katalog-Produktangebote eine automatische Käuferentscheidung nach 1–3 Tagen; Annahme/Ablehnung wird durch Preis und Marktpassung beeinflusst. D-0230 dokumentiert diese Regel spezifisch für Katalogangebote und überholt D-0198s Fünf-Arbeitstage-Timing nur in diesem Angebotsweg. A02 erhält die deterministische Runtime-Umsetzung; A05 prüft den UI-Zustand, A03 die Finanzgrenze, A09 reviewt unabhängig und A12 führt den Browser-E2E-Pfad nach Implementierung aus. A01 koordiniert die Übergabe und hält T-0150/T-0146 offen bis Ende-zu-Ende-Belege und Reviews vorliegen. T-0069/T-0080 bleiben davon abhängig; D-0188 bleibt WAIVED. Keine Umsatz-/Finanzbuchung und keine Schema-/Architekturfreigabe aus D-0230.
+
+D-0225: A03/A08 dokumentarische Reviews PASS gemäß CP-0688. V4-Runtimeereignisse und SimTAX-/Forderungs-/Ergebnissalden, D-0225-spezifisches Save/Restore/Replay sowie Monatsabschluss bleiben unter T-0136 offen. CP-0689/0690 belegen, dass A02 zunächst einen rungebundenen Rechnungs-/Zahlungstags-/Vollausfall-Quellfluss bereitstellen muss; A03 kann darauf die Finanzruntime aufbauen.
+
+## A01-Fortschreibung CP-0698 – Fachagentenarbeit und V4-Save-2-Freigabe (2026-11-18)
+
+Der aktuelle Zwischenstand und der Preflight-Digest sind in [CP-0698](checkpoints/CP-0698.md) gesichert. A01 nimmt T-0143 im dokumentierten V4-Makro-/D-0191-Referenzscope nach A02/A04/A09 PASS als COMPLETED ab. T-0142 bleibt PARTIAL, T-0110 bleibt PARTIAL bis zum aktuellen T-0109-Klick→Reload-Beleg, T-0150 bleibt offen bis Browserpfad/Save-Load belegt sind. T-0131 hat eine veraltete D-0230-Regression korrigiert; weitere Kalibrierung und Reviewgates bleiben offen.
+
+D-0231 dokumentiert die ausdrückliche Nutzerfreigabe eines versionierten `V4-RUN-SAVE-2` für T-0136. SAVE-1 und V3 bleiben unverändert; keine Datenbankmigration, Steuerrechts- oder Releasefreigabe. A11 erstellt den Contract-Delta; A02, A03, A04 und A09 folgen in getrennten, sequenziellen Quell-, Finanz-, Persistenz- und QA-Arbeitspaketen.
+
+A10 fand T-0137 Steam-Readiness NOT READY: Windows-Installationsbuild, SteamPipe-/Depotkonfiguration und Store-/Onboardingbelege fehlen. A11 ist für den nächsten Plattform-/Hüllenentscheid adressiert. T-0069, T-0074, T-0080, T-0111–T-0113, T-0116/T-0119/T-0120/T-0123, T-0129, T-0131–T-0137, T-0139, T-0142, T-0146/T-0147/T-0150 bleiben ganz oder teilweise offen gemäß den jeweils dokumentierten Gates. Der 12-Monats-Smoke bleibt gemäß D-0188 WAIVED. Aktuelle Browser-/Gerätenachweise sind nicht ausgeführt; frühere CUA-Steuerung endete durch Escape. Kein Commit/Push.
+
+## A01-Fortschreibung CP-0699 – T-0136 SAVE-2 und Fachreviews (2026-11-18)
+
+CP-0699 dokumentiert die seit CP-0698 ausgeführten Fachagentenpakete. D-0231 bestätigt die Nutzerfreigabe eines V4-only `V4-RUN-SAVE-2`; `V4-RUN-SAVE-1` und V3 bleiben unverändert, es gibt keine DB-Migration. A11 hat den Architekturvertrag erstellt. A09 fand die exklusive Zahlung-/Ausfallentscheidung je Rechnung als nötige Contract-Präzisierung; A11 ergänzte diese Regel, Re-Review steht noch aus. A02 hat anschließend den V4-Quellfluss begonnen. A03/A04 folgen erst nach konkreter Quelle und Saldenvertrag.
+
+T-0123 ist nach A03-Regression, A04-Persistenzreview und A09-Re-Test im D-0180-Opening-Guard-Scope COMPLETED. T-0143 ist im dokumentierten V4-Makro-/D-0191-Save-/Replay-Scope COMPLETED. T-0142 bleibt PARTIAL. T-0132 hat eine Responsive-CSS-Regression, aber noch keinen Browser-/Gerätenachweis. T-0110 bleibt wegen T-0109-Klick→Reload-Nachweis offen; Mobilepaket und Manifest sind unabhängig PASS. T-0150 bleibt bis Browserpfad/Save-Load offen. T-0074s T-0069-Jahresanteil G3 ist WAIVED gemäß T-0144/CP-0647, nicht NONPASS und nicht PASS. T-0137 ist nach A10 NOT READY; A11 bereitet den Plattformvorschlag vor.
+
+Keine Commit-/Pushfreigabe und keine aktuelle Browser-/Geräteprüfung.
+
+## CP-0700 – T-0137 Windows-CI-Pilot und T-0136 Fortschritt
+
+Der Nutzer bestätigte Tauri CI für Windows. Der A01-Bootstrap in `docs/architecture/a01-t0137-windows-ci-bootstrap-cp0700.md` enthält Tauri-Hülle, minimale V3-Modulstaginglogik und Windows-x64-GitHub-Actions. CI und Artifact sind noch nicht gelaufen; kein Commit/Push. T-0137 bleibt NOT READY bis Win11-Artefaktstart und Ressourcenmessung. Kein Installer-/Steamrelease.
+
+A03 lieferte inzwischen V4-Finanzledger und Regressionen für T-0136. A04 muss SAVE-2-Validator/Restore/Replay mit dem exakten A02-/A03-Ereignisvertrag implementieren; anschließend unabhängiges A09-Review. T-0136 bleibt IN_PROGRESS. CP-0700 ist der aktuelle Checkpoint; CP-0699 und frühere CPs bleiben unverändert.
+
+## CP-0701 – T-0136 technische Gates / T-0137 CI-Lauf
+
+A02/A03/A04 haben V4-Rechnungsquelle, Finanznebenbuch und getrennten SAVE-2-Validator/Restore/Replay implementiert; A09 unabhängige Regression-QA und A01 die benachbarten V4-Suiten bestehen im Harness-Scope. A11 aktualisierte den SAVE-2-Vertrag additiv. Die technische PASS-Aussage deckt keine reale Opening-Quelle ab: Testsalden sind synthetisch; ein vollständiges Hauptbuch/Jahresabgleich fehlt. Daher T-0136 PARTIAL/IN_PROGRESS. A09 konnte Git/Worktree in seiner Umgebung nicht prüfen; A01 bestätigte den tatsächlichen Checkout separat.
+
+T-0137: Windows-CI/Tauri-Projekt bleibt lokal eingerichtet, aber Runnerlauf wartet auf Commit/Push; kein Artifact, Windows-Gerätetest oder RAM-/CPU-Messung liegt vor. Keine Releasefreigabe. Details [CP-0701](checkpoints/CP-0701.md) und [CI-Bootstrap](../architecture/a01-t0137-windows-ci-bootstrap-cp0700.md).
+
+## CP-0702 – A03/A04/A09 T-0136 / A10 T-0137
+
+T-0136: A03 bestätigt, dass D-0180 nur V3-Eröffnung dokumentiert und keine V4-Run-/Sourcebindung enthält. Die V4-Fixture bleibt synthetisch. Nutzerbestätigung ist nötig, um D-0180 in V4 zu übernehmen; andernfalls fehlen V4-Eröffnungswerte und Belege. T-0136 bleibt PARTIAL/IN_PROGRESS trotz PASS der technischen Source-/Ledger-/SAVE-2-Regressionen und A09-QA. Kein vollständiger Hauptbuch-/Jahresabschluss.
+
+T-0137: A10 hat den Tauri-/Windows-x64-CI-Pilot statisch mit PASS reviewed; echter YAML-Linter und Windows-Runner fehlen. Test-Executable ist kein Installer/Release. Actions-SHA-Pinning und persistierter Cargo-Lock sind vor Release Folgeauflagen. Rust toolchain configuration liegt nun im Desktop-Projektroot. Siehe [CP-0702](checkpoints/CP-0702.md).
+
+## A01-Fortschreibung CP-0703 – T-0135 / T-0136 / T-0137
+
+- **T-0135:** A02 hat automatische 8h-Kapazität auch im Reschedule und CustomerWorkOrder-Planung ergänzt. A09 bestätigt diese Pfade, fordert aber noch globalen Validator für alle Tagesbelegungen einschließlich CustomerWorkOrder-only und gemischter Commitments. A02 ist nächster Adressat; danach A09-Re-Review. Browser-/A12-Gate bleibt offen.
+- **T-0136:** D-0233 bestätigt D-0180 als V4-Szenarioeröffnung. A03 bindet Bank 10.000 € und den 01.01.2027-Bezug in SAVE-2 über `decision-log:D-0233`; Eigenkapital ist im isolierten Nebenbuch ausdrücklich nicht modelliert. SAVE-2-/Ledgerregressionen bestehen. A09 soll die Quellenbindung unabhängig prüfen; kein Vollhauptbuch-/Jahresabschlussnachweis.
+- **T-0137:** A10 statischer Review PASS; Windows-CI, Artifactstart und Win11-Ressourcenmessung warten auf Commit/Push und Nutzertest. Keine automatische Remote-Aktion.
+
+Checkpoint: [CP-0703](checkpoints/CP-0703.md). Bestehende lokale Änderungen bleiben erhalten; kein Commit/Push.
+
+## A01-Fortschreibung CP-0704 – T-0135 / T-0136 / T-0137
+
+- **T-0135:** A02 globale Tagesaggregation PASS in gezielten Regressionen; nächster Adressat A09 für unabhängigen Validator-Re-Review. Danach Browser/A12 offen.
+- **T-0136:** A09 NONPASS der D-0233-Semantikbindung; A03 härtet SAVE-2 und adversariale Re-Signaturfälle. Danach A09/A04 Review. Vollhauptbuch/Jahresabgleich bleiben getrennt offen.
+- **T-0137:** kein Windows-CI-Lauf oder Artifact; keine Commit-/Push-Aktion erfolgt.
+
+[CP-0704](checkpoints/CP-0704.md). Lokale Änderungen erhalten.
+
+## A01-Fortschreibung CP-0706 – Re-Reviews abgeschlossen
+
+- **T-0135:** A09 PASS für globalen Validator und Adversarial-Smoke; nächster notwendiger Gate ist Browser-/A12-Test.
+- **T-0136:** A09 PASS für semantische D-0233-Opening-Bindung im SAVE-2-Guard. Kein Vollhauptbuch-/Jahresabschlussnachweis; T-0136 bleibt partiell.
+- **T-0137:** Windows-CI und Artifactstart bleiben offen bis Commit/Push und Runnerlauf.
+
+[CP-0706](checkpoints/CP-0706.md); keine Commit-/Push-Aktion.
+
+## A01-Fortschreibung CP-0707 – T-0136 A04-Fachreview
+
+A04 und A09 bestätigen PASS für D-0233-SAVE-2-Opening-Bindung, Restore und Replay im begrenzten Profilscope. A03s technische Korrektur bleibt erhalten; kein Vollhauptbuch/Jahresabschlussnachweis. T-0135 wartet auf Browser/A12, T-0137 auf Windows-CI/Artifact und Ressourcenmessung. Siehe [CP-0707](checkpoints/CP-0707.md). Keine Commit-/Push-Aktion.
+
+## A01-Fortschreibung CP-0708 – Payroll-Entscheidung
+
+- A03 identifizierte D-0197 als T-0069-only; keine stillschweigende V4-Wiederverwendung.
+- Nutzerfrage gestellt: V4-only, nicht-postendes `analysis_only`-Payroll-Modul mit den synthetischen Profilwerten freigeben? Cash-/Abführungstermine bleiben in jedem Fall PENDING.
+- A03 erstellte die Entscheidungsvorlage; keine Code-/Save-/Runformatänderung.
+
+[CP-0708](checkpoints/CP-0708.md). T-0135 wartet auf Browser/A12, T-0137 auf Windows-CI und Ressourcenmessung.
+
+## CP-0709 – V4-Lohnberechnung im Testumfang
+
+D-0234 bestätigt das D-0197-Lohnprofil für einen isolierten V4-Testbaustein. Die Berechnung und beide gezielten Regressionen bestehen. Lohnzahlung und Abführung bleiben PENDING. T-0136 bleibt IN_PROGRESS. A03 ist für den Fachabgleich, A09 für die anschließende unabhängige QA adressiert. [CP-0709](checkpoints/CP-0709.md).
+
+## CP-0710 – T-0136 Kundenrechnung im Browser
+
+Die V4-Spielseite bindet eine Beispielrechnung, Zahlung und Wiederherstellung an das bestehende Nebenbuch und SAVE-2 an. Handler-, SAVE-2- und Kernelregressionen bestehen. T-0136 bleibt IN_PROGRESS. A12 ist für den visuellen und funktionalen Gerätenachweis adressiert. Einkauf, Produktion, Bewertung, Hauptbuch, BAB und Monatsabschluss bleiben offen. [CP-0710](checkpoints/CP-0710.md).
+
+## A01-Fortschreibung CP-0711 – T-0136 D-0225-Runtimegates
+
+A02 bestätigt statisch den run- und rechnungsgebundenen Endausfall am gespeicherten Zahlungstag sowie die einmalige vollständige D-0225-SimTAX-Korrektur. A03 führte die Finanzregression aus; A04 bestätigte statisch die SAVE-2-Bindungen. A09 führte unabhängig die Rechnungsquell-, Finanzledger- und SAVE-2-Regressions aus: alle PASS im abgegrenzten Umfang. Forderung, Verlust und SimTAX stimmen im replay-validierten Nebenbuch; gesetzliche USt bleibt ausdrücklich unberührt. Es gibt keinen D-0225-Monatsabschluss-/Rollforward-Nachweis. Auch der D-0227-Gleichmäßigkeitsnachweis bei unausgewogenen Profilfolgen ist noch offen. T-0136 bleibt `IN_PROGRESS`; T-0150 bleibt separat unverändert offen. Keine Architektur-, Schema-, Datenbank-, Steuer- oder Releasefreigabe. Details und Rollenabgrenzung: [CP-0711](checkpoints/CP-0711.md).
+
+## A01-Fortschreibung CP-0712 – T-0136 D-0227 Gegenprobe
+
+A02 fand einen konkreten Häufungspfad: 500 Rechnungen „häufig verspätet“, gefolgt von 500 „gelegentlich verspätet“ lassen drei Sollausfälle der zweiten Kategorie unmittelbar auf deren ersten drei Rechnungen landen. Die Verteilung hält Quoten und kategoriereine Nachholung ein, aber belegt damit nicht die D-0227-Gleichmäßigkeit. T-0136 bleibt `IN_PROGRESS`. A02 soll einen deterministischen Platzierungsvorschlag samt Prüfkriterien erstellen; bei verbleibender Produktmehrdeutigkeit Rückfrage an A01, bis dahin keine Algorithmusänderung. D-0225-Monatsabschluss/Rollforward bleibt ebenfalls offen. [CP-0712](checkpoints/CP-0712.md).
+
+## A01-Fortschreibung CP-0713 – D-0235 und D-0225-Rollforward
+
+Der Nutzer bestätigte die vollständige gemeinsame 1.000-Rechnungs-Tranche als Platzierungsbasis für D-0227; D-0228/0229 bleiben wirksam. A02 erhält die Umsetzung des deterministischen Algorithmus samt Regressionen für unausgewogene Profilfolgen. A03 fand den D-0225-Nebenbuch-Rollforward; A04 bestätigt, dass er aus SAVE-2-Quelle und Ledger ableitbar ist. A09 prüfte Save→Restore→Rollforward unabhängig: vor/nach Restore identisch, Periodenabschluss stimmt mit restauriertem Ledger überein. Das ist ein PASS für den abgeleiteten Nebenbuch-Rollforward, kein persistiertes Abschlussartefakt und kein vollständiger Hauptbuchabschluss (`completeGeneralLedger:false`). T-0136 bleibt `IN_PROGRESS`; T-0150 unverändert separat offen. [D-0235](decision-log.md#d-0235--platzierungsbasis-für-d-0227-ausfälle), [CP-0713](checkpoints/CP-0713.md).
+
+## A01-Fortschreibung CP-0714 – D-0227 Event-Timingblocker
+
+A02 stellte fest, dass D-0235s Tranche-Zuordnung mit dem bisherigen Echtzeitpfad kollidiert, wenn ein gespeicherter Zahlungstag vor Abschluss der Tranche liegt. A02 änderte nichts. Die Nutzerfrage lautet: vollständige Tranche/Profilfolge vorab bereitstellen oder Endausgangsverarbeitung bis Tranchenschluss aufschieben und dabei das gespeicherte Zahlungstag-Datum als Wirksamkeitsdatum erhalten. Bis zur Antwort bleibt D-0227-Implementierung gestoppt und T-0136 `IN_PROGRESS`. [CP-0714](checkpoints/CP-0714.md).
+
+## A01-Fortschreibung CP-0715 – D-0236 Verarbeitungszeitpunkt
+
+Der Nutzer entschied: Endausfallzuweisung und -verarbeitung warten bei vorzeitig erreichtem Zahlungstag bis Tranchenschluss; das gespeicherte Zahlungstag-Datum bleibt `effectiveDate` und Periode, tatsächliches Verarbeitungsdatum wird getrennt erfasst. Bereits berechnete Perioden-Rollforwards sind anhand der vollständigen Tranche neu abzuleiten. A02 setzt D-0235/D-0236 um und meldet, falls D-0228s unvollständige Tranche/End-of-run eine zusätzliche Produktentscheidung verlangt; A04/A09 folgen nach den Implementierungsbelegen. T-0136 `IN_PROGRESS`; T-0150 unverändert separat offen. [D-0236](decision-log.md#d-0236--verarbeitungszeitpunkt-bei-trancheabhängigem-ausfall), [CP-0715](checkpoints/CP-0715.md).
+
+## A01-Fortschreibung CP-0716 – Zahlungseingänge vor Tranchenschluss
+
+A02 meldet, dass die D-0235-Zuweisung ohne Kenntnis der vollständigen Tranche offen bleibt. Deshalb müsste vorzeitig auch ein möglicher Vollzahlungseingang zurückgehalten werden, sofern diese Rechnung später als Ausfall bestimmt werden kann. Nutzerfrage: alle terminalen Ausgänge (Zahlung und Ausfall) bis Tranchenschluss verzögern oder Zahlungen am gespeicherten Tag verarbeiten und danach von der Ausfallauswahl ausschließen? Bis zur Antwort keine Codeänderung; T-0136 bleibt `IN_PROGRESS`. [CP-0716](checkpoints/CP-0716.md).
+
+## A01-Fortschreibung CP-0717 – D-0237 Zahlungszeitpunkt
+
+Der Nutzer bestätigte, dass Kundenzahlungen nicht bis Abschluss einer 1.000er-Tranche verzögert werden dürfen, weil das Unternehmen sonst bis dahin insolvent sein könnte. D-0227 benötigt damit eine andere Referenz als die vollständige Zukunftstranche. A03 bestätigt, dass terminale Vollzahlungen nicht später Ausfälle werden können; exakte 12/6/2-Quoten sind bei beliebigem Profil-/Zahlungsmix somit nicht ohne weitere Allokationsregel gesichert. A02 prüft deterministische Online-Referenzen. T-0136 bleibt `IN_PROGRESS`; kein Runtimecode geändert. [D-0237](decision-log.md), [CP-0717](checkpoints/CP-0717.md).
+
+## A01-Fortschreibung CP-0718 – D-0227 Online-Referenz
+
+A02 stellte fest, dass eine Zukunftstranche das spätere Kategorieprofil voraussetzt; bei irreversiblen Zahlungsausgängen ist optimale Gleichverteilung über den tatsächlichen finalen Pool online nicht garantierbar. A03 bestätigte, dass terminal bezahlte Rechnungen nicht später ausfallen können. A01 legt dem Nutzer die Priorität zwischen (1) Online-Zahlungen plus bestmöglicher deterministischer Glättung bei möglicher Quotenabweichung je Block, (2) exakten Blockquoten mit möglicher Häufung oder (3) optimaler Offline-Gleichverteilung mit Vorausplanung/Verzögerung vor. Empfehlung: Option 1. [CP-0718](checkpoints/CP-0718.md).
+
+## A01-Fortschreibung CP-0719 – D-0238 Online-Glättung
+
+Der Nutzer bestätigte Online-Glättung als D-0227-Referenz. Kundenzahlungen und Endausfallentscheidungen warten nicht auf den Abschluss der 1.000er-Tranche; terminal bezahlte Rechnungen werden nicht rückwirkend umgeordnet. Die 12/6/2-Werte bleiben Kategorie-Zielquoten, eine exakte Erfüllung je 1.000er-Tranche ist online nicht garantiert; Quotenreste werden deterministisch kategorierein weitergeführt. D-0238 löst D-0235/D-0236 für D-0227 ab; D-0225 bleibt für den gespeicherten Zahlungstag und die Vollausfallkorrektur maßgeblich. A02 ist nächster Adressat für präzisen Glättungs-/Abstandsalgorithmus, stabile Rangfolge, Restführung und Regressionen. T-0136 bleibt `IN_PROGRESS`, bis Umsetzung, Persistenz/Replay und unabhängige QA belegt sind. [D-0238](decision-log.md#d-0238--online-referenz-fur-d-0227-ausfallplatzierung), [CP-0719](checkpoints/CP-0719.md).

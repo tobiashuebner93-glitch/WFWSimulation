@@ -269,7 +269,7 @@ export function buildV3BaseMarketTemplates(weekStart, seed, demandTrace) {
     const definition = V3_MARKET_SEGMENT_TEMPLATE_CATALOG[sizeClass];
     return { templateId: `run-${seed}-${weekStart}-request-${index + 1}`, customerId: `synthetic-customer-${weekStart}-${index + 1}`,
       segmentId: sizeClass, sizeClass, requiredCapabilities: [...definition.requiredCapabilities], requiredCapacity: definition.requiredCapacity,
-      referencePriceCents: definition.referencePriceCents, macroPeriod: weekStart.slice(0, 7), macroDemand: clone(demandTrace) };
+      referencePriceCents: definition.referencePriceCents, orderType: index % 3 === 0 ? 'catalog_order' : 'custom_request', macroPeriod: weekStart.slice(0, 7), macroDemand: clone(demandTrace) };
   });
 }
 

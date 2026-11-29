@@ -23,6 +23,8 @@ A01 führt je Arbeitspaket einen kurzen Preflight-Digest mit CP, aktiven Tickets
 
 ## Autorität
 
+**Preflight und Übergabe nach D-0239:** Vor einer zeit- oder periodenabhängigen Nutzerentscheidung prüft A01 mit den Fachrollen einen Grenzfall mit Ausgangsdatum, Auslöser und Wirkung. A05 und A10 belegen bei einer Live-Browserübergabe die Route und die ausgelieferten Dateien. A12 prüft die erforderliche Interaktion, etwa eine Dateiauswahl. A09 prüft automatisierte Negativfälle aus einem gültigen aktuellen Stand mit erwarteter Fehlerursache und unverändertem Zustand. Reversible Annahmen sind in der Übergabe markiert. Der zuständige Agent prüft sie am ersten spielbaren Stand und dokumentiert für A01 das Ergebnis als bestätigt, geändert oder verworfen.
+
 A01 koordiniert.
 
 A02 besitzt Fachautorität für Simulation.
@@ -81,6 +83,8 @@ CP/MCP führen getrennte Felder für Autor, Mitwirkende, Fachreview und unabhän
 
 Für jedes Deliverable weist A01 die relevanten Ebenen Domain/Eventvertrag, Runtime/API, Schema/Persistenz, produktive Finanzmutation und Release getrennt aus, jeweils mit Status, D-ID oder `NEIN/PROPOSED`, autorisierender Rolle und Beleg. Eine Prüfung oder Umsetzung ersetzt keine fehlende Freigabe; Dokumentation gewährt keine Autorität.
 ## Review-, Retro- und Analysefrequenz
+
+Nach jeder abgeschlossenen A09-Prüfung endet der Durchgang mit dem [Versionsfortschrittsbericht](version-goal-progress.md). A09 liefert PASS/NONPASS/PENDING je betroffenem Kriterium samt Nachweis. A01 aktualisiert anschließend die beiden Prozentwerte und das Delta jedes Einzelziels. Vor Umsetzung einer neuen Version vereinbart A01 mit den Fachrollen messbare Kriterien und dieselbe Auswertungsmethode für Mindest- und Optimalziele.
 
 Gebündelte CP-Review, Retro und Analyse erfolgen nach jedem 250. CP (CP-0250, CP-0500, CP-0750 usw.), nicht nach jedem einzelnen CP oder Arbeitsauftrag. Zusätzlich wird nach jedem erfolgreichen Commit und jedem erfolgreichen Push geprüft. CP-Nummern werden nie zurückgesetzt. Spätere Nutzeranweisungen haben Vorrang vor älteren CP-/MCP-Texten; bestätigte CPs/MCPs werden nicht rückwirkend geändert.
 

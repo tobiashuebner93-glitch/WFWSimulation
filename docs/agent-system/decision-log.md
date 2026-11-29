@@ -1895,3 +1895,484 @@ Status: APPROVED – ausdrückliche Nutzerantwort „Ja – V6 zuordnen“ am 10
 Bezug: D-0163/D-0164, V3-20, V6 Unternehmensführung.
 
 AG, eG, KGaA und GmbH & Co. KGaA werden V6 Unternehmensführung zugeordnet. Die GmbH & Co. KG bleibt im spielbaren V3-Scope. Die frühere Pflicht, diese Versionszuordnung vor V3-Release zu entscheiden, ist damit erfüllt; es wird keine Umsetzung der zusätzlichen Rechtsformen in V3 behauptet. V6 erfordert ihre quellengeprüfte und spielbare Ausgestaltung einschließlich Haftung, Geschäftsführung, Vertretung und Kapitalanforderungen.
+
+## D-0190 – Behandlung einer Dispo-Limitunterschreitung
+
+Status: APPROVED (ausdrückliche Nutzerantwort „2. a“; 2026-11-14)
+Bezug: MG-002 / SLG-002.2 / T-0120 / T-0136 / D-0177
+
+Bei der quartalsweisen Neuberechnung des Dispositionsrahmens bleibt eine bereits gezogene Schuld bestehen, auch wenn sie das neue Limit übersteigt. Es erfolgt keine automatische Zwangstilgung und keine automatische sofortige Fälligkeit. Solange der ausstehende Dispo-Hauptbetrag nicht unter dem aktuellen Limit liegt, sind weitere Ziehungen gesperrt. Fällt er unter das Limit, ist eine spätere ausdrücklich autorisierte Ziehung höchstens bis zum dann freien Rahmen möglich. Bestehende Zinsberechnung und Rückführungsreihenfolge richten sich nach D-0177, sobald der fehlende variable Zinssatz bestätigt ist.
+
+Dies ist eine synthetische Spielregel, kein Bankvertrag oder allgemeiner Rechtsgrundsatz. Sie genehmigt keine Runtime-, Schema-, Architektur- oder produktive Buchungsänderung.
+## D-0191 – Variabler Dispozins im V4-Szenario
+
+Status: APPROVED – ausdrückliche Nutzerantwort „MRO + 5,50 Prozentpunkte“ am 2026-11-14.
+Bezug: MG-002 / SLG-002.2 / V4 / T-0120 / T-0136 / D-0177 / D-0190.
+
+Für den V4-Dispositionskredit gilt der jeweils wirksame EZB-Hauptrefinanzierungssatz (MRO) zuzüglich 5,50 Prozentpunkten. Eine Änderung des MRO wirkt ab dem amtlichen Wirksamkeitsdatum. Die Regel ist eine ausdrücklich gewählte synthetische Spielannahme und kein individuelles Bankangebot oder allgemeiner Marktzins. D-0177 bleibt für manuelle Ziehung, Limit, tägliche Actual/365-Berechnung, fehlende Tagesrundung und einmalige monatliche Cent-Rundung maßgeblich. Fehlt für einen Simulationstag ein belegter MRO-Wert oder ein ausdrücklich gekennzeichneter synthetischer Szenariowert, bleibt der betroffene Zins `PENDING`; es wird weder null noch ein Ersatzwert angenommen.
+
+D-0191 gilt nur für V4 und ersetzt D-0023 ausschließlich für den V4-Dispozins. V1/V3 und ihre historischen Regeln bleiben unverändert. Die MRO-basierte FKQ-Zielzinskurve aus D-0108/D-0109 ist ein getrennter Mechanismus und wird nicht verändert. D-0190 bleibt für eine Limitunterschreitung maßgeblich.
+
+Diese Entscheidung autorisiert keine Runtime-, Schema-, Architektur- oder Buchungsänderung. Die dokumentierte Regel muss vor Implementierung fachlich, rechtlich und unabhängig geprüft werden.
+
+## D-0192 – Synthetischer MRO-Basispfad für V4
+
+Status: APPROVED als V4-Szenarioannahme durch A01 am 2026-11-14 im Rahmen des Nutzerauftrags, Entscheidungsfragen eigenständig zu lösen; ausdrücklich keine persönliche Nutzerentscheidung über die einzelnen Makrokoeffizienten.
+Bezug: MG-002 / SLG-002.2 / V4 / T-0139 / T-0136 / D-0102 / D-0163 / D-0177 / D-0191.
+
+Für das V4-Basisszenario gilt bei fehlenden amtlichen EZB-Werten die deterministische, inflationsorientierte Modellform `MRO_synth(t) = 2,65 % + 0,50 × (Inflation_y/y(t−1) − 2,00 %)`. Der V4-Dispozins folgt D-0191: `MRO_synth + 5,50 Prozentpunkte`. Ein abgeschlossener Kalendermonat Lag gilt; synthetische Monatssätze werden jeweils ab dem ersten Tag des Folgemonats wirksam. Vorhandene amtliche EZB-Beobachtungen werden mit Quelle, Datenstand und offiziellem Wirksamkeitsdatum verwendet und bleiben von späteren Datenständen rückwirkungsfrei getrennt.
+
+Die synthetischen Parameter sind: Referenzanker 2,65 % MRO (letzter am 2026-11-14 geprüfter amtlicher Stand, wirksam ab 2026-09-16), 0,50 lineare Steigung und 2,00 % Inflationsreferenz. Der 2%-Referenzwert orientiert sich am mittelfristigen EZB-Inflationsziel; die affine Reaktion ist unkalibriert und keine EZB-Prognose. Als V4-Warm-start wird eine normalisierte SPI-Indexvorgeschichte mit `SPI(2027-01)=100` und effektiver Ausgangsinflation von 2,00 % p.a. bis 2026-12 verwendet (`g=(1+0,02)^(1/12)`). Diese Vorgeschichte ist eine synthetische Anfangsbedingung, keine historische Preis- oder Inflationsbeobachtung. Sie ermöglicht für 2027 einen gleichmonatigen 12-Monats-SPI-Vergleich.
+
+Parameterkennungen: `formulaId=a02.v4.mro.inflation-affine-monthly.v1`, `parameterSetId=v4-mro-synthetic-baseline-2026-11-v1`. Fehlende SPI-Eingaben, falscher Warenkorbstand oder nicht reproduzierbare Vorgeschichte führen für den betroffenen Zeitraum zu `PENDING`; kein Nullwert, Forward-fill, stiller Ersatz oder rückwirkender Zinsreset. Januar 2027 ergibt im Basisszenario synthetisch MRO 2,65 % und V4-Dispo 8,15 % p.a. Keine Kappung/Untergrenze wird ergänzt.
+
+Dies ist eine unkalibrierte V4-Szenarioannahme, kein allgemeiner Marktsatz, Bankangebot oder Rechtsgrundsatz. V1/V3 und die FKQ-Zielzinskurve D-0108/D-0109 bleiben unverändert. Die Entscheidung genehmigt weder Laufzeitcode, Schema/Persistenz, Buchungen noch Release. A03/A04/A08/A09 müssen Finanzgrenzen, Persistenz/Replay, Rechtsabgrenzung und unabhängige Reproduzierbarkeit vor einer Implementierung reviewen.
+
+## D-0193 – Signierte monatliche Dispozinsabrechnung bei negativen Sätzen
+
+Status: APPROVED als V4-Szenariokonvention durch A01 am 2026-11-14 gemäß Nutzerauftrag, Entscheidungsfragen eigenständig zu lösen; keine gesonderte Nutzerantwort.
+Bezug: MG-002 / SLG-002.2 / V4 / T-0141 / T-0136 / D-0177 / D-0191 / D-0192.
+
+Der wirksame Dispozins bleibt nach D-0191 und D-0192 `MRO + 5,50 Prozentpunkte` ohne zusätzlich erfundenen Floor. Tagesbeträge werden mit Vorzeichen nach Actual/365 auf dem gezogenen Hauptbetrag gebildet und ungerundet im Monatslauf summiert. Der signierte Monatsnettobetrag wird genau einmal auf Cent gerundet; exakte halbe Cent werden vom Nullpunkt weg gerundet (`half away from zero`).
+
+Ein positiver Monatsnettobetrag ist Zinsaufwand und wird als separat belegtes Monatszinsereignis belastet. Ein negativer Monatsnettobetrag wird als Zinsertrag und korrespondierende Bankgutschrift abgebildet. Ein gerundeter Betrag von null erzeugt keine Finanzmutation. Der Makro-/MRO-Indikator allein erzeugt niemals eine Bankbewegung. Der Monatssaldo folgt den wirksamen Tageszinssätzen; MRO-Änderungen ändern keine bereits entstandene Tagesabgrenzung rückwirkend.
+
+Dies ist eine V4-Spiel-/Vertragsannahme, keine allgemeine Rechts- oder Bankpraxisbehauptung. Die Gutschrift benötigt im späteren V4-Finanzpfad einen Beleg, Quellen-/Periodenreferenz und Replay-/Dedupe-Schutz. Keine Runtime-, Schema- oder Buchungsfreigabe.
+
+## D-0194 – V4-MRO-Profil trennt Sensitivität von Unsicherheit
+
+Status: APPROVED als logischer V4-Profilvertrag durch A01 am 2026-11-14 gemäß Nutzerauftrag, Entscheidungen eigenständig zu operationalisieren; keine gesonderte Nutzerantwort.
+Bezug: MG-002 / SLG-002.2 / V4 / T-0142 / T-0139 / T-0136 / D-0192.
+
+V4-MRO verwendet einen eigenständig versionierten logischen Profilvertrag `v4-mro-profile-v1`, getrennt vom V3-Profilvalidator. Regelparameter (`rateRule`), deterministische Eingabesensitivitäten (`sensitivityCases`) und ein echtes Unsicherheitsmodell sind getrennte Felder. Die festen 1/2/3-%-Inflationsfälle sind Rechen-/Sensitivitätsvektoren ohne Wahrscheinlichkeiten; sie dürfen nicht als `uncertaintyBand` oder Konfidenzintervall gerendert werden. Solange kein benanntes probabilistisches Modell samt Verteilung/Quantilmethode und Kalibrierungsprovenienz freigegeben ist, bleiben `uncertaintyModel` und `uncertaintyBand` nicht modelliert (`null`).
+
+V3-Pflichtfelder und Laufzeitsemantik bleiben unverändert. Ein V4-Profil darf nicht ungeprüft durch den V3-Validator oder V3-Save-/Restorepfad laufen. Bei einem späteren Profil, das ein echtes Unsicherheitsband benötigt, aber keines definiert, gilt klar `not_modelled`/`PENDING`; kein Sensitivitätsersatz. Diese Entscheidung genehmigt keine physische Schema-, Architektur- oder Laufzeitänderung.
+
+## D-0195 – V4-only lokaler JSON-Spielstandvertrag
+
+Status: APPROVED durch A01 am 2026-11-14 gemäß Nutzerauftrag, offene Umsetzungsentscheidungen eigenständig zu lösen. Geltung ausschließlich V4/T-0140; keine Nutzerantwort zu dieser technischen Detailentscheidung.
+Bezug: MG-002 / SLG-002.2 / V4 / T-0140 / T-0139 / T-0136 / D-0191–D-0194 / CP-0618.
+
+Für den Browserprototyp darf A04 einen lokalen JSON-Speicherpfad `V4-RUN-SAVE-1` implementieren. Unterstützte Versionskennungen sind exakt `V4-RUN-1`, `v4-mro-profile-v1`, `a02.v4.mro.inflation-affine-monthly.v1` und `V4-FINANCE-1`; der SPI-Warenkorb muss als konkrete, ausgewählte Profilversion gespeichert und gegen genau dieses Profil geprüft werden. Ein Save ist nur vor Simulationsbeginn oder nach vollständig abgeschlossenem Tagesabschluss zulässig. Teilweise ausgeführte Tage werden zurückgewiesen.
+
+Das Envelope trennt `initialConditions` (synthetische SPI-Vorhistorie und MRO-Warm-start) vom normalen, geordneten Laufereignisprotokoll. Restore validiert Versionen, IDs, Provenienz, Reihenfolge, Eingabe-/Ausgabefingerprints und Replayresultate fail-closed; der aktuell offene Spielstand bleibt bei Fehlern unverändert. V1–V3-Dateien werden mit verständlicher Versionsmeldung abgewiesen; es gibt keine Migration, und V3 bleibt unverändert. Geltungsbereich ist allein lokale JSON-Datei-Export-/Importfunktion im V4-Browserprototyp, ohne Datenbank, API, Cloud oder Synchronisierung.
+
+Für kanonische Hash-Eingaben gilt RFC 8785 JCS (`JCS-RFC8785`) plus SHA-256 anstelle der im A04-Entwurf noch unvollständig definierten Eigenkennung `WFWSIM-CJSON-1`. Parser müssen doppelte JSON-Objektnamen und ungültige/außerhalb des I-JSON-Profils liegende Werte zurückweisen. Fingerprints erkennen unbeabsichtigte Beschädigung und Inkonsistenz; sie sind keine Signatur, Authentisierung oder Anti-Cheat-Garantie. JCS-Referenz: https://www.rfc-editor.org/rfc/rfc8785.html.
+
+Diese Entscheidung genehmigt ausschließlich den logischen V4-Dateivertrag und seine Implementierung in einem isolierten V4-Savemodul samt gezielten Save/Restore/Replay- und Fehlerfallregressionen. Sie genehmigt keine Datenbank-/Tabellenänderung, API, Cloudpersistenz, V1–V3-Kompatibilität oder allgemeine Architekturfreigabe; Architektur V0.2 und ADR-001–008 bleiben `PROPOSED`. A04 muss vor Fertigmeldung ein ausführbares, fingerprint-konsistentes Fixture und die Grenzfallprüfungen liefern; A09 prüft unabhängig. T-0140, T-0139 und T-0136 bleiben bis zu diesen Nachweisen offen.
+## D-0196 – V4 Save-Cursor nach Tagesabschluss
+
+Status: APPROVED durch A01 am 2026-11-14 als technische Persistenzklarstellung zu D-0195 gemäß Nutzerauftrag, Umsetzungsentscheidungen eigenständig zu lösen; keine separate Nutzerantwort.
+Bezug: MG-002 / SLG-002.2 / V4 / T-0140 / T-0143 / D-0011 / D-0195.
+
+Bei einem V4-Save vor dem ersten Simulationsschritt gilt: `identity.savedAtSimulationDate = identity.startDate`, `runState.currentDate = identity.startDate`, `runState.lastClosedDate = null`, `activeDay = null` und das normale Eventlog ist leer. Bei einem Save nach Tagesabschluss ist `runState.lastClosedDate` der gerade geschlossene Simulationstag, während `runState.currentDate` und `identity.savedAtSimulationDate` auf den nächsten noch nicht geöffneten Arbeitstag zeigen. `identity.lastClosedDate` muss mit `runState.lastClosedDate` übereinstimmen. Der nächste Cursor folgt dem V4-Arbeitskalender nach D-0011 (Montag bis Freitag; Wochenende überspringen); es wird kein aktiver Tag vorweggenommen.
+
+Restore muss denselben geschlossenen Zustand mit dem nächsten Arbeitstags-Cursor reproduzieren. Speichern eines aktiven/teilweise ausgeführten Tages bleibt unzulässig. D-0196 ändert weder V1/V3 noch Saveformatversion, Makroformel, Finanzbuchungen oder Architektur-/Schemaumfang aus D-0195. Es ergänzt ausschließlich die Datumsemantik für V4 `V4-RUN-SAVE-1` vor Integration.
+
+## D-0197 – Synthetisches T-0069-Payroll-/Kostenprofil für Jahresprüfung
+
+Status: APPROVED durch ausdrückliche Nutzerbestätigung am 2026-11-15: „Vorschlag übernehmen“.
+Bezug: MG-002 / T-0069 / T-0077 / T-0116 / T-0119 / T-0136 / D-0175–D-0187 / D-0180 / D-0186.
+
+Nur für einen versionierten, isolierten T-0069-Testlauf `T0069-FINANCE-SYN-2027-V1` gelten die bestätigten synthetischen Parameter: 20,00 € Brutto je abgeschlossener simulierter Arbeitsstunde; 12 % synthetischer Arbeitnehmerabzug; 20 % synthetischer Arbeitnehmer- und 20 % Arbeitgeber-Sozialbeitrag; 3,00 € je produktiver Maschinenstunde; 850,00 € monatlicher Testkostenpool, verteilt centgenau nach belegten produktiven Maschinenminuten. Payroll und diese Produktionskosten müssen an abgeschlossene, eindeutige Quellen und Perioden gebunden sein. Rohmaterial wird im Test mit E3 aus belegten Zugängen bewertet; Fertigwarenabgänge folgen FIFO. Nicht zuordenbare Poolreste bleiben Periodenkosten.
+
+Diese Werte sind ausdrücklich weder gesetzliche Lohn-/Sozialabgabensätze noch Marktpreise, amtliche 2027-Werte oder eine finale dynamische BAB-Regel. Sie dürfen nur als beschriftete T-0069-Smokeannahmen in einem isolierten nicht-postenden Testadapter verwendet werden. Die operative V3-Produkt-/FinanceRuntime, D-0178 und frühere Entscheidungen bleiben unverändert; reguläre Produktkosten/COGS bleiben außerhalb dieses Fixtures `PENDING`. Ein Journalspiegel muss ausgeglichen, dedupliziert, periodenrichtig und gegen die jeweiligen Nebenbuch-/Belegsalden geprüft werden. Der Spiegel darf kein operatives Cash- oder Bestandsereignis ein zweites Mal ausführen. Gesetzliche Steuerabführung, reale Payroll-Compliance, Kontenrahmenfreigabe und vollständige Releasefreigabe sind nicht erteilt.
+
+## D-0198 – Automatische Käuferentscheidung für Katalog-Produktangebote
+
+Status: APPROVED durch ausdrückliche Nutzerbestätigung am 2026-11-16: automatische Entscheidung nach fünf Arbeitstagen; Kundenvorgaben als Entscheidungsgrundlage; sämtliche zehn unten genannten Angebotsmerkmale sind einzubeziehen.
+Bezug: MG-002 / SLG-002.2 / T-0150.
+
+Nach Abgabe eines Katalog-Produktangebots trifft der Simulator die Käuferentscheidung automatisch nach fünf Arbeitstagen. Die Entscheidung berücksichtigt Kundenanforderungen zu Preis, Liefertermin, Menge, Produktspezifikation, Qualität, Abnahmekriterien, Zahlungsbedingungen, Lieferbedingungen, Anbieterpräferenz und Angebotsgültigkeit.
+
+Diese Bestätigung legt weder konkrete Kundenvorgaben und Schwellen noch Prioritäten, Gewichtungen, Konfliktauflösung oder Annahme-/Ablehnungsformel fest. Diese Details bleiben für T-0150 offen und sind fachlich auszuarbeiten, bevor das automatische Ergebnis implementiert oder als Browsergate abgenommen wird. D-0198 dokumentiert eine Produktregel, erteilt aber keine Runtime-, Persistenz-, Architektur- oder Releasefreigabe.
+
+## D-0199 – Erster V4-Finanzquellfall: Kundenverkauf bis Zahlung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16 als Priorisierung für die Spezifikation des ersten T-0136-Finanzquellfalls.
+Bezug: MG-002 / SLG-002.2 / T-0136.
+
+Als erster V4-Finanzquellfall soll ein Kundenverkauf bis zum Zahlungseingang spezifiziert werden. Die Auswahl priorisiert den Fall zur fachlichen Ausarbeitung von Quellereignis, Ereignis-ID, Datum/Periode und A02→A03-Übergabe.
+
+Diese Priorisierung definiert keine neue Käuferentscheidung, Leistungs-/Abnahmeregel, Rechnungs- oder Zahlungsfrist, Buchungslogik, Betrag, Startwert oder Runtime-/Persistenzverhalten. D-0198 und alle übrigen bestätigten Regeln bleiben maßgeblich; nicht belegte Angaben bleiben offen. Keine Implementierungs-, Finanzbuchungs-, Schema- oder Architekturfreigabe.
+
+## D-0200 – Auftragssnapshot nach positiver Katalogkäuferentscheidung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0198 / D-0199.
+
+Eine positive automatische Käuferentscheidung nach D-0198 erzeugt unmittelbar einen verbindlichen Auftragssnapshot. Dieser Snapshot hält die vom Käufer angenommene Angebotsversion und deren Produkt-, Mengen- und Preisdaten fest.
+
+D-0200 legt weder Produktions-/Bestandsreservierung noch Leistung, Lieferung, Abnahme, Rechnung, Zahlungsbedingung, Fälligkeit oder Finanzwirkung fest. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0201 – Sofortige Bestandsreservierung bei Auftragserstellung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0200.
+
+Bei Erstellung des verbindlichen Auftragssnapshots nach positiver Käuferentscheidung wird die angebotene Menge sofort im Bestand reserviert.
+
+D-0201 legt keine Behandlung unzureichender Bestände, Beschaffung, Fertigungsplanung, Reservierungsfreigabe, Versand, Eigentumsübergang oder Finanzwirkung fest. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0202 – Fehlbestand und Katalog-/Individualproduktion
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0199–D-0201.
+
+Wenn bei der positiven Käuferentscheidung nicht genügend fertiger Bestand verfügbar ist, wird der Auftrag angelegt, die verfügbare Menge sofort reserviert und die Restmenge als offener Produktionsbedarf geführt. Der Betrieb kann Katalogprodukte laufend auch ohne vorliegende Bestellung produzieren. Individualteile, die auftragsbezogen gefertigt werden, können nicht vorproduziert werden.
+
+D-0202 legt keine Produktionsplanung, Kapazitätspriorität, Fertigstellung-/Lieferreihenfolge, Reservierungsfreigabe, Versandbuchung, Bestandsbewertung oder Finanzwirkung fest. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0203 – Bestandsabgang bei Versand/Lieferung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0200–D-0202.
+
+Die reservierte Menge geht bei Versand/Lieferung physisch aus dem Fertigwarenbestand ab.
+
+D-0203 bestimmt weder Bestandsbewertung noch Buchung, Eigentumsübergang, Kundenabnahme oder Rechnungszeitpunkt. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0204 – Rechnungszeitpunkt beim V4-Katalogverkauf
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0199–D-0203.
+
+Die Rechnung für den V4-Katalogverkauf wird bei Versand/Lieferung ausgelöst.
+
+D-0204 bestimmt nicht Rechnungsbetrag, SimTAX-Bemessung, Kundenabnahme, Zahlungsziel, Fälligkeit, Zahlungseingang oder Finanzbuchung. Ältere V3-/V1-Zahlungsziele werden dadurch nicht auf V4 übertragen. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0205 – Zahlungsziel für V4-Katalogrechnungen
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0204.
+
+Für eine V4-Katalogrechnung gilt ein Zahlungsziel von 14 Kalendertagen.
+
+D-0205 setzt keinen Fälligkeitstagsanker oder Zählbeginn neu fest, bestimmt keinen tatsächlichen Zahlungseingang und legt keine Finanzbuchung oder Runtime-/Persistenz-/Schema-/Architektur-/Releasefreigabe fest. Bereits bestätigte allgemeine Fristenregeln sind gesondert auf Anwendbarkeit zu prüfen.
+
+## D-0206 – Fälligkeitstagszählung für V4-Katalogforderungen
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0011 / D-0017 / D-0204 / D-0205.
+
+Für die V4-Katalogrechnung wird das Rechnungsdatum als Fristanker verwendet. Der Ankertag zählt als Tag 1 des 14-kalendertägigen Zahlungsziels. Fällt der berechnete Termin auf ein Wochenende, wird er auf den nächsten Arbeitstag verschoben; Feiertage werden dabei nicht berücksichtigt.
+
+D-0206 bestimmt keinen tatsächlichen Zahlungseingang oder Zahlungsverzug und genehmigt keine Finanzbuchungs-/Runtime-/Persistenz-/Schema-/Architektur-/Releaseänderung.
+
+## D-0207 – Kundenverhalten bestimmt tatsächlichen Zahlungseingang
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0205 / D-0206.
+
+Der tatsächliche Zahlungseingang im V4-Katalogverkauf folgt einem Kundenverhaltensmodell und wird nicht pauschal auf den Fälligkeitstag gesetzt.
+
+Modellform, Parameter und mögliche Verspätung bleiben offen. D-0207 legt keine Zahlungsausfall-, Mahn- oder Finanzbuchungsregel fest und genehmigt keine Implementierung, Persistenz, Schema-, Architektur- oder Releaseänderung.
+
+## D-0208 – Feste Kundenprofile für Zahlungstiming
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0207.
+
+Das V4-Kundenverhaltensmodell für tatsächliche Zahlungseingänge verwendet feste Kundenprofile.
+
+Anzahl und Definition der Profile sowie konkrete Zahlungstage/-verteilungen, deterministische Umsetzung und Ausfall-/Mahnverhalten bleiben offen. Keine Implementierungs-, Buchungs-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0209 – Kundenprofile für Zahlungstiming in V4
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0208.
+
+Der erste V4-Umfang enthält drei feste Kundenprofile: pünktlich, gelegentlich verspätet und häufig verspätet.
+
+Konkrete Zahlungstage, Verspätungswerte/-verteilungen, Zuordnung von Kunden zu Profilen, Ausfallverhalten und deterministische Parametrisierung bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0210 – Pünktliches V4-Kundenprofil
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0205 / D-0206 / D-0209.
+
+Das pünktliche Kundenprofil zahlt am berechneten Fälligkeitstag der Rechnung.
+
+D-0210 legt die verspäteten Profile, Profilzuordnung, Ausfallverhalten oder Buchungs-/Runtimefreigabe nicht fest.
+
+## D-0211 – Verspätungsintervall des gelegentlich verspäteten Profils
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16; die Einheit Kalender-/Arbeitstage wurde durch Antwort „Kalendertage“ geklärt.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0207–D-0210.
+
+Das Profil „gelegentlich verspätet“ zahlt zwischen Tag 12 und Tag 20 in Kalendertagen nach dem Rechnungsfälligkeitstag.
+
+Verteilung innerhalb des Intervalls, Inklusivität, Profilzuordnung, Verzugs-/Mahn- und Ausfallfolgen bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0212 – Variable Zahlungstage je Rechnung im gelegentlichen Profil
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0207–D-0211.
+
+Im Kundenprofil „gelegentlich verspätet“ wird der tatsächliche Zahlungstag je Rechnung variabel aus der bestätigten Spanne von 12 bis 20 Kalendertagen nach Fälligkeit bestimmt.
+
+Wahrscheinlichkeitsverteilung, Endpunktinklusion, Zufalls-/Seed-Regel, Kundenprofilzuordnung und Folgen unbezahlter Rechnungen bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0213 – Gleichverteilung der gelegentlichen Zahlungsverzögerung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0211 / D-0212.
+
+Für das Profil „gelegentlich verspätet“ sind die Zahlungstage 12 bis 20 Kalendertage nach Fälligkeit gleichverteilt.
+
+Die Anzahl der Tage ist inklusive/exklusive Endpunkte noch zu präzisieren; Zufalls-/Seed-Regel, Profilzuordnung und Ausfallfolgen bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0214 – Verzögerung nicht an den Run-Seed binden
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0211–D-0213.
+
+Die variable, gleichverteilte Verzögerung des Profils „gelegentlich verspätet“ wird nicht an den Run-Seed gebunden.
+
+Wie der einmal bestimmte Zahlungstag gespeichert und bei Save/Restore/Replay stabil gehalten wird, bleibt offen. D-0214 hebt keine V4-Reproduzierbarkeitsanforderung auf und genehmigt keine Implementierung oder Persistenz-/Architekturänderung.
+
+## D-0215 – Einmal bestimmte Zahlungsverzögerung im Run speichern
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0212–D-0214.
+
+Der variable Zahlungstag wird einmalig je Rechnung bestimmt und im Lauf gespeichert, sodass derselbe gespeicherte Lauf bei Restore und Replay denselben Zahlungstag verwendet. Die Auswahl ist nicht an den Run-Seed gebunden.
+
+Speicherort, Ereignis-/ID-Bindung, Samplingzeitpunkt und Endpunktinklusion bleiben offen. Keine Implementierungs-/Persistenz-/Schemafreigabe.
+
+## D-0216 – Inklusive Grenzen der gelegentlichen Verspätung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0211–D-0215.
+
+Die gleichverteilte Spanne des Profils „gelegentlich verspätet“ umfasst Tag 12 und Tag 20 nach Fälligkeit, also neun mögliche Kalendertage.
+
+Samplingzeitpunkt, Kundenprofilzuordnung und Verhalten des Profils „häufig verspätet“ bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0217 – Häufig verspätetes Kundenprofil
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0207–D-0216.
+
+Das Profil „häufig verspätet“ zahlt zwischen 14 und 30 Kalendertagen nach Rechnungsfälligkeit. Die Tage werden wie beim Profil „gelegentlich verspätet“ je Rechnung variabel und gleichverteilt gewählt; beide Grenzen sind eingeschlossen. Die Verzögerung wird nicht an den Run-Seed gebunden und der einmal bestimmte Zahlungstag wird im Lauf gespeichert, damit Restore/Replay ihn beibehält.
+
+Kundenprofilzuordnung, Samplingzeitpunkt, tatsächliche Zahlungs-/Finanzereignisse und Ausfall-/Mahnfolgen bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0218 – Szenariofeste Zuordnung des Kundenprofils
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0207–D-0217.
+
+Das Szenario gibt für jeden Kunden fest vor, welches der drei Zahlungsverhaltensprofile gilt.
+
+Samplingzeitpunkt je Rechnung, tatsächliche Zahlungs-/Finanzereignisse und Ausfall-/Mahnfolgen bleiben offen. Keine Implementierungs- oder Finanzbuchungsfreigabe.
+
+## D-0219 – Zahlungstag bei Rechnungserstellung ziehen
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0212–D-0218.
+
+Für Kundenprofile mit variabler Zahlungsverzögerung wird der tatsächliche Zahlungstag bei Rechnungserstellung gezogen und im Lauf gespeichert.
+
+Das spezifiziert nicht den Zufallsalgorithmus oder den tatsächlichen Zahlungseingang, Ausfall-/Mahnfolgen bleiben offen. Keine Runtime-/Persistenz-/Schemafreigabe.
+
+## D-0220 – Zahlungsausfälle im V4-Kundenverhalten
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0207–D-0219.
+
+V4 modelliert Zahlungsausfälle bei insgesamt 2 % aller Rechnungen. Die Ausfallfälle verteilen sich auf die Kundenprofile wie folgt: 60 % „häufig verspätet“, 30 % „gelegentlich verspätet“, 10 % „pünktlich“.
+
+Diese Anteile sind die Verteilung der Ausfallfälle auf Profile; gruppenspezifische Ausfallraten lassen sich ohne Profil-/Rechnungsnenner nicht daraus ableiten. Zeitpunkt, endgültiger/temporärer Charakter, Mahn-/Recoverypfad und Finanzwirkung bleiben offen. Keine Implementierungs- oder Buchungsfreigabe.
+
+## D-0221 – Zahlungsausfall in V4 ist endgültig
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0220.
+
+Ein nach D-0220 modellierter V4-Zahlungsausfall ist endgültig; es erfolgt für diese Rechnung keine spätere Zahlung (Recovery).
+
+Zeitpunkt der Ausfallerkennung, Forderungs-/Ergebniswirkung, Abschreibung, Mahn-/Rechtsprozess und Finanzbuchung bleiben offen. Keine Implementierungs-/Buchungsfreigabe.
+
+## D-0222 – Ausfallereignis am bestimmten Zahlungstag
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0219–D-0221.
+
+Der endgültige Zahlungsausfall tritt am bei Rechnungserstellung bestimmten tatsächlichen Zahlungstag ein.
+
+Forderungs-/Ergebniswirkung und Behandlung von Steuern oder Finanzbuchungen bleiben offen. Keine Implementierungs-/Buchungsfreigabe.
+
+## D-0223 – Endgültiger Zahlungsausfall wird ausgebucht
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0220–D-0222.
+
+Beim endgültigen Zahlungsausfall wird die offene Kundenforderung ausgebucht und als Forderungsverlust im Ergebnis erfasst.
+
+Steuer-/SimTAX-Folge, genaue Beleg-/Buchungssatzgestaltung, Periodenzuordnung und sonstige Finanzbuchungsdetails bleiben offen. Keine steuerliche, Implementierungs-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0224 – SimTAX-Korrektur bei endgültigem Forderungsausfall
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / T-0150 / D-0220–D-0223.
+
+Bei endgültigem Forderungsausfall soll V4 eine SimTAX-Korrektur der auf der Rechnung ausgewiesenen Umsatzsteuer vorsehen.
+
+Rechtlicher Auslöser/Zeitpunkt, Korrekturbetrag, Periode, Beleg- und Buchungsdetails sind durch A03/A08 fachlich und rechtlich zu prüfen; dieser Entscheidungsstand legt sie nicht fest. Keine Rechts-, Steuer-, Implementierungs-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0225 – Höhe und Wirksamkeitsperiode der V4-SimTAX-Ausfallkorrektur
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0220–D-0224.
+
+Bei dem in V4 als endgültig modellierten vollständigen Forderungsausfall wird der gesamte ursprünglich gerundete SimTAX-Betrag der Rechnung negativ korrigiert. Die Korrektur wird am bei Rechnungserstellung bestimmten Ausfalltag wirksam und der Periode dieses Ereignistags zugeordnet.
+
+Diese V4-Regel betrifft ausschließlich SimTAX als Szenariowert. Sie stellt keine gesetzliche Feststellung der Uneinbringlichkeit dar und ändert keine gesetzliche Umsatzsteuerperiode. Keine Buchungs-, Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0226 – Statische Ausfallquote nach Kundenkategorie
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0220–D-0225.
+
+Je 1.000 Rechnungen insgesamt, als gemeinsamer Nenner über alle drei Kundenkategorien, entfallen statisch 12 endgültige Vollausfälle auf „häufig verspätet“, 6 auf „gelegentlich verspätet“ und 2 auf „pünktlich“. Damit bleiben insgesamt 20 von 1.000 Rechnungen (2 %) und die D-0220-Verteilung der Ausfallfälle 60/30/10 erhalten. Die Quoten beziehen sich nicht auf je 1.000 Rechnungen innerhalb jeder einzelnen Kategorie.
+
+Die genaue feste Positionierung der Ausfallrechnungen im Rechnungsstrom sowie das Verhalten bei unvollständigen 1.000er-Blöcken sind noch nicht festgelegt. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0227 – Gleichmäßige statische Verteilung der Ausfälle
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0220 / D-0226.
+
+Die nach D-0226 festgelegten Ausfälle sollen ohne Zufall statisch und innerhalb des jeweiligen Abschnitts möglichst gleichmäßig über den gemeinsamen 1.000-Rechnungs-Nenner verteilt werden. Die Kategoriequoten 12 häufig verspätet, 6 gelegentlich verspätet und 2 pünktlich bleiben dabei erhalten.
+
+Das genaue Verfahren für unvollständige Abschnitte sowie für eine unzureichende Anzahl von Rechnungen einer Kategorie innerhalb eines Abschnitts ist noch nicht festgelegt. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0228 – Proportionale Fortschreibung unvollständiger Ausfallabschnitte
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-16.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0220 / D-0226 / D-0227.
+
+Bei einem unvollständigen Abschnitt mit weniger als 1.000 Rechnungen werden die Ausfallquoten 12/6/2 proportional und deterministisch fortgeschrieben. Nicht ausgeschöpfte Restanteile werden in den nächsten Abschnitt übertragen; an Abschnittsgrenzen wird nicht aufgerundet.
+
+Der Umgang mit zu wenigen Rechnungen einer Kategorie, um die zugehörige Quote zu erfüllen, bleibt offen. Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0229 – Nachholung nicht platzierbarer Ausfälle innerhalb derselben Kategorie
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-17.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0220 / D-0226–D-0228.
+
+Wenn in einem Abschnitt ganze Ausfallfälle für eine Kategorie fällig sind, aber nicht genügend Rechnungen dieser Kategorie zur Platzierung vorliegen, werden die nicht platzierbaren Fälle in späteren Abschnitten derselben Kategorie nachgeholt. Es erfolgt keine Umverteilung auf andere Kundenkategorien.
+
+Keine Runtime-, Persistenz-, Schema-, Architektur- oder Releasefreigabe.
+## D-0230 – Automatische Käuferentscheidung bei Katalog-Produktangeboten
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-18.
+Bezug: MG-002 / SLG-002.2 / T-0150 / D-0198.
+
+Bei einem Katalog-Produktangebot entscheidet der Käufer automatisch nach 1 bis 3 Tagen. Ob er annimmt oder ablehnt, wird durch den Angebotspreis und die Marktpassung beeinflusst.
+
+Diese Regel gilt spezifisch für Katalog-Produktangebote. Sie ersetzt D-0198 hinsichtlich des Fünf-Arbeitstage-Timings nur für diesen Angebotsweg; andere Angebotsarten bleiben von ihren jeweils bestätigten Regeln erfasst. Die deterministische Verteilung der 1–3 Tage und die konkrete Preis-/Marktpassungsbewertung sind durch A02 anhand der bestehenden Simulationsparameter umzusetzen und zu belegen. Keine Finanzbuchungs-, Schema-, Architektur- oder Releasefreigabe.
+
+## D-0231 – Versionierter V4-Run-/Save-Vertrag für T-0136
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-18.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0225–D-0229.
+
+Für T-0136 ist ein eigener, versionierter V4-Run-/Save-Vertrag `V4-RUN-SAVE-2` freigegeben. Er soll die rungebundenen Rechnungs-, gespeicherten Zahlungstags-, endgültigen Forderungsausfall- und SimTAX-Korrekturereignisse sowie replay-validierte Finanznebenbuchstände tragen.
+
+`V4-RUN-SAVE-1` bleibt unverändert; es gibt keine implizite Migration bestehender Saves. V3 und dessen Save-Vertrag bleiben unverändert. Diese Freigabe umfasst keine Datenbankmigration, keine gesetzliche Umsatzsteuer-/Steuerfreigabe und keinen Release. Die konkreten Eventfelder, Reihenfolge, Saldenvalidierung, Idempotenz- und Fail-closed-Regeln sind durch A11/A02/A03/A04 im T-0136-Vertrag zu spezifizieren und zu prüfen.
+
+## D-0232 – T-0137 Tauri-Pilot und Windows-Testmatrix
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-18.
+Bezug: MG-002 / SLG-002.5 / T-0137.
+
+Der Windows-Wrapper-Pilot wird mit Tauri und WebView2 Evergreen vorbereitet. Die Testmatrix umfasst Windows 10 22H2 x64 und Windows 11 x64.
+
+Windows 10 22H2 ist in diesem Beschluss ein ausdrücklich gewünschter Kompatibilitätstest. Microsoft hat den regulären Support am 14.10.2025 beendet; daraus folgt keine Zusage, Windows 10 als regulär unterstütztes oder sicheres Releaseziel zu führen. Die endgültige Release-Supportmatrix bleibt ein separates Release-Gate.
+
+Diese Entscheidung autorisiert einen begrenzten Tauri-Pilot, keine SteamPipe-Veröffentlichung, kein Steamworks-Konto-/Store-Onboarding, keinen signierten Release und keine Behauptung, dass die Hülle den Simulations-RAM-Bedarf automatisch senkt. Die Messung von Speicher, CPU, Startzeit und Funktionsregression ist Bestandteil des Piloten.
+
+## D-0233 – V4 übernimmt den monetären Eröffnungsstand aus D-0180
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-19.
+Quelle: Nutzerantwort auf A01-Rückfrage zur fehlenden V4-Eröffnungsprovenienz.
+Bezug: MG-002 / T-0136 / D-0180 / D-0231.
+
+V4 übernimmt D-0180 als monetäre Szenarioeröffnung mit Startdatum 01.01.2027: Bank 10.000 € und Eigenkapital 10.000 €; Forderungen, Vorräte, Verbindlichkeiten, Darlehen, Maschinen und Aufträge stehen zum Runstart jeweils auf 0 €. Die physische Grundwerkbank und Handwerkzeuge bleiben vorhanden, aber monetär unbewertet und außerhalb dieser monetären Eröffnungsbilanz.
+
+Diese Übernahme gilt als versionierte V4-Szenarioquelle; sie bewertet keine realen Vermögensgegenstände und ist keine Steuer- oder Bilanzberatung. Sie bestätigt weder ein vollständiges Hauptbuch noch weitere Konten, Periodenabschlüsse oder Jahresreconciliation. Diese Gates bleiben für T-0136 gesondert nachzuweisen.
+
+## D-0234 – Synthetische V4-Lohnberechnung für T-0136
+
+Status: APPROVED durch ausdrückliche Nutzerantwort „Ja, nur nicht buchend verwenden“ am 2026-11-19.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0197 / CP-0708.
+
+T-0136 darf die D-0197-Lohnparameter für einen isolierten V4-Testbaustein verwenden. Dieser berechnet je simulierter Iststunde von Beschäftigten 20,00 € brutto, einen synthetischen Arbeitnehmerabzug von 12 % und je 20 % synthetischen Sozialbeitrag für Arbeitnehmer und Arbeitgeber. Die Nutzung gilt für das synthetische 2027-Profil mit `executionMode: analysis_only` und `postingEffect: none`. Der 12-%-Abzug wird als Szenarioabzug geführt. Auszahlung und Abführung bleiben `PENDING`. Die Freigabe beschränkt sich auf die Lohnberechnung.
+
+## D-0235 – Platzierungsbasis für D-0227-Ausfälle
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-22.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0226–D-0229.
+
+Für die möglichst gleichmäßige Platzierung nach D-0227 wird die vollständige gemeinsame 1.000-Rechnungs-Tranche zugrunde gelegt. Die Ausfallzuweisung darf daher vom Profil- und Rechnungsbestand der abgeschlossenen Tranche abhängen und wird über die passenden Rechnungen der jeweiligen Kategorie verteilt. Für unvollständige Tranchen bleiben D-0228s proportionale Fortschreibung und Restübertrag ohne Aufrundung sowie D-0229s Nachholung nicht platzierbarer ganzer Fälle innerhalb derselben Kategorie unverändert. Diese Entscheidung legt die Platzierungsbasis fest, nicht den technischen Algorithmus, Tie-Breaker oder sonstige Runtime-/Persistenzdetails.
+
+## D-0236 – Verarbeitungszeitpunkt bei trancheabhängigem Ausfall
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-22.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0225 / D-0227–D-0229 / D-0235.
+
+Wenn der gespeicherte Zahlungstag vor Abschluss der gemeinsamen 1.000-Rechnungs-Tranche liegt, wird die Endausfallzuweisung und -verarbeitung bis nach Tranchenschluss zurückgestellt. Das gespeicherte Zahlungstag-Datum bleibt `effectiveDate` und bestimmt die Ereignisperiode; das spätere tatsächliche Verarbeitungsdatum ist davon getrennt zu führen. Bereits berechnete Perioden-Rollforwards sind anhand der vollständigen Tranche neu abzuleiten. Diese Regel betrifft die Szenarioverarbeitung und ist keine Aussage zur gesetzlichen Umsatzsteuer.
+
+## D-0237 – Kundenzahlungen nicht bis zum Tranchenschluss zurückstellen
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-22.
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0221 / D-0226–D-0229 / D-0235–D-0236.
+
+Ein vollständiger Kundenzahlungseingang darf nicht allein deshalb bis zum Abschluss der gemeinsamen 1.000-Rechnungs-Tranche zurückgestellt werden, weil die Ausfallzuweisung trancheabhängig ist. Die V4-Ausfallplatzierung muss eine andere Referenz verwenden, die den regulären Zahlungseingang und dessen gespeicherten Zahlungstag wahrt. Diese Entscheidung legt keinen konkreten Alternativalgorithmus fest und ändert weder die D-0226-Quoten noch D-0228/0229.
+
+## D-0238 – Online-Referenz für D-0227-Ausfallplatzierung
+
+Status: BESTÄTIGT durch Nutzer am 2026-11-22 („Online-Glättung“).
+Bezug: MG-002 / SLG-002.2 / T-0136 / D-0225–D-0229 / D-0235–D-0237.
+
+Die V4-Ausfallauswahl verwendet eine deterministische Online-Referenz auf Basis des bis dahin bekannten gemeinsamen Rechnungsstroms und einer Glättung der Ausfall-Quotenschuld je Kundenkategorie. Vollständige Kundenzahlungen bleiben am gespeicherten Zahlungstag wirksam und werden nicht bis zum Abschluss einer 1.000er-Tranche zurückgehalten; bereits terminal bezahlte Rechnungen werden nicht nachträglich als Ausfall umgeordnet. Endausfälle werden ebenfalls nicht bis zum Tranchenschluss aufgeschoben.
+
+D-0226s 12/6/2 je 1.000 gemeinsame Rechnungen bleiben die Kategorie-Zielquoten. Wegen der Online-Referenz und der nicht vorher bekannten Profil-/Zahlungsfolge ist die exakte Erfüllung dieser Zahlen je abgeschlossener 1.000er-Tranche nicht garantiert. Nicht ausgeschöpfte oder wegen bereits bezahlter bzw. fehlender passender Rechnungen nicht platzierbare Kategorieanteile werden deterministisch und ausschließlich innerhalb derselben Kategorie weitergeführt; es erfolgt keine Umverteilung auf andere Kategorien. D-0228s proportionale Fortschreibung ohne Aufrundung und D-0229s kategoriereine Nachholung bleiben maßgeblich, soweit A02 sie in der Online-Quotenführung konkretisiert.
+
+D-0238 ersetzt für D-0227 die vollständige abgeschlossene Tranche als Platzierungsreferenz aus D-0235 und die dadurch bedingte verzögerte Ausfallverarbeitung aus D-0236. Das gespeicherte Zahlungstag-Datum bleibt für Zahlung oder endgültigen Vollausfall maßgeblich; bei einem Vollausfall gelten D-0225 und seine Periodenzuordnung. A02 spezifiziert den deterministischen Glättungs-/Abstandsalgorithmus, Rechnungsrang samt Gleichstandsauflösung, Quotenrestführung und Regressionen, bevor die Runtime als bestanden bewertet wird. D-0238 ist eine Produktregel und erteilt keine Runtime-, Persistenz-/Schema-, Architektur-, gesetzliche Steuer- oder Releasefreigabe.
+
+## D-0239 – Drei bestätigte Regeln aus der CP-0750-Retro
+
+**Status:** BESTÄTIGT am 2026-11-28 durch die Nutzerantwort „drei mal Ja“. **Bezug:** P-0750-01, P-0750-02, P-0750-03 aus [MCP-2026112801](checkpoints/MCP-2026112801.md).
+
+1. Grenzfall mit Ausgangsdatum, Auslöser und Wirkung vor zeit- oder periodenabhängigen Nutzerfragen prüfen.
+2. Vor der Live-Browserübergabe Route, ausgelieferte Dateien und erforderliche Interaktion verifizieren. Automatisierte Negativtests gehen von einem gültigen aktuellen Stand aus und prüfen Fehlerursache und unveränderten Zustand.
+3. Reversible Annahmen markieren und am ersten spielbaren Stand mit der Disposition bestätigt, geändert oder verworfen nachhalten.
+
+Die drei Zustimmungen betreffen die Vorschläge. Die Abschlussbestätigung der Analyse und Archiventscheidungen stehen separat aus. [CP-0752](checkpoints/CP-0752.md).
+
+## D-0240 – CP-0750-Analyse abgeschlossen und Nachweise eingefroren
+
+**Status:** BESTÄTIGT am 2026-11-28. **Quelle:** Nutzerantwort „ich bestätige“ auf die Abschlussfrage nach Einzelreviews und Archivprüfung. **Bezug:** MG-002, CP-0750, MCP-2026112801 und CP-0753.
+
+Die Analyse CP-0501–CP-0750 ist abgeschlossen. CP-0750 und MCP-2026112801 sind mit Bestätigung unveränderliche Historie. Ihre ursprünglichen Kopfzeilen bleiben Teil des eingefrorenen Textstands. Der Abschlussstatus wird hier und in [CP-0754](checkpoints/CP-0754.md) nachgewiesen. Für alle 287 Archivkandidaten gilt die dokumentierte Beibehaltung.
+
+## D-0241 – V4-Lieferantenrechnung per Vollzahlung begleichen
+
+**Status:** BESTÄTIGT. **Bezug:** MG-002 / SLG-002.2 / T-0136. **Quelle:** Nutzerantwort „Ja, so umsetzen (empfohlen)“.
+
+Der Spieler kann eine belegte Lieferantenrechnung per Klick einmalig vollständig begleichen. Die Simulation verarbeitet Kundeneingänge des Tages vor der Liquiditätsprüfung. Nur bei ausreichendem Bankguthaben sinken Bank und Verbindlichkeit um den gespeicherten Nettobetrag der Rechnung. Maßgeblich sind tatsächlicher Zahlungstag und seine Periode. Dispo und Steuerbuchungen gehören nicht zu diesem Szenariopfad.
+
+## D-0242 – Dynamischer V4-BAB aus belegten Istkosten
+
+**Status:** BESTÄTIGT. **Bezug:** MG-002 / SLG-002.2 / T-0136 / V4-M6–M8. **Quelle:** Nutzerantwort „Ja, belegte Istkosten verwenden (Empfehlung)“.
+
+Im freien V4-Lauf erfasst der Spieler belegte Werkstattkosten mit Datum und Betrag sowie tatsächliche Flächenanteile und Fertigungsminuten. V4 verteilt die Kosten centgenau auf Kostenstellen und Aufträge. Nur belegte Fertigungsanteile erhöhen den Loswert. Fehlen notwendige Daten, bleibt der Abschluss offen. Die Entscheidung erteilt keine Freigabe für produktive Buchungen, Datenbankschema, gesetzliche Steuerbehandlung oder Release.
+
+## D-0243 – Werkstattverbindlichkeit und nachträgliche Herstellkosten
+
+**Status:** BESTÄTIGT. **Bezug:** MG-002 / SLG-002.2 / T-0136 / D-0242. **Quelle:** Nutzerantwort „Ja, Verbindlichkeit und getrennte Zahlung (Empfehlung)“.
+
+V4 erfasst einen belegten Werkstattkostenbetrag als Aufwand bzw. Fertigungskosten gegen eine Werkstattverbindlichkeit. Die Bank ändert sich erst durch die gesonderte Vollzahlung. Nachträglich belegte Herstellkosten erscheinen als referenzierte Korrektur im offenen Monat. Bereits abgeschlossene Perioden bleiben erhalten. Die Regel gilt für den V4-Prototyp.

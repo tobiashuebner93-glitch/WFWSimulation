@@ -174,3 +174,7 @@ V2-Grundlagen und Jahres-Solvabilitätsgate vor Fachrelease stabilisieren. V3–
 ### V6-Ergänzung D-0189 (10.11.2026)
 
 AG, eG, KGaA und GmbH & Co. KGaA: quellengeprüfte Wahl, Kapital-/Gründungsanforderungen, Haftung, Geschäftsführung/Vertretung und spielbare Unternehmensführungsentscheidungen. GmbH & Co. KG bleibt V3.
+
+### V4 operative Abnahme 2026-11-13
+
+V4 ist aktiviert. Zehn binäre Minimalgates und zehn Optimalgates, Agentenzuweisungen und Übergänge aus offenen Tickets: [v4-goal-steam-roadmap.md](v4-goal-steam-roadmap.md). V4-Mindestabschluss erfordert 10/10 PASS inklusive unabhängiger QA und responsive Browserprüfung. Es werden keine nicht implementierten Werte als Null behandelt. Ein paralleler SLG-002.6-Track führt Windows-/Steam-Early-Access; aktueller Status NOT READY.

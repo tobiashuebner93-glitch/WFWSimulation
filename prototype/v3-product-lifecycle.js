@@ -1,4 +1,5 @@
-import { getV3RequirementGaps, getV3SkillDefinition, V3_SYNTHETIC_SKILL_COURSES } from './v3-occupational-competencies.js';
+import { cloneV3Data } from './v3-data-clone.js';
+import { getV3RequirementGaps, getV3SkillDefinition, getV3ProductArchetype, V3_PRODUCT_ARCHETYPES, V3_SYNTHETIC_SKILL_COURSES } from './v3-occupational-competencies.js';
 import { calculateV3OfferEstimate, calculateV3OfferWithBab } from './v3-financial-calculation.js';
 import { getV3MarketPlayerView } from './v3-market-simulation.js';
 import { getEmployeeWorkEfficiency } from './engine.js';
@@ -55,7 +56,7 @@ function nextWorkday(date) {
   do { next.setUTCDate(next.getUTCDate() + 1); } while (!isWorkday(next.toISOString().slice(0, 10)));
   return next.toISOString().slice(0, 10);
 }
-function clone(value) { return structuredClone(value); }
+function clone(value) { return cloneV3Data(value); }
 function groupBy(rows, keyOf) {
   const grouped = new Map();
   for (const row of rows) {
@@ -75,6 +76,7 @@ function freezeDeep(value) {
 function immutable(state) { return freezeDeep(state); }
 function keysForDate(state, date) { return [...state.commitments, ...state.assignments, ...(state.customerAssignments ?? [])].filter(row => row.date === date && row.status !== 'cancelled'); }
 function usedHours(rows, key, value) { return rows.reduce((sum, row) => sum + (row[key] === value ? row.hours : 0), 0); }
+function automaticDailyCapacity(resource) { return Math.min(8, resource.hoursPerDay); }
 function reservedMaterial(state, materialId) {
   return [...state.assignments, ...(state.customerAssignments ?? [])].filter(row => row.status === 'planned').reduce((sum, row) => sum + (row.materials[materialId] ?? 0), 0);
 }
@@ -241,16 +243,207 @@ export function createV3ProductState({ runId, currentDate, people, equipment, ma
     for (const person of people) if (usedHours(rows, 'personId', person.id) > person.hoursPerDay) fail(`existing commitments exceed ${person.id} daily capacity on ${date}`);
     for (const item of equipment) if (usedHours(rows, 'equipmentId', item.id) > item.hoursPerDay) fail(`existing commitments exceed ${item.id} daily capacity on ${date}`);
   }
-  const normalizedPeople = mapUnique(people, 'people', row => { number(row.hoursPerDay, `people.${row.id}.hoursPerDay`); if (!Array.isArray(row.skills)) fail(`people.${row.id}.skills must be an array`); });
+  const normalizedPeople = mapUnique(people, 'people', row => { number(row.hoursPerDay, `people.${row.id}.hoursPerDay`, { min: Number.MIN_VALUE }); if (!Array.isArray(row.skills)) fail(`people.${row.id}.skills must be an array`); });
   return immutable({ version: V3_PRODUCT_VERSION, runId, currentDate,
-    people: normalizedPeople, openingCredentials: normalizedPeople.map(credentialSnapshot), syntheticTrainingCompletions: [],
-    equipment: mapUnique(equipment, 'equipment', row => { number(row.hoursPerDay, `equipment.${row.id}.hoursPerDay`); if (!Array.isArray(row.capabilities)) fail(`equipment.${row.id}.capabilities must be an array`); if (row.specialAuthorizationRequired != null) id(row.specialAuthorizationRequired, `equipment.${row.id}.specialAuthorizationRequired`); }),
+    people: normalizedPeople, openingCredentials: normalizedPeople.map(credentialSnapshot), syntheticTrainingCompletions: [], syntheticTrainingPlans: [],
+    equipment: mapUnique(equipment, 'equipment', row => { number(row.hoursPerDay, `equipment.${row.id}.hoursPerDay`, { min: Number.MIN_VALUE }); if (!Array.isArray(row.capabilities)) fail(`equipment.${row.id}.capabilities must be an array`); if (row.specialAuthorizationRequired != null) id(row.specialAuthorizationRequired, `equipment.${row.id}.specialAuthorizationRequired`); }),
     equipmentInstructionPlans: [], equipmentInstructions: [], specialEquipmentAuthorizations: [],
     materials: mapUnique(materials, 'materials', row => number(row.quantity, `materials.${row.id}.quantity`)),
     openingMaterials: mapUnique(materials, 'openingMaterials', row => number(row.quantity, `openingMaterials.${row.id}.quantity`)),
     materialShipments: [], materialMovements: [], supplierInvoiceEvidence: [],
     finishedGoodsCapacity, finishedGoodsUsed, openingFinishedGoodsUsed: finishedGoodsUsed, commitments: normalizedCommitments, products: [], assignments: [], customerAssignments: [], customerWorkOrderPlans: [], customerFinishedGoods: [], finishedGoodsMovements: [], productCostLayers: [], productCostMovements: [], productSales: [], nextAssignmentSequence: 1,
+    personnelAbsences: [], syntheticAlternativeRecipeProposals: [],
     events: [{ type: 'product_run_created', runId, date: currentDate }] });
+}
+
+const SYNTHETIC_RECIPE_UNIT_LABEL = 'Rezeptmengeneinheit je Produkteinheit';
+const SYNTHETIC_RECIPE_ASSUMPTION_LABEL = 'Synthetischer, frei skalierter Spielanker; keine kg-/physische Menge; keine Kosten- oder Lagerwirkung.';
+const SYNTHETIC_RECIPE_DEFAULT_QUANTITY_MILLI = 1000;
+const SYNTHETIC_RECIPE_SOURCE_PREFIX = 'synthetic:alternative-recipe:';
+function recipeQuantityMilli(value, label = 'quantityPerUnit') {
+  number(value, label, { min: Number.MIN_VALUE, max: 1000000 });
+  const quantityMilli = Math.floor(value * 1000 + 0.5);
+  if (!Number.isSafeInteger(quantityMilli) || quantityMilli <= 0) fail(`${label} must round to at least 0.001 recipe units`);
+  return quantityMilli;
+}
+function syntheticRecipeProposalSnapshot(proposal) {
+  return {
+    proposalId: proposal.proposalId, version: proposal.version, archetypeId: proposal.archetypeId,
+    sourceMaterialId: proposal.sourceMaterialId, materialId: proposal.materialId,
+    quantityPerProductUnitMilli: proposal.quantityPerProductUnitMilli,
+    boundProductId: proposal.boundProductId,
+    unitLabel: proposal.unitLabel, assumptionLabel: proposal.assumptionLabel, confirmationStatus: proposal.confirmationStatus,
+    confirmedVersion: proposal.confirmedVersion, calibrationStatus: proposal.calibrationStatus,
+    syntheticScenarioOnly: proposal.syntheticScenarioOnly, financialEffect: proposal.financialEffect,
+    inventoryEffect: proposal.inventoryEffect, physicalUomClaim: proposal.physicalUomClaim,
+  };
+}
+function findAlternativeRecipeProposal(state, proposalId) {
+  const proposal = state.syntheticAlternativeRecipeProposals?.find(row => row.proposalId === proposalId);
+  if (!proposal) fail(`unknown synthetic alternative recipe proposal: ${proposalId}`);
+  return proposal;
+}
+function validateSyntheticAlternativeRecipeProposals(state) {
+  const proposals = state.syntheticAlternativeRecipeProposals ?? [];
+  if (!Array.isArray(proposals)) fail('syntheticAlternativeRecipeProposals must be an array');
+  const ids = new Set();
+  const proposalEvents = state.events.filter(event => event.type === 'synthetic_alternative_recipe_proposed');
+  const confirmationEvents = state.events.filter(event => event.type === 'synthetic_alternative_recipe_confirmed');
+  const boundEvents = state.events.filter(event => event.type === 'synthetic_alternative_recipe_bound_to_product');
+  const productsByProposal = new Map((state.products ?? []).filter(row => row.syntheticRecipeProposal).map(row => [row.syntheticRecipeProposal.proposalId, row]));
+  for (const proposal of proposals) {
+    if (!proposal || typeof proposal.proposalId !== 'string' || !proposal.proposalId || ids.has(proposal.proposalId)) fail('synthetic alternative recipe proposal ID is invalid or duplicated');
+    ids.add(proposal.proposalId);
+    const archetype = getV3ProductArchetype(proposal.archetypeId);
+    const sourceLine = archetype?.recipe?.[0];
+    const knownMaterials = new Set([...V3_PRODUCT_ARCHETYPES.flatMap(row => (row.recipe ?? []).map(line => line.materialId)), ...Object.keys(V3_SUPPLIER_PRICE_ANCHORS)]);
+    const sourceRef = `${SYNTHETIC_RECIPE_SOURCE_PREFIX}${proposal.proposalId}`;
+    const versions = proposalEvents.filter(event => event.proposalId === proposal.proposalId).sort((a, b) => a.version - b.version);
+    const confirmations = confirmationEvents.filter(event => event.proposalId === proposal.proposalId);
+    if (!archetype || !sourceLine || !knownMaterials.has(proposal.materialId) || proposal.materialId === sourceLine.materialId
+      || proposal.sourceMaterialId !== sourceLine.materialId || !Number.isSafeInteger(proposal.version) || proposal.version < 1
+      || !Number.isSafeInteger(proposal.quantityPerProductUnitMilli) || proposal.quantityPerProductUnitMilli <= 0
+      || proposal.unitLabel !== SYNTHETIC_RECIPE_UNIT_LABEL || proposal.assumptionLabel !== SYNTHETIC_RECIPE_ASSUMPTION_LABEL || !['pending', 'confirmed'].includes(proposal.confirmationStatus)
+      || !['pending', 'confirmed'].includes(proposal.calibrationStatus) || proposal.calibrationStatus !== 'pending'
+      || proposal.syntheticScenarioOnly !== true || proposal.financialEffect !== 'none' || proposal.inventoryEffect !== 'none'
+      || proposal.physicalUomClaim !== false || (proposal.boundProductId !== null && typeof proposal.boundProductId !== 'string') || proposal.sourceRef !== sourceRef || versions.length !== proposal.version
+      || versions.some((event, index) => event.version !== index + 1 || event.eventId !== `${state.runId}|alternative-recipe|${encodeURIComponent(proposal.proposalId)}|v${index + 1}` || event.sourceRef !== sourceRef
+        || event.unitLabel !== SYNTHETIC_RECIPE_UNIT_LABEL || event.assumptionLabel !== SYNTHETIC_RECIPE_ASSUMPTION_LABEL
+        || event.sourceMaterialId !== sourceLine.materialId || event.materialId !== proposal.materialId || event.materialId === sourceLine.materialId
+        || event.boundProductId !== null || event.syntheticScenarioOnly !== true
+        || event.financialEffect !== 'none' || event.inventoryEffect !== 'none' || event.physicalUomClaim !== false
+        || !Number.isSafeInteger(event.quantityPerProductUnitMilli) || event.quantityPerProductUnitMilli <= 0)
+      || versions.at(-1)?.quantityPerProductUnitMilli !== proposal.quantityPerProductUnitMilli
+      || versions.at(-1)?.materialId !== proposal.materialId || versions.at(-1)?.archetypeId !== proposal.archetypeId
+      || new Set(confirmations.map(event => event.version)).size !== confirmations.length
+      || confirmations.some(event => !Number.isSafeInteger(event.version) || event.version < 1 || event.version > proposal.version
+        || event.eventId !== `${state.runId}|alternative-recipe-confirmed|${encodeURIComponent(proposal.proposalId)}|v${event.version}`
+        || event.sourceRef !== sourceRef || event.confirmedQuantityPerProductUnitMilli !== versions[event.version - 1]?.quantityPerProductUnitMilli
+        || event.unitLabel !== SYNTHETIC_RECIPE_UNIT_LABEL || event.assumptionLabel !== SYNTHETIC_RECIPE_ASSUMPTION_LABEL
+        || event.syntheticScenarioOnly !== true || event.financialEffect !== 'none' || event.inventoryEffect !== 'none' || event.physicalUomClaim !== false)) {
+      fail(`synthetic alternative recipe proposal ${proposal.proposalId} has invalid, unsupported, or contradictory evidence`);
+    }
+    const latestConfirmed = confirmations.some(event => event.version === proposal.version && event.confirmedQuantityPerProductUnitMilli === proposal.quantityPerProductUnitMilli);
+    if ((proposal.confirmationStatus === 'confirmed') !== (proposal.confirmedVersion === proposal.version && latestConfirmed)) fail(`synthetic alternative recipe proposal ${proposal.proposalId} confirmation is stale or missing`);
+    const product = productsByProposal.get(proposal.proposalId);
+    const bindingEvents = boundEvents.filter(event => event.proposalId === proposal.proposalId);
+    if ((proposal.boundProductId === null && bindingEvents.length !== 0) || (proposal.boundProductId !== null && (bindingEvents.length !== 1 || bindingEvents[0].eventId !== `${state.runId}|alternative-recipe-bound|${encodeURIComponent(proposal.proposalId)}|${encodeURIComponent(proposal.boundProductId)}` || bindingEvents[0].productId !== proposal.boundProductId || bindingEvents[0].version !== proposal.version
+      || bindingEvents[0].sourceRef !== sourceRef || bindingEvents[0].assumptionLabel !== SYNTHETIC_RECIPE_ASSUMPTION_LABEL
+      || bindingEvents[0].syntheticScenarioOnly !== true || bindingEvents[0].financialEffect !== 'none' || bindingEvents[0].inventoryEffect !== 'none' || bindingEvents[0].physicalUomClaim !== false))) fail(`synthetic alternative recipe proposal ${proposal.proposalId} has invalid product binding evidence`);
+    if (proposal.boundProductId !== null && (!product || product.productId !== proposal.boundProductId)) fail(`synthetic alternative recipe proposal ${proposal.proposalId} lost its bound product`);
+    if (product && (product.syntheticRecipeProposal.proposalVersion !== proposal.version
+      || product.syntheticRecipeProposal.quantityPerProductUnitMilli !== proposal.quantityPerProductUnitMilli
+      || product.syntheticRecipeProposal.materialId !== proposal.materialId
+      || proposal.confirmationStatus !== 'confirmed'
+      || (state.assignments ?? []).some(assignment => assignment.productId === product.productId && product.steps.some(step => step.stepId === assignment.stepId && step.kind === 'production') && assignment.status !== 'cancelled'))) fail(`product ${product.productId} has a stale proposal or unsupported physical production assignment`);
+  }
+  if (proposalEvents.length !== proposals.reduce((sum, proposal) => sum + proposal.version, 0)
+    || proposalEvents.some(event => !ids.has(event.proposalId))
+    || confirmationEvents.some(event => !ids.has(event.proposalId))
+    || boundEvents.length !== proposals.filter(proposal => proposal.boundProductId !== null).length
+    || boundEvents.some(event => !ids.has(event.proposalId))) fail('orphan synthetic alternative recipe proposal evidence');
+  for (const [proposalId, product] of productsByProposal) {
+    const proposal = proposals.find(row => row.proposalId === proposalId);
+    const snapshot = product.syntheticRecipeProposal;
+    const ideaEvent = state.events.find(event => event.type === 'product_idea_created' && event.productId === product.productId);
+    if (!proposal || JSON.stringify(snapshot) !== JSON.stringify({ ...syntheticRecipeProposalSnapshot(proposal), proposalVersion: proposal.version })
+      || product.recipe.length !== 0 || !ideaEvent || JSON.stringify(ideaEvent.syntheticRecipeProposal) !== JSON.stringify(snapshot)) fail(`product ${product.productId} synthetic recipe proposal snapshot is invalid`);
+  }
+  return true;
+}
+
+/** Create a nonphysical, nonposting alternative recipe proposal; the player must confirm it before product concept creation. */
+export function proposeV3SyntheticAlternativeRecipe(state, { proposalId, archetypeId, materialId, quantityPerProductUnit = 1 }) {
+  validateV3ProductWorkdayAssignments(state);
+  id(proposalId, 'proposalId'); id(archetypeId, 'archetypeId'); id(materialId, 'materialId');
+  const archetype = getV3ProductArchetype(archetypeId);
+  const sourceLine = archetype?.recipe?.[0];
+  if (!sourceLine) fail(`archetype ${archetypeId} has no source recipe`);
+  const knownMaterials = new Set([...V3_PRODUCT_ARCHETYPES.flatMap(row => (row.recipe ?? []).map(line => line.materialId)), ...Object.keys(V3_SUPPLIER_PRICE_ANCHORS)]);
+  if (!knownMaterials.has(materialId)) fail(`unknown synthetic alternative material: ${materialId}`);
+  if (materialId === sourceLine.materialId) fail('an alternative material must differ from the archetype source material');
+  if (state.syntheticAlternativeRecipeProposals.some(row => row.proposalId === proposalId)) fail(`duplicate synthetic recipe proposal ID: ${proposalId}`);
+  const quantityPerProductUnitMilli = recipeQuantityMilli(quantityPerProductUnit);
+  const sourceRef = `${SYNTHETIC_RECIPE_SOURCE_PREFIX}${proposalId}`;
+  const proposal = {
+    proposalId, version: 1, archetypeId, sourceMaterialId: sourceLine.materialId, materialId,
+    quantityPerProductUnitMilli, unitLabel: SYNTHETIC_RECIPE_UNIT_LABEL, assumptionLabel: SYNTHETIC_RECIPE_ASSUMPTION_LABEL,
+    confirmationStatus: 'pending', confirmedVersion: null, boundProductId: null, calibrationStatus: 'pending',
+    syntheticScenarioOnly: true, financialEffect: 'none', inventoryEffect: 'none', physicalUomClaim: false, sourceRef,
+  };
+  const next = clone(state); next.syntheticAlternativeRecipeProposals ??= []; next.syntheticAlternativeRecipeProposals.push(proposal);
+  next.events.push({ type: 'synthetic_alternative_recipe_proposed', eventId: `${state.runId}|alternative-recipe|${encodeURIComponent(proposalId)}|v1`, sourceRef, ...syntheticRecipeProposalSnapshot(proposal) });
+  validateV3ProductWorkdayAssignments(next);
+  return immutable(next);
+}
+
+/** Revise a proposal before concept creation; every edit clears confirmation and remains nonposting. */
+export function reviseV3SyntheticAlternativeRecipe(state, { proposalId, quantityPerProductUnit }) {
+  validateV3ProductWorkdayAssignments(state); id(proposalId, 'proposalId');
+  const prior = findAlternativeRecipeProposal(state, proposalId);
+  if (state.products.some(product => product.syntheticRecipeProposal?.proposalId === proposalId)) fail('a recipe proposal cannot change after its product concept has been created');
+  const quantityPerProductUnitMilli = recipeQuantityMilli(quantityPerProductUnit);
+  const next = clone(state); const proposal = findAlternativeRecipeProposal(next, proposalId);
+  proposal.version += 1; proposal.quantityPerProductUnitMilli = quantityPerProductUnitMilli; proposal.confirmationStatus = 'pending'; proposal.confirmedVersion = null;
+  next.events.push({ type: 'synthetic_alternative_recipe_proposed', eventId: `${state.runId}|alternative-recipe|${encodeURIComponent(proposalId)}|v${proposal.version}`, sourceRef: prior.sourceRef, ...syntheticRecipeProposalSnapshot(proposal) });
+  validateV3ProductWorkdayAssignments(next);
+  return immutable(next);
+}
+
+/** Confirm the current displayed amount; a prior confirmation is invalid after every edit. */
+export function confirmV3SyntheticAlternativeRecipe(state, { proposalId, confirmedQuantityPerProductUnit }) {
+  validateV3ProductWorkdayAssignments(state); id(proposalId, 'proposalId');
+  const current = findAlternativeRecipeProposal(state, proposalId);
+  const confirmedQuantityPerProductUnitMilli = recipeQuantityMilli(confirmedQuantityPerProductUnit, 'confirmedQuantityPerProductUnit');
+  if (confirmedQuantityPerProductUnitMilli !== current.quantityPerProductUnitMilli) fail('confirmation quantity must match the current synthetic recipe proposal');
+  if (current.confirmationStatus === 'confirmed' && current.confirmedVersion === current.version) return immutable(state);
+  const next = clone(state); const proposal = findAlternativeRecipeProposal(next, proposalId);
+  proposal.confirmationStatus = 'confirmed'; proposal.confirmedVersion = proposal.version;
+  next.events.push({ type: 'synthetic_alternative_recipe_confirmed', eventId: `${state.runId}|alternative-recipe-confirmed|${encodeURIComponent(proposalId)}|v${proposal.version}`, sourceRef: proposal.sourceRef, proposalId, version: proposal.version, confirmedQuantityPerProductUnitMilli, unitLabel: proposal.unitLabel, assumptionLabel: proposal.assumptionLabel, syntheticScenarioOnly: true, financialEffect: 'none', inventoryEffect: 'none', physicalUomClaim: false });
+  validateV3ProductWorkdayAssignments(next);
+  return immutable(next);
+}
+
+/** Reserve one full workday for a planned personnel absence; this is capacity planning only, not payroll or leave-entitlement accounting. */
+export function planV3PersonnelAbsence(state, input) {
+  validateV3ProductWorkdayAssignments(state);
+  const allowed = ['absenceId', 'personId', 'date', 'absenceType'];
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== allowed.length || Object.keys(input).some(key => !allowed.includes(key))) fail('personnel absence requires an ID, person, date and type');
+  for (const key of allowed) id(input[key], key);
+  if (!['vacation', 'illness', 'other'].includes(input.absenceType)) fail('personnel absence type must be vacation, illness or other');
+  if (!isIsoDate(input.date) || input.date < state.currentDate || !isWorkday(input.date)) fail('personnel absence must be scheduled on a workday on/after the current date');
+  const person = state.people.find(row => row.id === input.personId);
+  if (!person) fail('personnel absence references an unknown employee');
+  const prior = (state.personnelAbsences ?? []).find(row => row.absenceId === input.absenceId);
+  if (prior) {
+    if (prior.personId !== input.personId || prior.date !== input.date || prior.absenceType !== input.absenceType) fail('personnel absence ID replay payload conflict');
+    return immutable(state);
+  }
+  const rows = keysForDate(state, input.date);
+  if (usedHours(rows, 'personId', person.id) > 0) fail('personnel absence conflicts with existing work or training on that day');
+  const row = { absenceId: input.absenceId, personId: person.id, date: input.date, absenceType: input.absenceType, status: 'planned', sourceRef: `personnel-absence:${input.absenceId}` };
+  const next = clone(state);
+  next.personnelAbsences ??= [];
+  next.personnelAbsences.push(row);
+  next.commitments.push({ id: `personnel-absence-block:${row.absenceId}`, kind: 'personnel_absence', absenceId: row.absenceId, date: row.date, personId: row.personId, hours: person.hoursPerDay, status: 'planned' });
+  next.events.push({ type: 'personnel_absence_planned', eventId: `${state.runId}|personnel-absence|${encodeURIComponent(row.absenceId)}`, sourceRef: row.sourceRef, absenceId: row.absenceId, personId: row.personId, date: row.date, absenceType: row.absenceType, capacityHours: person.hoursPerDay, payrollEffect: 'none', leaveEntitlementEffect: 'none' });
+  validateV3ProductWorkdayAssignments(next);
+  return immutable(next);
+}
+
+/** Cancel a future planned absence and release its full-day capacity block. */
+export function cancelV3PersonnelAbsence(state, absenceId) {
+  validateV3ProductWorkdayAssignments(state);
+  id(absenceId, 'absenceId');
+  const plan = (state.personnelAbsences ?? []).find(row => row.absenceId === absenceId);
+  if (!plan) fail('personnel absence plan was not found');
+  if (plan.status === 'cancelled') return immutable(state);
+  if (plan.status !== 'planned' || plan.date < state.currentDate) fail('only a future planned personnel absence can be cancelled');
+  const next = clone(state); const saved = next.personnelAbsences.find(row => row.absenceId === absenceId); saved.status = 'cancelled';
+  const block = next.commitments.find(row => row.id === `personnel-absence-block:${absenceId}`); block.status = 'cancelled';
+  next.events.push({ type: 'personnel_absence_cancelled', eventId: `${state.runId}|personnel-absence-cancelled|${encodeURIComponent(absenceId)}`, sourceRef: plan.sourceRef, absenceId, date: state.currentDate, payrollEffect: 'none', leaveEntitlementEffect: 'none' });
+  validateV3ProductWorkdayAssignments(next);
+  return immutable(next);
 }
 
 /** Plan D-0183 instruction time. Durations are game work-plan assumptions, not legal minimums. */
@@ -324,6 +517,27 @@ export function recordV3SpecialEquipmentAuthorization(state, input) {
 }
 
 /** Reject weekend work in both newly created and restored product assignments. */
+function validatePersonnelAbsences(state) {
+  const plans = state.personnelAbsences ?? [];
+  if (!Array.isArray(plans)) fail('personnelAbsences must be an array');
+  const ids = new Set();
+  const plannedEvents = state.events.filter(event => event.type === 'personnel_absence_planned');
+  const cancelledEvents = state.events.filter(event => event.type === 'personnel_absence_cancelled');
+  const completedEvents = state.events.filter(event => event.type === 'personnel_absence_completed');
+  for (const plan of plans) {
+    const person = state.people.find(row => row.id === plan?.personId);
+    const block = state.commitments.find(row => row.id === `personnel-absence-block:${plan?.absenceId}`);
+    const planned = plannedEvents.filter(event => event.absenceId === plan?.absenceId && event.sourceRef === plan?.sourceRef);
+    if (!plan || typeof plan.absenceId !== 'string' || !plan.absenceId || ids.has(plan.absenceId) || !person || !isIsoDate(plan.date) || !isWorkday(plan.date) || !['vacation','illness','other'].includes(plan.absenceType) || !['planned','cancelled','completed'].includes(plan.status) || plan.sourceRef !== `personnel-absence:${plan.absenceId}` || !block || block.kind !== 'personnel_absence' || block.absenceId !== plan.absenceId || block.date !== plan.date || block.personId !== plan.personId || block.hours !== person.hoursPerDay || planned.length !== 1 || planned[0].date !== plan.date || planned[0].absenceType !== plan.absenceType || planned[0].capacityHours !== person.hoursPerDay) fail('personnel absence plan lacks matching capacity and event evidence');
+    ids.add(plan.absenceId);
+    if (plan.status === 'planned' && block.status !== 'planned') fail('planned personnel absence must retain its capacity block');
+    if (plan.status === 'cancelled' && (block.status !== 'cancelled' || cancelledEvents.filter(event => event.absenceId === plan.absenceId).length !== 1)) fail('cancelled personnel absence has invalid release evidence');
+    if (plan.status === 'completed' && (block.status !== 'completed' || completedEvents.filter(event => event.absenceId === plan.absenceId && event.date > plan.date).length !== 1)) fail('completed personnel absence has invalid transition evidence');
+  }
+  if (plannedEvents.length !== plans.length || cancelledEvents.length !== plans.filter(row => row.status === 'cancelled').length || completedEvents.length !== plans.filter(row => row.status === 'completed').length || state.commitments.filter(row => row.kind === 'personnel_absence').length !== plans.length) fail('orphan or duplicate personnel absence records or capacity blocks');
+  return true;
+}
+
 function validateSyntheticTrainingState(state) {
   const completions = state.syntheticTrainingCompletions ?? [];
   if (!Array.isArray(completions)) fail('syntheticTrainingCompletions must be an array');
@@ -371,12 +585,26 @@ function validateSyntheticTrainingState(state) {
     if (!current || JSON.stringify(current.skills) !== JSON.stringify(expected.skills) || JSON.stringify(current.skillLevels ?? {}) !== JSON.stringify(expected.skillLevels ?? {}) || JSON.stringify(current.qualifications ?? []) !== JSON.stringify(opening.qualifications) || Boolean(current.trainerQualified) !== opening.trainerQualified || (current.qualificationTitle ?? null) !== opening.qualificationTitle || (current.qualificationPath ?? null) !== opening.qualificationPath || (current.qualificationLevel ?? null) !== opening.qualificationLevel) fail(`person ${personId} credentials differ from opening credentials plus verified synthetic training`);
   }
   if (trainingEvents.length !== completions.length || trainingEvents.some(event => !expectedEventIds.has(event.eventId))) fail('orphan or duplicate synthetic training event');
+  const plans = state.syntheticTrainingPlans ?? [];
+  if (!Array.isArray(plans)) fail('syntheticTrainingPlans must be an array');
+  const planIds = new Set(); const startEvents = state.events.filter(event => event.type === 'synthetic_skill_course_started'); const cancelEvents = state.events.filter(event => event.type === 'synthetic_skill_course_cancelled');
+  for (const [index, plan] of plans.entries()) {
+    const course = syntheticCourse(plan?.courseId); const person = personById.get(plan?.personId); const start = startEvents.filter(event => event.planId === plan?.planId); const block = state.commitments.find(row => row.id === 'training-block:' + plan?.planId);
+    if (!plan || typeof plan.planId !== 'string' || !plan.planId || planIds.has(plan.planId) || !course || !person || plan.courseVersion !== course.courseVersion || !isIsoDate(plan.plannedDate) || plan.plannedDate > state.currentDate || plan.durationHours !== (course.durationHours ?? 8) || !['in_progress','completed','cancelled'].includes(plan.status) || plan.costBasisStatus !== 'pending_A03' || plan.financialEffect !== 'none' || start.length !== 1 || start[0].courseId !== plan.courseId || start[0].personId !== plan.personId || start[0].date !== plan.plannedDate || start[0].durationHours !== plan.durationHours || !block || block.kind !== 'synthetic_training' || block.planId !== plan.planId || block.date !== plan.plannedDate || block.personId !== plan.personId || block.hours !== plan.durationHours) fail('synthetic training plan ' + index + ' has invalid or incomplete source/capacity evidence');
+    planIds.add(plan.planId);
+    if (plan.status === 'in_progress' && (block.status !== 'planned' || plan.completionId || plan.cancelledAt)) fail('in-progress training plan must retain its uncompleted workday block');
+    if (plan.status === 'completed' && (!completions.some(row => row.completionId === plan.completionId && row.courseId === plan.courseId && row.personId === plan.personId) || block.status !== 'completed' || plan.cancelledAt)) fail('completed training plan is not matched to course completion evidence');
+    if (plan.status === 'cancelled' && (!isIsoDate(plan.cancelledAt) || plan.cancelledAt > state.currentDate || !plan.cancelSourceRef || block.status !== 'cancelled' || cancelEvents.filter(event => event.planId === plan.planId && event.sourceRef === plan.cancelSourceRef && event.date === plan.cancelledAt).length !== 1 || plan.completionId)) fail('cancelled training plan has invalid cancellation evidence or retained capacity');
+  }
+  if (startEvents.length !== plans.length || cancelEvents.length !== plans.filter(row => row.status === 'cancelled').length || state.commitments.filter(row => row.kind === 'synthetic_training').length !== plans.length) fail('orphan or duplicate training plan, start event, cancellation, or workday block');
   return true;
 }
 
 export function validateV3ProductWorkdayAssignments(state) {
   if (!state || state.version !== V3_PRODUCT_VERSION) fail('unsupported product state version');
+  validatePersonnelAbsences(state);
   validateSyntheticTrainingState(state);
+  validateSyntheticAlternativeRecipeProposals(state);
   validateEquipmentInstructionEvidence(state);
   const eventIndex = new Map();
   const eventKeyFields = ['productId', 'workEvidenceId', 'saleId', 'shipmentId', 'invoiceId', 'sourceRef'];
@@ -428,6 +656,17 @@ export function validateV3ProductWorkdayAssignments(state) {
         const equipment = state.equipment.find(item => item.id === row.equipmentId);
         if (!equipment || !row.equipmentSafetyRevision || row.hazardRequirementRef !== (row.hazardRequirementRef ?? null) || !equipmentInstructionIsCurrent(state, row.personId, equipment, row.date, row.equipmentSafetyRevision, row.hazardRequirementRef)) fail(`${collectionName}[${index}] uses equipment without a current person/revision-bound instruction or required authorization`);
       }
+    }
+  }
+  const occupiedDates = new Set([...state.commitments, ...state.assignments, ...(state.customerAssignments ?? [])]
+    .filter(row => row.status !== 'cancelled').map(row => row.date));
+  for (const date of occupiedDates) {
+    const dayRows = keysForDate(state, date);
+    for (const person of state.people) {
+      if (usedHours(dayRows, 'personId', person.id) > automaticDailyCapacity(person) + 1e-9) fail(`person ${person.id} daily capacity exceeded 8h automatic cap on ${date}`);
+    }
+    for (const machine of state.equipment) {
+      if (usedHours(dayRows, 'equipmentId', machine.id) > automaticDailyCapacity(machine) + 1e-9) fail(`equipment ${machine.id} daily capacity exceeded 8h automatic cap on ${date}`);
     }
   }
   for (const [planIndex, plan] of (state.customerWorkOrderPlans ?? []).entries()) {
@@ -505,11 +744,11 @@ export function validateV3ProductWorkdayAssignments(state) {
     }
     if (sale.cogsStatus !== 'pending_deferred_bab' || Object.hasOwn(sale, 'cogsCents')) fail(`productSales[${index}] must keep full COGS deferred until the later BAB/cost-basis version`);
     const offerEvent = firstEventFor('product_sale_offer_submitted', 'saleId', sale.saleId);
-    if (!sale.offerSnapshot || sale.offerSnapshot.babStatus !== 'pending_deferred_bab' || sale.offerSnapshot.babCalculation !== null || sale.offerSnapshot.snapshotId !== sale.offerSnapshotId || sale.offerSnapshot.productId !== sale.productId || JSON.stringify(sale.offerSnapshot.storageConversion) !== JSON.stringify(product?.storageConversion) || sale.offerSnapshot.offerPriceCents !== sale.netPriceCents || JSON.stringify(sale.offerSnapshot.calculation) !== JSON.stringify(calculateV3ProductDirectEstimate({ netPriceCents: sale.netPriceCents, directCosts: sale.offerSnapshot.calculation?.directCosts })) || !offerEvent || offerEvent.productId !== sale.productId || offerEvent.sellerPartyId !== sale.sellerPartyId || offerEvent.buyerPartyId !== sale.buyerPartyId || offerEvent.inquiryId !== sale.inquiryId || offerEvent.quantity !== sale.quantity || offerEvent.offerDate !== sale.offerDate || offerEvent.decisionDate !== sale.decisionDate || offerEvent.netPriceCents !== sale.netPriceCents || offerEvent.offerSnapshotId !== sale.offerSnapshotId || JSON.stringify(offerEvent.offerSnapshot) !== JSON.stringify(sale.offerSnapshot)) fail(`productSales[${index}] has no matching immutable offer event`);
+    if (!sale.offerSnapshot || sale.offerSnapshot.babStatus !== 'pending_deferred_bab' || sale.offerSnapshot.babCalculation !== null || sale.offerSnapshot.snapshotId !== sale.offerSnapshotId || sale.offerSnapshot.productId !== sale.productId || JSON.stringify(sale.offerSnapshot.storageConversion) !== JSON.stringify(product?.storageConversion) || sale.offerSnapshot.offerPriceCents !== sale.netPriceCents || JSON.stringify(sale.offerSnapshot.calculation) !== JSON.stringify(calculateV3ProductDirectEstimate({ netPriceCents: sale.netPriceCents, directCosts: sale.offerSnapshot.calculation?.directCosts })) || !sale.automaticDecision || sale.automaticDecision.buyerPartyId !== sale.buyerPartyId || sale.automaticDecision.decisionDate !== sale.decisionDate || typeof sale.automaticDecision.accepted !== 'boolean' || !sale.automaticDecision.decisionRef || !offerEvent || offerEvent.productId !== sale.productId || offerEvent.sellerPartyId !== sale.sellerPartyId || offerEvent.buyerPartyId !== sale.buyerPartyId || offerEvent.inquiryId !== sale.inquiryId || offerEvent.quantity !== sale.quantity || offerEvent.offerDate !== sale.offerDate || offerEvent.decisionDate !== sale.decisionDate || JSON.stringify(offerEvent.automaticDecision) !== JSON.stringify(sale.automaticDecision) || offerEvent.netPriceCents !== sale.netPriceCents || offerEvent.offerSnapshotId !== sale.offerSnapshotId || JSON.stringify(offerEvent.offerSnapshot) !== JSON.stringify(sale.offerSnapshot)) fail(`productSales[${index}] has no matching immutable offer event`);
     validateProductCostLineEvidence(sale.offerSnapshot.calculation, sale.offerSnapshot.costLineEvidence, `productSales[${index}] offer`);
     if (sale.status !== 'pending') {
       const decisionEvent = firstEventFor('product_sale_buyer_decision', 'saleId', sale.saleId);
-      if (!decisionEvent || decisionEvent.accepted !== (sale.status === 'accepted') || decisionEvent.decisionDate !== sale.decisionDate || decisionEvent.buyerPartyId !== sale.buyerPartyId) fail(`productSales[${index}] has no matching buyer decision event`);
+      if (!decisionEvent || decisionEvent.accepted !== sale.automaticDecision.accepted || decisionEvent.accepted !== (sale.status === 'accepted') || decisionEvent.decisionDate !== sale.automaticDecision.decisionDate || decisionEvent.decisionDate !== sale.decisionDate || decisionEvent.buyerPartyId !== sale.automaticDecision.buyerPartyId || decisionEvent.decisionRef !== sale.automaticDecision.decisionRef) fail(`productSales[${index}] has no matching buyer decision event`);
     }
   }
   const acceptedByProduct = new Map();
@@ -699,7 +938,7 @@ export function recordV3ProductLotCost(state, input) {
   return immutable(next);
 }
 
-export function createV3Product(state, { productId, name, targetSegment, marketCapabilities, unitStorage, recipe = [], archetypeId = null, productionRequirements = null, managementBrief = null }) {
+export function createV3Product(state, { productId, name, targetSegment, marketCapabilities, unitStorage, recipe = [], archetypeId = null, productionRequirements = null, managementBrief = null, syntheticRecipeProposalId = null }) {
   id(productId, 'productId'); id(name, 'name'); number(unitStorage, 'unitStorage', { min: Number.MIN_VALUE });
   if (!Array.isArray(marketCapabilities)) fail('marketCapabilities must be an explicit array');
   if (productionRequirements) { const gaps = getV3RequirementGaps(state.people, state.equipment, productionRequirements); if (!gaps.eligible) fail('Produktanforderungen fehlen: ' + [...gaps.missingSkills, ...gaps.missingEquipment, ...gaps.missingQualifications].join(', ')); }
@@ -714,10 +953,30 @@ export function createV3Product(state, { productId, name, targetSegment, marketC
     if (!['small', 'medium', 'large'].includes(managementBrief.targetSegment)) fail('managementBrief.targetSegment is invalid');
   }
   if (state.products.some(row => row.productId === productId)) fail(`duplicate product ID: ${productId}`);
+  let syntheticRecipeProposal = null;
+  if (syntheticRecipeProposalId != null) {
+    id(syntheticRecipeProposalId, 'syntheticRecipeProposalId');
+    const proposal = findAlternativeRecipeProposal(state, syntheticRecipeProposalId);
+    if (proposal.confirmationStatus !== 'confirmed' || proposal.confirmedVersion !== proposal.version) fail('the latest alternative recipe proposal must be confirmed before product concept creation');
+    if (proposal.archetypeId !== archetypeId) fail('alternative recipe proposal does not match the selected product archetype');
+    if (managementBrief?.materialId != null && managementBrief.materialId !== proposal.materialId) fail('management brief material must match the confirmed alternative recipe proposal');
+    if (recipe.length) fail('an uncalibrated alternative recipe cannot be copied into the physical product recipe');
+    if (proposal.boundProductId !== null || state.products.some(row => row.syntheticRecipeProposal?.proposalId === syntheticRecipeProposalId)) fail('alternative recipe proposal is already bound to a product concept');
+    syntheticRecipeProposal = { ...syntheticRecipeProposalSnapshot(proposal), proposalVersion: proposal.version };
+  }
   const normalizedRecipe = recipe.map((line, i) => { id(line.materialId, `recipe[${i}].materialId`); number(line.quantityPerUnit, `recipe[${i}].quantityPerUnit`); return clone(line); });
   const storageConversion = { storageUnitsPerOrderUnit: unitStorage, orderUnit: 'pieces', stockBaseUnitsPerOrderUnit: 1, stockBaseUnit: 'pieces', capacityUnitsPerBaseUnit: unitStorage, sources: { storageUnitsPerOrderUnit: `product_creation_input:${productId}:unitStorage`, stockBaseUnitsPerOrderUnit: 'v3-product-contract:one-piece-per-piece' } };
-  const next = clone(state); next.products.push({ productId, name, targetSegment: managementBrief?.targetSegment ?? targetSegment, marketCapabilities: clone(marketCapabilities), unitStorage, storageConversion, recipe: normalizedRecipe, ...(archetypeId ? { archetypeId } : {}), ...(productionRequirements ? { productionRequirements: clone(productionRequirements) } : {}), ...(managementBrief ? { managementBrief: clone(managementBrief) } : {}), steps: [], outputQuantity: 0, pendingOutputQuantity: 0, stage: 'idea', costEstimate: null });
-  next.events.push({ type: 'product_idea_created', productId, date: state.currentDate, ...(managementBrief ? { managementBrief: clone(managementBrief) } : {}) }); return immutable(next);
+  const next = clone(state);
+  if (syntheticRecipeProposal) {
+    const proposal = findAlternativeRecipeProposal(next, syntheticRecipeProposalId);
+    proposal.boundProductId = productId;
+    next.events.push({ type: 'synthetic_alternative_recipe_bound_to_product', eventId: `${state.runId}|alternative-recipe-bound|${encodeURIComponent(syntheticRecipeProposalId)}|${encodeURIComponent(productId)}`, sourceRef: proposal.sourceRef, proposalId: proposal.proposalId, version: proposal.version, productId, assumptionLabel: proposal.assumptionLabel, syntheticScenarioOnly: true, financialEffect: 'none', inventoryEffect: 'none', physicalUomClaim: false });
+    syntheticRecipeProposal.boundProductId = productId;
+  }
+  next.products.push({ productId, name, targetSegment: managementBrief?.targetSegment ?? targetSegment, marketCapabilities: clone(marketCapabilities), unitStorage, storageConversion, recipe: normalizedRecipe, ...(syntheticRecipeProposal ? { syntheticRecipeProposal: clone(syntheticRecipeProposal) } : {}), ...(archetypeId ? { archetypeId } : {}), ...(productionRequirements ? { productionRequirements: clone(productionRequirements) } : {}), ...(managementBrief ? { managementBrief: clone(managementBrief) } : {}), steps: [], outputQuantity: 0, pendingOutputQuantity: 0, stage: 'idea', costEstimate: null });
+  next.events.push({ type: 'product_idea_created', productId, date: state.currentDate, ...(managementBrief ? { managementBrief: clone(managementBrief) } : {}), ...(syntheticRecipeProposal ? { syntheticRecipeProposal: clone(syntheticRecipeProposal) } : {}) });
+  validateV3ProductWorkdayAssignments(next);
+  return immutable(next);
 }
 
 export function defineV3ProductSteps(state, productId, steps) {
@@ -739,52 +998,90 @@ export function defineV3ProductSteps(state, productId, steps) {
   next.events.push({ type: 'product_steps_defined', productId, date: state.currentDate }); return immutable(next);
 }
 
-/** Complete one catalogued, explicitly synthetic game-skill course for an existing person. No certificate, license, equipment, time or financial posting is created. */
+/** Plan a catalogued game-skill course. Training time occupies the employee's workday; fee remains pending A03 and is not posted. */
+export function planV3SyntheticSkillCourse(state, input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).sort().join(',') !== 'courseId,personId,planId,plannedDate') fail('synthetic skill course planning requires exactly courseId, personId, planId and plannedDate');
+  id(input.planId, 'planId'); id(input.courseId, 'courseId'); id(input.personId, 'personId'); id(input.plannedDate, 'plannedDate');
+  if (input.plannedDate !== state.currentDate || !isWorkday(input.plannedDate)) fail('training must be planned for the currently open workday');
+  const course = syntheticCourse(input.courseId); if (!course) fail('unknown synthetic skill course: ' + input.courseId);
+  if (course.awards.kind !== 'game_skill' || course.credentialEffect !== 'none') fail('synthetic courses cannot award regulated qualifications or access rights');
+  if ((state.syntheticTrainingPlans ?? []).some(row => row.planId === input.planId)) fail('duplicate synthetic training plan ID');
+  if ((state.syntheticTrainingCompletions ?? []).some(row => row.personId === input.personId && row.courseId === input.courseId)) fail('duplicate synthetic course completion for ' + input.personId);
+  const person = state.people.find(row => row.id === input.personId); if (!person) fail('unknown person: ' + input.personId);
+  for (const prerequisite of course.prerequisites) if (!getV3SkillDefinition(prerequisite.skillId) || personSkillLevel(person, prerequisite.skillId) < prerequisite.minimumLevel) fail('synthetic course prerequisite unmet: ' + prerequisite.skillId + ' level ' + prerequisite.minimumLevel);
+  if (personSkillLevel(person, course.awards.skillId) >= course.awards.level) fail('person already has the target skill level');
+  const durationHours = course.durationHours ?? 8;
+  const rows = keysForDate(state, input.plannedDate);
+  if (usedHours(rows, 'personId', input.personId) + durationHours > person.hoursPerDay) fail('not enough free work capacity for training on ' + input.plannedDate);
+  const next = clone(state); next.syntheticTrainingPlans ??= [];
+  next.commitments.push({ id: 'training-block:' + input.planId, kind: 'synthetic_training', planId: input.planId, date: input.plannedDate, personId: input.personId, hours: durationHours, status: 'planned' });
+  const plan = { planId: input.planId, courseId: course.id, courseVersion: course.courseVersion, personId: person.id, plannedDate: input.plannedDate, durationHours, status: 'in_progress', costBasisStatus: 'pending_A03', financialEffect: 'none' };
+  next.syntheticTrainingPlans.push(plan);
+  next.events.push({ type: 'synthetic_skill_course_started', planId: plan.planId, courseId: course.id, personId: person.id, date: plan.plannedDate, period: plan.plannedDate.slice(0,7), durationHours, costBasisStatus: 'pending_A03', financialEffect: 'none' });
+  validateV3ProductWorkdayAssignments(next); return immutable(next);
+}
+
+/** Cancel an uncompleted training plan and release its workday block without granting its skill. */
+export function cancelV3SyntheticSkillCoursePlan(state, planId, sourceRef) {
+  id(planId, 'planId'); id(sourceRef, 'sourceRef');
+  const plan = (state.syntheticTrainingPlans ?? []).find(row => row.planId === planId);
+  if (!plan || plan.status !== 'in_progress') fail('only an in-progress training plan can be cancelled');
+  const next = clone(state); const target = next.syntheticTrainingPlans.find(row => row.planId === planId); target.status = 'cancelled'; target.cancelledAt = state.currentDate; target.cancelSourceRef = sourceRef;
+  const block = next.commitments.find(row => row.id === 'training-block:' + planId); if (block) block.status = 'cancelled';
+  next.events.push({ type: 'synthetic_skill_course_cancelled', planId, courseId: plan.courseId, personId: plan.personId, date: state.currentDate, sourceRef, financialEffect: 'none' });
+  validateV3ProductWorkdayAssignments(next); return immutable(next);
+}
+
+/** Complete only an existing course plan after its scheduled day has elapsed. */
 export function completeV3SyntheticSkillCourse(state, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).sort().join(',') !== 'completionId,courseId,personId') fail('synthetic skill course completion requires exactly completionId, courseId and personId');
   id(input.completionId, 'completionId'); id(input.courseId, 'courseId'); id(input.personId, 'personId');
-  const course = syntheticCourse(input.courseId); if (!course) fail(`unknown synthetic skill course: ${input.courseId}`);
-  const person = state.people.find(row => row.id === input.personId); if (!person) fail(`unknown person: ${input.personId}`);
-  const sourceRef = `synthetic:course-completion:${input.completionId}`;
-  const priorById = (state.syntheticTrainingCompletions ?? []).find(row => row.completionId === input.completionId);
-  if (priorById) {
-    if (priorById.courseId !== input.courseId || priorById.personId !== input.personId || priorById.sourceRef !== sourceRef) fail('synthetic training completion ID replay payload conflict');
-    validateV3ProductWorkdayAssignments(state);
-    return immutable(state);
+  const course = syntheticCourse(input.courseId); if (!course) fail('unknown synthetic skill course: ' + input.courseId);
+  const sourceRef = 'synthetic:course-completion:' + input.completionId;
+  const prior = (state.syntheticTrainingCompletions ?? []).find(row => row.completionId === input.completionId);
+  if (prior) {
+    if (prior.courseId !== input.courseId || prior.personId !== input.personId || prior.sourceRef !== sourceRef) fail('synthetic training completion ID replay payload conflict');
+    validateV3ProductWorkdayAssignments(state); return immutable(state);
   }
-  if ((state.syntheticTrainingCompletions ?? []).some(row => row.personId === input.personId && row.courseId === input.courseId)) fail(`duplicate synthetic course completion for ${input.personId}`);
-  const skill = getV3SkillDefinition(course.awards.skillId); if (!skill) fail(`unknown catalogued skill target: ${course.awards.skillId}`);
-  for (const prerequisite of course.prerequisites) {
-    if (!getV3SkillDefinition(prerequisite.skillId) || personSkillLevel(person, prerequisite.skillId) < prerequisite.minimumLevel) fail(`synthetic course prerequisite unmet: ${prerequisite.skillId} level ${prerequisite.minimumLevel}`);
-  }
+  const plan = (state.syntheticTrainingPlans ?? []).find(row => row.courseId === input.courseId && row.personId === input.personId && row.status === 'in_progress');
+  if (!plan) fail('course cannot complete without a scheduled training plan');
+  if (state.currentDate <= plan.plannedDate) fail('training day must elapse before the skill becomes available');
+  const person = state.people.find(row => row.id === input.personId); if (!person) fail('unknown training person');
+  if ((state.syntheticTrainingCompletions ?? []).some(row => row.personId === input.personId && row.courseId === input.courseId)) fail('duplicate synthetic course completion for ' + input.personId);
+  const skill = getV3SkillDefinition(course.awards.skillId);
   const priorSkillLevel = personSkillLevel(person, course.awards.skillId);
-  if (priorSkillLevel >= course.awards.level) fail(`person ${person.id} already has ${skill.label} at the target level`);
+  if (priorSkillLevel >= course.awards.level) fail('person already has ' + skill.label + ' at the target level');
   const next = clone(state); next.openingCredentials ??= next.people.map(credentialSnapshot); next.syntheticTrainingCompletions ??= [];
-  const nextPerson = next.people.find(row => row.id === input.personId); nextPerson.skillLevels ??= {};
-  nextPerson.skillLevels[course.awards.skillId] = course.awards.level;
+  const nextPerson = next.people.find(row => row.id === input.personId); nextPerson.skillLevels ??= {}; nextPerson.skillLevels[course.awards.skillId] = course.awards.level;
   if (!nextPerson.skills.includes(course.awards.skillId)) nextPerson.skills.push(course.awards.skillId);
-  const completion = {
-    sequence: next.syntheticTrainingCompletions.length + 1,
-    completionId: input.completionId, courseId: course.id, courseVersion: course.courseVersion,
-    personId: person.id, skillId: course.awards.skillId, priorSkillLevel, awardedLevel: course.awards.level,
-    completedAt: state.currentDate, period: state.currentDate.slice(0, 7), sourceRef,
-    sourceType: course.sourceType, credentialEffect: 'none', financialEffect: 'none',
-  };
+  const completedAt = plan.plannedDate;
+  const completion = { sequence: next.syntheticTrainingCompletions.length + 1, completionId: input.completionId, courseId: course.id, courseVersion: course.courseVersion, personId: person.id, skillId: course.awards.skillId, priorSkillLevel, awardedLevel: course.awards.level, completedAt, period: completedAt.slice(0,7), sourceRef, sourceType: course.sourceType, credentialEffect: 'none', financialEffect: 'none' };
   next.syntheticTrainingCompletions.push(completion);
-  next.events.push({ type: 'synthetic_skill_course_completed', eventId: `${state.runId}|synthetic-training|${encodeURIComponent(input.completionId)}`, completionId: input.completionId, courseId: course.id, personId: person.id, skillId: course.awards.skillId, awardedLevel: course.awards.level, sourceRef, date: completion.completedAt, period: completion.period, credentialEffect: 'none', financialEffect: 'none' });
-  validateV3ProductWorkdayAssignments(next);
-  return immutable(next);
+  const nextPlan = next.syntheticTrainingPlans.find(row => row.planId === plan.planId); nextPlan.status = 'completed'; nextPlan.completionId = input.completionId;
+  const block = next.commitments.find(row => row.id === 'training-block:' + plan.planId); if (block) block.status = 'completed';
+  next.events.push({ type: 'synthetic_skill_course_completed', eventId: next.runId + '|synthetic-training|' + encodeURIComponent(input.completionId), completionId: input.completionId, planId: plan.planId, courseId: course.id, personId: person.id, skillId: course.awards.skillId, awardedLevel: course.awards.level, sourceRef, date: completion.completedAt, period: completion.period, credentialEffect: 'none', financialEffect: 'none' });
+  validateV3ProductWorkdayAssignments(next); return immutable(next);
 }
 
-/** Advance one workday at a time; weekends are skipped and never become work dates. */
+/** Advance one workday; scheduled synthetic courses complete only after their blocked day elapses. */
 export function advanceV3ProductDate(state) {
   const next = clone(state); next.currentDate = nextWorkday(state.currentDate);
+  for (const plan of next.personnelAbsences ?? []) {
+    if (plan.status !== 'planned' || plan.date >= next.currentDate) continue;
+    plan.status = 'completed';
+    const block = next.commitments.find(item => item.id === `personnel-absence-block:${plan.absenceId}`); if (block) block.status = 'completed';
+    next.events.push({ type: 'personnel_absence_completed', eventId: `${state.runId}|personnel-absence-completed|${encodeURIComponent(plan.absenceId)}`, absenceId: plan.absenceId, sourceRef: plan.sourceRef, date: next.currentDate, absenceDate: plan.date, payrollEffect: 'none', leaveEntitlementEffect: 'none' });
+  }
   for (const plan of next.equipmentInstructionPlans ?? []) {
     if (plan.status !== 'planned' || plan.plannedDate >= next.currentDate) continue;
     plan.status = 'missed';
-    const block = next.commitments.find(row => row.id === `instruction-block:${plan.instructionId}`);
-    if (block) block.status = 'cancelled';
+    const block = next.commitments.find(item => item.id === 'instruction-block:' + plan.instructionId); if (block) block.status = 'cancelled';
     next.events.push({ type: 'equipment_instruction_missed', instructionId: plan.instructionId, sourceRef: plan.sourceRef, date: next.currentDate, plannedDate: plan.plannedDate, reason: 'scheduled simulation workday passed without completion' });
+  }
+  for (const plan of [...(next.syntheticTrainingPlans ?? [])]) {
+    if (plan.status !== 'in_progress' || plan.plannedDate >= next.currentDate) continue;
+    const completed = completeV3SyntheticSkillCourse(next, { completionId: 'TRAINING|' + next.runId + '|' + plan.planId, courseId: plan.courseId, personId: plan.personId });
+    Object.assign(next, clone(completed));
   }
   next.events.push({ type: 'product_calendar_advanced', date: next.currentDate }); return immutable(next);
 }
@@ -859,7 +1156,17 @@ function captureProductCostLineEvidence(directCosts) {
     if (ids.has(lineId)) fail(`directCosts contains duplicate ID: ${lineId}`);
     if (refs.has(line.sourceRef)) fail(`directCosts contains duplicate sourceRef: ${line.sourceRef}`);
     ids.add(lineId); refs.add(line.sourceRef);
-    return { id: lineId, unit: line.unit, sourceRef: line.sourceRef, roundingPolicy: line.roundingPolicy, roundingResultCents: line.roundingResultCents };
+    let planBasis;
+    if (line.planBasis !== undefined) {
+      const basis = line.planBasis;
+      if (!basis || !Number.isSafeInteger(basis.quantityMilli) || basis.quantityMilli <= 0 || !Number.isSafeInteger(basis.rateCents) || basis.rateCents <= 0
+        || !['Stunden', 'Rezeptmengeneinheiten', 'Einheiten'].includes(basis.unitLabel)
+        || basis.roundingPolicy !== 'half_up_to_cent' || basis.scenarioOnly !== true || basis.financialEffect !== 'none'
+        || !Number.isSafeInteger(basis.amountCents) || basis.amountCents !== line.amountCents
+        || Math.floor((basis.quantityMilli * basis.rateCents + 500) / 1000) !== line.amountCents) fail(`directCosts[${index}] plan basis does not reconcile to the stored cent amount`);
+      planBasis = { quantityMilli: basis.quantityMilli, unitLabel: basis.unitLabel, rateCents: basis.rateCents, amountCents: basis.amountCents, roundingPolicy: basis.roundingPolicy, scenarioOnly: true, financialEffect: 'none' };
+    }
+    return { id: lineId, unit: line.unit, sourceRef: line.sourceRef, roundingPolicy: line.roundingPolicy, roundingResultCents: line.roundingResultCents, ...(planBasis ? { planBasis } : {}) };
   });
 }
 function validateProductCostLineEvidence(calculation, evidence, label) {
@@ -868,6 +1175,7 @@ function validateProductCostLineEvidence(calculation, evidence, label) {
   for (let index = 0; index < evidence.length; index += 1) {
     const row = evidence[index]; const cost = calculation.directCosts[index];
     if (!row || row.id !== cost.id || ids.has(row.id) || typeof row.sourceRef !== 'string' || !row.sourceRef.trim() || refs.has(row.sourceRef) || row.unit !== 'EUR' || row.roundingPolicy !== PRODUCT_COST_ROUNDING_POLICY || row.roundingResultCents !== cost.amountCents) fail(`${label} cost-line evidence is contradictory or duplicated`);
+    if (row.planBasis && (!Number.isSafeInteger(row.planBasis.quantityMilli) || row.planBasis.quantityMilli <= 0 || !Number.isSafeInteger(row.planBasis.rateCents) || row.planBasis.rateCents <= 0 || !['Stunden', 'Rezeptmengeneinheiten', 'Einheiten'].includes(row.planBasis.unitLabel) || row.planBasis.roundingPolicy !== 'half_up_to_cent' || row.planBasis.scenarioOnly !== true || row.planBasis.financialEffect !== 'none' || row.planBasis.amountCents !== cost.amountCents || Math.floor((row.planBasis.quantityMilli * row.planBasis.rateCents + 500) / 1000) !== cost.amountCents)) fail(`${label} cost-line plan basis does not reconcile`);
     ids.add(row.id); refs.add(row.sourceRef);
   }
   return true;
@@ -906,9 +1214,12 @@ export function planV3ProductStep(state, { productId, stepId, date, personId, eq
   if (!isIsoDate(date) || Date.parse(`${date}T00:00:00Z`) < Date.parse(`${state.currentDate}T00:00:00Z`)) fail('date must be a valid date on/after currentDate');
   if (!isWorkday(date)) fail('product work may only be planned on Monday through Friday');
   const product = findProduct(state, productId); const step = findStep(product, stepId);
-  if (state.assignments.some(row => row.productId === productId && row.stepId === stepId && row.status !== 'cancelled')) fail(`step ${stepId} is already assigned`);
+  if (step.kind === 'production' && product.syntheticRecipeProposal) fail('production is blocked until the synthetic alternative recipe receives a physical unit-of-measure calibration');
+  const existingStepAssignments = state.assignments.filter(row => row.productId === productId && row.stepId === stepId && row.status !== 'cancelled');
+  if (existingStepAssignments.length) fail(`step ${stepId} is already assigned`);
   for (const predecessor of step.predecessors) {
-    const prior = state.assignments.find(row => row.productId === productId && row.stepId === predecessor && row.status !== 'cancelled');
+    const priorRows = state.assignments.filter(row => row.productId === productId && row.stepId === predecessor && row.status !== 'cancelled');
+    const prior = priorRows.at(-1);
     if (!prior) fail(`predecessor ${predecessor} must be scheduled first`);
     if (prior.date > date) fail(`step ${stepId} cannot be scheduled before predecessor ${predecessor}`);
     if (prior.status === 'completed' && prior.completedAt > date) fail(`step ${stepId} cannot be scheduled before predecessor ${predecessor} was completed`);
@@ -920,10 +1231,30 @@ export function planV3ProductStep(state, { productId, stepId, date, personId, eq
   if (step.requiredEquipment.length && !machine) fail(`step ${stepId} requires equipment`);
   for (const capability of step.requiredEquipment) if (!machine.capabilities.includes(capability)) fail(`equipment ${equipmentId} lacks capability ${capability}`);
   const productivityFactor = plannedProductivity(state, person);
-  const plannedHours = step.hours / productivityFactor;
-  const dayRows = keysForDate(state, date);
-  if (usedHours(dayRows, 'personId', personId) + plannedHours > person.hoursPerDay) fail(`person ${personId} daily capacity exceeded on ${date}`);
-  if (machine && usedHours(dayRows, 'equipmentId', equipmentId) + plannedHours > machine.hoursPerDay) fail(`equipment ${equipmentId} daily capacity exceeded on ${date}`);
+  const totalPlannedHours = step.hours / productivityFactor;
+  const proposedSegments = [];
+  let remainingHours = totalPlannedHours;
+  let segmentDate = date;
+  while (remainingHours > 1e-9) {
+    if (!isWorkday(segmentDate)) segmentDate = nextWorkday(segmentDate);
+    for (const skill of step.requiredSkills) if (!person.skills.includes(skill)) fail(`person ${personId} lacks skill ${skill} on ${segmentDate}`);
+    if (machine) requireEquipmentInstruction(state, personId, machine, segmentDate);
+    const dayRows = [...keysForDate(state, segmentDate), ...proposedSegments.filter(row => row.date === segmentDate)];
+    // This product-step planner segments work automatically. D-0154 therefore
+    // limits its daily allocation to 8 h even when a person profile has a higher
+    // manual-overtime ceiling. No raw capacity value constitutes overtime approval.
+    const personAvailable = automaticDailyCapacity(person) - usedHours(dayRows, 'personId', personId);
+    const machineAvailable = machine ? automaticDailyCapacity(machine) - usedHours(dayRows, 'equipmentId', equipmentId) : Infinity;
+    if (!(personAvailable > 1e-9) || !(machineAvailable > 1e-9)) {
+      segmentDate = nextWorkday(segmentDate);
+      continue;
+    }
+    const segmentHours = Math.min(remainingHours, personAvailable, machineAvailable);
+    if (!(segmentHours > 1e-9)) fail(`no consecutive work capacity for step ${stepId} on ${segmentDate}; choose another start date or free the employee/machine`);
+    proposedSegments.push({ date: segmentDate, hours: segmentHours });
+    remainingHours = Math.max(0, remainingHours - segmentHours);
+    if (remainingHours > 1e-9) segmentDate = nextWorkday(segmentDate);
+  }
   number(outputQuantity, 'outputQuantity', { integer: true });
   if (step.kind !== 'production' && outputQuantity !== 0) fail('only production steps may declare output');
   if (step.kind === 'production' && !product.costEstimate) fail('production requires an A03 cost estimate');
@@ -947,10 +1278,51 @@ export function planV3ProductStep(state, { productId, stepId, date, personId, eq
     if (outputQuantity * product.storageConversion.capacityUnitsPerBaseUnit + reservedSpace > state.finishedGoodsCapacity - state.finishedGoodsUsed) fail(`finished-goods storage capacity exceeded on ${date}`);
     if (product.steps.some(other => other.stepId !== stepId && state.assignments.some(row => row.productId === productId && row.stepId === other.stepId && row.outputQuantity > 0 && row.status !== 'cancelled'))) fail('finished goods output already assigned for this product');
   }
-  const next = clone(state); const sequence = next.nextAssignmentSequence++;
-  next.assignments.push({ assignmentId: `${state.runId}:assignment:${sequence}`, productId, stepId, date, personId, equipmentId, ...(machine ? { equipmentSafetyRevision: equipmentSafetyRevision(machine), hazardRequirementRef: equipmentHazardRequirementRef(machine) } : {}), standardWorkHours: step.hours, productivityFactor, hours: plannedHours, materials: normalizedMaterials, outputQuantity, status: 'planned' });
+  const next = clone(state);
+  const segments = proposedSegments.map((segment, index) => {
+    const sequence = next.nextAssignmentSequence++;
+    const isFinalSegment = index === proposedSegments.length - 1;
+    const segmentOutputQuantity = isFinalSegment ? outputQuantity : 0;
+    const segmentMaterials = isFinalSegment ? normalizedMaterials : {};
+    const row = { assignmentId: `${state.runId}:assignment:${sequence}`, productId, stepId, date: segment.date, personId, equipmentId, ...(machine ? { equipmentSafetyRevision: equipmentSafetyRevision(machine), hazardRequirementRef: equipmentHazardRequirementRef(machine) } : {}), standardWorkHours: segment.hours * productivityFactor, totalStandardWorkHours: step.hours, productivityFactor, hours: segment.hours, materials: segmentMaterials, outputQuantity: segmentOutputQuantity, segmentIndex: index + 1, segmentCount: proposedSegments.length, status: 'planned' };
+    next.assignments.push(row);
+    return row;
+  });
   if (step.kind === 'production') findProduct(next, productId).stage = 'in_production';
-  next.events.push({ type: 'product_step_planned', productId, stepId, date, personId, equipmentId, standardWorkHours: step.hours, plannedHours, productivityFactor, planOnly: true }); return immutable(next);
+  for (const row of segments) next.events.push({ type: 'product_step_planned', assignmentId: row.assignmentId, productId, stepId, date: row.date, personId, equipmentId, standardWorkHours: row.standardWorkHours, totalStandardWorkHours: step.hours, plannedHours: row.hours, productivityFactor, segmentIndex: row.segmentIndex, segmentCount: row.segmentCount, planOnly: true });
+  return immutable(next);
+}
+
+function reschedulePlannedProductSegments(state, segments, step, startDate, reason) {
+  const pendingIds = new Set(segments.map(row => row.assignmentId));
+  let candidateDate = startDate;
+  for (const row of segments) {
+    while (true) {
+      if (!isWorkday(candidateDate)) candidateDate = nextWorkday(candidateDate);
+      const person = state.people.find(item => item.id === row.personId);
+      const machine = row.equipmentId == null ? null : state.equipment.find(item => item.id === row.equipmentId);
+      if (!person || (row.equipmentId != null && !machine)) fail(`cannot reschedule segment ${row.assignmentId}: assigned resource is missing`);
+      for (const skill of step.requiredSkills) if (!person.skills.includes(skill)) fail(`cannot reschedule segment ${row.assignmentId}: ${person.id} lacks skill ${skill}`);
+      if (machine) requireEquipmentInstruction(state, row.personId, machine, candidateDate);
+      const dayRows = keysForDate(state, candidateDate).filter(item => !pendingIds.has(item.assignmentId));
+      const personAvailable = automaticDailyCapacity(person) - usedHours(dayRows, 'personId', person.id);
+      const machineAvailable = machine ? automaticDailyCapacity(machine) - usedHours(dayRows, 'equipmentId', machine.id) : Infinity;
+      if (row.hours <= personAvailable + 1e-9 && row.hours <= machineAvailable + 1e-9) {
+        const previousDate = row.date;
+        row.date = candidateDate;
+        pendingIds.delete(row.assignmentId);
+        state.events.push({
+          type: 'product_step_rescheduled',
+          eventId: `${state.runId}|product-step-rescheduled|${encodeURIComponent(row.assignmentId)}|${encodeURIComponent(candidateDate)}`,
+          assignmentId: row.assignmentId, productId: row.productId, stepId: row.stepId,
+          previousDate, date: candidateDate, sourceRef: row.assignmentId, reason,
+        });
+        candidateDate = nextWorkday(candidateDate);
+        break;
+      }
+      candidateDate = nextWorkday(candidateDate);
+    }
+  }
 }
 
 export function completeV3ProductStep(state, assignmentId) {
@@ -959,11 +1331,29 @@ export function completeV3ProductStep(state, assignmentId) {
   if (assignment.status !== 'planned') fail(`assignment is ${assignment.status}`);
   if (state.currentDate < assignment.date) fail(`assignment is scheduled for ${assignment.date} and cannot be completed on ${state.currentDate}`);
   const product = findProduct(next, assignment.productId); const step = findStep(product, assignment.stepId);
-  for (const predecessor of step.predecessors) {
-    const prior = next.assignments.find(row => row.productId === product.productId && row.stepId === predecessor && row.status !== 'cancelled');
+  if (step.kind === 'production' && product.syntheticRecipeProposal) fail('production is blocked until the synthetic alternative recipe receives a physical unit-of-measure calibration');
+  const sameStepSegments = next.assignments.filter(row => row.productId === product.productId && row.stepId === step.stepId && row.status !== 'cancelled').sort((a, b) => (a.segmentIndex ?? 1) - (b.segmentIndex ?? 1));
+  const segmentIndex = Math.max(0, sameStepSegments.findIndex(row => row.assignmentId === assignment.assignmentId));
+  for (const priorSegment of sameStepSegments.slice(0, segmentIndex)) {
+    if (priorSegment.status !== 'completed') fail(`production segment ${priorSegment.segmentIndex ?? 1} must be completed first`);
+  }
+  if (segmentIndex > 0 && sameStepSegments[segmentIndex - 1].date > assignment.date) fail('production segments must follow their planned date order');
+  const previousFinishedLate = sameStepSegments.slice(0, segmentIndex).some(row => row.completedAt > assignment.date);
+  if (previousFinishedLate) {
+    const staleSegments = sameStepSegments.slice(segmentIndex).filter(row => row.status === 'planned');
+    reschedulePlannedProductSegments(next, staleSegments, step, nextWorkday(state.currentDate), 'prior_segment_completed_after_planned_date');
+    return immutable(next);
+  }
+  if (segmentIndex === 0) for (const predecessor of step.predecessors) {
+    const priorRows = next.assignments.filter(row => row.productId === product.productId && row.stepId === predecessor && row.status !== 'cancelled');
+    const prior = priorRows.at(-1);
     if (!prior || prior.status !== 'completed') fail(`predecessor ${predecessor} is not complete`);
     if (prior.completedAt > assignment.date) fail(`predecessor ${predecessor} completed after ${step.stepId} was scheduled`);
     if (prior.date > assignment.date) fail(`predecessor ${predecessor} is scheduled after ${step.stepId}`);
+  }
+  const laterPlannedSegments = sameStepSegments.slice(segmentIndex + 1).filter(row => row.status === 'planned');
+  if (laterPlannedSegments.some(row => row.date <= state.currentDate)) {
+    reschedulePlannedProductSegments(next, laterPlannedSegments, step, nextWorkday(state.currentDate), 'current_segment_completed_after_later_segment_date');
   }
   for (const [materialId, quantity] of Object.entries(assignment.materials)) {
     const material = next.materials.find(row => row.id === materialId); if (material.quantity < quantity) fail(`material changed before completion: ${materialId}`); material.quantity -= quantity;
@@ -974,7 +1364,10 @@ export function completeV3ProductStep(state, assignmentId) {
   assignment.status = 'completed'; assignment.completedAt = state.currentDate; assignment.workEvidenceId = state.runId + ':product-work:' + assignment.assignmentId;
   assignment.timeEvidence = { status: 'simulated_actual', minutes: assignment.hours * 60, unit: 'minutes', sourceRef: assignment.assignmentId, workDate: state.currentDate, period: state.currentDate.slice(0, 7), basis: 'completed_simulation_work_block', label: 'Modellierte Spieldauer; nicht extern gemessene Istzeit' };
   assignment.costEvidence = { status: 'pending', reason: 'No approved actual operation-cost rate is available for this operation.' };
-  const allStepsComplete = product.steps.every(item => next.assignments.some(row => row.productId === product.productId && row.stepId === item.stepId && row.status === 'completed'));
+  const allStepsComplete = product.steps.every(item => {
+    const stepRows = next.assignments.filter(row => row.productId === product.productId && row.stepId === item.stepId && row.status !== 'cancelled');
+    return stepRows.length > 0 && stepRows.every(row => row.status === 'completed');
+  });
   if (allStepsComplete && product.pendingOutputQuantity > 0) {
     const storage = product.pendingOutputQuantity * product.storageConversion.capacityUnitsPerBaseUnit;
     if (storage > next.finishedGoodsCapacity - next.finishedGoodsUsed) fail('finished-goods storage capacity exceeded');
@@ -994,7 +1387,13 @@ export function completeV3ProductStep(state, assignmentId) {
 export function cancelV3ProductStep(state, assignmentId) {
   const next = clone(state); const assignment = next.assignments.find(row => row.assignmentId === assignmentId); if (!assignment) fail(`unknown assignment: ${assignmentId}`);
   if (assignment.status !== 'planned') fail(`assignment is ${assignment.status}`);
-  assignment.status = 'cancelled'; next.events.push({ type: 'product_step_cancelled', productId: assignment.productId, stepId: assignment.stepId, date: assignment.date }); return immutable(next);
+  const group = next.assignments.filter(row => row.productId === assignment.productId && row.stepId === assignment.stepId && row.status !== 'cancelled');
+  if (group.some(row => row.status === 'completed')) fail('cannot cancel a work step after one of its production segments is complete');
+  for (const row of group) {
+    row.status = 'cancelled';
+    next.events.push({ type: 'product_step_cancelled', assignmentId: row.assignmentId, productId: row.productId, stepId: row.stepId, date: state.currentDate, sourceRef: row.assignmentId });
+  }
+  return immutable(next);
 }
 
 const CUSTOMER_CONTRACT_FIELDS = ['contractRef', 'inquiryId', 'offerId', 'decisionId', 'contractType', 'customerPartyId', 'buyerPartyId', 'acceptancePartyId', 'performanceCriterionRef', 'acceptanceCriterionRef', 'orderUnit'];
@@ -1036,8 +1435,8 @@ export function planV3CustomerWorkOrder(state, { workOrderId, contractSnapshot, 
     }
     const row = { assignmentId: `${workOrderId}|${input.operationId}`, workOrderId, operationId: input.operationId, date: input.date, personId: input.personId, equipmentId: input.equipmentId, ...(machine ? { equipmentSafetyRevision: equipmentSafetyRevision(machine), hazardRequirementRef: equipmentHazardRequirementRef(machine) } : {}), hours: input.hours, requiredSkills: clone(input.requiredSkills), requiredEquipmentCapabilities: clone(input.requiredEquipmentCapabilities), predecessors: clone(input.predecessors), materials, status: 'planned' };
     const dayRows = [...keysForDate(state, input.date), ...normalized.filter(item => item.date === input.date)];
-    if (usedHours(dayRows, 'personId', input.personId) + row.hours > person.hoursPerDay) fail(`person ${input.personId} daily capacity exceeded`);
-    if (machine && usedHours(dayRows, 'equipmentId', input.equipmentId) + row.hours > machine.hoursPerDay) fail(`equipment ${input.equipmentId} daily capacity exceeded`);
+    if (usedHours(dayRows, 'personId', input.personId) + row.hours > automaticDailyCapacity(person)) fail(`person ${input.personId} automatic 8h daily capacity exceeded`);
+    if (machine && usedHours(dayRows, 'equipmentId', input.equipmentId) + row.hours > automaticDailyCapacity(machine)) fail(`equipment ${input.equipmentId} automatic 8h daily capacity exceeded`);
     normalized.push(row);
   }
   const next = clone(state);
@@ -1147,15 +1546,16 @@ export function getV3ProductMarketOpportunities(productState, marketState, produ
 }
 
 /** Seller submits a non-posting offer to an explicitly identified market customer. */
-export function submitV3ProductSaleOffer(state, { saleId, productId, sellerPartyId, buyerPartyId, inquiryId, quantity, offerDate, decisionDate, netPriceCents, offerSnapshotId }) {
+export function submitV3ProductSaleOffer(state, { saleId, productId, sellerPartyId, buyerPartyId, inquiryId, quantity, offerDate, decisionDate, netPriceCents, offerSnapshotId, automaticDecision }) {
   id(saleId, 'saleId'); id(sellerPartyId, 'sellerPartyId'); id(buyerPartyId, 'buyerPartyId'); id(inquiryId, 'inquiryId'); id(offerSnapshotId, 'offerSnapshotId');
   if (sellerPartyId === buyerPartyId) fail('seller and buyer must be different parties');
   if (!isIsoDate(offerDate) || !isIsoDate(decisionDate) || decisionDate < offerDate) fail('offer/decision dates are invalid');
+  if (!automaticDecision || automaticDecision.buyerPartyId !== buyerPartyId || automaticDecision.decisionDate !== decisionDate || typeof automaticDecision.accepted !== 'boolean' || typeof automaticDecision.decisionRef !== 'string' || !automaticDecision.decisionRef.trim()) fail('product sale requires a frozen system-generated buyer decision snapshot');
   if (offerDate !== state.currentDate) fail('product offer date must equal the current simulation date');
   number(quantity, 'quantity', { min: 1, integer: true }); number(netPriceCents, 'netPriceCents', { min: 1, integer: true });
   const existing = (state.productSales ?? []).find(row => row.saleId === saleId);
   if (existing) {
-    const same = existing.productId === productId && existing.sellerPartyId === sellerPartyId && existing.buyerPartyId === buyerPartyId && existing.inquiryId === inquiryId && existing.quantity === quantity && existing.offerDate === offerDate && existing.decisionDate === decisionDate && existing.netPriceCents === netPriceCents && existing.offerSnapshotId === offerSnapshotId;
+    const same = existing.productId === productId && existing.sellerPartyId === sellerPartyId && existing.buyerPartyId === buyerPartyId && existing.inquiryId === inquiryId && existing.quantity === quantity && existing.offerDate === offerDate && existing.decisionDate === decisionDate && existing.netPriceCents === netPriceCents && existing.offerSnapshotId === offerSnapshotId && JSON.stringify(existing.automaticDecision) === JSON.stringify(automaticDecision);
     if (!same) fail('product sale ID already exists with different offer payload');
     return immutable(state);
   }
@@ -1163,58 +1563,50 @@ export function submitV3ProductSaleOffer(state, { saleId, productId, sellerParty
   if (product.stage !== 'finished_goods' || quantity > product.outputQuantity) fail('offer quantity must be available finished goods');
   if (!product.costEstimate?.calculation) fail('product offer requires a saved plan-cost snapshot');
   const offerSnapshot = {
-    snapshotId: offerSnapshotId,
-    productId,
-    period: product.costEstimate.period ?? null,
-    estimatedAt: product.costEstimate.estimatedAt,
-    costVersion: product.costEstimate.costVersion,
-    storageConversion: clone(product.storageConversion),
-    plannedNetPriceCents: product.costEstimate.netPriceCents,
-    offerPriceCents: netPriceCents,
-    babStatus: 'pending_deferred_bab',
+    snapshotId: offerSnapshotId, productId, period: product.costEstimate.period ?? null,
+    estimatedAt: product.costEstimate.estimatedAt, costVersion: product.costEstimate.costVersion,
+    storageConversion: clone(product.storageConversion), plannedNetPriceCents: product.costEstimate.netPriceCents,
+    offerPriceCents: netPriceCents, babStatus: 'pending_deferred_bab',
     calculation: calculateV3ProductDirectEstimate({ netPriceCents, directCosts: product.costEstimate.calculation.directCosts }),
-    costLineEvidence: clone(product.costEstimate.costLineEvidence),
-    babCalculation: null,
+    costLineEvidence: clone(product.costEstimate.costLineEvidence), babCalculation: null,
   };
   const pendingQuantity = (state.productSales ?? []).filter(row => row.productId === productId && row.status === 'pending').reduce((sum, row) => sum + row.quantity, 0);
   if (pendingQuantity + quantity > product.outputQuantity) fail('pending offers reserve more finished goods than available');
-  const next = clone(state);
-  next.productSales ??= [];
-  next.productSales.push({ saleId, productId, sellerPartyId, buyerPartyId, inquiryId, quantity, offerDate, decisionDate, netPriceCents, offerSnapshotId, offerSnapshot: clone(offerSnapshot), status: 'pending', acceptedAt: null, financeStatus: 'pending_non_posting', revenueStatus: 'pending_non_posting', cogsStatus: 'pending_deferred_bab' });
-  next.events.push({ type: 'product_sale_offer_submitted', saleId, productId, sellerPartyId, buyerPartyId, inquiryId, quantity, offerDate, decisionDate, netPriceCents, offerSnapshotId, offerSnapshot: clone(offerSnapshot) });
+  const next = clone(state); next.productSales ??= [];
+  next.productSales.push({ saleId, productId, sellerPartyId, buyerPartyId, inquiryId, quantity, offerDate, decisionDate, automaticDecision: clone(automaticDecision), netPriceCents, offerSnapshotId, offerSnapshot: clone(offerSnapshot), status: 'pending', acceptedAt: null, financeStatus: 'pending_non_posting', revenueStatus: 'pending_non_posting', cogsStatus: 'pending_deferred_bab' });
+  next.events.push({ type: 'product_sale_offer_submitted', saleId, productId, sellerPartyId, buyerPartyId, inquiryId, quantity, offerDate, decisionDate, automaticDecision: clone(automaticDecision), netPriceCents, offerSnapshotId, offerSnapshot: clone(offerSnapshot) });
   return immutable(next);
 }
 
 /** Only an explicit buyer decision accepts/rejects an offer; acceptance reserves quantity, and dispatch later removes physical goods. */
-export function decideV3ProductSaleOffer(state, { saleId, buyerPartyId, decisionDate, accepted, decisionRef }) {
-  id(saleId, 'saleId'); id(buyerPartyId, 'buyerPartyId'); id(decisionRef, 'decisionRef');
-  if (typeof accepted !== 'boolean' || !isIsoDate(decisionDate)) fail('buyer decision must include boolean accepted and a valid date');
-  const sale = (state.productSales ?? []).find(row => row.saleId === saleId); if (!sale) fail(`unknown product sale offer: ${saleId}`);
-  if (sale.buyerPartyId !== buyerPartyId) fail('only the named buyer may decide this offer');
-  if (decisionDate < sale.decisionDate) fail(`buyer decision is not due until ${sale.decisionDate}`);
-  if (decisionDate > state.currentDate) fail('buyer decision cannot be recorded before the simulation reaches that date');
+export function decideV3ProductSaleOffer(state, input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !['saleId', 'simulationDate'].includes(key)) || !Object.hasOwn(input, 'saleId')) fail('buyer decision is system-owned; only saleId and the reached simulationDate may be supplied');
+  const { saleId, simulationDate = state.currentDate } = input;
+  id(saleId, 'saleId');
+  if (!isIsoDate(simulationDate)) fail('buyer decision requires a valid simulated date');
+  const sale = (state.productSales ?? []).find(row => row.saleId === saleId);
+  if (!sale) fail('unknown product sale offer: ' + saleId);
+  const { buyerPartyId, decisionDate, accepted, decisionRef } = sale.automaticDecision ?? {};
+  if (!buyerPartyId || typeof accepted !== 'boolean' || !decisionRef || decisionDate !== sale.decisionDate) fail('product sale lacks its frozen automatic buyer decision');
+  if (simulationDate !== decisionDate) fail('automatic buyer decision must be recorded on its stored due date ' + decisionDate);
   const decisionType = accepted ? 'accepted' : 'rejected';
   const prior = state.events.find(event => event.type === 'product_sale_buyer_decision' && event.saleId === saleId);
   if (prior) {
-    if (prior.accepted !== accepted || prior.buyerPartyId !== buyerPartyId || prior.decisionDate !== decisionDate || prior.decisionRef !== decisionRef) fail('buyer decision replay payload conflict');
+    if (prior.accepted !== accepted || prior.buyerPartyId !== buyerPartyId || prior.decisionDate !== decisionDate || prior.decisionRef !== decisionRef) fail('frozen buyer decision evidence conflicts with existing event');
     return immutable(state);
   }
-  if (sale.status !== 'pending') fail(`product sale offer is already ${sale.status}`);
+  if (sale.status !== 'pending') fail('product sale offer is already ' + sale.status);
   const next = clone(state); next.productSales ??= []; const target = next.productSales.find(row => row.saleId === saleId); const product = findProduct(next, target.productId);
   if (accepted) {
     if (target.quantity > product.outputQuantity) fail('accepted sale exceeds available unreserved finished goods');
     product.outputQuantity -= target.quantity;
     if (next.finishedGoodsUsed < 0) fail('finished-goods inventory reconciliation would become negative');
-    target.acceptedAt = decisionDate;
-    target.quantityReservedAfterDecision = product.outputQuantity;
-    target.status = decisionType;
+    target.acceptedAt = decisionDate; target.quantityReservedAfterDecision = product.outputQuantity; target.status = decisionType;
   } else target.status = decisionType;
   next.events.push({ type: 'product_sale_buyer_decision', saleId, buyerPartyId, decisionDate, accepted, decisionRef, revenueStatus: 'pending_non_posting', cogsStatus: 'pending_deferred_bab' });
   if (accepted) {
-    const product = findProduct(next, target.productId);
-    const reservedBefore = customerReservedStorage(state);
-    const reservedAfter = customerReservedStorage(next);
-    appendCustomerFinishedGoodsMovement(next, { productId: product.productId, lotId: `LOT|PRODUCT|${encodeURIComponent(product.productId)}` }, { movementId: `${state.runId}|product-reservation|${encodeURIComponent(target.saleId)}`, kind: 'product_goods_reserved', date: decisionDate, sourceRef: target.saleId, quantity: target.quantity, unit: 'pieces', storageDelta: 0, reservedBefore, reservedAfter });
+    const product = findProduct(next, target.productId); const reservedBefore = customerReservedStorage(state); const reservedAfter = customerReservedStorage(next);
+    appendCustomerFinishedGoodsMovement(next, { productId: product.productId, lotId: 'LOT|PRODUCT|' + encodeURIComponent(product.productId) }, { movementId: state.runId + '|product-reservation|' + encodeURIComponent(target.saleId), kind: 'product_goods_reserved', date: decisionDate, sourceRef: target.saleId, quantity: target.quantity, unit: 'pieces', storageDelta: 0, reservedBefore, reservedAfter });
   }
   validateV3ProductWorkdayAssignments(next);
   return immutable(next);

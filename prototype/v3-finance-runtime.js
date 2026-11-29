@@ -1,3 +1,4 @@
+import { cloneV3Data } from './v3-data-clone.js';
 // A03-authoritative, event-sourced finance subledger for the V3 integration.
 // It is deliberately fail-closed: this is not a general ledger or tax engine.
 import { getV3RunCustomerEvidence, validateV3RunState } from './v3-run-orchestrator.js';
@@ -20,7 +21,7 @@ function date(value, field) {
   if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== value) invalid(`${field} must be a real calendar date`);
   return value;
 }
-function clone(value) { return structuredClone(value); }
+function clone(value) { return cloneV3Data(value); }
 function freeze(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
     for (const child of Object.values(value)) freeze(child);

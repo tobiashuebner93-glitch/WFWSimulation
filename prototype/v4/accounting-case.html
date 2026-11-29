@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 · Rechnungswesen</title>
+  <link rel="stylesheet" href="./run.css">
+  <script type="importmap">
+{
+  "imports": {
+    "./accounting-case-ui.js": "./accounting-case-ui.js?v=cp0739",
+    "./accounting-case.js": "./accounting-case.js?v=cp0737",
+    "./run.js": "./run.js?v=cp0737",
+    "./v4-accounting-order-run.js": "./v4-accounting-order-run.js?v=cp0737",
+    "./v4-accounting-order-save.js": "./v4-accounting-order-save.js?v=cp0737",
+    "./v4-accounting-order-save2-check.js": "./v4-accounting-order-save2-check.js?v=cp0737",
+    "./v4-d0238-default-placement.js": "./v4-d0238-default-placement.js?v=cp0737",
+    "./v4-linked-workshop-example.js": "./v4-linked-workshop-example.js?v=cp0737",
+    "./v4-run-invoice-source.js": "./v4-run-invoice-source.js?v=cp0737",
+    "./v4-run-kernel.js": "./v4-run-kernel.js?v=cp0737",
+    "./v4-run-save.js": "./v4-run-save.js?v=cp0737",
+    "./v4-run-save-2.js": "./v4-run-save-2.js?v=cp0737",
+    "./v4-t0136-finance-ledger.js": "./v4-t0136-finance-ledger.js?v=cp0737",
+    "./v4-t0136-finished-goods.js": "./v4-t0136-finished-goods.js?v=cp0737",
+    "./v4-t0136-journal.js": "./v4-t0136-journal.js?v=cp0737",
+    "./v4-t0136-sales-handoff.js": "./v4-t0136-sales-handoff.js?v=cp0737",
+    "./v4-t0136-supplier-journal.js": "./v4-t0136-supplier-journal.js?v=cp0737"
+  }
+}
+  </script>
+</head>
+<body>
+<main class="shell">
+  <a href="./run.html">Zur V4-Übersicht</a>
+  <section class="hero">
+    <div><h1>Vom Einkauf zum Monatsabschluss</h1><p class="lead">Kaufe Material, fertige ein Teil und verfolge den Verkauf bis zur Zahlung oder zum Ausfall.</p></div>
+  </section>
+  <section class="card panel">
+    <label for="scenario">Kundenfall</label>
+    <select id="scenario"><option value="payment">Pünktliche Zahlung</option><option value="default">Endgültiger Forderungsausfall</option></select>
+    <fieldset id="costInputs">
+      <legend>Kostenannahmen vor dem Start</legend>
+      <p><label for="pool">Werkstattkosten in €</label> <input id="pool" type="number" min="0" max="9940" step="0.01" value="20" required></p>
+      <p><label for="productionMinutes">Werkstattminuten für Fertigung (von 60)</label> <input id="productionMinutes" type="number" min="0" max="60" value="60" required></p>
+      <p><label for="orderMinutes">Fertigungsminuten für diesen Auftrag (von 60)</label> <input id="orderMinutes" type="number" min="0" max="60" value="30" required></p>
+    </fieldset>
+    <div class="toolbar-actions"><button class="primary" id="advance" type="button"></button><button class="secondary" id="reset" type="button">Neu starten</button></div>
+    <div class="toolbar-actions">
+      <button class="secondary" id="saveCase" type="button">Übung speichern</button>
+      <button class="secondary" id="loadCase" type="button">Übung laden</button>
+    </div>
+    <p class="notice" role="status" id="saveStatus"></p>
+    <p class="notice" role="status" id="progress"></p>
+    <p class="lead">Übungsfall mit festen Preisen und vereinfachtem Lieferantenbeleg. Im Ausfallfall liefern 83 frühere Rechnungsränge den Kontext für die Quote. Angezeigt werden die Buchungen des Übungsauftrags.</p>
+  </section>
+  <section class="card panel"><h2>Betriebsabrechnungsbogen</h2><dl class="facts" id="bab"></dl></section>
+  <section class="card panel"><h2>Materiallager</h2><dl class="facts" id="materialStock"></dl></section>
+  <section class="card panel">
+    <h2>Lernhilfen zum Werkstattauftrag</h2>
+    <details id="wbq-21"><summary>Menge, Rechnung und Zahlung unterscheiden</summary><p>Vergleiche den Lagerbestand, die Verbindlichkeiten und die Bank nach den ersten drei Aktionen. Welcher Beleg erklärt welche Änderung?</p></details>
+    <details id="wbq-22"><summary>Soll und Haben erklären</summary><p>Suche AR-01 im Journal. Prüfe, ob die Bruttoforderung genau der Summe aus Nettoerlös und SimTAX entspricht. Vergleiche danach Zahlung und Ausfall.</p></details>
+    <details id="wbq-23"><summary>Werkstattkosten auf den Auftrag umlegen</summary><p>Verfolge WK-01 vom Werkstattpool über die Fertigung zum Auftrag. Addiere den Materialverbrauch aus ME-01 und vergleiche mit dem Wert des Fertigteils FE-01.</p></details>
+    <details id="wbq-24"><summary>Gewinn und Bankbestand beurteilen</summary><p>Vergleiche Gewinn und Bankveränderung im Januarabschluss. Öffne die zugehörigen Buchungszeilen. Welche Forderung oder Lagerbewegung erklärt, weshalb sich die Beträge unterschiedlich entwickeln?</p></details>
+    <details id="wbq-25"><summary>Plan und Ist vergleichen</summary><p>Vergleiche die Herstellkosten desselben Auftrags bei gleicher Stückzahl. Ziehe Plan von Ist ab und begründe die Differenz anhand der geänderten Kostenannahme. Prüfe deine Erklärung in beiden Plan-/Ist-Fällen.</p></details>
+  </section>
+  <section class="card panel"><h2>Kontensalden</h2><dl class="facts" id="balances"></dl></section>
+  <section class="card panel"><h2>Belege und Buchungen</h2><div id="journal" class="event-list"></div></section>
+  <section class="card panel"><h2>Januarabschluss</h2><dl class="facts" id="closing"></dl></section>
+  <section class="card panel"><h2>Abschlusswerte und Belege</h2><div id="closeTrace"></div></section>
+  <section class="card panel"><h2>Änderungen nach dem Januarabschluss</h2><div id="correctionHistory"></div></section>
+  <section class="card panel">
+    <h2>Plan-/Ist-Abweichung erklären</h2>
+    <form id="varianceForm">
+      <p><label for="varianceCase">Vergleichsfall</label> <select id="varianceCase"><option value="higher">Fall A</option><option value="lower">Fall B</option></select></p>
+      <p class="lead" id="varianceData"></p>
+      <p><label for="varianceSign">Vorzeichen von Ist minus Plan</label> <select id="varianceSign" required><option value="">Auswählen</option><option value="positive">Positiv</option><option value="negative">Negativ</option></select></p>
+      <p><label for="varianceAmount">Betrag der Abweichung in € (ohne Vorzeichen)</label> <input id="varianceAmount" type="number" min="0" step="0.01" required></p>
+      <p><label for="varianceBasis">Vergleichsbasis</label> <select id="varianceBasis" required><option value="">Auswählen</option><option value="workshop-total">Gesamte Werkstattkosten</option><option value="same-order-manufacturing-cost">Herstellkosten desselben Auftrags bei gleicher Stückzahl</option><option value="net-revenue">Nettoerlös des Auftrags</option></select></p>
+      <p><label for="varianceCause">Ursächliche Änderung</label> <select id="varianceCause" required><option value="">Auswählen</option><option value="quantity">Materialverbrauch</option><option value="allocation">Verteilungsschlüssel</option><option value="workshop-pool">Betrag im Werkstattkostenpool</option></select></p>
+      <button class="secondary" type="submit">Antwort prüfen</button>
+      <p id="varianceResult" role="status"></p>
+    </form>
+  </section>
+</main>
+  <script type="module" src="./accounting-case-ui.js?v=cp0739"></script>
+  <script type="module" src="./v4-accounting-variance-ui.js?v=cp0738"></script>
+</body>
+</html>

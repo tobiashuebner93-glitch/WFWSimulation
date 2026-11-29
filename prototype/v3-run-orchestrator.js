@@ -1,3 +1,4 @@
+import { cloneV3RunForTransition } from './v3-run-memory.js';
 import {
   advanceV3MarketDay, closeV3MarketDay, scheduleV3MarketWeek,
   submitV3MarketOffer, submitV3MarketCounterResponse, getV3MarketPlayerView, validateV3MarketState, V3_MARKET_INVITATION_PRICE_PROFILE_ID,
@@ -83,6 +84,27 @@ const fail = (code, message) => Object.assign(new TypeError(message), { code });
 const okOrThrow = result => { if (!result?.ok) throw fail(result?.error?.code ?? 'module_transition_failed', result?.error?.message ?? 'V3 module transition failed'); return result; };
 const eventId = (state, date) => `RUN|${encodeURIComponent(state.runId)}|${date}`;
 const isWorkday = date => ![0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay());
+const hash32 = text => { let h = 2166136261; for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const unitHash = text => hash32(text) / 4294967296;
+function productSaleDecisionDate(seed, saleId, offerDate) {
+  const delayDays = 1 + (hash32(`${seed}|D-0230|delay|${saleId}`) % 3);
+  return { delayDays, decisionDate: shiftDate(offerDate, delayDays) };
+}
+function productSaleDecisionEvaluation(state, sale) {
+  const inquiry = state.modules.market.inquiries.find(row => row.inquiryId === sale.inquiryId);
+  const firm = state.modules.market.firms.find(row => row.firmId === sale.sellerPartyId);
+  const segment = state.modules.market.segments.find(row => row.segmentId === inquiry?.segmentId);
+  if (!inquiry || !firm || !segment || !Number.isSafeInteger(inquiry.referencePriceCents) || inquiry.referencePriceCents <= 0) throw fail('product_sale_decision_source_missing', 'D-0230 buyer decision requires the frozen inquiry, price reference, seller and segment weights');
+  const weights = segment.decisionWeights;
+  const priceScore = (2 * inquiry.referencePriceCents) / (inquiry.referencePriceCents + sale.netPriceCents);
+  const segmentFit = firm.segmentFit?.[inquiry.segmentId];
+  if (!weights || !Number.isFinite(weights.price) || !Number.isFinite(weights.reputation) || !Number.isFinite(weights.segmentFit) || !Number.isFinite(firm.reputation) || !Number.isFinite(segmentFit)) throw fail('product_sale_decision_source_invalid', 'D-0230 requires valid existing customer weights, reputation and segment fit');
+  const score = weights.price * priceScore + weights.reputation * firm.reputation + weights.segmentFit * segmentFit;
+  const acceptanceProbability = Math.max(0, Math.min(1, score));
+  const draw = unitHash(`${state.seed}|D-0230|decision|${sale.saleId}`);
+  return { ruleId: 'D-0230-market-score-v1', referencePriceCents: inquiry.referencePriceCents, offerPriceCents: sale.netPriceCents,
+    weights: clone(weights), priceScore, reputation: firm.reputation, segmentFit, score, acceptanceProbability, draw, accepted: draw < acceptanceProbability };
+}
 function validateMacroDemandSnapshotBindings(state) {
   const marketEvents = state.modules.market.events;
   const schedules = marketEvents.filter(event => event.type === 'schedule_week');
@@ -261,9 +283,9 @@ function expectedProductDate(state) {
  * Create a shared, serializable V3 run envelope around already-created module states.
  * It wires only existing module contracts; missing operational/accounting functionality stays pending.
  */
-export function createV3Run({ runId, scenarioId, seed, startDate, endDate, marketState, macroState = null, formationState = null, productState = null, costPlanFixtureId = 'NEUTRAL', foreignDemandFixtureId = 'NEUTRAL', importPriceBenchmarkId = 'NEUTRAL', fxOfferPlanFixtureId = 'NEUTRAL', marketInvitationProfileId = 'NEUTRAL' }) {
+export function createV3Run({ runId, scenarioId, seed, startDate, endDate = null, marketState, macroState = null, formationState = null, productState = null, costPlanFixtureId = 'NEUTRAL', foreignDemandFixtureId = 'NEUTRAL', importPriceBenchmarkId = 'NEUTRAL', fxOfferPlanFixtureId = 'NEUTRAL', marketInvitationProfileId = 'NEUTRAL' }) {
   if (![runId, scenarioId, String(seed ?? '')].every(value => typeof value === 'string' && value.trim())) throw new TypeError('runId, scenarioId and seed are required');
-  if (!isDate(startDate) || !isDate(endDate) || endDate < startDate) throw new TypeError('startDate/endDate must be an ordered valid ISO date range');
+  if (!isDate(startDate) || (endDate !== null && (!isDate(endDate) || endDate < startDate))) throw new TypeError('startDate must be valid and optional endDate must be an ordered ISO date');
   if (!['NEUTRAL', V3_DESTATIS_IMPORT_PRICE_BENCHMARK_ID].includes(importPriceBenchmarkId)) throw new TypeError('unknown Destatis import-price benchmark selection');
   if (!['NEUTRAL', V3_FX_OFFER_PLAN_FIXTURE_ID].includes(fxOfferPlanFixtureId)) throw new TypeError('unknown FX offer-plan fixture selection');
   if (!['NEUTRAL', V3_MARKET_INVITATION_PRICE_PROFILE_ID].includes(marketInvitationProfileId)) throw new TypeError('unknown market invitation profile selection');
@@ -325,7 +347,7 @@ function validateV3RunStateCore(state) {
       marketDecisionEventsByInquiry.set(decision.inquiryId, rows);
     }
   }
-  if (![state.runId, state.scenarioId, state.seed].every(value => typeof value === 'string' && value.trim()) || !isDate(state.startDate) || !isDate(state.endDate) || state.endDate < state.startDate || !isDate(state.currentDate)) throw fail('invalid_run_state', 'invalid shared V3 run identity/date');
+  if (![state.runId, state.scenarioId, state.seed].every(value => typeof value === 'string' && value.trim()) || !isDate(state.startDate) || !(state.endDate === null || (isDate(state.endDate) && state.endDate >= state.startDate)) || !isDate(state.currentDate)) throw fail('invalid_run_state', 'invalid shared V3 run identity/date');
   const costPlanFixtureId = state.costPlanFixtureId ?? 'NEUTRAL';
   if (!['NEUTRAL', V3_COST_PLAN_FIXTURE_ID].includes(costPlanFixtureId)) throw fail('invalid_run_state', 'unknown cost-plan fixture selection');
   const foreignDemandFixtureId = state.foreignDemandFixtureId ?? 'NEUTRAL';
@@ -365,7 +387,7 @@ function validateV3RunStateCore(state) {
   measureDiagnostic(`learning@${activeV3RunDiagnosticPhase}`, () => validateV3LearningRunState(state.learning, state));
   const latestDate = Object.keys(state.processedDays).sort().at(-1) ?? shiftDate(state.startDate, -1);
   const activeDate = state.activeDay?.date ?? null;
-  if (state.currentDate !== (activeDate ?? latestDate) || state.currentDate < shiftDate(state.startDate, -1) || state.currentDate > state.endDate) throw fail('invalid_run_state', 'shared run date does not match processed day history');
+  if (state.currentDate !== (activeDate ?? latestDate) || state.currentDate < shiftDate(state.startDate, -1) || (state.endDate !== null && state.currentDate > state.endDate)) throw fail('invalid_run_state', 'shared run date does not match processed day history');
   if (state.activeDay && (!isDate(activeDate) || !state.activeDay.openFingerprint || state.processedDays[activeDate] || state.dayOpenFingerprints[activeDate] !== state.activeDay.openFingerprint)) throw fail('invalid_run_state', 'active day phase is inconsistent with run history');
   measureDiagnostic(`market@${activeV3RunDiagnosticPhase}`, () => validateV3MarketState(state.modules.market));
   if (state.modules.market.runId !== state.runId || state.modules.market.scenarioId !== state.scenarioId || state.modules.market.seed !== state.seed || state.modules.market.currentDate !== state.currentDate || state.modules.market.dayPhase !== (state.activeDay ? 'actions' : 'closed')) throw fail('invalid_run_state', 'market module identity or date is inconsistent with shared run');
@@ -561,13 +583,19 @@ function validateV3RunStateCore(state) {
   if (productSaleOfferEvents.length !== productSales.length || productSaleDecisionEvents.length !== productSales.filter(sale => sale.status !== 'pending').length || productSaleDispatchEvents.length !== productSales.filter(sale => sale.dispatchId).length) throw fail('invalid_run_state', 'product sale module and shared-run event history disagree');
   for (const sale of productSales) {
     const offerEvent = productSaleOfferEvents.find(item => item.sourceRef === sale.saleId);
-    const offerInput = { saleId: sale.saleId, productId: sale.productId, sellerPartyId: sale.sellerPartyId, buyerPartyId: sale.buyerPartyId, inquiryId: sale.inquiryId, quantity: sale.quantity, offerDate: sale.offerDate, decisionDate: sale.decisionDate, netPriceCents: sale.netPriceCents, offerSnapshotId: sale.offerSnapshotId, offerSnapshot: sale.offerSnapshot };
-    if (!offerEvent || sale.offerDate > (state.activeDay?.date ?? state.currentDate) || offerEvent.eventId !== `${eventId(state, sale.offerDate)}|product-sale-offer|${encodeURIComponent(sale.saleId)}` || offerEvent.occurredAt !== sale.offerDate || offerEvent.result?.inputFingerprint !== stable(offerInput) || stable(offerEvent.result?.offerSnapshot) !== stable(sale.offerSnapshot) || offerEvent.result?.saleId !== sale.saleId || offerEvent.result?.financeStatus !== 'pending_non_posting') throw fail('invalid_run_state', 'product sale offer does not match its shared-run source event');
+    const offerDue = productSaleDecisionDate(state.seed, sale.saleId, sale.offerDate);
+    const inquiry = state.modules.market.inquiries.find(row => row.inquiryId === sale.inquiryId);
+    const expectedDecisionRef = `D-0230|${hash32(`${state.seed}|D-0230|decision|${sale.saleId}`).toString(16).padStart(8, '0')}`;
+    const expectedEvaluation = productSaleDecisionEvaluation(state, sale);
+    const expectedAutomaticDecision = { buyerPartyId: sale.buyerPartyId, decisionDate: sale.decisionDate, accepted: expectedEvaluation.accepted, decisionRef: expectedDecisionRef, evaluation: expectedEvaluation };
+    const offerInput = { saleId: sale.saleId, productId: sale.productId, sellerPartyId: sale.sellerPartyId, buyerPartyId: sale.buyerPartyId, inquiryId: sale.inquiryId, quantity: sale.quantity, offerDate: sale.offerDate, decisionDate: sale.decisionDate, automaticDecision: sale.automaticDecision, netPriceCents: sale.netPriceCents, offerSnapshotId: sale.offerSnapshotId, offerSnapshot: sale.offerSnapshot };
+    if (!offerEvent || stable(sale.automaticDecision) !== stable(expectedAutomaticDecision) || sale.offerDate > (state.activeDay?.date ?? state.currentDate) || sale.decisionDate !== offerDue.decisionDate || !inquiry || sale.decisionDate > inquiry.expiresAt || offerEvent.eventId !== `${eventId(state, sale.offerDate)}|product-sale-offer|${encodeURIComponent(sale.saleId)}` || offerEvent.occurredAt !== sale.offerDate || offerEvent.result?.inputFingerprint !== stable(offerInput) || stable(offerEvent.result?.offerSnapshot) !== stable(sale.offerSnapshot) || offerEvent.result?.saleId !== sale.saleId || offerEvent.result?.financeStatus !== 'pending_non_posting') throw fail('invalid_run_state', 'product sale offer does not match its D-0230 due date, inquiry expiry or shared-run source event');
     if (sale.status !== 'pending') {
       const decisionEvent = productSaleDecisionEvents.find(item => item.sourceRef === sale.saleId);
       const decisionInput = decisionEvent?.result?.input;
       const productDecisionSource = state.modules.product.events.find(event => event.type === 'product_sale_buyer_decision' && event.saleId === sale.saleId);
-      if (!decisionEvent || !productDecisionSource || productDecisionSource.buyerPartyId !== decisionInput?.buyerPartyId || productDecisionSource.accepted !== decisionInput?.accepted || productDecisionSource.decisionDate !== decisionInput?.decisionDate || productDecisionSource.decisionRef !== decisionInput?.decisionRef || sale.decisionDate > (state.activeDay?.date ?? state.currentDate) || decisionEvent.eventId !== `${eventId(state, sale.decisionDate)}|product-sale-decision|${encodeURIComponent(sale.saleId)}` || decisionEvent.occurredAt !== sale.decisionDate || decisionInput?.saleId !== sale.saleId || decisionInput?.buyerPartyId !== sale.buyerPartyId || decisionInput?.accepted !== (sale.status === 'accepted') || decisionInput?.decisionDate !== sale.decisionDate || decisionEvent.result?.inputFingerprint !== stable(decisionInput) || decisionEvent.result?.stockStatus !== (sale.status === 'accepted' ? 'reserved_in_finished_goods' : 'retained_in_finished_goods')) throw fail('invalid_run_state', 'product sale buyer decision does not match its shared-run source event');
+      const evaluation = productSaleDecisionEvaluation(state, sale);
+      if (!decisionEvent || !productDecisionSource || productDecisionSource.buyerPartyId !== decisionInput?.buyerPartyId || productDecisionSource.accepted !== decisionInput?.accepted || productDecisionSource.decisionDate !== decisionInput?.decisionDate || productDecisionSource.decisionRef !== decisionInput?.decisionRef || sale.decisionDate > (state.activeDay?.date ?? state.currentDate) || decisionEvent.eventId !== `${eventId(state, sale.decisionDate)}|product-sale-decision|${encodeURIComponent(sale.saleId)}` || decisionEvent.occurredAt !== sale.decisionDate || decisionInput?.saleId !== sale.saleId || decisionInput?.buyerPartyId !== sale.buyerPartyId || decisionInput?.accepted !== (sale.status === 'accepted') || decisionInput?.accepted !== evaluation.accepted || decisionInput?.decisionDate !== sale.decisionDate || decisionInput?.decisionRef !== expectedDecisionRef || decisionEvent.result?.inputFingerprint !== stable(decisionInput) || stable(decisionEvent.result?.evaluation) !== stable(evaluation) || decisionEvent.result?.stockStatus !== (sale.status === 'accepted' ? 'reserved_in_finished_goods' : 'retained_in_finished_goods')) throw fail('invalid_run_state', 'product sale buyer decision does not match its deterministic D-0230 source event');
     }
     if (sale.dispatchId) {
       const dispatchEvent = productSaleDispatchEvents.find(item => item.sourceRef === sale.dispatchId);
@@ -691,7 +719,7 @@ export function validateV3RunState(state) {
 
 function normalizeRunDate(state, input) {
   const date = input.date ?? shiftDate(state.currentDate, 1);
-  if (!isDate(date) || date > state.endDate) throw fail('invalid_run_date', 'date must be a valid calendar date within the run range');
+  if (!isDate(date) || (state.endDate !== null && date > state.endDate)) throw fail('invalid_run_date', 'date must be a valid calendar date within the optional run range');
   return date;
 }
 function runOfferForDay(state, suppliedOffer, date) {
@@ -712,15 +740,15 @@ export function openV3RunDay(inputState, input = {}) {
   const fingerprint = stable(payload);
   if (inputState.activeDay) {
     if (inputState.activeDay.date !== date || inputState.activeDay.openFingerprint !== fingerprint) throw fail('run_day_payload_conflict', `another day or open payload is already active`);
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|market-open`)?.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|market-open`)?.result) };
   }
   if (inputState.processedDays[date]) {
     if (inputState.dayOpenFingerprints[date] !== fingerprint) throw fail('run_day_payload_conflict', `date ${date} was already opened with different input`);
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|run-result`)?.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|run-result`)?.result) };
   }
   if (date !== shiftDate(inputState.currentDate, 1)) throw fail('invalid_run_date', 'date must be the next calendar date within the run range');
 
-  const state = clone(inputState);
+  let state = cloneV3RunForTransition(inputState);
   const newEvents = [];
   let market = state.modules.market;
   // Publish the current month's macro snapshot before generating market opportunities.
@@ -770,6 +798,10 @@ export function openV3RunDay(inputState, input = {}) {
     newEvents.push({ eventId: `${eventId(state, date)}|work-order|${encodeURIComponent(inquiry.decisionId)}`, phase: 'work_order_created', occurredAt: date, sourceRef: inquiry.decisionId, result: { workOrderId, customerPartyId: inquiry.customerId, ...(winningOffer?.commercialTerms ? { contractTermsSnapshot: clone(winningOffer.commercialTerms) } : {}) } });
   }
   state.dayEvents.push(...newEvents);
+  // D-0230 buyer decisions settle automatically on their stored calendar date, including weekends.
+  for (const sale of [...(state.modules.product?.productSales ?? [])].filter(row => row.status === 'pending' && row.decisionDate === date)) {
+    state = recordV3RunProductSaleBuyerDecision(state, { saleId: sale.saleId }).state;
+  }
   validateV3RunState(state);
   return { ok: true, duplicate: false, state, result: { date, eventOrder: newEvents.map(event => event.phase), receivedInquiryIds: advanced.result.receivedInquiryIds, decisions: advanced.result.decisions, playerInquiries: getV3MarketPlayerView(state.modules.market).inquiries } };
 }
@@ -787,10 +819,10 @@ export function submitV3RunOffer(inputState, suppliedOffer) {
   const submitted = okOrThrow(submitV3MarketOffer(inputState.modules.market, offer));
   if (submitted.duplicate) {
     if (!priorRunEvent) throw fail('run_offer_history_mismatch', 'market has the offer but shared run history lacks its source event');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(priorRunEvent.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(priorRunEvent.result) };
   }
   if (priorRunEvent) throw fail('run_offer_history_mismatch', 'shared run already contains this offer event without a matching market replay');
-  const state = clone(inputState); state.modules.market = submitted.state;
+  const state = cloneV3RunForTransition(inputState); state.modules.market = submitted.state;
   state.dayEvents.push({ eventId: priorEventId, phase: 'player_offer', occurredAt: date, sourceRef: offer.eventId, result: submitted.result });
   validateV3RunState(state);
   return { ok: true, duplicate: false, state, result: submitted.result };
@@ -807,10 +839,10 @@ export function submitV3RunCounterResponse(inputState, suppliedResponse) {
   const submitted = okOrThrow(submitV3MarketCounterResponse(inputState.modules.market, response));
   if (submitted.duplicate) {
     if (!prior) throw fail('run_counter_response_history_mismatch', 'market already contains this counter response but shared-run history lacks it');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (prior) throw fail('run_counter_response_history_mismatch', 'shared run already contains this counter response without a matching market replay');
-  const state = clone(inputState); state.modules.market = submitted.state;
+  const state = cloneV3RunForTransition(inputState); state.modules.market = submitted.state;
   state.dayEvents.push({ eventId: priorEventId, phase: 'player_counter_response', occurredAt: inputState.activeDay.date, sourceRef, result: submitted.result });
   if (submitted.result.contractCreated === true) {
     const inquiry = state.modules.market.inquiries.find(row => row.inquiryId === submitted.result.inquiryId);
@@ -839,10 +871,10 @@ export function planV3RunWorkOrder(inputState, { workOrderId, contractSnapshot, 
   const prior = inputState.dayEvents.find(event => event.phase === 'customer_work_order_plan' && event.sourceRef === workOrderId);
   if (prior) {
     if (prior.result?.inputFingerprint !== inputFingerprint) throw fail('run_plan_payload_conflict', 'work order already has a different operational plan');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (order.status !== 'awaiting_operational_plan') throw fail('work_order_plan_not_allowed', `work order is ${order.status}`);
-  const state = clone(inputState); state.modules.product = planProductWorkOrder(state.modules.product, { workOrderId, contractSnapshot, operations });
+  const state = cloneV3RunForTransition(inputState); state.modules.product = planProductWorkOrder(state.modules.product, { workOrderId, contractSnapshot, operations });
   const plannedOrder = state.customerWorkOrders.find(row => row.workOrderId === workOrderId); plannedOrder.status = 'in_progress';
   const plannedPlan = state.modules.product.customerWorkOrderPlans.find(row => row.workOrderId === workOrderId);
   const canonicalOperations = plannedPlan.operations.map(({ status, completedAt, ...operation }) => operation);
@@ -865,10 +897,10 @@ export function completeV3RunWorkOrderOperation(inputState, { workOrderId, opera
   const completionEvent = inputState.dayEvents.find(event => event.phase === 'customer_operation_completed' && event.sourceRef === `${workOrderId}|${operationId}`);
   if (operation.status === 'completed') {
     if (!completionEvent) throw fail('run_operation_history_mismatch', 'completed operation lacks its shared-run source event');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(completionEvent.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(completionEvent.result) };
   }
   if (operation.date > inputState.activeDay.date) throw fail('operation_not_due', `operation is scheduled for ${operation.date}`);
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = completeProductWorkOrderOperation(state.modules.product, { workOrderId, operationId });
   const updatedPlan = state.modules.product.customerWorkOrderPlans.find(row => row.workOrderId === workOrderId);
   const updatedOrder = state.customerWorkOrders.find(row => row.workOrderId === workOrderId);
@@ -888,9 +920,9 @@ export function planV3RunEquipmentInstruction(inputState, input) {
   const fingerprint = stable(input); const prior = inputState.dayEvents.find(event => event.phase === 'equipment_instruction_planned' && event.sourceRef === input?.sourceRef);
   if (prior) {
     if (prior.result?.inputFingerprint !== fingerprint) throw fail('instruction_payload_conflict', 'equipment instruction plan ID already exists with different evidence');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
-  const state = clone(inputState); state.modules.product = planV3EquipmentInstruction(state.modules.product, input);
+  const state = cloneV3RunForTransition(inputState); state.modules.product = planV3EquipmentInstruction(state.modules.product, input);
   const plan = state.modules.product.equipmentInstructionPlans.find(row => row.instructionId === input.instructionId);
   const result = { plan: clone(plan), inputFingerprint: fingerprint };
   state.dayEvents.push({ eventId: `${eventId(state, state.activeDay.date)}|equipment-instruction-planned|${encodeURIComponent(input.instructionId)}`, phase: 'equipment_instruction_planned', occurredAt: state.activeDay.date, sourceRef: input.sourceRef, result });
@@ -907,8 +939,8 @@ export function completeV3RunEquipmentInstruction(inputState, { instructionId })
   if (!plan) throw fail('equipment_instruction_plan_missing', 'plan the instruction work block before completion');
   if (plan.plannedDate !== inputState.activeDay.date) throw fail('instruction_date_mismatch', 'instruction must be completed on its planned simulation date');
   const prior = inputState.dayEvents.find(event => event.phase === 'equipment_instruction_completed' && event.sourceRef === plan.sourceRef);
-  if (prior) return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
-  const state = clone(inputState); state.modules.product = recordV3EquipmentInstruction(state.modules.product, { instructionId });
+  if (prior) return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
+  const state = cloneV3RunForTransition(inputState); state.modules.product = recordV3EquipmentInstruction(state.modules.product, { instructionId });
   const record = state.modules.product.equipmentInstructions.find(row => row.instructionId === instructionId);
   const result = { record: clone(record) };
   state.dayEvents.push({ eventId: `${eventId(state, state.activeDay.date)}|equipment-instruction|${encodeURIComponent(instructionId)}`, phase: 'equipment_instruction_completed', occurredAt: state.activeDay.date, sourceRef: plan.sourceRef, result });
@@ -925,9 +957,9 @@ export function recordV3RunSpecialEquipmentAuthorization(inputState, input) {
   const fingerprint = stable(input); const prior = inputState.dayEvents.find(event => event.phase === 'special_equipment_authorization_completed' && event.sourceRef === input?.sourceRef);
   if (prior) {
     if (prior.result?.inputFingerprint !== fingerprint) throw fail('authorization_payload_conflict', 'special equipment authorization ID already exists with different evidence');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
-  const state = clone(inputState); state.modules.product = recordV3SpecialEquipmentAuthorization(state.modules.product, input);
+  const state = cloneV3RunForTransition(inputState); state.modules.product = recordV3SpecialEquipmentAuthorization(state.modules.product, input);
   const record = state.modules.product.specialEquipmentAuthorizations.find(row => row.authorizationId === input.authorizationId);
   const result = { record: clone(record), inputFingerprint: fingerprint };
   state.dayEvents.push({ eventId: `${eventId(state, input.completedAt)}|equipment-authorization|${encodeURIComponent(input.authorizationId)}`, phase: 'special_equipment_authorization_completed', occurredAt: input.completedAt, sourceRef: input.sourceRef, result });
@@ -951,9 +983,9 @@ export function placeV3RunInternationalMaterialOrder(inputState, input) {
   const inputFingerprint = stable(input); const prior = inputState.dayEvents.find(event => event.phase === 'international_material_order' && event.sourceRef === input?.orderId);
   if (prior) {
     if (prior.result?.inputFingerprint !== inputFingerprint) throw fail('material_order_payload_conflict', 'material order already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
-  const state = clone(inputState); state.modules.product = placeV3InternationalMaterialOrder(state.modules.product, input);
+  const state = cloneV3RunForTransition(inputState); state.modules.product = placeV3InternationalMaterialOrder(state.modules.product, input);
   const shipment = state.modules.product.materialShipments.find(row => row.orderId === input.orderId);
   const shipmentSnapshot = clone(shipment); delete shipmentSnapshot.status; delete shipmentSnapshot.receivedAt;
   const result = { inputFingerprint, shipment: shipmentSnapshot };
@@ -968,8 +1000,8 @@ export function receiveV3RunInternationalMaterialShipment(inputState, shipmentId
   if (!inputState.activeDay) throw fail('run_day_not_open', 'open the shared run day before receiving a material shipment');
   if (!inputState.modules.product) throw fail('product_module_missing', 'product state is required for material receipts');
   const prior = inputState.dayEvents.find(event => event.phase === 'international_material_receipt' && event.sourceRef === shipmentId);
-  if (prior) return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
-  const state = clone(inputState); state.modules.product = receiveV3InternationalMaterialShipment(state.modules.product, shipmentId);
+  if (prior) return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
+  const state = cloneV3RunForTransition(inputState); state.modules.product = receiveV3InternationalMaterialShipment(state.modules.product, shipmentId);
   const movement = state.modules.product.materialMovements.find(row => row.shipmentId === shipmentId);
   const result = { movementId: movement.movementId, orderId: movement.orderId, shipmentId, materialId: movement.materialId, quantity: movement.quantity, date: movement.date, quantityBefore: movement.quantityBefore, quantityAfter: movement.quantityAfter, monetaryStatus: movement.monetaryStatus };
   state.dayEvents.push({ eventId: `${eventId(state, state.activeDay.date)}|material-receipt|${encodeURIComponent(shipmentId)}`, phase: 'international_material_receipt', occurredAt: state.activeDay.date, sourceRef: shipmentId, result });
@@ -991,10 +1023,10 @@ export function recordV3RunProductCostLayer(inputState, input = {}) {
   const prior = inputState.dayEvents.find(event => event.phase === 'product_cost_lot' && event.sourceRef === normalized.layerId);
   if (prior) {
     if (prior.result?.inputFingerprint !== inputFingerprint) throw fail('run_product_cost_layer_payload_conflict', 'cost layer ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (normalized.productionDate > inputState.activeDay.date) throw fail('product_cost_layer_not_due', 'cost evidence cannot predate completed production');
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = recordV3ProductLotCost(state.modules.product, normalized);
   const layer = state.modules.product.productCostLayers.find(row => row.layerId === normalized.layerId);
   const result = { layer: clone(layer), input: normalized, inputFingerprint, status: 'valued_nonposting', financeStatus: 'pending_nonposting' };
@@ -1006,14 +1038,15 @@ export function recordV3RunProductCostLayer(inputState, input = {}) {
 /** Persist a non-posting own-product offer in both the product module and shared-run event log. */
 export function submitV3RunProductSaleOffer(inputState, input = {}) {
   validateV3RunState(inputState);
-  const allowed = ['saleId', 'productId', 'sellerPartyId', 'buyerPartyId', 'inquiryId', 'quantity', 'offerDate', 'decisionDate', 'netPriceCents', 'offerSnapshotId'];
-  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== allowed.length || Object.keys(input).some(key => !allowed.includes(key))) throw fail('invalid_product_sale_offer_input', 'product sale offer requires exactly the explicit seller, buyer, inquiry, product, quantity, price, dates and cost snapshot fields');
+  const allowed = ['saleId', 'productId', 'sellerPartyId', 'buyerPartyId', 'inquiryId', 'quantity', 'offerDate', 'netPriceCents', 'offerSnapshotId'];
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== allowed.length || Object.keys(input).some(key => !allowed.includes(key))) throw fail('invalid_product_sale_offer_input', 'product sale offer requires seller, buyer, inquiry, product, quantity, offer date, price and cost snapshot; the buyer decision date is system-set');
   const normalized = Object.fromEntries(allowed.map(key => [key, input[key]]));
-  const inputFingerprint = stable(normalized);
+  const due = productSaleDecisionDate(inputState.seed, normalized.saleId, normalized.offerDate);
+  normalized.decisionDate = due.decisionDate;
   const prior = inputState.dayEvents.find(event => event.phase === 'product_sale_offer' && event.sourceRef === normalized.saleId);
   if (prior) {
-    if (prior.result?.inputFingerprint !== stable({ ...normalized, offerSnapshot: prior.result.offerSnapshot })) throw fail('run_product_sale_offer_payload_conflict', 'product sale offer ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    if (!prior.result?.input || allowed.some(key => stable(prior.result.input[key]) !== stable(normalized[key])) || prior.result?.inputFingerprint !== stable({ ...prior.result.input, offerSnapshot: prior.result.offerSnapshot })) throw fail('run_product_sale_offer_payload_conflict', 'product sale offer ID already exists with a different payload');
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (!inputState.activeDay || normalized.offerDate !== inputState.activeDay.date) throw fail('run_day_not_open', 'product offer must be submitted on the currently open simulation date');
   const playerId = inputState.modules.market.firms.find(firm => firm.role === 'player')?.firmId;
@@ -1021,8 +1054,12 @@ export function submitV3RunProductSaleOffer(inputState, input = {}) {
   if (!playerId || normalized.sellerPartyId !== playerId || !inquiry || inquiry.customerId !== normalized.buyerPartyId) throw fail('product_sale_market_party_mismatch', 'seller must be the player and buyer must be the named customer on an open market inquiry');
   const product = inputState.modules.product?.products.find(row => row.productId === normalized.productId);
   if (!product || inquiry.segmentId !== product.targetSegment || inquiry.requiredCapacity !== normalized.quantity || inquiry.requiredCapacity > (product.outputQuantity ?? 0) || !inquiry.requiredCapabilities.every(capability => product.marketCapabilities.includes(capability))) throw fail('product_sale_market_fit_mismatch', 'product, quantity and capabilities must exactly match the open buyer inquiry');
-  const result = { saleId: normalized.saleId, productId: normalized.productId, sellerPartyId: normalized.sellerPartyId, buyerPartyId: normalized.buyerPartyId, inquiryId: normalized.inquiryId, quantity: normalized.quantity, offerDate: normalized.offerDate, decisionDate: normalized.decisionDate, netPriceCents: normalized.netPriceCents, offerSnapshotId: normalized.offerSnapshotId, offerSnapshot: clone(product.costEstimate), status: 'pending', financeStatus: 'pending_non_posting', inputFingerprint: stable({ ...normalized, offerSnapshot: product.costEstimate }) };
-  const state = clone(inputState);
+  if (normalized.decisionDate > inquiry.expiresAt) throw fail('product_sale_decision_after_expiry', 'the automatic 1–3 calendar-day buyer decision must occur before the inquiry expires');
+  const evaluation = productSaleDecisionEvaluation(inputState, { ...normalized, offerSnapshot: product.costEstimate });
+  normalized.automaticDecision = { buyerPartyId: normalized.buyerPartyId, decisionDate: normalized.decisionDate, accepted: evaluation.accepted,
+    decisionRef: `D-0230|${hash32(`${inputState.seed}|D-0230|decision|${normalized.saleId}`).toString(16).padStart(8, '0')}`, evaluation };
+  const result = { saleId: normalized.saleId, productId: normalized.productId, sellerPartyId: normalized.sellerPartyId, buyerPartyId: normalized.buyerPartyId, inquiryId: normalized.inquiryId, quantity: normalized.quantity, offerDate: normalized.offerDate, decisionDate: normalized.decisionDate, automaticDecision: normalized.automaticDecision, input: clone(normalized), netPriceCents: normalized.netPriceCents, offerSnapshotId: normalized.offerSnapshotId, offerSnapshot: clone(product.costEstimate), status: 'pending', financeStatus: 'pending_non_posting', inputFingerprint: stable({ ...normalized, offerSnapshot: product.costEstimate }) };
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = submitProductSaleOffer(state.modules.product, normalized);
   const sale = state.modules.product.productSales.find(row => row.saleId === normalized.saleId);
   result.offerSnapshot = clone(sale.offerSnapshot);
@@ -1032,24 +1069,23 @@ export function submitV3RunProductSaleOffer(inputState, input = {}) {
   return { ok: true, duplicate: false, state, result: clone(result) };
 }
 
-/** Only the sale's named buyer may decide during the matching open shared-run day. */
+/** The system records the D-0230 buyer outcome on its deterministic due date. */
 export function recordV3RunProductSaleBuyerDecision(inputState, input = {}) {
-  validateV3RunState(inputState);
-  const allowed = ['saleId', 'buyerPartyId', 'decisionDate', 'accepted', 'decisionRef'];
-  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== allowed.length || Object.keys(input).some(key => !allowed.includes(key))) throw fail('invalid_product_sale_decision_input', 'buyer decision requires exactly sale, buyer, date, result and source fields');
-  const normalized = Object.fromEntries(allowed.map(key => [key, input[key]]));
-  const inputFingerprint = stable(normalized);
-  const prior = inputState.dayEvents.find(event => event.phase === 'product_sale_buyer_decision' && event.sourceRef === normalized.saleId);
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== 1 || !Object.hasOwn(input, 'saleId')) throw fail('invalid_product_sale_decision_input', 'the buyer decision is automatic; only the sale ID may be supplied by the system');
+  const prior = inputState.dayEvents.find(event => event.phase === 'product_sale_buyer_decision' && event.sourceRef === input.saleId);
   if (prior) {
-    if (prior.result?.inputFingerprint !== inputFingerprint) throw fail('run_product_sale_decision_payload_conflict', 'product sale decision ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
-  if (!inputState.activeDay || normalized.decisionDate !== inputState.activeDay.date) throw fail('run_day_not_open', 'product buyer decision must be recorded on the currently open simulation date');
-  const sale = inputState.modules.product?.productSales?.find(row => row.saleId === normalized.saleId);
-  if (!sale || sale.buyerPartyId !== normalized.buyerPartyId) throw fail('product_sale_buyer_authority_mismatch', 'only the named recipient/buyer may decide the product offer');
-  const decisionResult = { input: normalized, inputFingerprint, stockStatus: normalized.accepted === true ? 'reserved_in_finished_goods' : 'retained_in_finished_goods', financeStatus: 'pending_non_posting', revenueStatus: 'pending_non_posting', cogsStatus: 'pending_deferred_bab' };
-  const state = clone(inputState);
-  state.modules.product = decideProductSaleOffer(state.modules.product, normalized);
+  const sale = inputState.modules.product?.productSales?.find(row => row.saleId === input.saleId);
+  if (!inputState.activeDay || !sale || sale.status !== 'pending' || sale.decisionDate !== inputState.activeDay.date) throw fail('product_sale_decision_not_due', 'the automatic buyer decision is recorded only on the stored simulated calendar date');
+  const evaluation = productSaleDecisionEvaluation(inputState, sale);
+  if (stable(sale.automaticDecision?.evaluation) !== stable(evaluation)) throw fail('invalid_product_sale_decision_input', 'frozen buyer decision no longer matches market conditions');
+  const normalized = { saleId: sale.saleId, buyerPartyId: sale.automaticDecision.buyerPartyId, decisionDate: sale.automaticDecision.decisionDate, accepted: sale.automaticDecision.accepted,
+    decisionRef: sale.automaticDecision.decisionRef };
+  const inputFingerprint = stable(normalized);
+  const decisionResult = { input: normalized, inputFingerprint, evaluation, stockStatus: normalized.accepted ? 'reserved_in_finished_goods' : 'retained_in_finished_goods', financeStatus: 'pending_non_posting', revenueStatus: 'pending_non_posting', cogsStatus: 'pending_deferred_bab' };
+  const state = cloneV3RunForTransition(inputState);
+  state.modules.product = decideProductSaleOffer(state.modules.product, { saleId: sale.saleId, simulationDate: inputState.activeDay.date });
   state.dayEvents.push({ eventId: `${eventId(state, normalized.decisionDate)}|product-sale-decision|${encodeURIComponent(normalized.saleId)}`, phase: 'product_sale_buyer_decision', occurredAt: normalized.decisionDate, sourceRef: normalized.saleId, result: decisionResult });
   validateV3RunState(state);
   return { ok: true, duplicate: false, state, result: clone(decisionResult) };
@@ -1066,14 +1102,14 @@ export function dispatchV3RunProductSale(inputState, input = {}) {
   const prior = inputState.dayEvents.find(event => event.phase === 'product_sale_dispatch' && event.result?.dispatchId === normalized.dispatchId);
   if (prior) {
     if (prior.result?.inputFingerprint !== inputFingerprint) throw fail('run_product_dispatch_payload_conflict', 'dispatch ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (!inputState.activeDay || normalized.date !== inputState.activeDay.date) throw fail('run_day_not_open', 'product dispatch must be recorded on the currently open simulation date');
   if (inputState.dayEvents.some(event => event.sourceRef === normalized.sourceRef)) throw fail('run_product_dispatch_source_conflict', 'dispatch source reference is already used');
   const sale = inputState.modules.product?.productSales?.find(row => row.saleId === normalized.saleId);
   if (!sale || sale.status !== 'accepted') throw fail('product_dispatch_requires_accepted_sale', 'only an accepted offer can be dispatched');
   const result = { ...normalized, input: normalized, inputFingerprint, movementId: `${inputState.runId}|product-dispatch|${encodeURIComponent(normalized.dispatchId)}`, status: 'dispatched_nonposting', financeStatus: 'pending_non_posting' };
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = dispatchProductSale(state.modules.product, normalized);
   state.dayEvents.push({ eventId: `${eventId(state, normalized.date)}|product-sale-dispatch|${encodeURIComponent(normalized.dispatchId)}`, phase: 'product_sale_dispatch', occurredAt: normalized.date, sourceRef: normalized.dispatchId, result });
   validateV3RunState(state);
@@ -1092,7 +1128,7 @@ export function cancelV3RunCustomerWorkOrderBeforeShipment(inputState, input = {
   const prior = inputState.dayEvents.find(event => event.phase === 'customer_order_cancelled_before_shipment' && event.result?.cancellationId === normalized.cancellationId);
   if (prior) {
     if (prior.result.inputFingerprint !== inputFingerprint) throw fail('run_customer_cancellation_payload_conflict', 'cancellation ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (!inputState.activeDay || normalized.cancellationDate !== inputState.activeDay.date) throw fail('run_day_not_open', 'cancellation must be recorded on the currently open simulation date');
   if (inputState.dayEvents.some(event => event.sourceRef === normalized.sourceRef)) throw fail('run_customer_cancellation_source_conflict', 'cancellation source reference is already used');
@@ -1103,7 +1139,7 @@ export function cancelV3RunCustomerWorkOrderBeforeShipment(inputState, input = {
   if (!isAuthorizedAcceptanceActor(normalized, order, contract, inputState.modules.market.firms.find(firm => firm.role === 'player')?.firmId) || normalized.acceptanceCriterionRef !== contract.acceptanceCriterionRef) throw fail('customer_cancellation_authority_mismatch', 'cancellation must be submitted by the contract customer or authorized recipient');
   const movementId = `${inputState.runId}|customer-cancel|${encodeURIComponent(normalized.cancellationId)}`;
   const result = { ...normalized, contractRef: contract.contractRef, status: 'cancelled_before_shipment_nonposting', movementId, financeStatus: 'pending_non_posting', inputFingerprint };
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = releaseV3CustomerFinishedGoodsReservation(state.modules.product, { cancellationId: normalized.cancellationId, workOrderId: normalized.workOrderId, date: normalized.cancellationDate, sourceRef: normalized.sourceRef });
   state.customerWorkOrders.find(row => row.workOrderId === normalized.workOrderId).status = 'cancelled_before_shipment';
   state.dayEvents.push({ eventId: `${eventId(state, normalized.cancellationDate)}|customer-cancel|${encodeURIComponent(normalized.cancellationId)}`, phase: 'customer_order_cancelled_before_shipment', occurredAt: normalized.cancellationDate, sourceRef: normalized.sourceRef, result });
@@ -1124,7 +1160,7 @@ export function deliverV3RunCustomerWorkOrder(inputState, input = {}) {
   const prior = inputState.dayEvents.find(event => event.phase === 'customer_delivery' && event.result?.deliveryId === normalized.deliveryId);
   if (prior) {
     if (prior.result.inputFingerprint !== inputFingerprint) throw fail('run_delivery_payload_conflict', 'delivery ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (!inputState.activeDay || normalized.deliveryDate !== inputState.activeDay.date) throw fail('run_day_not_open', 'delivery must be recorded on the currently open simulation date');
   const order = inputState.customerWorkOrders.find(row => row.workOrderId === normalized.workOrderId);
@@ -1143,7 +1179,7 @@ export function deliverV3RunCustomerWorkOrder(inputState, input = {}) {
     status: 'delivered_pending_customer_decision', financeStatus: 'pending_non_posting', inputFingerprint,
     finishedGoodsMovementId: `${inputState.runId}|customer-shipment|${encodeURIComponent(normalized.deliveryId)}`,
   };
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = shipV3CustomerFinishedGoods(state.modules.product, { deliveryId: normalized.deliveryId, workOrderId: normalized.workOrderId, date: normalized.deliveryDate, sourceRef: normalized.sourceRef });
   state.dayEvents.push({ eventId: `${eventId(state, normalized.deliveryDate)}|customer-delivery|${encodeURIComponent(normalized.deliveryId)}`, phase: 'customer_delivery', occurredAt: normalized.deliveryDate, sourceRef: normalized.sourceRef, result });
   validateV3RunState(state);
@@ -1164,7 +1200,7 @@ export function recordV3RunCustomerAcceptanceDecision(inputState, input = {}) {
   const prior = inputState.dayEvents.find(event => event.phase === 'customer_acceptance_decision' && event.result?.decisionId === normalized.decisionId);
   if (prior) {
     if (prior.result.inputFingerprint !== inputFingerprint) throw fail('run_customer_decision_payload_conflict', 'customer decision ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (!inputState.activeDay || normalized.decisionDate !== inputState.activeDay.date) throw fail('run_day_not_open', 'customer decision must be recorded on the currently open simulation date');
   if (inputState.dayEvents.some(event => event.phase === 'customer_acceptance_decision' && event.result?.deliveryId === normalized.deliveryId)) throw fail('delivery_already_decided', 'this delivery already has a customer decision');
@@ -1183,7 +1219,7 @@ export function recordV3RunCustomerAcceptanceDecision(inputState, input = {}) {
     status: normalized.decision === 'accept' ? 'accepted_non_posting' : 'rejected_non_posting',
     financeStatus: 'pending_non_posting', inputFingerprint,
   };
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.dayEvents.push({ eventId: `${eventId(state, normalized.decisionDate)}|customer-acceptance|${encodeURIComponent(normalized.decisionId)}`, phase: 'customer_acceptance_decision', occurredAt: normalized.decisionDate, sourceRef: normalized.sourceRef, result });
   validateV3RunState(state);
   return { ok: true, duplicate: false, state, result: clone(result) };
@@ -1201,7 +1237,7 @@ export function recordV3RunCustomerGoodsReturn(inputState, input = {}) {
   const prior = inputState.dayEvents.find(event => event.phase === 'customer_goods_returned' && event.result?.returnId === normalized.returnId);
   if (prior) {
     if (prior.result.inputFingerprint !== inputFingerprint) throw fail('run_customer_return_payload_conflict', 'return ID already exists with a different payload');
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(prior.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(prior.result) };
   }
   if (!inputState.activeDay || normalized.returnDate !== inputState.activeDay.date) throw fail('run_day_not_open', 'return must be recorded on the currently open simulation date');
   if (inputState.dayEvents.some(event => event.sourceRef === normalized.sourceRef)) throw fail('run_customer_return_source_conflict', 'return source reference is already used');
@@ -1211,7 +1247,7 @@ export function recordV3RunCustomerGoodsReturn(inputState, input = {}) {
   if (normalized.returnDate <= rejection.decisionDate) throw fail('customer_return_not_after_rejection', 'physical return must be evidenced after the rejection date');
   const movementId = `${inputState.runId}|customer-return|${encodeURIComponent(normalized.returnId)}`;
   const result = { ...normalized, status: 'returned_quarantine_nonposting', movementId, financeStatus: 'pending_non_posting', inputFingerprint };
-  const state = clone(inputState);
+  const state = cloneV3RunForTransition(inputState);
   state.modules.product = recordV3CustomerFinishedGoodsReturn(state.modules.product, { returnId: normalized.returnId, workOrderId: normalized.workOrderId, deliveryId: normalized.deliveryId, date: normalized.returnDate, sourceRef: normalized.sourceRef, quantity: normalized.quantity, unit: normalized.unit });
   state.dayEvents.push({ eventId: `${eventId(state, normalized.returnDate)}|customer-return|${encodeURIComponent(normalized.returnId)}`, phase: 'customer_goods_returned', occurredAt: normalized.returnDate, sourceRef: normalized.sourceRef, result });
   validateV3RunState(state);
@@ -1320,11 +1356,11 @@ export function closeV3RunDay(inputState, input = {}) {
   const date = input.date ?? inputState.activeDay?.date;
   if (!isDate(date)) throw fail('invalid_run_date', 'date must be a valid ISO date');
   if (!inputState.activeDay) {
-    if (inputState.processedDays[date]) return { ok: true, duplicate: true, state: clone(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|run-result`)?.result) };
+    if (inputState.processedDays[date]) return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|run-result`)?.result) };
     throw fail('run_day_not_open', 'the shared run day is not open');
   }
   if (date !== inputState.activeDay.date) throw fail('run_day_date_mismatch', 'only the currently open date can be closed');
-  let state = clone(inputState);
+  let state = cloneV3RunForTransition(inputState);
   for (const deliveryEvent of state.dayEvents.filter(item => item.phase === 'customer_delivery' && f3DeadlineDate(item.result.deliveryDate) === date)) {
     const delivery = deliveryEvent.result;
     if (state.dayEvents.some(item => item.phase === 'customer_acceptance_decision' && item.result?.deliveryId === delivery.deliveryId)) continue;
@@ -1372,7 +1408,7 @@ export function advanceV3RunDay(inputState, input = {}) {
   const date = normalizeRunDate(inputState, input); const payload = { ...input, date }; const fingerprint = stable(payload);
   if (inputState.processedDays[date]) {
     if (inputState.dayInputFingerprints[date] !== fingerprint) throw fail('run_day_payload_conflict', `date ${date} was already processed with different input`);
-    return { ok: true, duplicate: true, state: clone(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|run-result`)?.result) };
+    return { ok: true, duplicate: true, state: cloneV3RunForTransition(inputState), result: clone(inputState.dayEvents.find(event => event.eventId === `${eventId(inputState, date)}|run-result`)?.result) };
   }
   if (inputState.activeDay) throw fail('run_day_already_open', 'use submitV3RunOffer and closeV3RunDay for the open day');
   const { offers = [], date: ignoredDate, ...openInput } = input;

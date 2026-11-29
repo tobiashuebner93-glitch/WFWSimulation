@@ -16,6 +16,8 @@ Die vom Nutzer beim manuellen Spieltest gemeldeten Bedienungs-, Kapazitäts-, Ve
 
 ## Goal-Regeln
 
+Vor dem ersten Umsetzungsticket einer neuen Version erhält jedes Mindest- und Optimalziel eine stabile ID, ein messbares Abnahmekriterium, einen erwarteten Nachweis und eine verantwortliche Rolle. A01 dokumentiert die Ausgangsbewertung. Nach jeder A09-Prüfung werden beide Zielgruppen in Prozent und die Veränderungen je Einzelziel in Prozentpunkten ausgewiesen. [Berichtsstandard und aktueller Prozentstand](version-goal-progress.md)
+
 Nur Tickets des aktuellen Master Goals und Second-Level Goals gehören zum aktiven Arbeitskontext. Abgeschlossene Ziele und Tickets bleiben historisch erhalten. Ein Goal darf erst als COMPLETED markiert werden, wenn seine Ergebnisse dauerhaft dokumentiert und geprüft wurden.
 
 ---
@@ -40,8 +42,9 @@ Für alle V gilt vor Abschluss ein Rechtsaktualitäts-Gate nach D-0161 und dem [
 - SLG-002.1 – IHK-Rahmen/Kompetenzlandkarte: COMPLETED (CP-0202).
 - SLG-002.2 – Erklärbare Unternehmens-/Finanzsimulation: IN_PROGRESS; Jahressolvabilität im aktuellen Jahressmoke bestanden (CP-0253), T-0040 ist abgeschlossen; weitere Fach- und Qualitätsabnahmen bleiben offen.
 - SLG-002.3 – Lernkarten/Wiederholung: COMPLETED (CP-0224); die Kartenbibliothek ist noch kein vollständiger Fachprozess.
-- SLG-002.4 – Prüfungsübungen und spielbezogene Lernrückblicke: IN_PROGRESS über T-0109; Inhalte nur aus freigegebenen Quellen oder unabhängig entwickelt.
+- SLG-002.4 – Prüfungsübungen und spielbezogene Lernrückblicke: IN_PROGRESS; T-0109 ist für den Inquiry-Einzelfall abgeschlossen (CP-0651), weitere spielgebundene Übungsfälle/Lernrückblicke und vollständige Kompetenzabdeckung bleiben offen. Inhalte nur aus freigegebenen Quellen oder unabhängig entwickelt.
 - SLG-002.5 – Daten-, Architektur-, Qualitäts- und Auslieferungsbasis: IN_PROGRESS über T-0110 (Inventarisierung); Architektur, Schema und Persistenz bleiben PROPOSED.
+- SLG-002.6 – Windows-/Steam-Early-Access: IN_PROGRESS; Ziel-/Readiness-Roadmap eröffnet, aktueller Status NOT READY; T-0137.
 
 ## Release- und Qualitätskriterien
 
@@ -57,3 +60,9 @@ Der Nutzer erlässt den erneuten 12-Monats-Smoke für den aktuellen V3-Release. 
 **Fortschreibung D-0189 (10.11.2026):** Nutzer bestätigt AG/eG/KGaA/GmbH & Co. KGaA für V6. Die vor V3 erforderliche Versionszuordnung ist entschieden; GmbH & Co. KG bleibt V3.
 
 **V3-Abnahmestand CP-0566 (10.11.2026):** V3-Mindestumfang validiert mit D-0188-Ausnahme (Jahres-Smoke WAIVED, keine 10/10-Testbehauptung). V3-10/T-0128 ist nach A11-Review und Jan/Feb/März-Kontrolltests PASS; D-0189 geklärt. Vollständige Matrix siehe test-reports/a01-v3-release-validation-cp0566.md. Commit/Push-Verifikation folgt. MG-002 bleibt als versionsübergreifendes Gesamtziel IN_PROGRESS.
+
+## V4 aktiviert – Rechnungswesen und paralleler Steam-Track (2026-11-13)
+
+**V4-Status: IN_PROGRESS.** Rechnungswesen (WBQ) ist die nächste aktive Projektstufe. Die bisherigen offenen V3-/Querschnittsvorgänge werden als Übergaben mit Original-ID fortgeführt; ihre Historie und bisherigen V3-Status bleiben erhalten. Messbare V4-Minimal- und Optimalziele, Ticketzuordnung und Abgrenzungen stehen in [V4-Ziel- und Steam-Roadmap](v4-goal-steam-roadmap.md). T-0135 bis T-0138 sind neue V4-Koordinierungs- und Follow-up-Tickets.
+
+**Paralleles Ziel SLG-002.6 – Windows-/Steam-Early-Access:** Ziel ist ein installierbares Windows-Spiel, das erst mit substanziellem, stabilem und transparent beschriebenem Inhalt in Early Access geht. Aktuelle Bereitschaft: NOT READY; es fehlen Windows-Installations-/Startnachweis, SteamPipe-App/Depot/Launchkonfiguration, Steamworks-Onboarding und Store-/Early-Access-Material. Der Anforderungsabgleich wird nach jeder V oder beim früheren Masterreview erneuert.

@@ -1,3 +1,4 @@
+import { cloneV3Data } from './v3-data-clone.js';
 // Isolated deterministic V3 market state. No V1/V2, UI, ledger, or finance imports.
 import { validateV3MacroDemandTrace } from './v3-macro-demand-channel.js';
 export const V3_MARKET_VERSION = 'V3-MARKET-2';
@@ -20,7 +21,7 @@ export const V3_D0157_F3_CONDITION = Object.freeze({
   simulationOnly: true,
 });
 const WEEKDAYS = Object.freeze(['mon', 'tue', 'wed', 'thu', 'fri']);
-const clone = value => structuredClone(value);
+const clone = value => cloneV3Data(value);
 const stable = value => {
   if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
   if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
@@ -264,7 +265,7 @@ function validateState(state) {
       if (expectedInquiryIds.has(inquiryId)) throw fail('invalid_market_state', 'scheduled inquiry identity is duplicated');
       expectedInquiryIds.add(inquiryId);
       const inquiry = inquiryById.get(inquiryId);
-      if (inquiryCountsById.get(inquiryId) !== 1 || !inquiry || !Number.isSafeInteger(inquiry.referencePriceCents) || inquiry.referencePriceCents <= 0 || inquiry.templateId !== template.templateId || inquiry.customerId !== template.customerId || inquiry.sizeClass !== template.sizeClass || inquiry.segmentId !== template.segmentId || inquiry.referencePriceCents !== template.referencePriceCents || inquiry.macroPeriod !== template.macroPeriod || inquiry.requiredCapacity !== template.requiredCapacity || stable(inquiry.requiredCapabilities) !== stable(template.requiredCapabilities) || inquiry.receivedAt < weekStart || inquiry.receivedAt > dateShift(weekStart, 4) || weekdayIndex(inquiry.receivedAt) > 4) {
+      if (inquiryCountsById.get(inquiryId) !== 1 || !inquiry || !Number.isSafeInteger(inquiry.referencePriceCents) || inquiry.referencePriceCents <= 0 || inquiry.templateId !== template.templateId || inquiry.customerId !== template.customerId || inquiry.orderType !== (template.orderType ?? 'custom_request') || inquiry.sizeClass !== template.sizeClass || inquiry.segmentId !== template.segmentId || inquiry.referencePriceCents !== template.referencePriceCents || inquiry.macroPeriod !== template.macroPeriod || inquiry.requiredCapacity !== template.requiredCapacity || stable(inquiry.requiredCapabilities) !== stable(template.requiredCapabilities) || inquiry.receivedAt < weekStart || inquiry.receivedAt > dateShift(weekStart, 4) || weekdayIndex(inquiry.receivedAt) > 4) {
         throw fail('invalid_market_state', 'scheduled inquiry is missing, duplicated, or inconsistent with its template');
       }
     }
@@ -426,7 +427,9 @@ export function scheduleV3MarketWeek(state, { weekStart, templates }) {
         const openDays = boundedInt(next.parameters.offerWindowCalendarDays.min, next.parameters.offerWindowCalendarDays.max, `${next.seed}|${weekStart}|offer-window|${i}`);
         const inquiryId = `INQ|${next.modelVersion}|${encodeURIComponent(next.scenarioId)}|${encodeURIComponent(next.runId)}|${encodeURIComponent(next.seed)}|${weekStart}|${encodeURIComponent(template.templateId)}|${i}`;
         const invited = rankEligibleFirms(next, template);
-        const inquiry = { inquiryId, templateId: template.templateId, customerId: template.customerId, receivedAt, expiresAt: dateShift(receivedAt, openDays), sizeClass: template.sizeClass, segmentId: template.segmentId, requiredCapabilities: clone(template.requiredCapabilities), requiredCapacity: template.requiredCapacity, referencePriceCents: template.referencePriceCents, macroPeriod: template.macroPeriod, invitedFirmIds: invited.map(row => row.firmId), invitationScores: invited, status: 'scheduled', offers: [], decisionAtByOfferId: {}, decisionId: null, decidedAt: null, expirationEventId: null, winnerFirmId: null, winningOfferId: null };
+        const orderType = template.orderType ?? 'custom_request';
+        if (!['catalog_order', 'custom_request'].includes(orderType)) throw new TypeError('orderType must be catalog_order or custom_request');
+        const inquiry = { inquiryId, templateId: template.templateId, customerId: template.customerId, orderType, receivedAt, expiresAt: dateShift(receivedAt, openDays), sizeClass: template.sizeClass, segmentId: template.segmentId, requiredCapabilities: clone(template.requiredCapabilities), requiredCapacity: template.requiredCapacity, referencePriceCents: template.referencePriceCents, macroPeriod: template.macroPeriod, invitedFirmIds: invited.map(row => row.firmId), invitationScores: invited, status: 'scheduled', offers: [], decisionAtByOfferId: {}, decisionId: null, decidedAt: null, expirationEventId: null, winnerFirmId: null, winningOfferId: null };
         next.inquiries.push(inquiry);
       }
       next.scheduledWeeks[weekStart] = stable(templates);
@@ -687,7 +690,7 @@ export function getV3MarketPlayerView(state) {
       const ownOffer = ownOffers.at(-1) ?? null;
       const negotiation = state.negotiations.find(row => row.inquiryId === inquiry.inquiryId && row.playerFirmId === playerId) ?? null;
       return {
-        inquiryId: inquiry.inquiryId, customerId: inquiry.customerId, receivedAt: inquiry.receivedAt, currentDate: state.currentDate, expiresAt: inquiry.expiresAt, sizeClass: inquiry.sizeClass, segmentId: inquiry.segmentId,
+        inquiryId: inquiry.inquiryId, customerId: inquiry.customerId, orderType: inquiry.orderType, receivedAt: inquiry.receivedAt, currentDate: state.currentDate, expiresAt: inquiry.expiresAt, sizeClass: inquiry.sizeClass, segmentId: inquiry.segmentId,
         requiredCapabilities: clone(inquiry.requiredCapabilities), requiredCapacity: inquiry.requiredCapacity, status: inquiry.status,
         ownOffer: clone(ownOffer), ownOfferRevision: ownOffers.length,
         // Only expose fields needed for the counteroffer interaction. Internal

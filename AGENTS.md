@@ -15,8 +15,16 @@ Abgeschlossene Second-Level-Goals und deren Tickets bleiben historisch erhalten,
 
 ## Übergaben und kompakte Berichte
 
+Bei Nutzerfragen zu zeit- oder periodenabhängigen Regeln prüft A01 vorab mit den betroffenen Fachrollen einen kleinen Grenzfall. Der Preflight hält Ausgangsdatum, Auslöser und Wirkung fest. Ein Beispiel ist eine vor einem Tranchenschluss fällige Zahlung. Maßgeblich ist D-0239.
+
+Bei einer Übergabe an A12 für einen Live-Browsertest werden die erreichbare Route, die tatsächlich ausgelieferten Dateien und die für den Fall erforderliche Interaktion geprüft. Automatisierte Negativtests von A09 starten aus einem gültigen aktuellen Stand und prüfen den erwarteten Fehler und den unveränderten Zustand. Der Standard für Offlinepakete gilt weiterhin.
+
+Die Übergabe kennzeichnet reversible Annahmen und nennt den ersten spielbaren Stand als Prüftermin. Beim Erreichen dieses Stands wird je Annahme dokumentiert, ob sie bestätigt, geändert oder verworfen wurde.
+
 A01 vergibt je Übergabe ein klar begrenztes Arbeitspaket mit genau einem verantwortlichen Agenten, Akzeptanzkriterien, Änderungsgrenzen und erwarteten Belegen. Unabhängige Read-only-Reviews dürfen parallel laufen. Schreibaufträge mit überlappenden Dateien werden seriell ausgeführt oder erhalten ausdrücklich getrennte Pfade. Der Agent meldet nur Delta und benötigte Belege; keine großen Quelldateien, Logs oder unveränderte Vorgeschichte kopieren. Das Kurzformat umfasst: Status/Adressat/Goal/Ticket, geänderte Pfade, Kriterien PASS/NONPASS mit Test-/Fundstellen, nicht geprüfter Umfang, Blocker/Rückfragen sowie nächsten Adressaten. Ausführungs-, Fachreview-, unabhängige QA-, Browser-/Geräte- und Git-Nachweise bleiben klar getrennt; fehlende Prüfung wird ausdrücklich als nicht ausgeführt markiert.
 ## Dokumentationspflicht
+
+**Versionsziele und Fortschritt nach A09:** A01 operationalisiert Mindest- und Optimalziele vor dem ersten Umsetzungsticket einer neuen Version. Nach jeder abgeschlossenen A09-Prüfung aktualisiert A01 vor der Ergebnisübergabe den Prozentstand beider Zielgruppen und listet alle Einzelziele mit aktuellem Wert, Vorwert und Änderung in Prozentpunkten auf. Das gilt auch bei NONPASS und unverändertem Stand. A09 liefert den Nachweis und grenzt seinen Prüfumfang ab. Maßgeblich ist der [Berichtsstandard](docs/agent-system/version-goal-progress.md).
 
 Maximal 3 eigenständige Agentenarbeiten dürfen ohne Checkpoint erfolgen.
 

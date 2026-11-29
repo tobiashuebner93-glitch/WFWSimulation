@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b35">
+  <title>WFWSimulation V4 – Unternehmen im Wandel</title>
+  <link rel="stylesheet" href="./run.css">
+  <script type="importmap">
+{
+  "imports": {
+    "./accounting-case-ui.js": "./accounting-case-ui.js?v=cp0737",
+    "./accounting-case.js": "./accounting-case.js?v=cp0737",
+    "./run.js": "./run.js?v=cp0764",
+    "./v4-t0136-live-bab-ui.js": "./v4-t0136-live-bab-ui.js?v=cp0760",
+    "./v4-t0136-live-month-close.js": "./v4-t0136-live-month-close.js?v=cp0762",
+    "./v4-t0136-production-booking.js": "./v4-t0136-production-booking.js?v=cp0762",
+    "./v4-t0136-monthly-reconciliation.js": "./v4-t0136-monthly-reconciliation.js?v=cp0759",
+    "./v4-t0136-monthly-supplier-postings.js": "./v4-t0136-monthly-supplier-postings.js?v=cp0756",
+    "./v4-t0136-physical-procurement-ui.js": "./v4-t0136-physical-procurement-ui.js?v=cp0756",
+    "./v4-t0136-live-orders.js": "./v4-t0136-live-orders.js?v=cp0749",
+    "./v4-t0136-live-order-ui.js": "./v4-t0136-live-order-ui.js?v=cp0764",
+    "./v4-t0136-supplier-invoice-evidence.js": "./v4-t0136-supplier-invoice-evidence.js?v=cp0759",
+    "./v4-accounting-order-run.js": "./v4-accounting-order-run.js?v=cp0737",
+    "./v4-accounting-order-save.js": "./v4-accounting-order-save.js?v=cp0737",
+    "./v4-accounting-order-save2-check.js": "./v4-accounting-order-save2-check.js?v=cp0743",
+    "./v4-d0238-default-placement.js": "./v4-d0238-default-placement.js?v=cp0737",
+    "./v4-linked-workshop-example.js": "./v4-linked-workshop-example.js?v=cp0737",
+    "./v4-run-invoice-source.js": "./v4-run-invoice-source.js?v=cp0737",
+    "./v4-run-kernel.js": "./v4-run-kernel.js?v=cp0737",
+    "./v4-run-save.js": "./v4-run-save.js?v=cp0737",
+    "./v4-run-save-2.js": "./v4-run-save-2.js?v=cp0737",
+    "./v4-t0136-finance-ledger.js": "./v4-t0136-finance-ledger.js?v=cp0737",
+    "./v4-t0136-finished-goods.js": "./v4-t0136-finished-goods.js?v=cp0737",
+    "./v4-t0136-journal.js": "./v4-t0136-journal.js?v=cp0737",
+    "./v4-t0136-sales-handoff.js": "./v4-t0136-sales-handoff.js?v=cp0737",
+    "./v4-t0136-supplier-journal.js": "./v4-t0136-supplier-journal.js?v=cp0737"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./run.html" aria-label="V4 Übersicht"><span class="brand-mark">W</span><span>Werkstatt<br><b>Wirtschaft</b></span></a>
+    <span class="edition">V4 · Testlauf</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div><h1>Unternehmen im Wandel</h1><p class="lead">Verfolge die Wirtschaftslage und den Weg einer Kundenrechnung bis zur Zahlung.</p></div>
+      <div class="hero-date"><span>Aktueller Simulationstag</span><strong id="heroDate">—</strong><small id="heroWeekday">—</small></div>
+    </section>
+
+    <section class="toolbar card" aria-label="Spielstand steuern">
+      <div class="toolbar-actions">
+        <button id="advanceBtn" class="primary">Simulationstag abschließen</button>
+        <button id="saveBtn" class="secondary">Spielstand speichern</button>
+        <input id="loadFile" class="visually-hidden-file" type="file" accept="application/json,.json" aria-label="Spielstand laden">
+        <label class="file-button secondary" for="loadFile">Spielstand laden</label>
+      </div>
+      <p id="notice" class="notice" role="status" aria-live="polite">Neuer V4-Probelauf ist bereit.</p>
+    </section>
+    <section class="card panel" id="physicalProcurement" aria-label="Beschaffung und Lager"></section>
+    <section class="card panel" id="freeOrders" aria-label="Eigene Aufträge"></section>
+    <section class="card panel" id="liveBabSection" aria-label="Betriebsabrechnungsbogen">
+      <label for="liveBabPeriod">BAB-Monat</label>
+      <select id="liveBabPeriod" disabled></select>
+      <div id="liveBab"></div>
+    </section>
+
+    <section class="card panel" aria-labelledby="liveOrderHeading">
+      <h2 id="liveOrderHeading">Werkstattauftrag</h2>
+      <label for="liveOrderScenario">Zahlungsverlauf</label>
+      <select id="liveOrderScenario">
+        <option value="payment">Zahlungseingang</option>
+        <option value="default">Forderungsausfall</option>
+      </select>
+      <div class="toolbar-actions">
+        <button id="liveOrderStart" class="secondary">Werkstattauftrag starten</button>
+        <button id="liveOrderNext" class="primary" disabled>Nächster Auftragsschritt</button>
+      </div>
+      <p id="liveOrderStatus" aria-live="polite"></p>
+      <p id="liveOrderEvidence"></p>
+      <p id="liveOrderClose"></p>
+      <a class="secondary" href="./accounting-case.html?build=cp0739">Werkstattfall mit detaillierten Einzelbelegen öffnen</a>
+    </section>
+    <section class="metrics" aria-label="Wirtschaftslage">
+      <article class="metric card"><span>Inflation im Modell</span><strong id="inflation">—</strong><small id="inflationSource">Noch keine Monatsverarbeitung</small></article>
+      <article class="metric card"><span>EZB-Referenz · MRO</span><strong id="mro">—</strong><small id="mroSource">Nichtbuchende Szenarioreferenz</small></article>
+      <article class="metric card"><span>Dispozins im Szenario</span><strong id="dispo">—</strong><small>MRO plus 5,50 Prozentpunkte</small></article>
+      <article class="metric card"><span>Monatsdaten</span><strong id="macroStatus" class="status pending">AUSSTEHEND</strong><small id="macroReason">Wird am Monatsanfang verarbeitet</small></article>
+    </section>
+
+    <section class="columns">
+      <article class="card panel">
+        <div class="panel-heading"><div><p class="eyebrow">LAUFZUSTAND</p><h2>Simulation</h2></div><span class="pill" id="runState">Vor dem ersten Tag</span></div>
+        <dl class="facts">
+          <div><dt>Startprofil</dt><dd>01.01.2027 · V4-Basis</dd></div>
+          <div><dt>Nächster Arbeitstag</dt><dd id="nextDate">—</dd></div>
+          <div><dt>Zuletzt abgeschlossen</dt><dd id="lastClosed">Noch keiner</dd></div>
+          <div><dt>Speichergrenze</dt><dd id="saveBoundary">Vor dem Start</dd></div>
+        </dl>
+      </article>
+      <article class="card panel">
+        <div class="panel-heading"><div><p class="eyebrow">NACHWEIS</p><h2>Monatsverlauf</h2></div><span class="counter" id="monthCount">0 Monate</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Periode</th><th>Inflation</th><th>MRO</th><th>Dispo</th><th>Status</th></tr></thead><tbody id="monthRows"><tr><td colspan="5" class="empty">Noch keine Monatsdaten verarbeitet.</td></tr></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="card panel" aria-labelledby="financeHeading">
+      <div class="panel-heading"><h2 id="financeHeading">Kundenrechnung</h2><span class="pill" id="financeStatus">Noch keine Rechnung</span></div>
+      <p class="lead">Der Beispielauftrag ist bereits geliefert. Stelle dem Kunden 100,00 € netto zuzüglich 19,00 € SimTAX in Rechnung und simuliere bis zur Zahlung weiter.</p>
+      <div class="callout toolbar-actions"><button id="exampleInvoiceBtn" class="secondary" type="button">Beispielrechnung erstellen und Tag abschließen</button></div>
+      <div class="callout toolbar-actions"><button id="workshopExampleBtn" class="secondary" type="button">Werkstattauftrag vom Einkauf bis zur Rechnung ausführen</button></div>
+      <p class="lead">Der Werkstattauftrag fasst Einkauf, Fertigung und Versand an einem Arbeitstag zusammen. Seine Herstellkosten bestehen in diesem Fall aus dem Stahlverbrauch.</p>
+      <p id="exampleChoice" class="notice"></p>
+      <p id="workshopResult" class="lead">—</p>
+      <dl class="facts">
+        <div><dt>Bankbestand aus erfassten Zahlungen</dt><dd id="financeBank">—</dd></div>
+        <div><dt>Lieferantenzahlung im Werkstattbeispiel</dt><dd id="workshopSupplierPayment">—</dd></div>
+        <div><dt>Bankbestand im Werkstattbeispiel nach Lieferantenzahlung</dt><dd id="workshopBank">—</dd></div>
+        <div><dt>Offene Forderungen insgesamt</dt><dd id="financeReceivable">—</dd></div>
+        <div><dt>Letzte Rechnung (brutto)</dt><dd id="financeInvoice">—</dd></div>
+        <div><dt>Fälligkeit der letzten Rechnung</dt><dd id="financeDue">—</dd></div>
+        <div><dt>Letzte Buchung im Kundenjournal</dt><dd id="financeLastEntry">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="card panel" id="freeOrderMonthClose" aria-labelledby="freeOrderCloseHeading" hidden>
+      <div class="panel-heading"><h2 id="freeOrderCloseHeading">Monatsabgleich eigener Aufträge</h2><span class="pill" id="freeOrderCloseStatus"></span></div>
+      <p id="freeOrderCloseDetail" aria-live="polite"></p>
+      <dl class="facts" id="freeOrderCloseBalances" hidden>
+        <div><dt>Bank aus abgeglichenen Zahlungen</dt><dd id="freeOrderCloseBank">—</dd></div>
+        <div><dt>Offene Kundenforderungen</dt><dd id="freeOrderCloseAr">—</dd></div>
+        <div><dt>SimTAX laut Kundenbuch</dt><dd id="freeOrderCloseTax">—</dd></div>
+        <div><dt>Abgestimmte Lieferantenverbindlichkeiten</dt><dd id="freeOrderCloseAp">—</dd></div>
+        <div><dt>Belegte Werkstattverbindlichkeiten</dt><dd id="freeOrderCloseWorkshopAp">—</dd></div>
+        <div><dt>Bilanzsumme der erfassten Buchungen</dt><dd id="freeOrderCloseAssets">—</dd></div>
+        <div><dt>Eigenkapital und Verbindlichkeiten</dt><dd id="freeOrderCloseLiabilities">—</dd></div>
+        <div><dt>Periodenergebnis der erfassten Buchungen</dt><dd id="freeOrderCloseResult">—</dd></div>
+        <div><dt>Bankveränderung im Monat</dt><dd id="freeOrderCloseMovement">—</dd></div>
+        <div><dt>Gebuchte Herstellkosten des Umsatzes im Monat</dt><dd id="freeOrderCloseCogs">—</dd></div>
+        <div><dt>Korrekturbelege im Monat</dt><dd id="freeOrderCloseCorrections">—</dd></div>
+      </dl>
+      <button id="productionBook" class="secondary" type="button" disabled>Belegte Herstellkosten buchen</button>
+      <p id="productionBookStatus" aria-live="polite"></p>
+    </section>
+    <section class="card panel events-panel">
+      <div class="panel-heading"><div><p class="eyebrow">AUDIT-TRAIL</p><h2>Ereignisse und Datenlücken</h2></div><span class="counter" id="eventCount">0 Ereignisse</span></div>
+      <div id="eventList" class="event-list"><p class="empty">Der Lauf beginnt mit einem leeren Ereignisprotokoll.</p></div>
+    </section>
+    <footer>V4 bleibt vom V3-Spielstand getrennt. Synthetische Annahmen sind ausdrücklich als solche gekennzeichnet.</footer>
+  </main>
+  <script type="module" src="./run.js?v=cp0764"></script>
+</body>
+</html>
