@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 · Rechtsentscheidungen</title>
+<link rel="stylesheet" href="../v4/run.css">
+</head>
+<body>
+<main class="shell">
+  <nav aria-label="V5-Bereiche"><a href="./tax-basics.html">Steuerentscheidungen</a> · <a href="./learning.html">Lernfälle</a></nav>
+  <h1>Entscheidungen im Werkstattbetrieb</h1>
+  <section class="card panel" aria-labelledby="legalVatTitle">
+    <h2 id="legalVatTitle">Steuerbelege der Werkstatt</h2>
+    <p>Die beiden Januar-Belege stammen aus einem anderen Geschäftsvorgang der Werkstatt.</p>
+    <div id="legalVatControls" class="toolbar-actions">
+      <button type="button" value="AR-501">Ausgangsrechnung AR-501 prüfen</button>
+      <button type="button" value="ER-501">Eingangsrechnung ER-501 prüfen</button>
+      <button type="button" value="2027-01" data-action="approve">Januar-Steuerbetrag freigeben</button>
+    </div>
+    <p id="legalVatStatus" role="status"></p>
+  </section>
+  <section class="card panel">
+    <h2>Spielstand</h2>
+    <button type="button" id="legalExport">Spielstand exportieren</button>
+    <label for="legalImport">Spielstand laden</label>
+    <input id="legalImport" type="file" accept=".json,application/json">
+    <p id="legalSaveStatus" role="status"></p>
+  </section>
+  <div id="legalCases"></div>
+  <section class="card panel">
+    <h2>Vertragserklärung der GmbH</h2>
+    <button type="button" id="contractRelease">Vertragserklärung freigeben</button>
+    <p id="contractReleaseStatus" role="status"></p>
+  </section>
+  <section class="card panel"><h2>Erfasste Vorgänge</h2><ul id="legalRecords" aria-live="polite"></ul></section>
+</main>
+<script type="module" src="./legal-decisions-ui.mjs"></script>
+</body>
+</html>

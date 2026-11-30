@@ -66,3 +66,9 @@ Der Nutzer erlässt den erneuten 12-Monats-Smoke für den aktuellen V3-Release. 
 **V4-Status: IN_PROGRESS.** Rechnungswesen (WBQ) ist die nächste aktive Projektstufe. Die bisherigen offenen V3-/Querschnittsvorgänge werden als Übergaben mit Original-ID fortgeführt; ihre Historie und bisherigen V3-Status bleiben erhalten. Messbare V4-Minimal- und Optimalziele, Ticketzuordnung und Abgrenzungen stehen in [V4-Ziel- und Steam-Roadmap](v4-goal-steam-roadmap.md). T-0135 bis T-0138 sind neue V4-Koordinierungs- und Follow-up-Tickets.
 
 **Paralleles Ziel SLG-002.6 – Windows-/Steam-Early-Access:** Ziel ist ein installierbares Windows-Spiel, das erst mit substanziellem, stabilem und transparent beschriebenem Inhalt in Early Access geht. Aktuelle Bereitschaft: NOT READY; es fehlen Windows-Installations-/Startnachweis, SteamPipe-App/Depot/Launchkonfiguration, Steamworks-Onboarding und Store-/Early-Access-Material. Der Anforderungsabgleich wird nach jeder V oder beim früheren Masterreview erneuert.
+
+## Versionsübergang V4 → V5 (2026-11-30)
+
+V4 erreicht 100 % Mindestziele und 95,5 % Optimalziele, davon fünf volle Nachweise. O2, O3, O4, O5 und O10 bleiben als V4-Qualitätsnacharbeit mit Originalbezug erhalten. Laut V4-Roadmap sind die Optimalziele keine Mindest-Releaseblocker. Der formale V4-Releaseabschluss wartet weiterhin auf das Rechtsaktualitäts-Gate und die separate Veröffentlichung. D-0244 bleibt maßgeblich.
+
+**V5-Status: PLANUNG AKTIV.** Recht und Steuern (WBQ) sind die nächste aktive Fachstufe. Die neue [V5-SMART-Roadmap](v5-goal-roadmap.md) definiert Mindest- und Optimalziele, Zuständigkeiten und Freigaben. Der erste V5-Umsetzungsauftrag hat auf Nutzerwunsch eine Stoppgrenze von mindestens einem unabhängig geprüften Ticket.

@@ -2376,3 +2376,27 @@ Im freien V4-Lauf erfasst der Spieler belegte Werkstattkosten mit Datum und Betr
 **Status:** BESTÄTIGT. **Bezug:** MG-002 / SLG-002.2 / T-0136 / D-0242. **Quelle:** Nutzerantwort „Ja, Verbindlichkeit und getrennte Zahlung (Empfehlung)“.
 
 V4 erfasst einen belegten Werkstattkostenbetrag als Aufwand bzw. Fertigungskosten gegen eine Werkstattverbindlichkeit. Die Bank ändert sich erst durch die gesonderte Vollzahlung. Nachträglich belegte Herstellkosten erscheinen als referenzierte Korrektur im offenen Monat. Bereits abgeschlossene Perioden bleiben erhalten. Die Regel gilt für den V4-Prototyp.
+
+## D-0244 – V4-Finanzumfang für den Jahresvollnachweis beibehalten
+
+**Status:** BESTÄTIGT. **Bezug:** MG-002 / V4-O1 / T-0136. **Quelle:** Nutzerantwort „1. der Umfang soll bestehen bleiben.“
+
+Der Vollnachweis für V4-O1 umfasst alle bereits freigegebenen V4-Buchungen. Operative Lohnzahlungen und -abführungen, gesetzliche Steuerbuchungen und operative Kredit-/Dispo-Buchungen werden für diesen V4-Nachweis nicht vorgezogen. D-0234 bleibt eine isolierte Payroll-Analyse. Nicht gebuchte Flüsse bleiben im Abschlussstatus ausdrücklich offen. Diese Abgrenzung erteilt keine Freigabe für weitere Buchungen und ersetzt keinen Replay- oder Jahresnachweis.
+
+## D-0245 – Mindestfortschritt zu Auftragsbeginn klären
+
+**Status:** BESTÄTIGT am 30.11.2026. **Quelle:** Nutzerauftrag zur Agentenregel und Antwort „Ja – mindestens ein unabhängig geprüftes Ticket“. **Bezug:** AGENTS.md, Agentenstruktur, Rechtematrix, V5-Start.
+
+A01 fragt am Anfang jedes neuen Nutzerauftrags nach einer gewünschten messbaren Stoppgrenze, soweit sie noch nicht ausdrücklich vorliegt. Für den nächsten V5-Umsetzungsauftrag ist mindestens ein unabhängig geprüftes Ticket vereinbart. Dies ist keine allgemeine Mindestanzahl für künftige Aufträge. Siehe CP-0792.
+
+## D-0246 – Lokaler V5-Fallspielstand mit Replay
+
+**Status:** BESTÄTIGT am 30.11.2026. **Quelle:** Nutzerantwort „Ja – lokalen V5-Export/-Import freigeben (empfohlen)“. **Bezug:** V5-M8 / T-0155.
+
+Eigener lokaler JSON-Export und -Import für V5-Rechts-/Steuerfälle mit Fallkennung, Regelversion und Spielerentscheidungen. Import prüft den Kandidaten per Replay vor Übernahme. V4-Spielstände werden nicht migriert. Keine Cloud- oder Datenbankintegration und keine Releasefreigabe.
+
+## D-0247 – Isoliertes V5-Umsatzsteuerprofil und simulierte Abführung
+
+**Status:** BESTÄTIGT am 30.11.2026. **Quelle:** Nutzerantwort „Ja – dieses V5-Profil und die simulierten Buchungen freigeben (empfohlen)“. **Bezug:** V5-M5 / T-0156.
+
+Inlands-B2B, Regelbesteuerung, Sollbesteuerung und 19 % Regelsatz für den konkret geprüften Fall. Nur belegte Beträge werden im getrennten V5-Spielkonto erfasst. Separat ausgelöste simulierte Abführung ändert das Spielbankkonto. Rechtsprüfung des konkreten Betriebsfalls, der Voranmeldungsperiode und der Fälligkeit vor Umsetzung. Getrennt von V4-SimTAX. Kein Zahlungsverkehr außerhalb des Spiels und keine Releasefreigabe.

@@ -320,3 +320,111 @@ Aktueller Releaseaktenstatus: IN_PRÜFUNG. Quellenrefresh im genannten Scope abg
 ## V4-T-0140 – JSON-Integrität und Speichergrenze (A01-Entscheidung D-0195, 2026-11-14)
 
 D-0195 übernimmt RFC 8785 JCS als reproduzierbare JSON-Kanonisierung für lokale SHA-256-Integritätsfingerprints. RFC 8785 verlangt unter anderem eindeutige Objektnamen und eingeschränkte, interoperable JSON-Werte. Diese Fingerprints dienen nur der Erkennung von Beschädigung/Inkonsistenz und sind keine Signatur oder Anti-Cheat-Sicherung. Der Savevertrag ist eine V4-Spielstandfunktion; er beansprucht keine rechtliche Aufbewahrungs-, Beweis- oder Sicherheitswirkung. Primärreferenz: [RFC 8785 – JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785.html). Keine Rechtsberatung oder allgemeine Architekturfreigabe.
+## V5 – Vertrag, Rechtsfälle und Steuerbelege
+
+**Prüfdatum:** 2026-11-30. **Referenzen:** T-0152 bis T-0156, D-0246, D-0247, [V5-Fall- und Normmatrix](v5-regelstand-und-belegbindung.md). Die Falldaten 2027 sind gesondert vom Prüfdatum zu lesen. Die Verlinkung deckt die neuen Spielregeln ab. Die vollständige Registerprüfung für den V5-Abschluss ist noch offen.
+
+- **R01 und R08.** Die Spieloberfläche erläutert nach [§ 150 BGB](https://www.gesetze-im-internet.de/bgb/__150.html) die Wirkung der verspäteten Annahme. Der Urlaubsfall nennt gemäß [§ 7 BUrlG](https://www.gesetze-im-internet.de/burlg/__7.html) den belegten persönlichen Teilungsgrund und den zusammenhängenden Urlaubsteil von mindestens zwölf Werktagen. Betroffen sind Vertragshinweis, Fallbeleg und die Bedienprüfung.
+- **S01 und Werkrechnung.** Der Spielbeleg zeigt einen Auszug eines vorgeprüften Musters. Die Oberfläche bildet Prüfung der Belegreferenz und Steuerwirkung ab. Pflichtangaben, Format und Übergang nach [§ 14 UStG](https://www.gesetze-im-internet.de/ustg_1980/__14.html) und [§ 27 Abs. 38 UStG](https://www.gesetze-im-internet.de/ustg_1980/__27.html) werden dadurch nicht validiert. Aus der Vorjahressteuer lässt sich hier keine Vorjahresumsatzschwelle für die Übermittlungsform herleiten.
+- **S04 Übergangsrecht.** Der Mindesthebesatz nach [§ 16 Abs. 4 i. V. m. § 36 GewStG](https://www.gesetze-im-internet.de/gewstg/BJNR009790936.html) steigt ab Erhebungszeitraum 2027 von 200 % auf 280 %. Der Fall fordert weiter den anwendbaren Gemeindehebesatz nach und erzeugt keinen Steuerbetrag. Daraus folgt keine Änderung an der Betragsberechnung des Spiels.
+
+### Einzelabgleich V5, Tranche Vertrag und Zahlungsfristen
+
+A08-Quellenabgleich 30.11.2026. Die Gruppen beziehen sich auf den aktuellen Rechtsbezug und die Abgrenzung der Spielregeln. Weitere Registerzeilen und Produkt-Impact-Nachweise sind offen.
+
+| Entscheidungen | Einstufung | Fundstelle und Auswirkung |
+|---|---|---|
+| D-0011 (Fristteil), D-0015, D-0016, D-0017 | AKTUELL im dokumentierten Spielumfang | [BGB §§ 187, 188, 193](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Inklusiver Ankertag und vereinfachter Wochenkalender sind bewusst gesetzesabweichende Spielkonventionen. Spiel- und Rechtskalender getrennt kennzeichnen. |
+| D-0013, D-0014, D-0018 bis D-0020, D-0165, D-0205 | AKTUELL als szenariovertragliche Zahlungsziele | [BGB §§ 271, 271a, 286](https://www.gesetze-im-internet.de/bgb/BGB.pdf). 14/30 Tage sind Vertrags-/Szenariowerte. Anker und Rechnungszugang getrennt halten. |
+| D-0027 bis D-0029 | AKTUELL als V1-Ablaufgrenze | [§ 286 BGB](https://www.gesetze-im-internet.de/bgb/__286.html). Die Spielkette von 10 plus 14 Tagen ist eine eigene Regel. Der fehlende Vollstreckungsablauf bildet keine materielle Rechtsfolge ab. |
+| D-0033 bis D-0038 | AKTUELL als Darlehensparameter | [§ 488 BGB](https://www.gesetze-im-internet.de/bgb/__488.html). Geschäftstag, Zinszählung, Rundung und Schlussrate als konkrete Darlehensbedingungen ausweisen. |
+| D-0110, D-0168 | AKTUELL als Spielablauf zur Vollzahlung | [§ 362 BGB](https://www.gesetze-im-internet.de/bgb/__362.html). Fälligkeit und ausgeführte Zahlung als getrennte Zustände führen. |
+| D-0120, D-0129, D-0160 (Reihenfolge), D-0241 | NICHT ANWENDBAR als eigenständige gesetzliche Reihenfolge | Modellpriorität und Liquiditätsprüfung steuern das Spiel. Tatsächlicher Zahlungsschritt bleibt für den Ausgleich erkennbar, siehe § 362 BGB. |
+
+### Einzelabgleich V5, Tranche Beschaffung und Standort
+
+Rechtsstichtag 30.11.2026. Fachbefund A08, Registerübernahme A01. Frühere Mechaniken bleiben im jeweiligen Szenarioumfang.
+
+| Entscheidungen | Einstufung | Fundstelle und Auswirkung |
+|---|---|---|
+| D-0130, D-0143, D-0198, D-0200 | AKTUELL als Vertragsabbildung | [BGB §§ 145–150](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Der V5-Text benennt den neuen Antrag bei verspäteter Antwort. Die Annahme des neuen Angebots setzt einen eigenen Schritt voraus. |
+| D-0157 | AKTUELL als Rollen- und Szenarioregel | [§§ 640, 641 und 650 BGB](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Bestellerabnahme im Werkfall. F3 und Dispo-Darstellung sind Spielregeln. |
+| D-0111, D-0112, D-0166, D-0167, D-0204 | AKTUELL als getrennte Spielereignisse | [BGB §§ 433, 641](https://www.gesetze-im-internet.de/bgb/BGB.pdf), [§ 252 HGB](https://www.gesetze-im-internet.de/hgb/__252.html), [UStG §§ 13 und 14](https://www.gesetze-im-internet.de/ustg_1980/). Anspruch, Leistung, Rechnung, Erlös und Steuer hängen vom jeweiligen Fall ab. Den V3-Leistungsdatumsanker nicht generell auf V5 übertragen. |
+| D-0090, D-0092, D-0094, D-0095, D-0140, D-0141 | NICHT MEHR ANWENDBAR als eigener materieller Beschaffungsrechtsbezug | Mengen-, Sortiments-, Markt- und Agenturparameter sind Spielwerte. Andere Rechtsbezüge zu Personal und Lerninhalten separat prüfen. |
+| D-0091, D-0093, D-0096 | AKTUELL als Bestandsmodell | [HGB §§ 240, 252–256](https://www.gesetze-im-internet.de/hgb/HGB.pdf). Vorjahresschluss und Schätzwert getrennt ausweisen. Einzelbewertung im Szenario steht neben gesetzlich bedingten Bewertungsvereinfachungen. |
+| D-0145, D-0201, D-0202, D-0203 | AKTUELL als Lager-/Versandmodell | [§§ 446 und 447 BGB](https://www.gesetze-im-internet.de/bgb/BGB.pdf) und [§§ 240 und 252 HGB](https://www.gesetze-im-internet.de/hgb/HGB.pdf). Lagerabgang, Gefahrübergang und Erlösereignis getrennt behandeln. [Art. 229 § 72 EGBGB](https://www.gesetze-im-internet.de/bgbeg/art_229__72.html) zur B2B-Reparierbarkeit betrifft erst Verträge nach dem 31.07.2027. Der V5-Maßabweichungsfall im Januar bleibt unverändert. |
+| D-0173, D-0174 | AKTUELL als B2B-Belegkette | [BGB §§ 271, 362, 433](https://www.gesetze-im-internet.de/bgb/BGB.pdf) und [UStG §§ 14–15](https://www.gesetze-im-internet.de/ustg_1980/). Lieferantenprofile und Zahlungsziel sind Szenarioparameter. Die Voraussetzungen für Rechts- und Steuerfolgen bleiben getrennt. |
+| D-0131 | ÜBERGANGSRECHT | [§ 578 BGB](https://www.gesetze-im-internet.de/bgb/__578.html), [Art. 229 § 70 EGBGB](https://www.gesetze-im-internet.de/bgbeg/art_229__70.html), [§ 311b BGB](https://www.gesetze-im-internet.de/bgb/__311b.html). Gewerbemietverträge über ein Jahr benötigen Textform für die feste Dauer. Die Übergangsfrist endete einschließlich 01.01.2026. Grundstückskauf separat behandeln. |
+| D-0148 | AKTUELL als Spiel-Sperre | [BGB §§ 873, 1191, 1193](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Die Standort- und Kreditansicht darf daraus kein gesetzliches Verkaufsverbot für belastete Objekte ableiten. |
+| D-0144 | AKTUELL, Begriff prüfen | [§§ 535 und 598 BGB](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Entgeltliche Werkzeugüberlassung ist Miete. Die Werkstattqualifikation im Spiel ist ein eigener Parameter. |
+| D-0149, D-0151 | ÜBERGANGSRECHT | [Art. 229 § 71 EGBGB](https://www.gesetze-im-internet.de/bgbeg/art_229__71.html), [§ 513 BGB](https://www.gesetze-im-internet.de/bgb/__513.html), [§ 6 EStG](https://www.gesetze-im-internet.de/estg/__6.html). Ratenkauf, Ablöseoption und Kreditrahmen sind Szenariospezifika. Bei natürlichen Existenzgründern sind Adressaten- und Betragsvoraussetzungen gesondert zu prüfen. Für den GWG-Pool gilt über 250 € bis einschließlich 1.000 €, sofern einschlägig. |
+
+### Einzelabgleich V5, Tranche Personal, AfA und Steuer
+
+A08-Fachprüfung und A01-Übernahme, Stand 30.11.2026. Die Einträge unterscheiden fachlichen Normbefund, Szenario und ausstehende Auswirkungsprüfung.
+
+| Entscheidungen | Einstufung | Fundstelle und Auswirkung |
+|---|---|---|
+| D-0011, D-0134 | AKTUELL als V1-Kalenderszenarien | [ArbZG §§ 9–11](https://www.gesetze-im-internet.de/arbzg/), [BayFTG Art. 1](https://www.gesetze-bayern.de/Content/Document/BayFTG-1). Lokale Feiertage und Fristen gesondert vom Spielkalender. |
+| D-0153 | AKTUELL als vereinfachte Spielgrenze | [ArbZG §§ 2–5](https://www.gesetze-im-internet.de/arbzg/). Bis zu zehn Stunden für Arbeitnehmer nur unter den Ausgleichsvoraussetzungen. Pausen, Ruhezeit und mehrere Arbeitgeber berücksichtigen. Der Inhaberwert ist ein Spielparameter. |
+| D-0133 | AKTUELL mit Modellgrenze | [BUrlG §§ 3, 4 und 7](https://www.gesetze-im-internet.de/burlg/). Kalenderbuchung und tatsächlicher Urlaub sind getrennt. Wartezeit, Teilurlaub und Übertragung sind eigene Voraussetzungen. |
+| D-0132, D-0183 | AKTUELL als Spielnachweise | [BBiG §§ 27–30](https://www.gesetze-im-internet.de/bbig_2005/), [AEVO](https://www.gesetze-im-internet.de/ausbeignv_2009/), [§ 12 BetrSichV](https://www.gesetze-im-internet.de/betrsichv_2015/__12.html). Ausbildungsstätte, Eignung, Gefährdungsbeurteilung und echte Unterweisung nicht aus Spielmerkmalen ableiten. |
+| D-0135, D-0158 | AKTUELL mit Modellgrenze | [AÜG §§ 1, 8 und 12](https://www.gesetze-im-internet.de/a_g/). Überlassungshöchstdauer samt Anrechnung, Erlaubnis, Gleichstellung und Textform gelten unter den jeweiligen Voraussetzungen. Rückgabe und Tagesproxy sind Spielregeln. |
+| D-0065, D-0067, D-0068 | AKTUELL als Szenariowerte | [§ 41a EStG](https://www.gesetze-im-internet.de/estg/__41a.html) und [SGB IV §§ 23, 28e](https://www.gesetze-im-internet.de/sgb_4/). Ein Arbeitgeberkostenzuschlag ist ein Modellwert. Gesetzliche Abführung wird daraus nicht berechnet. |
+| D-0066, D-0069, D-0070 | NICHT ANWENDBAR als eigener Rechtsanspruch | KLR-/BAB-Zuordnung. Kontenlogik und gesetzliche Abführung getrennt. |
+| D-0175, D-0176, D-0197, D-0234 | ÄNDERUNG GEFUNDEN beim Verfahrensstand, Testprofile weiter synthetisch | [Bundesratsbeschluss vom 20.11.2026](https://dserver.bundestag.de/brd/2026/0576-26B.pdf). Zustimmung zu den SV-Rechengrößen 2027 erfolgt. Verkündung durch A08 zum Prüfdatum noch nicht verifiziert. Historische Prüfvermerke bleiben als damaliger Stand lesbar. |
+| D-0044 bis D-0052, D-0071 bis D-0076 | NICHT ANWENDBAR als eigenständige gesetzliche Abschreibungsregel | Kalkulatorischer Zeit-, Rest- und Wiederbeschaffungswert, volle Euro im BAB. [§§ 253 und 255 HGB](https://www.gesetze-im-internet.de/hgb/HGB.pdf) zur Abgrenzung. |
+| D-0077, D-0086 | AKTUELL mit historischem Bezug | KLR und Bilanz getrennt. D-0099 ersetzte den alten Szenariowert. [§§ 253 und 255 HGB](https://www.gesetze-im-internet.de/hgb/HGB.pdf). |
+| D-0078, D-0085, D-0089, D-0098, D-0099 | AKTUELL mit Modellgrenze | [BMF AfA-Tabelle Maschinenbau](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/AfA-Tabelle_Maschinenbau.html), Pos. 1.3.1. Sieben Jahre für die angesetzte CNC-Fräsmaschine nach Tabellenposition. Tatsächliche Nutzung im Handelsrecht und die 16-Jahres-KLR-Dauer getrennt. |
+| D-0079 | NICHT MEHR ANWENDBAR | D-0080 löste diese Spielentscheidung ab. |
+| D-0080 bis D-0082 | AKTUELL mit Modellgrenze | [§ 6 Abs. 2 und 2a EStG](https://www.gesetze-im-internet.de/estg/__6.html), [§ 9b EStG](https://www.gesetze-im-internet.de/estg/__9b.html). GWG- und Poolvoraussetzungen, maßgebliche Wertgrenzen, einheitliche Poolanwendung. Der Zeitpunkt eines Menüwechsels ist eine Spielregel. |
+| D-0083, D-0084 | ÜBERGANGSRECHT | [§§ 7 und 52 EStG](https://www.gesetze-im-internet.de/estg/). Für einschlägige Anschaffungen vom 01.07.2025 bis 31.12.2027 höchstens das Dreifache der linearen Rate und maximal 30 %. Frühere Fenster gesondert. Szenario-AfA außerhalb dieser Grundlage als solche behandeln. |
+| D-0087, D-0088 | AKTUELL als Spieltermin | [§ 7 Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__7.html). Die anteilige Erstjahres-AfA und der im Spiel gewählte Buchungstermin sind getrennte Sachverhalte. |
+| D-0053 bis D-0056 | AKTUELL als SimTAX-Rechenkonvention | [UStG §§ 10, 12, 13](https://www.gesetze-im-internet.de/ustg_1980/). Bei der Sollbesteuerung hängt der Steuerzeitpunkt von der Leistung ab. Positionsrundung und Rechnungsfilter sind Spielkonventionen. |
+| D-0057, D-0224, D-0225 | AKTUELL als isolierte Spielkorrektur | [§ 17 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html). Entgeltminderung, Uneinbringlichkeit und spätere Vereinnahmung haben unterschiedliche Voraussetzungen. SimTAX-Ausfalltag ist ein Szenariodatum. |
+| D-0058, D-0059, D-0097, D-0247 | AKTUELL im jeweiligen Bestandsprofil | [§ 18 UStG](https://www.gesetze-im-internet.de/ustg_1980/__18.html), [§ 108 AO](https://www.gesetze-im-internet.de/ao_1977/__108.html). Monatsprofil insbesondere bei über 9.000 € Vorjahressteuer. Fälligkeit, Wochenendverschiebung und Fristverlängerung separat. Ausschließlich simulierte Zahlung. |
+| D-0113, D-0114, D-0156 | AKTUELL als Musterbelege | [§ 15 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html). Vorsteuerabzug setzt unter anderem betriebliche Leistung und ordnungsgemäßen Beleg voraus. Ausschlüsse und Aufteilung sind gesondert zu prüfen. |
+| D-0115, D-0116 | AKTUELL als Spielereignisse | [§ 153 AO](https://www.gesetze-im-internet.de/ao_1977/__153.html). Erkenntnis der fehlerhaften Erklärung und mögliche Steuerverkürzung bestimmen die gesetzliche Pflicht. Ein Spielereignis ist keine gesetzliche Voraussetzung. |
+
+### Einzelabgleich V5, Tranche Kredit, Rechtsformen und Lerninhalte
+
+Stand 30.11.2026. Kredit-Fachprüfung A08. Für Gesellschaftsrecht und Lerninhalte hat A01 den Quellen-/Produktabgleich begonnen. A08- und A09-Abschluss bleiben gesondert.
+
+| Entscheidungen | Einstufung | Fundstelle und Auswirkung |
+|---|---|---|
+| D-0021 bis D-0023, D-0123 bis D-0127, D-0177, D-0190 | AKTUELL als betriebliche Szenariobedingungen | [§ 488 BGB](https://www.gesetze-im-internet.de/bgb/__488.html). Limitstichtag, Rückführung und Zinszählung folgen der Szenarioregel. Limitunterschreitung im V4-Fall sperrt neue Ziehung, lässt vorhandene Schuld bestehen. |
+| D-0024 bis D-0026 | AKTUELL als Spielretry und Niederlage | [§ 286 BGB](https://www.gesetze-im-internet.de/bgb/__286.html), [InsO §§ 15a, 17, 19](https://www.gesetze-im-internet.de/inso/). Fehlversuche und Verlust des Spiels unterscheiden sich von amtlich festgestellten Rechtsfolgen. |
+| D-0030 bis D-0032, D-0039 bis D-0041, D-0121, D-0122 | AKTUELL als Kreditbedingungen | [BGB §§ 488–490](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Annuität, Rate und Termin sind szenariovertraglich. Ein fester Zinssatz schließt gesetzliche Kündigungstatbestände nicht aus. |
+| D-0042, D-0043 | AKTUELL nur mit Spielabgrenzung | [BGB §§ 286, 397, 1228, 1233–1235, 1247, 498](https://www.gesetze-im-internet.de/bgb/BGB.pdf). Voraussetzungen der Verwertung und Verteilung des Erlöses unterscheiden sich vom Spielablauf. Den entfallenden Fehlbetrag als Szenarioerlass erläutern. |
+| D-0100 bis D-0109, D-0146, D-0191 bis D-0194 | NICHT ANWENDBAR als eigenständiger Rechtsanspruch | MRO-Bezug, Preisfortschreibung, Kreditquote, Zinssensitivität und Vorzeichen sind Rechenregeln. [§ 488 BGB](https://www.gesetze-im-internet.de/bgb/__488.html) zur Trennung vom konkreten Darlehensvertrag. |
+| D-0010, D-0161, D-0246 | NICHT ANWENDBAR als eigener materieller Anspruch | Produktumfang, Quellenprozess und lokaler Replay-Vertrag. Spezifische Rechtswirkungen werden an den Fachentscheidungen geprüft. |
+| D-0142, D-0189 | PRÜFUNG OFFEN für die älteren Rechtsformpfade | [GmbHG](https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html), [UmwG](https://www.gesetze-im-internet.de/umwg_1995/), [GWB §§ 35 und 37](https://www.gesetze-im-internet.de/gwb/BJNR252110998.html). Kleingewerbe ist keine eigene Rechtsform. Der V5-Fall bleibt auf belegte GmbH-Gesamtvertretung begrenzt. Die Versionszuordnung allein belegt keine Umsetzung von Gründung, Haftung, Kapitalanforderungen oder Zusammenschlusskontrolle. |
+| D-0008, D-0147, D-0159 | AKTUELL für Fachrahmen und eigene V5-Aufgaben | [§ 4 WFachwPrV](https://www.gesetze-im-internet.de/wfachwprv/__4.html), [§ 31 UrhG](https://www.gesetze-im-internet.de/urhg/__31.html). Die sechs V5-Fälle sind als eigene Fragen mit Kompetenzbezug dokumentiert. Vorhandene fremde Lernmaterialien behalten eine getrennte Nutzungsrechtsprüfung. |
+
+### Auswirkungsprüfung der ersten Einzeltranchen
+
+| Produktstelle | Befund und Folge |
+|---|---|
+| V5-Vertrag, Rechtsentscheidungen und USt | Die in CP-0800 geprüften Klarstellungen zur verspäteten Annahme, Urlaubsaufteilung und zu Musterbelegen sind im aktuellen Code vorhanden. Die Änderungen betreffen Erläuterung und Sachverhalt. Beträge und Replay bleiben unverändert. |
+| V2-Inventar, D-0144 | Die entgeltliche Werkzeugüberlassung heißt im Inventar jetzt „Werkzeugmiete“. Mietpreis, Zeitbedarf, Rückgabe und Auftragsbindung bleiben unverändert. |
+| Unternehmensform, D-0142 | Das vorhandene Dashboard führt das Kleingewerbe ausdrücklich als Szenariokennzeichnung des Einzelunternehmens. Die älteren Rechtsformwechsel und Zusammenschlussfälle bleiben in der fachlichen Einzelprüfung. |
+| 2027-Payroll, D-0175/D-0176 | Der Registereintrag führt den Bundesratsbeschluss vom 20.11.2026. Der V5-Payroll-Fall fordert gesetzliche Nachweise getrennt an und belässt den Betrag offen. Die simulierten Beträge früherer Profile bleiben als synthetisch gekennzeichnet. |
+
+| Spätere Entscheidungen und Querverweise | Einstufung | Auswirkung |
+|---|---|---|
+| D-0163 | PRÜFUNG OFFEN für GmbH & Co. KG und Zusammenschluss im älteren V3-Pfad. MRO-Formel ist Szenarioprofil. | [§ 161 HGB](https://www.gesetze-im-internet.de/hgb/__161.html) und [§ 35 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__35.html) getrennt auf KG und Komplementär-GmbH anwenden. A08-Schlussreview beauftragt. |
+| D-0165 (Steuer), D-0176 (Steuer) | AKTUELL als getrennter V3-Szenario- und V5-Testumfang | [§§ 12, 13 und 18 UStG](https://www.gesetze-im-internet.de/ustg_1980/). D-0247 konkretisiert nur das bestätigte V5-B2B-Profil. Ungeklärter Steuerstatus bleibt offen. |
+| D-0206 | AKTUELL als Fristkonvention des V4-Katalogfalls | [§§ 187, 188 und 193 BGB](https://www.gesetze-im-internet.de/bgb/BGB.pdf) zur Abgrenzung: 14 Kalendertage, Ankertag inklusive, Wochenendverschiebung ohne Feiertage sind Szenario. Kein Zahlungseingang oder Verzug aus dem Fälligkeitsdatum abgeleitet. |
+
+### Abschlussbefunde zu älteren Rechtsform- und Lernpfaden
+
+Die folgenden fachlichen Befunde vom 30.11.2026 präzisieren die vorherigen offenen Rechtsformgruppen für die Versionsabnahme. Historische Feststellungen bleiben als Nachweise ihres damaligen Stands erhalten.
+
+| Entscheidung | Einstufung für den aktuellen Umfang | Umfang und Produktabgleich |
+|---|---|---|
+| D-0142 | AKTUELL mit Altprofilgrenze | [§§ 5, 5a und 7 GmbHG](https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html). Die V2-Anzeige unterscheidet 25.000 € Stammkapital und den im Bargründungsszenario angesetzten 12.500-€-Einzahlungsbetrag. Das alte interne Feld bleibt aus Kompatibilitätsgründen unverändert. Die 750 € sind Szenariokosten. UG-Rücklagen und vollständige Gründungsvoraussetzungen werden vom isolierten V5-Paket nicht ausgeführt. |
+| D-0163, D-0164, D-0189 | AKTUELL im V3-Spielumfang; weitergehende V6-Formen für V5 NICHT ANWENDBAR | [HGB §§ 123 und 161](https://www.gesetze-im-internet.de/hgb/BJNR002190897.html) und [§ 35 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__35.html). A08 prüfte die getrennten GmbH-/KG-Entitäten in der Formation-Engine und die Regressionssuite. AG, eG, KGaA und GmbH & Co. KGaA sind im V5-Paket nicht auswählbar. Die spätere Implementierung prüft die [AktG-Regeln](https://www.gesetze-im-internet.de/aktg/BJNR010890965.html), [GenG-Mindestmitglieder](https://www.gesetze-im-internet.de/geng/__4.html) und bei GmbH & Co. KGaA ggf. die [BGH-Vertretungsentscheidung](https://juris.bundesgerichtshof.de/cgi-bin/rechtsprechung/document.py?Gericht=bgh&nr=141822&pos=0&anz=1). |
+| D-0163 (Zusammenschluss) | AKTUELL als Status mit externem Prüfergebnis | [GWB §§ 1, 35, 37 und 41](https://www.gesetze-im-internet.de/gwb/BJNR252110998.html), [§ 1 UmwG](https://www.gesetze-im-internet.de/umwg_1995/__1.html). Die ältere Engine übernimmt Belegreferenzen und dokumentierte Prüfergebnisse. Der V5-Gesamtvertretungsfall importiert sie nicht. Normative Prüfung von Dealstruktur, Schwellen und Vollzugssperren bleibt jeweils fallabhängig. |
+| D-0008, D-0147, D-0159 | AKTUELL für die V5-Veröffentlichungsgrenze | [§ 4 WFachwPrV](https://www.gesetze-im-internet.de/wfachwprv/__4.html), [UrhG §§ 2, 31 und 51](https://www.gesetze-im-internet.de/urhg/BJNR012730965.html). A08 prüfte Eingangsdatei, Browserdaten und Inhalt des Gerätepakets: sechs eigene Fragen, keine importierten Originalprüfungen und kein älterer Fragenkorpus. Vor einer Veröffentlichung anderer Korpora bleibt der Nutzungsrechtsnachweis je Werk erforderlich. |
+| D-0162, D-0188, D-0195 | NICHT ANWENDBAR als eigenständige materielle Rechtswirkung im V5-Paket | D-0162 betrifft V3-Kalkulationsrundung, D-0188 den damaligen Smoke-Umfang, D-0195 den V4-Save-Vertrag. Für die begrenzte V5-Verarbeitung gelten D-0246 und D-0247. |
+| D-0042, D-0043 (Umsetzung) | AKTUELL mit präzisierter Darstellung | Maschinenverwertung und Erlass eines verbleibenden Fehlbetrags sind jetzt ausdrücklich als Szenario bezeichnet. [§ 397 BGB](https://www.gesetze-im-internet.de/bgb/__397.html) und [§ 1234 BGB](https://www.gesetze-im-internet.de/bgb/__1234.html) zur Abgrenzung. Keinerlei Änderung an Zahlungen oder Sicherheitenberechnung. |

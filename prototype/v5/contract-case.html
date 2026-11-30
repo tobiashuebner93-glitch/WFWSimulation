@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 · Kauf- und Werkverträge</title>
+<link rel="stylesheet" href="../v4/run.css">
+</head>
+<body>
+<main class="shell">
+  <nav aria-label="V5-Bereiche"><a href="./legal-decisions.html">Rechtsentscheidungen</a> · <a href="./vat-case.html">Umsatzsteuer</a> · <a href="./learning.html">Lernfälle</a></nav>
+  <h1>Kauf und Werkvertrag bearbeiten</h1>
+  <label for="caseSelect">Fall auswählen</label>
+  <select id="caseSelect"></select>
+  <div class="card panel">
+    <h2 id="caseTitle"></h2>
+    <p id="caseDescription"></p>
+    <p id="caseStatus"></p>
+    <div id="caseActions" class="toolbar-actions"></div>
+    <p id="caseNotice" role="status"></p>
+  </div>
+  <div class="card panel">
+    <h2>Belege des Falls</h2>
+    <ul id="caseProof"></ul>
+  </div>
+  <section class="card panel" id="workVatPanel" hidden>
+    <h2>Umsatzsteuer der Werkrechnung</h2>
+    <p>Prüfe die datierte Rechnung anhand der Bestellerabnahme. Die Steuerprüfung verwendet den Auszug eines vorgeprüften Musterbelegs.</p>
+    <button type="button" id="workVatVerify">Werkrechnung für Umsatzsteuer prüfen</button>
+    <p id="workVatResult" role="status"></p>
+  </section>
+  <div class="card panel toolbar-actions">
+    <button type="button" id="caseReset">Fall neu beginnen</button>
+    <button type="button" id="caseSave">Fall exportieren</button>
+    <label for="caseLoad">Fall importieren</label>
+    <input id="caseLoad" type="file" accept=".json,application/json">
+  </div>
+</main>
+<script type="module" src="./contract-case-ui.mjs"></script>
+</body>
+</html>

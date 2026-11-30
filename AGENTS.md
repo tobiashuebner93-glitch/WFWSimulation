@@ -2,6 +2,8 @@
 
 ## Verbindlicher Preflight
 
+Zu Beginn jedes Nutzerauftrags fragt A01, ob vor dem regulären Bearbeitungsstopp ein Mindestfortschritt erreicht sein soll. A01 nennt einen messbaren Vorschlag und hält die bestätigte Schwelle samt Nachweis im Auftrag oder Preflight fest. Bereits ausdrücklich genannte Schwellen werden direkt übernommen. Während eine Antwort aussteht, läuft davon unabhängige Arbeit weiter. Eine vereinbarte Schwelle wird vor dem regulären Stopp geprüft; bei ausdrücklichem Stopp oder einem konkret nicht auflösbaren Blocker dokumentiert A01 den belegten Stand und den Grund.
+
 Jeder Agent und der Master Orchestrator führen VOR jeder Bearbeitung einen kompakten, aktuellen Preflight durch:
 
 1. A01 erstellt für das aktive Ticketpaket einen **Preflight-Digest** im Arbeitsauftrag oder im aktuellen CP. Er nennt: Datum, Goal/Ticket, Agent/Adressat, Start-/Zielprofil, Vorgänger-CP, maßgebliche Entscheidungs-IDs, Abhängigkeiten/offene Entscheidungen, Branch/HEAD, Status- und Diff-Zusammenfassung, betroffene Pfade sowie SHA-256 der folgenden Control-Plane-Dateien: `AGENTS.md`, Agentenstruktur, Rechtematrix, `goals.md`, `ticket-board.md`, `collaboration-state.md` und `decision-log.md`.

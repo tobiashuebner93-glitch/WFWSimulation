@@ -2274,3 +2274,25 @@ Der Nutzer bestätigte, dass vollständige Kundenzahlungen nicht allein wegen de
 ## Fortschreibung CP-0718 – D-0227 Zielkonflikt
 
 A02/A03 bestätigen den Zielkonflikt: bei beliebiger Profilfolge lassen sich exakte 12/6/2-Blockquoten, optimale Gleichmäßigkeit über den später bekannten Kategorie-Pool und unverzögerte, irreversible Zahlungen nicht gleichzeitig garantieren. A01 empfiehlt eine deterministische Online-Quotenschuld mit Glättung über bekannte globale Rechnungsränge; dabei bleiben exakte Blockquoten bei ungünstigem Profil-/Zahlungsmix nicht garantiert und offene Quoten tragen sich kategorierein weiter. Nutzerpriorität erforderlich; bis dahin keine Codeänderung, T-0136 `IN_PROGRESS`. [CP-0718](checkpoints/CP-0718.md).
+
+## V5-Startpaket
+
+| Ticket | Ziel | Federführung | Status |
+|---|---|---|---|
+| T-0152 | V5-M1: Quellen- und Kompetenzmatrix Recht/Steuern | A08, A06 Fachmapping, A09 unabhängige QA | COMPLETED – Entwurf zur Fachfreigabe; A09 PASS in [CP-0793](checkpoints/CP-0793.md) |
+
+**Akzeptanz T-0152.** Beide Themenblöcke aus § 4 Abs. 3 WFachwPrV sind zugeordnet. Für jedes Mindestziel mit Rechts- oder Steuerbezug gibt es eine Fall-ID und einen Eintrag mit Primärquelle oder explizit fehlendem Nachweis. Rechtsstand, Geltungsbereich, relevante Grenzfälle, Simulationseffekt und Freigabebedarf sind pro Regel dokumentiert. A06 prüft die Kompetenzzuordnung, A09 die Reproduzierbarkeit und Vollständigkeit. Das Ticket liefert einen prüfbaren Entwurf zur Freigabe und keine automatische Autorisierung von Buchungen oder Spielregeln.
+
+**Stoppgrenze für den ersten V5-Umsetzungsauftrag.** Mindestens ein unabhängig geprüftes Ticket gemäß Nutzerantwort. Geplante Reihenfolge: T-0152, danach abgegrenzter Vertragsablauf oder Steuerprototyp gemäß [V5-Roadmap](v5-goal-roadmap.md).
+
+### T-0153 – V5 erste Teilnachweise M1–M8
+
+**Status:** COMPLETED. **Bezug:** MG-002 / V5 / [CP-0794](checkpoints/CP-0794.md). A06/A03 prüften fachlich, A10 führte die V4-Referenztests aus, A09 bestätigte alle acht ersten Teilnachweise unabhängig. Mindestfortschritt je Ziel 20 % erreicht. Nächster fachlicher Einstieg: A08 prüft Regelquellen und Geltung für Kauf-/Werkfall (R01/R02) und Inlands-B2B-USt (S01) für getrennte Runtime- und Finanzverträge.
+
+### V5-Umsetzung im 80-%-Arbeitslauf
+
+| Ticket | Ziel | Federführung | Status |
+|---|---|---|---|
+| T-0154 | Isolierter V5-Vertragsprototyp nach R01/R02 sowie Nachweise M2 und Anschluss M3/M4 | A02/A08 | IN_PROGRESS – M2-Ablaufkorrektur durch A05 umgesetzt, A02-Fachreview PASS und unabhängiger A12-Browser-Retest PASS: Kauf/Werk bis Rechnung, Gegenangebot, Fristablauf sowie Bestellerabnahme. CP-0803 dokumentiert Belege; weitere T-0154-Arbeit bleibt offen. |
+| T-0155 | Eigener lokaler V5-Fallspielstand mit JSON-Export/-Import und Replay | A04, A10, A09 | IN_PROGRESS – D-0246 |
+| T-0156 | Isolierter USt-Spielpfad mit Belegprüfung, Steuernachweis und expliziter simul. Abführung | A03/A08, A09 | IN_PROGRESS – D-0247 |

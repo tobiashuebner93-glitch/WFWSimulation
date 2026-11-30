@@ -91,3 +91,5 @@ Gebündelte CP-Review, Retro und Analyse erfolgen nach jedem 250. CP (CP-0250, C
 ## Versionsübergreifendes Rechtsaktualitäts-Gate
 
 Für rechtlich relevante Entscheidungen gilt D-0161 und das [Rechtsrahmenregister](../legal/legal-framework-register.md): aktuelle Rechtslage unabhängig vom Simulationsjahr; Registerprüfung vor Abschluss jedes V; Auswirkungen vor Release in allen betroffenen Stellen beheben. Zuständigkeiten: A08 Quellen/Änderungsimpact, A01 Register und Koordination, fachliche Rollen Änderungen, A09 Vollständigkeits-/Regressiongate.
+
+**Stoppgrenze je Nutzerauftrag.** Zu Beginn jedes Nutzerauftrags fragt A01, ob vor dem regulären Bearbeitungsstopp ein Mindestfortschritt erreicht sein soll. A01 nennt einen messbaren Vorschlag und hält die bestätigte Schwelle samt Nachweis im Auftrag oder Preflight fest. Bereits ausdrücklich genannte Schwellen werden direkt übernommen. Während eine Antwort aussteht, läuft davon unabhängige Arbeit weiter. Eine vereinbarte Schwelle wird vor dem regulären Stopp geprüft; bei ausdrücklichem Stopp oder einem konkret nicht auflösbaren Blocker dokumentiert A01 den belegten Stand und den Grund.

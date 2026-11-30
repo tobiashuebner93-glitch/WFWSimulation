@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V5 · Umsatzsteuer in der Werkstatt</title>
+<link rel="stylesheet" href="../v4/run.css">
+<main class="shell">
+  <a href="./learning.html">Zu den Lernfällen</a>
+  <h1>Umsatzsteuer in der Werkstatt</h1>
+  <p>Die angezeigten Auszüge stammen aus vorgeprüften Musterbelegen. Du prüfst Belegbezug und Steuerwirkung für diesen Fall.</p>
+  <p>Prüfe die Rechnungen und die Entgeltminderung. Gib anschließend die Monatsbeträge frei und löse die simulierten Zahlungen einzeln aus.</p>
+  <section class="card panel" aria-labelledby="vatDocumentsTitle">
+    <h2 id="vatDocumentsTitle">Rechnungen und Korrekturbeleg</h2>
+    <div id="vatDocuments"></div>
+  </section>
+  <section class="card panel" aria-labelledby="vatMonthsTitle">
+    <h2 id="vatMonthsTitle">Januar und Februar 2027</h2>
+    <p id="vatBank"></p>
+    <div id="vatMonths"></div>
+  </section>
+  <section class="card panel" aria-labelledby="vatSaveTitle">
+    <h2 id="vatSaveTitle">Fall speichern oder laden</h2>
+    <div class="toolbar-actions"><button type="button" id="vatSave">Spielstand exportieren</button></div>
+    <p><label for="vatLoad">JSON-Spielstand importieren</label> <input type="file" id="vatLoad" accept=".json,application/json"></p>
+  </section>
+  <p class="notice" id="vatStatus" role="status"></p>
+</main>
+<script type="module" src="./vat-case-ui.mjs"></script>
+</html>
