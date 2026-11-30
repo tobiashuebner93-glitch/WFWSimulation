@@ -6,6 +6,22 @@ const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(
 const isCents = value => Number.isSafeInteger(value) && value >= 0;
 const isRef = value => typeof value === 'string' && Boolean(value.trim());
 
+function takeSourceShares(sources, targetCents) {
+  if (!targetCents) return [];
+  const total = BigInt(sources.reduce((sum, source) => sum + source.cents, 0));
+  const shares = sources.map((source, index) => {
+    const numerator = BigInt(source.cents) * BigInt(targetCents);
+    return { index, cents: Number(numerator / total), remainder: numerator % total };
+  });
+  const centsToAssign = targetCents - shares.reduce((sum, share) => sum + share.cents, 0);
+  shares.sort((a, b) => a.remainder === b.remainder ? a.index - b.index : a.remainder > b.remainder ? -1 : 1);
+  for (const share of shares.slice(0, centsToAssign)) share.cents++;
+  return shares.sort((a, b) => a.index - b.index).filter(share => share.cents > 0).map(({ index, cents }) => {
+    sources[index].cents -= cents;
+    return { ...sources[index], cents };
+  });
+}
+
 // Accounting estimates from available evidence, without dated ledger effects.
 export function projectV4LiveProductionCosts({ liveOrders, materialValuation, babByPeriod, throughDate }) {
   const material = projectV4LiveFinishedValuation({ liveOrders, materialValuation, throughDate });
@@ -41,6 +57,8 @@ export function projectV4LiveProductionCosts({ liveOrders, materialValuation, ba
       const fullCostCents = lot.materialCostCents + entry.cents;
       if (!isCents(fullCostCents)) throw new RangeError('Der Loswert überschreitet den Centbereich.');
       costs.set(lot.id, { fullCostCents, workshopCostCents: entry.cents, valuationAvailableDate: evidenceThroughDate,
+        sourceBalances: [{ kind: 'material', sourceRefs: lot.materialCostRefs, cents: lot.materialCostCents },
+          ...entry.costSources.map(source => ({ ...source, kind: 'workshop' }))],
         sourceRefs: [...new Set([...lot.materialCostRefs, entry.sourceRef, ...entry.costSources.map(source => source.sourceRef)])] });
     }
   }
@@ -63,10 +81,15 @@ export function projectV4LiveProductionCosts({ liveOrders, materialValuation, ba
         const available = costs.get(slice.lotId).valuationAvailableDate;
         return latest < available ? available : latest;
       }, shipment.date);
-    return { ...shipment, materialCostCents: material.shipments[index].materialCostCents, fullCostCents: costCents,
+    const valuedSlices = slices.map(({ costCents: sliceCost, ...slice }) => ({ ...slice, fullCostCents: sliceCost,
+      sourceShares: sliceCost === null ? [] : takeSourceShares(costs.get(slice.lotId).sourceBalances, sliceCost) }));
+    const materialCostCents = costCents === null ? material.shipments[index].materialCostCents
+      : valuedSlices.flatMap(slice => slice.sourceShares).filter(source => source.kind === 'material')
+        .reduce((sum, source) => sum + source.cents, 0);
+    return { ...shipment, materialCostCents, fullCostCents: costCents,
       valuationAvailableDate, valuationOnShipment: valuationAvailableDate === shipment.date,
       fullCostStatus: costCents === null ? 'PENDING' : 'VALUED',
-      slices: slices.map(({ costCents: sliceCost, ...slice }) => ({ ...slice, fullCostCents: sliceCost })) };
+      slices: valuedSlices };
   });
   return { lots, shipments };
 }

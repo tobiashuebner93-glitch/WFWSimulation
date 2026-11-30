@@ -1,11 +1,11 @@
 # V4-Fortschritt
 
-**Bewertungsbasis:** V4-M1–M10 und V4-O1–O10, [Zielroadmap](v4-goal-steam-roadmap.md). **Stand:** nach Gerätebestätigung in [CP-0765](checkpoints/CP-0765.md). **Vergleich:** [CP-0763](checkpoints/CP-0763.md).
+**Bewertungsbasis:** V4-M1–M10 und V4-O1–O10, [Zielroadmap](v4-goal-steam-roadmap.md). **Stand:** nach A09 und Geräte-Nachtest in [CP-0791](checkpoints/CP-0791.md). **Vergleich:** [CP-0789](checkpoints/CP-0789.md).
 
 | Zielgruppe | Fortschritt | Vorwert | Änderung | Abgenommen |
 |---|---:|---:|---:|---:|
-| Mindestziele | **100,0 %** | 99,0 % | **+1,0 pp** | **10/10** |
-| Optimalziele | **49,5 %** | 49,5 % | **0,0 pp** | **0/10** |
+| Mindestziele | **100,0 %** | 100,0 % | **0,0 pp** | **10/10** |
+| Optimalziele | **95,5 %** | 94,5 % | **+1,0 pp** | **5/10** |
 
 | Ziel | Jetzt | Vorher | Delta | Status und nächster fehlender Nachweis |
 |---|---:|---:|---:|---|
@@ -18,14 +18,16 @@
 | M7 Dynamischer BAB | 100 % | 100 % | 0 pp | PASS. Dynamische Primär-, Hilfskostenstellen- und Losumlage im freien Lauf centgenau und unabhängig nach Save/Restore geprüft. |
 | M8 Monatsabschluss | 100 % | 100 % | 0 pp | PASS für einen vollständigen belegten Auftragszyklus einschließlich Differenzbuchung. Bilanz, Monatsergebnis, Bank und Replay stimmen überein. Ausstehende übrige Flüsse sind sichtbar. |
 | M9 Plan-/Ist | 100 % | 100 % | 0 pp | PASS. Drei nachweislich wirksame Eingaben. A06, A09 und Desktop-Prüfung A01 bestätigen beide Fälle mit 4/4. CP-0742. |
-| M10 Browser und Geräte | 100 % | 90 % | +10 pp | PASS für den CP-0762-Testbuild. Desktopkernpfad und Restore belegt, physische iPhone-/iPad-Abnahme durch Nutzer in Edge einschließlich Februarabgleich bestätigt. Lokaler Safari-/Dateien-Einstieg bleibt als Einschränkung dokumentiert. |
-| O1 Drei Jahresläufe | 30 % | 30 % | 0 pp | Frühere Teilbelege vorhanden. Vollständige V4-Jahresfälle fehlen. |
-| O2 Belegverfolgung | 70 % | 70 % | 0 pp | Werkstattkennwerte sind bis zur Buchung, zum Konto und zu Quellbelegen aufklappbar. Allgemeiner Lauf und unabhängiger Review offen. CP-0739. |
-| O3 Korrekturhistorie | 70 % | 70 % | 0 pp | Februar-Korrektur mit Belegverweisen und unverändertem Januarabschluss sichtbar. Weitere Fälle und Abnahme offen. CP-0739. |
-| O4 Mehrstufen-BAB | 50 % | 50 % | 0 pp | Umlage vorhanden. Vergleich mehrerer Kostenträger und Kapazitäten offen. |
-| O5 Mehrperioden-Plan/Ist | 30 % | 30 % | 0 pp | Einzelvergleich vorhanden. Mehrperiodenwirkung und Maßnahmenvergleich fehlen. |
-| O6 Bewertungsgrenzen | 60 % | 60 % | 0 pp | Einzelne Rundungs- und Periodenfälle geprüft. Vollständige unabhängige Grenzfälle fehlen. |
-| O7 Wiederanlauf | 95 % | 95 % | 0 pp | Manipulierte Lieferantenrechnung abgelehnt, legitimer Stand wiederhergestellt. Vollständiger Wiederanlauf offen. |
-| O8 Gerätebedienung | 40 % | 40 % | 0 pp | Desktop-Teilpfad vorhanden. Geräteprüfung nach den übrigen Mindestprüfungen. |
-| O9 Lernstufen | 30 % | 30 % | 0 pp | Fachbezug vorhanden. Drei bewertete Lernstufen im gleichen Fall fehlen. |
-| O10 CPU/RAM | 20 % | 20 % | 0 pp | Messkriterium steht. Baseline und drei vergleichbare Läufe fehlen. |
+| M10 Browser und Geräte | 100 % | 100 % | 0 pp | PASS für den CP-0762-Testbuild. Desktopkernpfad und Restore belegt, physische iPhone-/iPad-Abnahme durch Nutzer in Edge einschließlich Februarabgleich bestätigt. Lokaler Safari-/Dateien-Einstieg bleibt als Einschränkung dokumentiert. |
+| O1 Drei Jahresläufe | 100 % | 100 % | 0 pp | A09 bestätigt drei vollständige Jahresfälle für D-0244 und den zusätzlichen Jahresnachweis für endgültigen Ausfall und SimTAX-Korrektur. |
+| O2 Belegverfolgung | 95 % | 95 % | 0 pp | A09 bestätigt den Kontoprojektor über 36 Abschlüsse. UI seitdem angebunden, Browserprüfung und unabhängiger UI-Nachtest stehen aus. |
+| O3 Korrekturhistorie | 90 % | 90 % | 0 pp | A09 bestätigt sichtbare Ursprungsbuchung, positive Korrektur, Gegenbuchung, unveränderten Januar und Save/Restore. Erweiterte Fälle und Browserprüfung offen. |
+| O4 Mehrstufen-BAB | 90 % | 90 % | 0 pp | CP-0782: A09 bestätigt Ist-Satz, nutzerbelegten Kapazitätsvergleich, freie Kapazität und Überlast. Dauerhafte Kapazitätsquelle und Browserprüfung mehrerer Lose offen. |
+| O5 Mehrperioden-Plan/Ist | 90 % | 90 % | 0 pp | A09 bestätigt den browserfähigen Jahresnachweis mit Monatsbelegen und Vergleichslauf aus gleicher Ausgangslage. Auswertung freier Spielstände offen. |
+| O6 Bewertungsgrenzen | 100 % | 100 % | 0 pp | CP-0787: A09 bestätigt FIFO-Rücknahme mit 0/2 Cent, PENDING ohne Wertbasis und historische Stabilität nach Korrektur. |
+| O7 Wiederanlauf | 100 % | 100 % | 0 pp | CP-0787: A09 bestätigt frischen Wiederanlauf aus vollständig korrigiertem Februar sowie unveränderten Abschluss nach zwei abgewiesenen Manipulationen. |
+| O8 Gerätebedienung | 100 % | 90 % | +10 pp | CP-0791: Physischer Edge-Nachtest von BAB-Kapazitätsvergleich und Werkstattfall auf iPhone/iPad bestanden. Desktop und Viewports in CP-0783. |
+| O9 Lernstufen | 100 % | 100 % | 0 pp | CP-0788: A09 bestätigt feste Standardbelege aus einem Fall. A01 prüfte abweichenden aktiven Fall, Falschantwort, korrigierte Antwort und Belegnavigation im Browser. |
+| O10 CPU/RAM | 90 % | 90 % | 0 pp | A01- und A09-Vergleich bestehen auf dem finalen Manifest CP-0785. Identischer Finanzdigest in beiden Serien. Gilt für den dokumentierten Headless-Umfang. |
+
+**90-%-Schwelle erreicht:** Alle zehn Optimalziele liegen nach A09 bei mindestens 90 %. CP-0786 dokumentiert die Abgrenzung zu den binären Vollnachweisen.

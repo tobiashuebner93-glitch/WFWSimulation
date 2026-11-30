@@ -58,7 +58,23 @@ function proposalAt({ liveOrders, procurement, invoices, babRecords, babRecorded
     ...productionCosts.shipments.filter(shipment => !pendingShipments.has(shipment.id))
       .map(shipment => `warenausgang:${shipment.id}`),
   ]);
-  return { ...proposal, valuedIds };
+  const trace = new Map();
+  const lotTrace = new Map();
+  for (const lot of productionCosts.lots) {
+    const period = lot.date.slice(0, 7);
+    const allocation = babByPeriod.get(period)?.projection.allocations.find(row => row.lotId === lot.id);
+    const detail = { lotId: lot.id, orderId: lot.orderId, period,
+      sourceRefs: lot.sourceRefs, poolSources: allocation?.costSources ?? [] };
+    lotTrace.set(lot.id, detail);
+    trace.set(`umlage:${lot.id}`, [detail]);
+    trace.set(`fertigstellung:${lot.id}`, [detail]);
+  }
+  for (const shipment of productionCosts.shipments) {
+    trace.set(`warenausgang:${shipment.id}`, shipment.slices.map(slice => ({
+      ...lotTrace.get(slice.lotId), quantity: slice.quantity, sourceShares: slice.sourceShares,
+    })));
+  }
+  return { ...proposal, valuedIds, trace };
 }
 
 function difference(earlier, later, date) {
@@ -86,6 +102,8 @@ export function projectV4ProductionBooking(inputs, { verifyLatest = false } = {}
   }
   const posted = [];
   const recognized = new Map();
+  const recognizedTrace = new Map();
+  const postingTrace = new Map();
   let previous = '';
   let pendingLotIds = [];
   let pendingShipmentIds = [];
@@ -120,11 +138,19 @@ export function projectV4ProductionBooking(inputs, { verifyLatest = false } = {}
     const { postings, updates } = changes(proposal, date);
     if (!postings.length) throw new Error('Für diesen Arbeitstag sind keine neuen belegten Herstellkosten buchbar.');
     posted.push(...postings);
+    for (const entry of postings) {
+      const original = entry.correctionOf ?? entry.sourceEventId;
+      postingTrace.set(entry.sourceEventId, {
+        before: entry.correctionOf ? recognizedTrace.get(original) ?? [] : [],
+        after: proposal.trace.get(original) ?? [],
+      });
+      recognizedTrace.set(original, proposal.trace.get(original) ?? []);
+    }
     for (const [id, entry] of updates) recognized.set(id, entry);
     ({ pendingLotIds, pendingShipmentIds } = proposal);
     previous = date;
   }
   const unappliedPostings = verifyLatest && previous !== throughDate
     ? changes(proposalAt(inputs, throughDate), throughDate).postings : [];
-  return { postings: posted, pendingLotIds, pendingShipmentIds, unappliedPostings };
+  return { postings: posted, pendingLotIds, pendingShipmentIds, unappliedPostings, postingTrace };
 }

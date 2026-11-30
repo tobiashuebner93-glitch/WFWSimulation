@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>V4 · Rechnungswesen</title>
-  <link rel="stylesheet" href="./run.css">
+  <link rel="stylesheet" href="./run.css?v=cp0782b">
   <script type="importmap">
 {
   "imports": {
@@ -63,6 +63,18 @@
     <details id="wbq-24"><summary>Gewinn und Bankbestand beurteilen</summary><p>Vergleiche Gewinn und Bankveränderung im Januarabschluss. Öffne die zugehörigen Buchungszeilen. Welche Forderung oder Lagerbewegung erklärt, weshalb sich die Beträge unterschiedlich entwickeln?</p></details>
     <details id="wbq-25"><summary>Plan und Ist vergleichen</summary><p>Vergleiche die Herstellkosten desselben Auftrags bei gleicher Stückzahl. Ziehe Plan von Ist ab und begründe die Differenz anhand der geänderten Kostenannahme. Prüfe deine Erklärung in beiden Plan-/Ist-Fällen.</p></details>
   </section>
+  <section class="card panel" id="accountingLearning">
+    <h2>Liquidität im Werkstattauftrag beurteilen</h2>
+    <form id="accountingLearningForm">
+      <div id="accountingLearningFields"></div>
+      <button class="secondary" type="submit">Antworten prüfen</button>
+    </form>
+    <div id="accountingLearningResult" role="status"></div>
+    <p>Die Belege unten stammen aus dem Standardfall mit festen Kosten. Sie gehören zu diesen Fragen und ändern sich durch Eingaben im Werkstattauftrag nicht.</p>
+    <div id="learningFixedJournal"><h3>Rechnung und Zahlung</h3></div>
+    <div id="learningFixedComparison"><h3>Januarabschluss im Vergleich</h3></div>
+    <div id="learningFixedLiquidity"><h3>Liquidität vor Zahlungsfreigabe</h3></div>
+  </section>
   <section class="card panel"><h2>Kontensalden</h2><dl class="facts" id="balances"></dl></section>
   <section class="card panel"><h2>Belege und Buchungen</h2><div id="journal" class="event-list"></div></section>
   <section class="card panel"><h2>Januarabschluss</h2><dl class="facts" id="closing"></dl></section>
@@ -81,8 +93,21 @@
       <p id="varianceResult" role="status"></p>
     </form>
   </section>
+  <section class="card panel" aria-labelledby="multiPeriodVarianceTitle">
+    <h2 id="multiPeriodVarianceTitle">Plan und Ist über zwei Monate</h2>
+    <p>Zwei Übungsmonate mit vorgegebenen Planwerten. Die Istkosten stammen aus den Belegen des jeweiligen Werkstattfalls.</p>
+    <div id="multiPeriodVariance"></div>
+  </section>
+  <section class="card panel" aria-labelledby="yearVarianceTitle">
+    <h2 id="yearVarianceTitle">Monatsbelege aus dem Werkstatt-Jahresfall</h2>
+    <p>Vergleiche zwei Monate aus einem aufgezeichneten Jahreslauf. Die Planbelege und die alternative Werkstattkostensenkung gehören zum Übungsfall.</p>
+    <div id="yearVariance"></div>
+  </section>
 </main>
   <script type="module" src="./accounting-case-ui.js?v=cp0739"></script>
   <script type="module" src="./v4-accounting-variance-ui.js?v=cp0738"></script>
+  <script type="module" src="./v4-accounting-learning-ui.js"></script>
+  <script type="module" src="./v4-accounting-multi-period-variance-ui.js"></script>
+  <script type="module" src="./v4-o5-year-evidence-ui.js"></script>
 </body>
 </html>

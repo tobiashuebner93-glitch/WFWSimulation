@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createV4MacroRun, openV4MacroDay, closeV4MacroDay, createV4MacroSaveInput, restoreV4MacroRun } from './v4-run-kernel.js';
 import { createV4T0136RunSave2Envelope } from './v4-run-save-2.js';
 import { createV4InvoiceSource, advanceV4InvoiceSource, issueV4InvoiceSource } from './v4-run-invoice-source.js';
@@ -187,6 +190,18 @@ async function downloadLive() {
     URL.createObjectURL = createObjectURL;
     URL.revokeObjectURL = revokeObjectURL;
   }
+}
+const closureFields = ['freeOrderCloseBank', 'freeOrderCloseWorkshopAp', 'freeOrderCloseAssets',
+  'freeOrderCloseLiabilities', 'freeOrderCloseResult', 'freeOrderCloseCogs', 'freeOrderCloseCorrections',
+  'freeOrderCloseAr', 'freeOrderCloseTax'];
+const readClosure = () => closureFields.map(id => elementFor(id).textContent);
+if (process.argv.includes('--verify-completed-close')) {
+  const { completedClose, finalBalances } = JSON.parse(readFileSync(0, 'utf8'));
+  await load(JSON.stringify(completedClose));
+  assert.match(elementFor('notice').textContent, /vollständig geladen/);
+  assert.deepEqual(await downloadLive(), completedClose);
+  assert.deepEqual(readClosure(), finalBalances);
+  process.exit(0);
 }
 for (const scenario of ['payment', 'default']) {
   await load(openingJson);
@@ -379,10 +394,25 @@ await recordBab('usage', ['ZEIT-1', 'FE-AUF-1', '40']);
 assert.ok(findNode(babRoot, node => /gemessene Nutzung der Hilfskostenstelle fehlt/.test(node.textContent)));
 await recordBab('support', ['NUTZ-1', '2027-01-06', '0', '2']);
 assert.ok(findNode(babRoot, node => /Verteilung berechnet/.test(node.textContent)));
+assert.ok(findNode(babRoot, node => /Ist-Verrechnungssatz Fertigung: 24,00.*je Stunde/.test(node.textContent)));
+assert.ok(findNode(babRoot, node => /Ungenutzte Kapazität: offen/.test(node.textContent)));
 assert.ok(findNode(babRoot, node => /FE-AUF-1: 16,00.*Werkstattanteil/.test(node.textContent)));
 assert.ok(findNode(babRoot, node => /Material und Werkstattanteil: 32,00/.test(node.textContent)));
 assert.ok(findNode(babRoot, node => /Materialbeleg ME-1.*16,00/.test(node.textContent)));
 assert.ok(findNode(babRoot, node => /Nutzungsbeleg NUTZ-1/.test(node.textContent)));
+const capacityMinutes = findNode(babRoot, node => node.tag === 'label' && /^Verfügbare Fertigungsminuten/.test(node.textContent)).children[1];
+const capacityBeleg = findNode(babRoot, node => node.tag === 'label' && node.textContent === 'Kapazitätsbeleg').children[1];
+const beforeCapacity = await downloadLive();
+capacityMinutes.value = '100';
+capacityMinutes.listeners.change();
+assert.ok(findNode(babRoot, node => /Ungenutzte Kapazität: offen/.test(node.textContent)));
+capacityBeleg.value = 'PLAN-JAN';
+capacityBeleg.listeners.change();
+assert.ok(findNode(babRoot, node => /PLAN-JAN.*100 Minuten verfügbar.*40 Minuten belegt.*60 Minuten/.test(node.textContent)));
+capacityMinutes.value = '20';
+capacityMinutes.listeners.change();
+assert.ok(findNode(babRoot, node => /Überlast: 20 Minuten/.test(node.textContent)));
+assert.deepEqual(await downloadLive(), beforeCapacity);
 const savedBab = await downloadLive();
 assert.equal(savedBab.babRecords.length, 4);
 await load(JSON.stringify(savedBab));
@@ -484,11 +514,22 @@ assert.match(elementFor('freeOrderCloseResult').textContent, /-21,00/);
 assert.match(elementFor('freeOrderCloseWorkshopAp').textContent, /5,00/);
 assert.match(elementFor('freeOrderCloseBank').textContent, /10\.082,80/);
 assert.match(elementFor('freeOrderCloseCorrections').textContent, /2027-02-03.*LS-AUF-1.*4,00/);
+assert.match(elementFor('freeOrderCloseCorrections').textContent, /Ursprungsbuchung 2027-02-02 · warenausgang:LS-AUF-1/);
 const postingTrace = elementFor('freeOrderPostingTrace').innerHTML;
 assert.match(postingTrace, /korrektur:2027-02-03:warenausgang:LS-AUF-1/);
 assert.match(postingTrace, /Beleg LS-AUF-1 · Korrektur zu warenausgang:LS-AUF-1/);
 assert.match(postingTrace, /Soll Herstellkosten des Umsatzes 4,00/);
 assert.match(postingTrace, /Haben Fertigware 4,00/);
+const correctionTrace = postingTrace.slice(postingTrace.lastIndexOf('Korrektur zu warenausgang:LS-AUF-1'));
+assert.match(correctionTrace, /Vor der Korrektur.*Kostenträger AUF-1 · Los FE-AUF-1 · BAB-Monat 2027-01/s);
+assert.match(correctionTrace, /Vor der Korrektur.*Beleg WK-20.*Zum Buchungsstand.*Beleg WK-SPAET/s);
+const accountFilter = elementFor('freeOrderPostingAccount');
+accountFilter.value = 'Herstellkosten des Umsatzes';
+accountFilter.listeners.change();
+assert.match(elementFor('freeOrderPostingAccountSummary').textContent,
+  /2027-02.*Herstellkosten des Umsatzes.*Eröffnung 0,00.*Bewegung 36,00.*Schluss 36,00/);
+assert.match(elementFor('freeOrderPostingTrace').innerHTML, /korrektur:2027-02-03:warenausgang:LS-AUF-1/);
+assert.doesNotMatch(elementFor('freeOrderPostingTrace').innerHTML, /korrektur:2027-02-03:umlage/);
 assert.match(elementFor('freeOrderCloseAssets').textContent, /10\.106,80/);
 assert.equal(elementFor('freeOrderCloseLiabilities').textContent, elementFor('freeOrderCloseAssets').textContent);
 assert.match(elementFor('freeOrderCloseMovement').textContent, /-20,00/);
@@ -497,4 +538,24 @@ assert.ok(findNode(orderRoot, node => node.textContent === 'Bezahlt'));
 assert.match(elementFor('monthRows').innerHTML, /Preisindex für diesen Monat fehlt oder ist ungültig/);
 await click('advanceBtn');
 assert.match(elementFor('monthRows').innerHTML, /fehlenden Daten des Vormonats/);
+const completedClose = await downloadLive();
+const finalBalances = readClosure();
+const recovery = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--verify-completed-close'], {
+  input: JSON.stringify({ completedClose, finalBalances }), encoding: 'utf8', timeout: 30000, windowsHide: true,
+});
+assert.equal(recovery.status, 0, recovery.stderr || recovery.error?.message);
+for (const damage of [
+  payload => { delete payload.babRecords; },
+  payload => { payload.babRecords.find(row => row.fields.sourceRef === 'WK-SPAET').fields.amountCents += 1; },
+]) {
+  const { fingerprint: discarded, ...payload } = structuredClone(completedClose);
+  damage(payload);
+  await load(JSON.stringify({ ...payload, fingerprint: await fingerprintV4Json(payload) }));
+  assert.match(elementFor('notice').textContent, /Laden abgebrochen/);
+  assert.deepEqual(await downloadLive(), completedClose);
+  assert.deepEqual(readClosure(), finalBalances);
+}
+await load(JSON.stringify(completedClose));
+assert.deepEqual(await downloadLive(), completedClose);
+assert.deepEqual(readClosure(), finalBalances);
 console.log('V4 UI handler regressions: PASS (legacy and current saves, physical procurement, stock consumption, month close and rejection checks)');

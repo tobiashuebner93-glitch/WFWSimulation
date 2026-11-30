@@ -113,6 +113,32 @@ export function mountV4LiveBabUI({ root, onRecord, onPay }) {
   const minutes = unitsField(usage.form, 'Tatsächliche Fertigungsminuten', 1);
   usage.finish(() => ({ lotId: lot.value, minutes: minutes.valueAsNumber }));
 
+  const capacity = element('form', '', 'toolbar-actions');
+  capacity.controls = [];
+  const availableMinutes = unitsField(capacity, 'Verfügbare Fertigungsminuten im ausgewählten Monat');
+  const capacitySource = field(capacity, 'Kapazitätsbeleg', { type: 'text', maxLength: 100 });
+  const capacitySummary = element('p', '', 'notice');
+  capacitySummary.setAttribute('aria-live', 'polite');
+  capacity.addEventListener('submit', event => event.preventDefault());
+  let capacityContext = null;
+  let workedMinutes = 0n;
+  function renderCapacity() {
+    const minutes = availableMinutes.valueAsNumber;
+    const source = capacitySource.value.trim();
+    if (!capacityContext || availableMinutes.value === '' || !Number.isSafeInteger(minutes) || minutes < 0 || !source) {
+      capacitySummary.textContent = 'Ungenutzte Kapazität: offen. Belegte Istzeit, Kapazitätsbeleg und verfügbare Monatsminuten erforderlich.';
+      return;
+    }
+    const difference = BigInt(minutes) - workedMinutes;
+    const variance = difference < 0n ? `Überlast: ${-difference} Minuten` : `Ungenutzte Kapazität: ${difference} Minuten`;
+    capacitySummary.textContent = `Beleg ${source} · ${minutes} Minuten verfügbar · ${workedMinutes} Minuten belegt · ${variance}`;
+  }
+  for (const control of capacity.controls) {
+    control.addEventListener('change', renderCapacity);
+  }
+  root.append(element('h3', 'Kapazitätsvergleich'),
+    element('p', 'Die Eingaben dienen dem Monatsvergleich und werden nicht im Spielstand gespeichert.'), capacity, capacitySummary);
+
   const result = element('div', '', 'event-list');
   root.append(element('h3', 'Verteilung der Werkstattkosten'), result);
   return function render({ available = true, busy = false, period = null, lots = [], projection = null,
@@ -148,6 +174,15 @@ export function mountV4LiveBabUI({ root, onRecord, onPay }) {
     status.textContent = !available ? 'Die Kostenerfassung ist im regulären V4-Lauf verfügbar.'
       : !period ? 'Die Kostenerfassung ist nach dem ersten Tagesabschluss verfügbar.' : `Monat ${period}`;
     result.replaceChildren();
+    workedMinutes = (projection?.allocations ?? []).reduce((sum, row) => sum + BigInt(row.minutes), 0n);
+    const nextContext = available && projection?.status === 'PASS' && projection.allocations.length ? `${projection.runId}|${period}` : null;
+    if (nextContext !== capacityContext) {
+      capacityContext = nextContext;
+      availableMinutes.value = '';
+      capacitySource.value = '';
+    }
+    for (const control of capacity.controls) control.disabled = !capacityContext || busy;
+    renderCapacity();
     if (!projection) return;
     const open = projection.status !== 'PASS';
     result.append(element('h4', 'Kostenarten'),
@@ -177,6 +212,12 @@ export function mountV4LiveBabUI({ root, onRecord, onPay }) {
     }
     if (projection.allocations.length) result.append(element('h4', 'Kostenträger: Aufträge und Lose'),
       element('p', 'Kostenträger zeigen, für welchen Auftrag oder welches Los die Kosten angefallen sind.'));
+    const allocatedCents = projection.allocations.reduce((sum, row) => sum + BigInt(row.cents), 0n);
+    const rate = !open && workedMinutes > 0n
+      ? euro.format(Number(allocatedCents) * 60 / Number(workedMinutes) / 100)
+      : 'offen';
+    result.append(element('p', `Ist-Verrechnungssatz Fertigung: ${rate === 'offen' ? rate : `${rate} je Stunde`}`),
+      element('p', `Belegte Fertigungszeit: ${workedMinutes} Minuten`));
     for (const entry of projection.allocations) {
       result.append(element('p', `${offered.get(entry.lotId) ?? entry.orderId} · ${entry.lotId}: ${amount(entry.cents)} Werkstattanteil`));
       const detail = element('details');

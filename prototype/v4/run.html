@@ -11,17 +11,19 @@
   "imports": {
     "./accounting-case-ui.js": "./accounting-case-ui.js?v=cp0737",
     "./accounting-case.js": "./accounting-case.js?v=cp0737",
-    "./run.js": "./run.js?v=cp0766",
-    "./v4-t0136-live-bab-ui.js": "./v4-t0136-live-bab-ui.js?v=cp0760",
+    "./run.js": "./run.js?v=cp0789",
+    "./v4-o2-account-drilldown.js": "./v4-o2-account-drilldown.js?v=cp0789",
+    "./v4-t0136-live-bab-ui.js": "./v4-t0136-live-bab-ui.js?v=cp0782",
     "./v4-t0136-live-month-close.js": "./v4-t0136-live-month-close.js?v=cp0766",
-    "./v4-t0136-production-booking.js": "./v4-t0136-production-booking.js?v=cp0762",
+    "./v4-t0136-production-booking.js": "./v4-t0136-production-booking.js?v=cp0769",
+    "./v4-t0136-live-production-costs.js": "./v4-t0136-live-production-costs.js?v=cp0769",
     "./v4-t0136-monthly-reconciliation.js": "./v4-t0136-monthly-reconciliation.js?v=cp0759",
     "./v4-t0136-monthly-supplier-postings.js": "./v4-t0136-monthly-supplier-postings.js?v=cp0756",
     "./v4-t0136-physical-procurement-ui.js": "./v4-t0136-physical-procurement-ui.js?v=cp0756",
     "./v4-t0136-live-orders.js": "./v4-t0136-live-orders.js?v=cp0749",
     "./v4-t0136-live-order-ui.js": "./v4-t0136-live-order-ui.js?v=cp0764",
     "./v4-t0136-supplier-invoice-evidence.js": "./v4-t0136-supplier-invoice-evidence.js?v=cp0759",
-    "./v4-accounting-order-run.js": "./v4-accounting-order-run.js?v=cp0737",
+    "./v4-accounting-order-run.js": "./v4-accounting-order-run.js?v=cp0778",
     "./v4-accounting-order-save.js": "./v4-accounting-order-save.js?v=cp0737",
     "./v4-accounting-order-save2-check.js": "./v4-accounting-order-save2-check.js?v=cp0743",
     "./v4-d0238-default-placement.js": "./v4-d0238-default-placement.js?v=cp0737",
@@ -143,6 +145,9 @@
       </dl>
       <details id="freeOrderPostingDetails">
         <summary>Buchungen und Ursprungsbelege des Monats</summary>
+        <label for="freeOrderPostingAccount">Konto auswählen</label>
+        <select id="freeOrderPostingAccount"></select>
+        <p id="freeOrderPostingAccountSummary" aria-live="polite" hidden></p>
         <ul id="freeOrderPostingTrace"></ul>
       </details>
       <button id="productionBook" class="secondary" type="button" disabled>Belegte Herstellkosten buchen</button>
@@ -154,6 +159,6 @@
     </section>
     <footer>V4 bleibt vom V3-Spielstand getrennt. Synthetische Annahmen sind ausdrücklich als solche gekennzeichnet.</footer>
   </main>
-  <script type="module" src="./run.js?v=cp0766"></script>
+  <script type="module" src="./run.js?v=cp0789"></script>
 </body>
 </html>

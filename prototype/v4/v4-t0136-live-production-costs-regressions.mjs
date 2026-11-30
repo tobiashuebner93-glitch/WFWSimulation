@@ -52,4 +52,26 @@ assert.throws(() => compute('2027-02-01', date, { ...projection, runId: 'V4|fore
 assert.throws(() => compute('2027-02-01', date, { ...projection,
   allocations: [{ ...projection.allocations[0], orderId: 'AUF-2' }] }), /Los- und Kostenbelege/);
 assert.throws(() => compute('2027-02-01', '2027-01-28'), /Los- und Kostenbelege/);
+const partial = projectV4LiveProductionCosts({
+  liveOrders: { ...liveOrders, finishedEvents: [...liveOrders.finishedEvents,
+    { ...shipment, id: 'LS-AUF-3', orderId: 'AUF-3', date: '2027-02-02' }] },
+  materialValuation: { ...materialValuation, valuedConsumptions: [{ ...issue, costCents: 1601 }] },
+  babByPeriod: new Map([['2027-01', { projection, evidenceThroughDate: date }]]),
+  throughDate: '2027-02-02',
+});
+assert.deepEqual(partial.shipments.map(result => result.fullCostCents), [1601, 1600]);
+assert.deepEqual(partial.shipments.map(result => result.slices[0].sourceShares.map(entry => [entry.kind, entry.cents])),
+  [[['material', 801], ['workshop', 800]], [['material', 800], ['workshop', 800]]]);
+assert.equal(partial.lots[0].remainingFullCostCents, 0);
+const tiny = projectV4LiveProductionCosts({
+  liveOrders: { ...liveOrders, finishedEvents: [{ ...lot, quantity: 3 }, shipment] },
+  materialValuation: { ...materialValuation, valuedConsumptions: [{ ...issue, costCents: 1 }] },
+  babByPeriod: new Map([['2027-01', { evidenceThroughDate: date, projection: projectV4LiveBab({
+    ...babInputs, costSources: [{ sourceRef: 'WK-1', date, amountCents: 1 }],
+  }) }]]),
+  throughDate: '2027-02-02',
+});
+assert.equal(tiny.shipments[0].fullCostCents, 1);
+assert.equal(tiny.shipments[0].materialCostCents, 1);
+assert.deepEqual(tiny.shipments[0].slices[0].sourceShares.map(({ kind, cents }) => [kind, cents]), [['material', 1]]);
 console.log('V4 full production cost: source binding, FIFO, actual availability, pending and date rejection PASS');

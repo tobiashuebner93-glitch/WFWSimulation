@@ -1,3 +1,4 @@
+import { projectV4AccountDrilldown } from './v4-o2-account-drilldown.js';
 import {
   createV4MacroRun,
   openV4MacroDay,
@@ -26,7 +27,6 @@ import { mountV4PhysicalProcurementUI } from './v4-t0136-physical-procurement-ui
 import { projectV4SupplierInvoiceEvidence } from './v4-t0136-supplier-invoice-evidence.js';
 import { projectV4SupplierPayments } from './v4-t0136-supplier-payments.js';
 import { projectV4MaterialValuation } from './v4-t0136-material-valuation.js';
-import { projectV4LiveFinishedValuation } from './v4-t0136-live-finished-valuation.js';
 import { projectV4LiveBabRecords } from './v4-t0136-live-bab-records.js';
 import { projectV4LiveProductionCosts } from './v4-t0136-live-production-costs.js';
 import { projectV4WorkshopJournal } from './v4-t0136-workshop-journal.js';
@@ -253,9 +253,9 @@ function renderFreeOrderClose() {
         finance, supplierInvoices, supplierPayments);
       const costEvents = valuation.events.filter(event => event.type === 'material_issue');
       const cutoff = Object.keys(calendar.dayCloseFingerprints).filter(date => date.slice(0, 7) === period).sort().at(-1);
-      const { postings: productionPostings, unappliedPostings } = bookedProduction(
+      const { postings: productionPostings, unappliedPostings, postingTrace } = bookedProduction(
         cutoff, productionBookingDates.filter(date => date <= cutoff), true);
-      monthCloseCache = { period, productionPostings,
+      monthCloseCache = { period, productionPostings, postingTrace,
         projection: projectV4LiveMonthClose({ orders: freeOrders, ...finance, period,
           supplierEvidenceEvents: [...events, ...costEvents].sort((left, right) => left.date.localeCompare(right.date)),
           pendingConsumptionDates: valuation.pendingConsumptions.map(entry => entry.date), workshopJournal,
@@ -275,18 +275,42 @@ function renderFreeOrderClose() {
     $('freeOrderCloseResult').textContent = euro.format(reconciled.resultCents / 100);
     $('freeOrderCloseMovement').textContent = euro.format(reconciled.bankChangeCents / 100);
     $('freeOrderCloseCogs').textContent = euro.format(reconciled.movements['Herstellkosten des Umsatzes'] / 100);
-    $('freeOrderPostingTrace').innerHTML = monthPostings.map(posting => {
+    const accountFilter = $('freeOrderPostingAccount');
+    const accounts = Object.keys(reconciled.opening).sort();
+    const selectedAccount = accounts.includes(accountFilter.value) ? accountFilter.value : '';
+    accountFilter.innerHTML = '<option value="">Alle Konten</option>' + accounts.map(account =>
+      `<option value="${escapeHtml(account)}">${escapeHtml(account)}</option>`).join('');
+    accountFilter.value = selectedAccount;
+    const accountProof = selectedAccount ? projectV4AccountDrilldown(monthCloseCache.projection, selectedAccount) : null;
+    const accountSummary = $('freeOrderPostingAccountSummary');
+    accountSummary.hidden = !accountProof;
+    accountSummary.textContent = accountProof
+      ? `${accountProof.period} · ${accountProof.account} · Eröffnung ${euro.format(accountProof.openingCents / 100)} · Bewegung ${euro.format(accountProof.movementCents / 100)} · Schluss ${euro.format(accountProof.closingCents / 100)}`
+      : '';
+    $('freeOrderPostingTrace').innerHTML = (accountProof?.entries ?? monthPostings).map(posting => {
       const correction = posting.correctionOf ? ` · Korrektur zu ${posting.correctionOf}` : '';
+      const trace = monthCloseCache.postingTrace?.get(posting.sourceEventId);
+      const snapshots = trace ? [['Vor der Korrektur', trace.before], ['Zum Buchungsstand', trace.after]]
+        .filter(([, entries]) => entries.length).map(([label, entries]) => `<p>${label}</p><ul>${entries.map(entry =>
+          `<li>Kostenträger ${escapeHtml(entry.orderId)} · Los ${escapeHtml(entry.lotId)} · BAB-Monat ${escapeHtml(entry.period)}
+            ${entry.quantity == null ? '' : ` · Versandmenge ${entry.quantity}`}
+            <span class="event-detail">Quellbelege: ${(entry.sourceRefs ?? []).map(escapeHtml).join(', ')}</span>
+            <ul>${(entry.sourceShares ?? entry.poolSources).map(source => source.kind === 'material'
+              ? `<li>Material: Beleg ${source.sourceRefs.map(escapeHtml).join(', ')} · Versandanteil ${euro.format(source.cents / 100)}</li>`
+              : `<li>Kostenpool: Beleg ${escapeHtml(source.sourceRef)} · Kostenstelle ${escapeHtml(source.costCenterId)} · ${entry.sourceShares ? 'Versandanteil' : 'Losanteil'} ${euro.format(source.cents / 100)}</li>`).join('')}</ul></li>`
+        ).join('')}</ul>`).join('') : '';
       return `<li><strong>${escapeHtml(posting.date)} · ${escapeHtml(posting.sourceEventId)}</strong>
         <span class="event-detail">Beleg ${escapeHtml(posting.sourceRef)}${escapeHtml(correction)}</span><ul>${posting.lines.map(line =>
           `<li>${line.debitCents ? 'Soll' : 'Haben'} ${escapeHtml(line.account)} ${euro.format((line.debitCents || line.creditCents) / 100)}</li>`
-        ).join('')}</ul></li>`;
+        ).join('')}</ul>${snapshots ? `<details><summary>Kostenpool und Kostenträger</summary>${snapshots}</details>` : ''}</li>`;
     }).join('') || '<li>In diesem Monat wurden keine Belege gebucht.</li>';
     $('freeOrderCloseCorrections').textContent = monthCloseCache.productionPostings
       .filter(posting => posting.sourceEventId.startsWith('korrektur:') && posting.date.slice(0, 7) === period)
       .map(posting => {
         const [debit, credit] = posting.lines;
-        return `${posting.date} · ${posting.sourceRef} · ${debit.account} an ${credit.account} ${euro.format(debit.debitCents / 100)}`;
+        const original = monthCloseCache.productionPostings.find(entry => entry.sourceEventId === posting.correctionOf);
+        const reference = original ? ` · Ursprungsbuchung ${original.date} · ${original.sourceEventId}` : '';
+        return `${posting.date} · ${posting.sourceRef} · ${debit.account} an ${credit.account} ${euro.format(debit.debitCents / 100)}${reference}`;
       }).join(' | ') || '—';
     for (const [id, key] of [['freeOrderCloseBank', 'bankCents'], ['freeOrderCloseAr', 'receivableCents'], ['freeOrderCloseTax', 'simTaxCents']]) {
       $(id).textContent = euro.format(reconciled.checks[key].actualCents / 100);
@@ -342,20 +366,24 @@ function render() {
       materialEvidence.set(entry.orderId, entry);
     }
     for (const entry of valuation.pendingConsumptions) materialCosts.set(entry.orderId, null);
-    const finished = projectV4LiveFinishedValuation({ liveOrders: freeOrders, materialValuation: valuation,
-      throughDate: state.lastClosedDate });
-    for (const shipment of finished.shipments) shipmentMaterialCosts.set(shipment.orderId, shipment.materialCostCents);
     const production = projectV4LiveProductionCosts({ liveOrders: freeOrders, materialValuation: valuation,
       babByPeriod: recordedBabByPeriod(freeOrders, run.identity.startDate, state.lastClosedDate, state.currentDate),
       throughDate: state.lastClosedDate });
-    for (const shipment of production.shipments) shipmentProductionCosts.set(shipment.orderId, shipment);
+    for (const shipment of production.shipments) {
+      shipmentProductionCosts.set(shipment.orderId, shipment);
+      shipmentMaterialCosts.set(shipment.orderId, shipment.materialCostCents);
+    }
     const orderByShipment = new Map(production.shipments.map(shipment => [shipment.id, shipment.orderId]));
-    for (const posting of bookedProduction(state.lastClosedDate).postings) {
+    const booked = bookedProduction(state.lastClosedDate);
+    for (const posting of booked.postings) {
       const line = posting.lines.find(entry => entry.account === 'Herstellkosten des Umsatzes');
       const orderId = orderByShipment.get(posting.sourceRef);
       if (line && orderId) {
         const prior = bookedShipmentCosts.get(orderId)?.cents ?? 0;
         bookedShipmentCosts.set(orderId, { cents: prior + line.debitCents - line.creditCents, date: posting.date });
+        const shares = booked.postingTrace.get(posting.sourceEventId)?.after.flatMap(entry => entry.sourceShares ?? []);
+        if (shares) shipmentMaterialCosts.set(orderId, shares.filter(source => source.kind === 'material')
+          .reduce((sum, source) => sum + source.cents, 0));
       }
     }
   }
@@ -517,6 +545,7 @@ const renderFreeOrders = mountV4LiveOrderUI({
   onInvoice: orderId => changeFreeOrder('invoice', { orderId }),
 });
 $('productionBook').addEventListener('click', () => changeFreeOrder('production-booking', {}));
+$('freeOrderPostingAccount').addEventListener('change', renderFreeOrderClose);
 const renderProcurement = mountV4PhysicalProcurementUI({
   root: $('physicalProcurement'),
   onPlace: ({ supplier, materialId, unit, quantity, expectedDate }) => changeFreeOrder('order', {
