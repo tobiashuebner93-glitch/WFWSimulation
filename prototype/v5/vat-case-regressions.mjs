@@ -57,6 +57,15 @@ const shifted = projectV5VatCase({
   ],
 });
 assert.deepEqual(shifted.periods.map(row => row.assessedCents), [2280, 1900]);
+const sameBusinessWithoutAdjustment = projectV5VatCase({ ...input, adjustments: [] });
+const laterReceiptOnly = projectV5VatCase({
+  ...input, adjustments: [],
+  invoices: [sale, { ...purchase, receivedOn: '2027-02-01' }, ...otherInvoices],
+});
+assert.deepEqual(sameBusinessWithoutAdjustment.periods.map(row => row.assessedCents), [1520, 2660]);
+assert.deepEqual(laterReceiptOnly.periods.map(row => row.assessedCents), [2280, 1900]);
+assert.equal(laterReceiptOnly.bankCents, sameBusinessWithoutAdjustment.bankCents);
+assert.equal(laterReceiptOnly.periods.flatMap(row => row.entries).find(row => row.id === purchase.id).netCents, purchase.netCents);
 assert.throws(() => projectV5VatCase({ ...input, invoices: [...invoices, { ...purchase, id: 'COPY', invoiceNumber: '' }] }), /Rechnungsbeleg/);
 assert.throws(() => projectV5VatCase({ ...input, invoices: [...invoices, { ...purchase, id: 'COPY' }] }), /Rechnungsnummer/);
 assert.throws(() => projectV5VatCase({ ...input, invoices: [{ ...sale, taxCents: 2279 }, ...invoices.slice(1)] }), /Rechnungsbeleg/);

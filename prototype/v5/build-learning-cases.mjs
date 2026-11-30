@@ -15,7 +15,17 @@ const entries = markdown.split(/^## /m).slice(1).map(section => {
   if (options.length !== 4 || keys.length !== 1 || !sources.length) throw new Error(`Unvollständiger Lernfall: ${id}`);
   return { id, title, evidence: plain(evidence), question: plain(question), options, correct: keys[0].key, sources };
 });
-if (entries.length !== 6) throw new Error('Sechs Lernfälle erforderlich.');
+if (entries.length !== 12 || new Set(entries.map(entry => entry.id)).size !== 12) {
+  throw new Error('Zwölf eindeutige Lernfälle erforderlich.');
+}
+for (const level of ['G', 'A', 'T']) {
+  if (entries.filter(entry => entry.id.endsWith(level)).length < 2) throw new Error('Lernstufe unterbesetzt: ' + level);
+}
+const combined = entries.filter(entry => entry.id.startsWith('K'));
+if (combined.length !== 4 || combined.some(entry => !entry.sources.some(url => /\/(bgb|gmbhg)\//.test(url))
+  || !entry.sources.some(url => url.includes('/ustg_1980/')))) {
+  throw new Error('Vier kombinierte Rechts- und Steuerfälle mit Primärquellen erforderlich.');
+}
 const data = `// Generated from docs/learning/v5-first-learning-cases.md.\nexport const learningCases = ${JSON.stringify(entries, null, 2)};\n`;
 if (process.argv.includes('--write')) writeFileSync(output, data);
 else if (readFileSync(output, 'utf8') !== data) throw new Error('Browser-Lernfälle entsprechen nicht den geprüften Quellen.');

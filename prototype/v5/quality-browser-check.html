@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 · Browser-Abnahme O8</title>
+<link rel="stylesheet" href="../v4/run.css">
+<style>
+.frame-scroll { overflow: auto; }
+.case-frame { display: block; width: 768px; height: 1024px; border: 1px solid; }
+.case-frame.landscape { width: 1024px; height: 768px; }
+</style>
+</head>
+<body>
+<main class="shell">
+<h1>Vertrags- und Steuerfall in zwei Ausrichtungen prüfen</h1>
+<label for="layout">Prüfgröße</label>
+<select id="layout">
+  <option value="portrait">Hochformat 768 × 1024</option>
+  <option value="landscape">Querformat 1024 × 768</option>
+</select>
+<div class="frame-scroll"><iframe class="case-frame" id="contractFrame" title="Vertrag" src="./contract-case.html"></iframe></div>
+<div class="frame-scroll"><iframe class="case-frame" id="vatFrame" title="Umsatzsteuer" src="./vat-case.html"></iframe></div>
+</main>
+<script type="module">
+const layout = document.getElementById('layout');
+layout.addEventListener('change', () => {
+  for (const frame of document.querySelectorAll('.case-frame')) {
+    frame.classList.toggle('landscape', layout.value === 'landscape');
+  }
+});
+</script>
+</body>
+</html>

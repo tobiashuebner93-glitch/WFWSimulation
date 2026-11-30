@@ -194,5 +194,201 @@ export const learningCases = [
       "https://www.gesetze-im-internet.de/arbzg/__4.html",
       "https://www.gesetze-im-internet.de/arbzg/__5.html"
     ]
+  },
+  {
+    "id": "R08-G",
+    "title": "Einen begründeten Urlaubswunsch beurteilen",
+    "evidence": "URL-O7-01 belegt den persönlichen Grund für einen einzelnen Urlaubstag. PLAN-O7-01 weist einen Anspruch von mehr als zwölf Werktagen und einen anderen Urlaubsteil mit zwölf aufeinanderfolgenden Werktagen aus. Es gibt weder dringende betriebliche Belange noch vorrangige Wünsche anderer Arbeitnehmer.",
+    "question": "Wie soll die Werkstatt den Wunsch bearbeiten?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Den einzelnen Tag nach Prüfung gewähren und den zusammenhängenden Teil im Plan belassen.",
+        "feedback": "Richtig. URL-O7-01 belegt den persönlichen Teilungsgrund. PLAN-O7-01 enthält den vorgeschriebenen zusammenhängenden Teil."
+      },
+      {
+        "key": "B",
+        "text": "Den Tag ablehnen, weil jeder Teil mindestens zwölf Werktage umfassen muss.",
+        "feedback": "PLAN-O7-01 zeigt, dass bereits ein Teil zwölf aufeinanderfolgende Werktage umfasst. Diese Länge gilt in diesem Fall für einen Teil."
+      },
+      {
+        "key": "C",
+        "text": "Den Tag gewähren und den anderen Teil in einzelne Freitage aufteilen.",
+        "feedback": "PLAN-O7-01 muss einen Teil mit zwölf aufeinanderfolgenden Werktagen vorsehen. Einzelne Freitage erfüllen diese Voraussetzung nicht."
+      },
+      {
+        "key": "D",
+        "text": "Den Tag zurückstellen, bis alle anderen Beschäftigten ihren Urlaub beantragt haben.",
+        "feedback": "URL-O7-01 beschreibt einen konkreten Wunsch. Im Fall sind keine vorrangigen Urlaubswünsche belegt."
+      }
+    ],
+    "correct": "A",
+    "sources": [
+      "https://www.gesetze-im-internet.de/burlg/__7.html"
+    ]
+  },
+  {
+    "id": "S06-G",
+    "title": "Den Voranmeldungszeitraum auswählen",
+    "evidence": "ST-O7-02 weist für den etablierten Betrieb 12.000 € Umsatzsteuer für das Vorjahr aus. PROFIL-O7-02 bestätigt Regelbesteuerung und keine Sonderregel für den Betrieb.",
+    "question": "Welchen Voranmeldungszeitraum trägst du ein?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Das Kalendervierteljahr, weil dieser Zeitraum grundsätzlich vorgesehen ist.",
+        "feedback": "ST-O7-02 weist mehr als 9.000 € Vorjahressteuer aus. Daher gilt in diesem Fall der Kalendermonat."
+      },
+      {
+        "key": "B",
+        "text": "Das Kalenderjahr, weil der Vorjahreswert aus der Jahreserklärung stammt.",
+        "feedback": "ST-O7-02 nennt den Jahresbetrag als Entscheidungsgrundlage. Dieser Betrag bestimmt den Rhythmus der laufenden Voranmeldungen."
+      },
+      {
+        "key": "C",
+        "text": "Ein individuelles 30-Tage-Fenster ab der ersten Rechnung.",
+        "feedback": "PROFIL-O7-02 verweist auf die Voranmeldung nach § 18 UStG. Der Zeitraum folgt dem Kalender."
+      },
+      {
+        "key": "D",
+        "text": "Den Kalendermonat, weil die Vorjahressteuer die maßgebliche Grenze überschreitet.",
+        "feedback": "Richtig. ST-O7-02 liegt mit 12.000 € über der Schwelle von 9.000 €."
+      }
+    ],
+    "correct": "D",
+    "sources": [
+      "https://www.gesetze-im-internet.de/ustg_1980/__18.html"
+    ]
+  },
+  {
+    "id": "K01-A",
+    "title": "Verspätete Bestellung und Umsatzsteuer",
+    "evidence": "ANG-O7-03 läuft am 22.01.2027 ab. ANT-O7-03 belegt, dass die Käuferin ihre Antwort erst am 25.01. versendet und diese am selben Tag eingeht. LS-O7-03 und BANK-O7-03 zeigen, dass die Werkstatt noch keine Lieferung ausgeführt und keine Anzahlung erhalten hat. Sie unterliegt der Sollbesteuerung.",
+    "question": "Welche Kombination erfasst den Vertrags- und Steuerstand korrekt?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Das ursprüngliche Angebot als angenommen führen und die Umsatzsteuer bis zur Lieferung offenlassen.",
+        "feedback": "ANT-O7-03 belegt die verspätete Antwort. Die Steuerwirkung ist noch offen, aber den Vertrag aus ANG-O7-03 darfst du nicht als geschlossen erfassen."
+      },
+      {
+        "key": "B",
+        "text": "Einen neuen Antrag prüfen und aus diesem Vorgang noch keine Umsatzsteuer erfassen.",
+        "feedback": "Richtig. ANT-O7-03 ist ein neuer Antrag. LS-O7-03 und BANK-O7-03 zeigen weder Lieferung noch vereinnahmte Anzahlung."
+      },
+      {
+        "key": "C",
+        "text": "Einen neuen Antrag prüfen und bereits mit seinem Eingang Umsatzsteuer erfassen.",
+        "feedback": "Die Einordnung von ANT-O7-03 als neuer Antrag passt. LS-O7-03 und BANK-O7-03 zeigen, dass der bloße Antrag hier noch keine Steuer auslöst."
+      },
+      {
+        "key": "D",
+        "text": "Den Vertrag schließen und Umsatzsteuer auf den Angebotspreis erfassen.",
+        "feedback": "ANG-O7-03 ist abgelaufen und LS-O7-03 weist keine ausgeführte Lieferung aus. Beide Folgeentscheidungen wären voreilig."
+      }
+    ],
+    "correct": "B",
+    "sources": [
+      "https://www.gesetze-im-internet.de/bgb/__150.html",
+      "https://www.gesetze-im-internet.de/ustg_1980/__13.html"
+    ]
+  },
+  {
+    "id": "K02-A",
+    "title": "Werkabnahme und Periode auseinanderhalten",
+    "evidence": "TEST-O7-04 belegt den internen Funktionstest am 28.01.2027. AB-O7-04 dokumentiert die Abnahme durch den Besteller und den für diesen Fall bestätigten Ausführungszeitpunkt am 01.02.2027. AR-O7-04 weist 500,00 € netto und 95,00 € Umsatzsteuer aus. Die Werkstatt nutzt die Sollbesteuerung und hat keine Anzahlung erhalten.",
+    "question": "Wie ordnest du Abnahme und Umsatzsteuer in diesem Fall zu?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Interner Funktionstest gilt als Abnahme. Die 95,00 € gehören in den Januar.",
+        "feedback": "TEST-O7-04 dokumentiert die interne Prüfung. Die Abnahme durch den Besteller und der bestätigte Ausführungszeitpunkt stehen in AB-O7-04."
+      },
+      {
+        "key": "B",
+        "text": "Die Bestellerabnahme gilt. Die Steuer gehört wegen des internen Funktionstests in den Januar.",
+        "feedback": "Der Abnahmebeleg ist korrekt zugeordnet. AB-O7-04 belegt zugleich für diesen Fall die Ausführung im Februar."
+      },
+      {
+        "key": "C",
+        "text": "Die Bestellerabnahme gilt. Die 95,00 € gehören in den Februar.",
+        "feedback": "Richtig. AB-O7-04 belegt Rolle und Ausführungszeitpunkt. AR-O7-04 liefert den Steuerbetrag."
+      },
+      {
+        "key": "D",
+        "text": "Die Bestellerabnahme gilt. Bis zur Zahlung bleibt die Steuer in beiden Perioden offen.",
+        "feedback": "AB-O7-04 belegt die Ausführung. Bei der Sollbesteuerung wartet die Werkstatt in diesem Fall für die Periodenzuordnung nicht auf die Zahlung."
+      }
+    ],
+    "correct": "C",
+    "sources": [
+      "https://www.gesetze-im-internet.de/bgb/__640.html",
+      "https://www.gesetze-im-internet.de/ustg_1980/__13.html"
+    ]
+  },
+  {
+    "id": "K03-T",
+    "title": "Gesamtvertretung und verspäteter Rechnungszugang",
+    "evidence": "REG-O7-05 weist für die einkaufende Werkstatt-GmbH Gesamtvertretung durch zwei Geschäftsführende ohne Einzelvollmacht aus. BEST-O7-05 dokumentiert, dass beide dieselbe Bestellung wirksam abgegeben haben. WE-O7-05 belegt den betrieblichen Materialeingang im Januar. ER-O7-05 ist eine ordnungsgemäße Rechnung mit 38,00 € Vorsteuer. Sie ging erst am 03.02.2027 ein. Es gab keine Anzahlung und alle übrigen Abzugsvoraussetzungen sind erfüllt.",
+    "question": "Was hältst du für Einkaufsfreigabe und Vorsteuer fest?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Die Bestellung ist durch die beiden Unterschriften gedeckt. Die 38,00 € Vorsteuer gehören in den Februar.",
+        "feedback": "Richtig. BEST-O7-05 deckt die Gesamtvertretung aus REG-O7-05 ab. Die Rechnung ER-O7-05 ging erst im Februar ein."
+      },
+      {
+        "key": "B",
+        "text": "Eine Unterschrift hätte genügt. Die 38,00 € gehören in den Februar.",
+        "feedback": "Der Zeitraum passt zu ER-O7-05. REG-O7-05 verlangt bei der Bestellung als ausgehender Erklärung beide Unterschriften."
+      },
+      {
+        "key": "C",
+        "text": "Beide Unterschriften sind nötig. Die 38,00 € gehören wegen der Lieferung in den Januar.",
+        "feedback": "BEST-O7-05 ist vollständig. WE-O7-05 allein reicht nicht für den Vorsteuerabzug im Januar, da ER-O7-05 erst im Februar vorliegt."
+      },
+      {
+        "key": "D",
+        "text": "Die Bestellung ist durch beide Unterschriften gedeckt. Die Steuer darf erst mit Begleichung der Rechnung berücksichtigt werden.",
+        "feedback": "BEST-O7-05 belegt die Freigabe. Für den vorliegenden ausgeführten Einkauf setzt § 15 UStG den Rechnungsbesitz voraus, hier dokumentiert in ER-O7-05. Eine Zahlung ist in diesem Fall keine zusätzliche Voraussetzung."
+      }
+    ],
+    "correct": "A",
+    "sources": [
+      "https://www.gesetze-im-internet.de/gmbhg/__35.html",
+      "https://www.gesetze-im-internet.de/ustg_1980/__15.html"
+    ]
+  },
+  {
+    "id": "K04-T",
+    "title": "Preisnachlass und offener Restbetrag",
+    "evidence": "AR-O7-06 zeigt eine im Januar ausgeführte steuerpflichtige Lieferung über 400,00 € netto zuzüglich 76,00 € Umsatzsteuer. NAC-O7-06 belegt einen im Februar einvernehmlich wirksam vereinbarten Nachlass von 50,00 € netto. OP-O7-06 zeigt eine weiterhin offene und einbringliche Restforderung. Regelbesteuerung mit 19 %.",
+    "question": "Wie passt du Vertragsbeleg und Steuerkorrektur an?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Den Nachlass belegen und 9,50 € rückwirkend im Januar abziehen.",
+        "feedback": "Die Höhe passt zum Nachlass. NAC-O7-06 belegt die Änderung im Februar; die Berichtigung gehört deshalb dorthin."
+      },
+      {
+        "key": "B",
+        "text": "Wegen der offenen Restforderung die gesamte Steuer von 76,00 € im Februar rückgängig machen.",
+        "feedback": "OP-O7-06 belegt eine weiterhin einbringliche Restforderung. NAC-O7-06 mindert die Bemessungsgrundlage lediglich um 50,00 € netto."
+      },
+      {
+        "key": "C",
+        "text": "Den Nachlass als Vertragsänderung erfassen, die Steuer aber bis zum Zahlungseingang belassen.",
+        "feedback": "Der Vertragsbezug in NAC-O7-06 stimmt. Die Berichtigung folgt dem wirksamen Nachlass im Februar und wartet hier nicht auf Zahlung."
+      },
+      {
+        "key": "D",
+        "text": "Den vereinbarten Nachlass referenzieren und 9,50 € im Februar zu AR-O7-06 berichtigen.",
+        "feedback": "Richtig. NAC-O7-06 bindet den Preisnachlass an AR-O7-06. 19 % von 50,00 € ergeben 9,50 €. OP-O7-06 bleibt als Restforderung offen."
+      }
+    ],
+    "correct": "D",
+    "sources": [
+      "https://www.gesetze-im-internet.de/bgb/__311.html",
+      "https://www.gesetze-im-internet.de/ustg_1980/__17.html"
+    ]
   }
 ];

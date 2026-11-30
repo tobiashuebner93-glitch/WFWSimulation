@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 · Steuervergleich</title>
+<link rel="stylesheet" href="../v4/run.css">
+<style>
+  .compare-table-scroll { overflow-x: auto; }
+  .compare-table { border-collapse: collapse; min-width: 38rem; width: 100%; }
+  .compare-table th, .compare-table td { padding: .4rem; text-align: right; border-bottom: 1px solid #85939a; }
+  .compare-table th:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main class="shell">
+  <h1>Steuervergleich</h1>
+  <p>Vergleiche je zwei Verläufe mit denselben Leistungen, Einkaufsbeträgen und Zahlungsgrundlagen. Der etablierte Münchner Übungsbetrieb nutzt Sollbesteuerung mit 19 %. Die Vorjahressteuer beträgt 12.000 €, die Anfangsbank 10.000 €. Eingangsleistungen werden im Leistungsmonat vollständig verbraucht. Das Ergebnis enthält nur die Beispielgeschäfte vor Ertragsteuern.</p>
+  <section class="card panel">
+    <label for="compareCase">Vergleich auswählen</label>
+    <select id="compareCase"></select>
+    <p id="compareTask"></p>
+    <div id="compareChoices" class="toolbar-actions"></div>
+    <p id="compareFeedback" role="status"></p>
+    <p><a id="compareSource">Amtliche Rechtsgrundlage zum Fall</a></p>
+  </section>
+  <div id="compareResults"></div>
+</main>
+<script type="module" src="./quality-tax-compare-ui.mjs"></script>
+</body>
+</html>

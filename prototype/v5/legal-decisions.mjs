@@ -51,6 +51,27 @@ export const legalCases = [
       { id: 'FREI-801', source: 'URL-801', date: '2027-02-05', leaveDays: 1 }],
     rejected: ['Urlaub ohne vorliegenden Grund ablehnen', 'Für die Ablehnung fehlt in diesem Fall ein belegter Grund.'],
   },
+  {
+    id: 'R09-01', title: 'Schicht nach spätem Dienstende freigeben', source: statutes + 'arbzg/__5.html',
+    evidence: 'PLAN-901 · Volljährige Fachkraft im Metallbetrieb ohne einschlägige Ausnahme. Vorheriges Arbeitsende 22:00 Uhr, Frühdienst ursprünglich 08:00 Uhr.',
+    accepted: ['Frühdienst ab 09:00 Uhr planen', 'Elf Stunden ununterbrochene Ruhezeit sind im korrigierten Plan belegt.',
+      { id: 'FREI-901', source: 'PLAN-901', start: '09:00', restMinutes: 660 }],
+    rejected: ['Frühdienst ab 08:00 Uhr freigeben', 'Von 22:00 bis 08:00 liegen nur zehn Stunden Ruhezeit vor.'],
+  },
+  {
+    id: 'R10-01', title: 'Mehrarbeit mit Ausgleich prüfen', source: statutes + 'arbzg/__3.html',
+    evidence: 'PLAN-1001 · Volljährige Fachkraft im Metallbetrieb. 144 Werktage im dokumentierten 24-Wochen-Ausgleich. Variante A 1.152 Nettostunden, Variante B 1.176 Nettostunden. Maximaltag jeweils zehn Stunden. Pausen und Ruhezeiten separat geprüft.',
+    accepted: ['Variante A mit 1.152 Stunden freigeben', 'Im dokumentierten Zeitraum ergeben sich acht Nettostunden je Werktag im Durchschnitt.',
+      { id: 'FREI-1001', source: 'PLAN-1001', workingDays: 144, netHours: 1152, averageHours: 8 }],
+    rejected: ['Variante B mit 1.176 Stunden freigeben', 'Die Einhaltung von zehn Stunden pro Tag genügt hier nicht. Der dokumentierte Durchschnitt überschreitet acht Stunden.'],
+  },
+  {
+    id: 'R11-01', title: 'Schuldner einer GmbH-Forderung zuordnen', source: statutes + 'gmbhg/__13.html',
+    evidence: 'REG-1101 und AR-1101 · Die eingetragene GmbH hat wirksam Material bestellt. Kein Schuldbeitritt, keine Bürgschaft und keine persönliche Pflichtverletzung sind belegt.',
+    accepted: ['Forderungsbeleg der GmbH zuordnen', 'Die GmbH ist Schuldnerin. Der Beleg enthält keine persönliche Sicherheit.',
+      { id: 'ZU-1101', source: 'AR-1101', counterparty: 'GmbH', personalGuarantee: false }],
+    rejected: ['Die Gesellschafterin persönlich als Schuldnerin eintragen', 'Der Fall enthält keine Grundlage für eine persönliche Schuld der Gesellschafterin.'],
+  },
 ];
 
 export function applyLegalDecision(records, caseId, accepted) {

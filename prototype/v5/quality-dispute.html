@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 · Zahlungsstreit</title>
+<link rel="stylesheet" href="../v4/run.css">
+</head>
+<body>
+<main class="shell">
+<h1>Zahlungsstreit bearbeiten</h1>
+<p>Die isolierte Übungsforderung beträgt netto 120,00 € und ist am 01.02.2027 fällig. Im Fall sind die vertragliche Leistung und der Rechnungszugang belegt. Die Auswertung zeigt Übungsbeträge ohne Steuerbuchung oder externe Zahlung.</p>
+<p><a href="https://www.gesetze-im-internet.de/bgb/__286.html">Verzug</a> · <a href="https://www.gesetze-im-internet.de/bgb/__362.html">Zahlung und Erfüllung</a> · <a href="https://www.gesetze-im-internet.de/hgb/__253.html">Bewertung der Forderung</a></p>
+<section class="card panel">
+<label for="path">Fallverlauf</label>
+<select id="path"></select>
+<p id="facts"></p>
+<div class="toolbar-actions" id="actions"></div>
+<p id="balance" role="status"></p>
+<ul id="entries"></ul>
+</section>
+<script type="module">
+import { disputeCases, disputeEvent, projectDispute } from './quality-dispute.mjs';
+
+const element = id => document.getElementById(id);
+const select = element('path');
+const facts = {
+  onTime: 'ZA-401 belegt den Eingang der vollständigen Zahlung am 01.02.',
+  reminder: 'Die Forderung ist unbestritten. MA-401 belegt den Zugang der Mahnung am 02.02. Der Schuldner hat die Nichtzahlung zu vertreten und es greift keine Ausnahme.',
+  contested: 'EI-401 enthält einen offenen Einwand. KP-401 belegt die Auszahlung von 9,00 € für eine externe Prüfung. Der Einwand entscheidet den Anspruch noch nicht.',
+  defaulted: 'Die Forderung war am 01.02. fällig und zunächst unbestritten. MA-401 belegt den Mahnungszugang am 02.02. Die Nichtzahlung ist zu vertreten und es greift keine Ausnahme. Der gesonderte Beleg AU-401 bestätigt für diese Übung am 26.02. den endgültig fehlenden Zahlungseingang und einen Forderungswert von 0 €.',
+};
+const statuses = { open: 'offen', overdue: 'in Verzug', settled: 'bezahlt', contested: 'bestritten',
+  underReview: 'in Prüfung', writtenOff: 'auf null bewertet' };
+const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+const euro = cents => money.format(cents / 100);
+let events = [];
+for (const [id, row] of Object.entries(disputeCases)) select.add(new Option(row.title, id));
+function show() {
+  const id = select.value;
+  const state = projectDispute(id, events);
+  element('facts').textContent = facts[id];
+  element('balance').textContent = 'Forderung ' + statuses[state.status] + ' · offen ' + euro(state.receivableCents) +
+    ' · Spielbank ' + euro(state.bankCents) + ' · Kosten ' + euro(state.costCents);
+  const actions = element('actions');
+  actions.replaceChildren();
+  const row = disputeCases[id].steps[events.length];
+  if (row) {
+    const step = Object.assign(document.createElement('button'), { type: 'button', textContent: row[1] });
+    step.addEventListener('click', () => { events.push(disputeEvent(id, events.length)); show(); });
+    actions.append(step);
+  }
+  const entries = element('entries');
+  entries.replaceChildren();
+  for (const event of state.entries) {
+    const item = document.createElement('li');
+    item.textContent = event.date + ' · ' + event.proof + ' zu ' + event.claimRef + ' · Bankänderung ' + euro(event.bankDeltaCents) +
+      ' · Forderungsänderung ' + euro(event.receivableDeltaCents) + ' · Kostenänderung ' + euro(event.costDeltaCents);
+    entries.append(item);
+  }
+}
+select.addEventListener('change', () => { events = []; show(); });
+show();
+</script>
+</main>
+</body>
+</html>

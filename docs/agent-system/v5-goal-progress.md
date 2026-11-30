@@ -153,3 +153,63 @@ Sieben von acht Mindestzielen vollständig, Durchschnitt 97,5 %. O1–O8 jeweils
 | M8 | 100 % | 100 % | 0 pp |
 
 Acht von acht Mindestzielen erfüllt, Durchschnitt 100 %. O1–O8 jeweils 0 % → 0 % (0 pp). [CP-0804](checkpoints/CP-0804.md).
+
+## V5-Optimalziele nach A09 · CP-0805
+
+| Ziel | Vorher | Jetzt | Änderung |
+|---|---:|---:|---:|
+| O1 | 0 % | 20 % | +20 pp |
+| O2 | 0 % | 20 % | +20 pp |
+| O3 | 0 % | 20 % | +20 pp |
+| O4 | 0 % | 20 % | +20 pp |
+| O5 | 0 % | 20 % | +20 pp |
+| O6 | 0 % | 20 % | +20 pp |
+| O7 | 0 % | 20 % | +20 pp |
+| O8 | 0 % | 20 % | +20 pp |
+
+M1–M8 jeweils 100 % → 100 % (0 pp). Alle acht Optimalziele erreichen die beauftragte erste Stufe. [Operative Nachweise](v5-optimal-goal-evidence.md) · [CP-0805](checkpoints/CP-0805.md).
+
+## V5-Optimalziele nach A09 · CP-0806
+
+| Ziel | Vorher | Jetzt | Änderung |
+|---|---:|---:|---:|
+| O1 | 20 % | 80 % | +60 pp |
+| O2 | 20 % | 20 % | 0 pp |
+| O3 | 20 % | 20 % | 0 pp |
+| O4 | 20 % | 80 % | +60 pp |
+| O5 | 20 % | 20 % | 0 pp |
+| O6 | 20 % | 20 % | 0 pp |
+| O7 | 20 % | 80 % | +60 pp |
+| O8 | 20 % | 20 % | 0 pp |
+
+M1–M8 jeweils 100 % → 100 % (0 pp). O1, O4 und O7 N2–N4 unabhängig bestanden. Weitere Implementierungen gehen separat in die Prüfung. [CP-0806](checkpoints/CP-0806.md).
+
+## V5-Optimalziele nach A09 · CP-0807
+
+| Ziel | Vorher | Jetzt | Änderung |
+|---|---:|---:|---:|
+| O1 | 80 % | 100 % | +20 pp |
+| O2 | 20 % | 100 % | +80 pp |
+| O3 | 20 % | 100 % | +80 pp |
+| O4 | 80 % | 100 % | +20 pp |
+| O5 | 20 % | 100 % | +80 pp |
+| O6 | 20 % | 100 % | +80 pp |
+| O7 | 80 % | 100 % | +20 pp |
+| O8 | 20 % | 60 % | +40 pp |
+
+M1–M8 jeweils 100 % → 100 % (0 pp). Sieben vollständige Optimalziele, Mittelwert 95 %. O8 N4 und N5 warten auf den physischen Ausrichtungsnachweis und den abschließenden A09-Abgleich. [CP-0807](checkpoints/CP-0807.md).
+
+## V5-Optimalabnahme nach A09 · CP-0808
+
+| Ziel | Vorher | Jetzt | Änderung |
+|---|---:|---:|---:|
+| O1 | 100 % | 100 % | 0 pp |
+| O2 | 100 % | 100 % | 0 pp |
+| O3 | 100 % | 100 % | 0 pp |
+| O4 | 100 % | 100 % | 0 pp |
+| O5 | 100 % | 100 % | 0 pp |
+| O6 | 100 % | 100 % | 0 pp |
+| O7 | 100 % | 100 % | 0 pp |
+| O8 | 60 % | 100 % | +40 pp |
+
+Alle acht Optimalziele und alle acht Mindestziele stehen einzeln bei 100 %. Gegenüber CP-0807 bleiben sämtliche Mindestziele unverändert. [CP-0808](checkpoints/CP-0808.md).

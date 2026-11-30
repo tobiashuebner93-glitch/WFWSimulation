@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 · Gewerbesteuer im Jahreswechsel</title>
+<link rel="stylesheet" href="../v4/run.css">
+</head>
+<body>
+<main class="shell">
+  <h1>Gewerbesteuer im Jahreswechsel</h1>
+  <p>Vergleiche zwei Erhebungszeiträume für einen vorgegebenen Steuermessbetrag von 100 €. Die Übung erstellt Belege ohne Zahlung.</p>
+  <p><a href="https://www.gesetze-im-internet.de/gewstg/__16.html">Hebesatz nach § 16 GewStG</a> · <a href="https://www.gesetze-im-internet.de/gewstg/__36.html">Übergang nach § 36 Abs. 5b GewStG</a></p>
+  <section class="card panel">
+    <label for="rateCase">Vergleich</label>
+    <select id="rateCase"></select>
+    <div class="toolbar-actions">
+      <button id="rateBefore" type="button">Vorgang zum 31.12.2026 öffnen</button>
+      <button id="rateAfter" type="button">Vorgang zum 01.01.2027 öffnen</button>
+      <button id="rateReset" type="button">Vergleich neu beginnen</button>
+    </div>
+    <ul id="rateDocs"></ul>
+  </section>
+  <section class="card panel">
+    <button id="rateSave" type="button">Fall exportieren</button>
+    <label for="rateLoad">Spielstand laden</label>
+    <input id="rateLoad" type="file" accept=".json,application/json">
+    <p id="rateStatus" role="status"></p>
+  </section>
+</main>
+<script type="module" src="./quality-rate-change-ui.mjs"></script>
+</body>
+</html>

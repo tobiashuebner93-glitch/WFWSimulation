@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V5 · Steuerperioden abgleichen</title>
+<link rel="stylesheet" href="../v4/run.css">
+<main class="shell">
+  <nav aria-label="V5-Bereiche"><a href="./vat-case.html">Umsatzsteuer-Grundfall</a> · <a href="./learning.html">Lernfälle</a></nav>
+  <h1>Steuerperioden abgleichen</h1>
+  <p>Münchner Übungsbetrieb mit monatlicher Sollbesteuerung. Prüfe die vorgeprüften Musterbelege, gib die Monate frei und simuliere die Zahlung. Der Vortrag zeigt frühere, noch unbezahlte Monatsbeträge. Eine verspätete Spielzahlung löst keine Säumnisfolgen aus.</p>
+  <p><label for="qualityVatCase">Geschäftsfall</label> <select id="qualityVatCase"></select></p>
+  <p id="qualityVatDescription"></p>
+  <section class="card panel">
+    <h2>Belege</h2>
+    <div id="qualityVatDocuments"></div>
+  </section>
+  <section class="card panel">
+    <h2>Januar bis März 2027</h2>
+    <p id="qualityVatBank"></p>
+    <p id="qualityVatOpen"></p>
+    <div id="qualityVatPeriods"></div>
+  </section>
+  <section class="card panel">
+    <h2>Spielstand</h2>
+    <button type="button" id="qualityVatSave">Spielstand exportieren</button>
+    <label for="qualityVatLoad">Spielstand laden</label>
+    <input type="file" id="qualityVatLoad" accept=".json,application/json">
+  </section>
+  <p class="notice" id="qualityVatFeedback" role="status"></p>
+  <p>Fachgrundlagen <a href="https://www.gesetze-im-internet.de/ustg_1980/__13.html">Sollbesteuerung</a>, <a href="https://www.gesetze-im-internet.de/ustg_1980/__15.html">Vorsteuer</a>, <a href="https://www.gesetze-im-internet.de/ustg_1980/__17.html">Berichtigung</a>, <a href="https://www.gesetze-im-internet.de/ustg_1980/__18.html">Voranmeldung</a> <a href="https://www.gesetze-im-internet.de/ao_1977/__108.html">verschobene Fälligkeit</a> und <a href="https://www.gesetze-im-internet.de/ustdv_1980/__33.html">Angaben bei Kleinbetragsrechnungen</a>.</p>
+</main>
+<script type="module" src="./quality-vat-ui.mjs"></script>
+</html>

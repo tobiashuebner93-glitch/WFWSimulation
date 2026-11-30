@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V5 · Vertragsvarianten</title>
+  <link rel="stylesheet" href="../v4/run.css">
+</head>
+<body>
+  <main class="shell">
+    <nav aria-label="V5-Bereiche"><a href="./contract-case.html">Kauf und Werkvertrag</a></nav>
+    <h1>Vertragsvarianten bearbeiten</h1>
+    <p>Die Fälle erzeugen Fallbelege. Zahlungen und Finanzbuchungen werden nicht ausgeführt.</p>
+    <label for="quality-contract-case">Fall auswählen</label>
+    <select id="quality-contract-case"></select>
+    <section class="card panel" aria-labelledby="quality-contract-title">
+      <h2 id="quality-contract-title"></h2>
+      <p id="quality-contract-facts"></p>
+      <dl>
+        <dt>Ausgangsbeleg</dt><dd id="quality-contract-before"></dd>
+        <dt>Aktueller Stand</dt><dd id="quality-contract-status"></dd>
+      </dl>
+      <p id="quality-contract-source"></p>
+      <div class="toolbar-actions" id="quality-contract-actions"></div>
+      <p id="quality-contract-feedback" role="status"></p>
+    </section>
+    <section class="card panel" aria-labelledby="quality-contract-proof-title">
+      <h2 id="quality-contract-proof-title">Belegverlauf</h2>
+      <ol id="quality-contract-proof"></ol>
+      <div class="toolbar-actions">
+        <button type="button" id="quality-contract-repeat" disabled>Letzten Schritt erneut einreichen</button>
+        <button type="button" id="quality-contract-reset">Fall neu beginnen</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./quality-contract-ui.mjs"></script>
+</body>
+</html>

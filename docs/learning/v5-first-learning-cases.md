@@ -1,6 +1,6 @@
-# V5-M7 · Erste Lernaufgaben zu Recht und Steuern
+# V5-M7/O7 · Lernaufgaben zu Recht und Steuern
 
-**Status:** Sechs selbst erstellte Entwürfe auf drei Lernstufen zur Fach- und QA-Prüfung. **Adressat:** A01. **Bezug:** MG-002 · V5-M7 · [Quellen- und Kompetenzmatrix](../legal/v5-recht-steuern-quellen-kompetenzmatrix.md).
+**Status:** Zwölf selbst erstellte Aufgaben auf drei Lernstufen zur Fach- und QA-Prüfung. **Adressat:** A01. **Bezug:** MG-002 · V5-M7 · [Quellen- und Kompetenzmatrix](../legal/v5-recht-steuern-quellen-kompetenzmatrix.md).
 
 Beleg-IDs und Werte gehören zu den Übungsfällen. Sie dienen als Sollvorgaben für die spätere Beleganbindung. Die Aufgaben erteilen keine fachliche Freigabe für Ereignisse oder Buchungen.
 
@@ -109,3 +109,117 @@ Beleg-IDs und Werte gehören zu den Übungsfällen. Sie dienen als Sollvorgaben 
 | D | 08:00–16:00 einteilen und 30 Minuten Pause darin erfassen. Der Auftrag gilt um 16:00 als fertig. | Nach Abzug der Pause bleiben nur sieben Stunden und 30 Minuten. Damit deckt der Plan die benötigten acht Arbeitsstunden nicht. |
 
 **Spielwirkung und QA:** `B` erwartet 480 Arbeitsminuten, 30 getrennte Pausenminuten und Fertigstellung um 16:30. `C` wird wegen des ersten ununterbrochenen Arbeitsblocks abgewiesen und erzeugt keine Kapazitätsbuchung. [§ 4 ArbZG](https://www.gesetze-im-internet.de/arbzg/__4.html) · [§ 5 ArbZG](https://www.gesetze-im-internet.de/arbzg/__5.html)
+
+## R08-G · Einen begründeten Urlaubswunsch beurteilen
+
+**Kompetenz:** WBQ 3.1. Urlaubswunsch und Teilungsgrund anhand eines konkreten Falls prüfen.
+
+**Spielbelege:** `URL-O7-01` belegt den persönlichen Grund für einen einzelnen Urlaubstag. `PLAN-O7-01` weist einen Anspruch von mehr als zwölf Werktagen und einen anderen Urlaubsteil mit zwölf aufeinanderfolgenden Werktagen aus. Es gibt weder dringende betriebliche Belange noch vorrangige Wünsche anderer Arbeitnehmer.
+
+**Frage:** Wie soll die Werkstatt den Wunsch bearbeiten?
+
+| Option | Antwort | Rückmeldung |
+|---|---|---|
+| A | Den einzelnen Tag nach Prüfung gewähren und den zusammenhängenden Teil im Plan belassen. | Richtig. URL-O7-01 belegt den persönlichen Teilungsgrund. PLAN-O7-01 enthält den vorgeschriebenen zusammenhängenden Teil. |
+| B | Den Tag ablehnen, weil jeder Teil mindestens zwölf Werktage umfassen muss. | PLAN-O7-01 zeigt, dass bereits ein Teil zwölf aufeinanderfolgende Werktage umfasst. Diese Länge gilt in diesem Fall für einen Teil. |
+| C | Den Tag gewähren und den anderen Teil in einzelne Freitage aufteilen. | PLAN-O7-01 muss einen Teil mit zwölf aufeinanderfolgenden Werktagen vorsehen. Einzelne Freitage erfüllen diese Voraussetzung nicht. |
+| D | Den Tag zurückstellen, bis alle anderen Beschäftigten ihren Urlaub beantragt haben. | URL-O7-01 beschreibt einen konkreten Wunsch. Im Fall sind keine vorrangigen Urlaubswünsche belegt. |
+
+**Belegbezug beim Feedback:** URL-O7-01 und PLAN-O7-01. [§ 7 Abs. 1 und 2 BUrlG](https://www.gesetze-im-internet.de/burlg/__7.html)
+
+**QA-Testvektoren:** A richtig. B falsch und PLAN-O7-01 geöffnet. Keine Änderung am Dienstplan.
+
+## S06-G · Den Voranmeldungszeitraum auswählen
+
+**Kompetenz:** WBQ 3.2. Den gesetzlichen Voranmeldungszeitraum anhand der Vorjahressteuer bestimmen.
+
+**Spielbelege:** `ST-O7-02` weist für den etablierten Betrieb 12.000 € Umsatzsteuer für das Vorjahr aus. `PROFIL-O7-02` bestätigt Regelbesteuerung und keine Sonderregel für den Betrieb.
+
+**Frage:** Welchen Voranmeldungszeitraum trägst du ein?
+
+| Option | Antwort | Rückmeldung |
+|---|---|---|
+| A | Das Kalendervierteljahr, weil dieser Zeitraum grundsätzlich vorgesehen ist. | ST-O7-02 weist mehr als 9.000 € Vorjahressteuer aus. Daher gilt in diesem Fall der Kalendermonat. |
+| B | Das Kalenderjahr, weil der Vorjahreswert aus der Jahreserklärung stammt. | ST-O7-02 nennt den Jahresbetrag als Entscheidungsgrundlage. Dieser Betrag bestimmt den Rhythmus der laufenden Voranmeldungen. |
+| C | Ein individuelles 30-Tage-Fenster ab der ersten Rechnung. | PROFIL-O7-02 verweist auf die Voranmeldung nach § 18 UStG. Der Zeitraum folgt dem Kalender. |
+| D | Den Kalendermonat, weil die Vorjahressteuer die maßgebliche Grenze überschreitet. | Richtig. ST-O7-02 liegt mit 12.000 € über der Schwelle von 9.000 €. |
+
+**Belegbezug beim Feedback:** ST-O7-02 und PROFIL-O7-02. [§ 18 Abs. 2 UStG](https://www.gesetze-im-internet.de/ustg_1980/__18.html)
+
+**QA-Testvektoren:** D richtig. A falsch und ST-O7-02 geöffnet. Keine Steueranmeldung ausgelöst.
+
+## K01-A · Verspätete Bestellung und Umsatzsteuer
+
+**Kompetenz:** WBQ 3.1 und 3.2. Einen neuen Antrag erkennen und beurteilen, ob ohne Leistung oder Anzahlung bereits Steuer entstanden ist.
+
+**Spielbelege:** `ANG-O7-03` läuft am 22.01.2027 ab. `ANT-O7-03` belegt, dass die Käuferin ihre Antwort erst am 25.01. versendet und diese am selben Tag eingeht. `LS-O7-03` und `BANK-O7-03` zeigen, dass die Werkstatt noch keine Lieferung ausgeführt und keine Anzahlung erhalten hat. Sie unterliegt der Sollbesteuerung.
+
+**Frage:** Welche Kombination erfasst den Vertrags- und Steuerstand korrekt?
+
+| Option | Antwort | Rückmeldung |
+|---|---|---|
+| A | Das ursprüngliche Angebot als angenommen führen und die Umsatzsteuer bis zur Lieferung offenlassen. | ANT-O7-03 belegt die verspätete Antwort. Die Steuerwirkung ist noch offen, aber den Vertrag aus ANG-O7-03 darfst du nicht als geschlossen erfassen. |
+| B | Einen neuen Antrag prüfen und aus diesem Vorgang noch keine Umsatzsteuer erfassen. | Richtig. ANT-O7-03 ist ein neuer Antrag. LS-O7-03 und BANK-O7-03 zeigen weder Lieferung noch vereinnahmte Anzahlung. |
+| C | Einen neuen Antrag prüfen und bereits mit seinem Eingang Umsatzsteuer erfassen. | Die Einordnung von ANT-O7-03 als neuer Antrag passt. LS-O7-03 und BANK-O7-03 zeigen, dass der bloße Antrag hier noch keine Steuer auslöst. |
+| D | Den Vertrag schließen und Umsatzsteuer auf den Angebotspreis erfassen. | ANG-O7-03 ist abgelaufen und LS-O7-03 weist keine ausgeführte Lieferung aus. Beide Folgeentscheidungen wären voreilig. |
+
+**Belegbezug beim Feedback:** ANG-O7-03, ANT-O7-03, LS-O7-03 und BANK-O7-03. [§ 150 Abs. 1 BGB](https://www.gesetze-im-internet.de/bgb/__150.html) · [§ 13 Abs. 1 Nr. 1 Buchstabe a UStG](https://www.gesetze-im-internet.de/ustg_1980/__13.html)
+
+**QA-Testvektoren:** B richtig. C falsch und Steuerbelege geöffnet. Kein neuer Auftrags- oder Steuerzustand durch die Bewertung.
+
+## K02-A · Werkabnahme und Periode auseinanderhalten
+
+**Kompetenz:** WBQ 3.1 und 3.2. Die Abnahme der richtigen Vertragsrolle zuordnen und die Steuerperiode aus dem Ausführungsbeleg bestimmen.
+
+**Spielbelege:** `TEST-O7-04` belegt den internen Funktionstest am 28.01.2027. `AB-O7-04` dokumentiert die Abnahme durch den Besteller und den für diesen Fall bestätigten Ausführungszeitpunkt am 01.02.2027. `AR-O7-04` weist 500,00 € netto und 95,00 € Umsatzsteuer aus. Die Werkstatt nutzt die Sollbesteuerung und hat keine Anzahlung erhalten.
+
+**Frage:** Wie ordnest du Abnahme und Umsatzsteuer in diesem Fall zu?
+
+| Option | Antwort | Rückmeldung |
+|---|---|---|
+| A | Interner Funktionstest gilt als Abnahme. Die 95,00 € gehören in den Januar. | TEST-O7-04 dokumentiert die interne Prüfung. Die Abnahme durch den Besteller und der bestätigte Ausführungszeitpunkt stehen in AB-O7-04. |
+| B | Die Bestellerabnahme gilt. Die Steuer gehört wegen des internen Funktionstests in den Januar. | Der Abnahmebeleg ist korrekt zugeordnet. AB-O7-04 belegt zugleich für diesen Fall die Ausführung im Februar. |
+| C | Die Bestellerabnahme gilt. Die 95,00 € gehören in den Februar. | Richtig. AB-O7-04 belegt Rolle und Ausführungszeitpunkt. AR-O7-04 liefert den Steuerbetrag. |
+| D | Die Bestellerabnahme gilt. Bis zur Zahlung bleibt die Steuer in beiden Perioden offen. | AB-O7-04 belegt die Ausführung. Bei der Sollbesteuerung wartet die Werkstatt in diesem Fall für die Periodenzuordnung nicht auf die Zahlung. |
+
+**Belegbezug beim Feedback:** TEST-O7-04, AB-O7-04 und AR-O7-04. [§ 640 Abs. 1 BGB](https://www.gesetze-im-internet.de/bgb/__640.html) · [§ 13 Abs. 1 Nr. 1 Buchstabe a UStG](https://www.gesetze-im-internet.de/ustg_1980/__13.html)
+
+**QA-Testvektoren:** C richtig. A falsch und AB-O7-04 geöffnet. Keine Abnahme und keine Steuerbuchung durch die Bewertung.
+
+## K03-T · Gesamtvertretung und verspäteter Rechnungszugang
+
+**Kompetenz:** WBQ 3.1 und 3.2. Die Vertretungsmacht beim Einkauf und den Zeitraum des Vorsteuerabzugs getrennt prüfen.
+
+**Spielbelege:** `REG-O7-05` weist für die einkaufende Werkstatt-GmbH Gesamtvertretung durch zwei Geschäftsführende ohne Einzelvollmacht aus. `BEST-O7-05` dokumentiert, dass beide dieselbe Bestellung wirksam abgegeben haben. `WE-O7-05` belegt den betrieblichen Materialeingang im Januar. `ER-O7-05` ist eine ordnungsgemäße Rechnung mit 38,00 € Vorsteuer. Sie ging erst am 03.02.2027 ein. Es gab keine Anzahlung und alle übrigen Abzugsvoraussetzungen sind erfüllt.
+
+**Frage:** Was hältst du für Einkaufsfreigabe und Vorsteuer fest?
+
+| Option | Antwort | Rückmeldung |
+|---|---|---|
+| A | Die Bestellung ist durch die beiden Unterschriften gedeckt. Die 38,00 € Vorsteuer gehören in den Februar. | Richtig. BEST-O7-05 deckt die Gesamtvertretung aus REG-O7-05 ab. Die Rechnung ER-O7-05 ging erst im Februar ein. |
+| B | Eine Unterschrift hätte genügt. Die 38,00 € gehören in den Februar. | Der Zeitraum passt zu ER-O7-05. REG-O7-05 verlangt bei der Bestellung als ausgehender Erklärung beide Unterschriften. |
+| C | Beide Unterschriften sind nötig. Die 38,00 € gehören wegen der Lieferung in den Januar. | BEST-O7-05 ist vollständig. WE-O7-05 allein reicht nicht für den Vorsteuerabzug im Januar, da ER-O7-05 erst im Februar vorliegt. |
+| D | Die Bestellung ist durch beide Unterschriften gedeckt. Die Steuer darf erst mit Begleichung der Rechnung berücksichtigt werden. | BEST-O7-05 belegt die Freigabe. Für den vorliegenden ausgeführten Einkauf setzt § 15 UStG den Rechnungsbesitz voraus, hier dokumentiert in ER-O7-05. Eine Zahlung ist in diesem Fall keine zusätzliche Voraussetzung. |
+
+**Belegbezug beim Feedback:** REG-O7-05, BEST-O7-05, WE-O7-05 und ER-O7-05. [§ 35 Abs. 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__35.html) · [§ 15 Abs. 1 Satz 1 Nr. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html)
+
+**QA-Testvektoren:** A richtig. C falsch und ER-O7-05 geöffnet. Keine Freigabe oder Zahlung durch die Bewertung.
+
+## K04-T · Preisnachlass und offener Restbetrag
+
+**Kompetenz:** WBQ 3.1 und 3.2. Eine einvernehmliche Vertragsänderung vom Zahlungsausfall unterscheiden und die Korrektur an der ursprünglichen Rechnung belegen.
+
+**Spielbelege:** `AR-O7-06` zeigt eine im Januar ausgeführte steuerpflichtige Lieferung über 400,00 € netto zuzüglich 76,00 € Umsatzsteuer. `NAC-O7-06` belegt einen im Februar einvernehmlich wirksam vereinbarten Nachlass von 50,00 € netto. `OP-O7-06` zeigt eine weiterhin offene und einbringliche Restforderung. Regelbesteuerung mit 19 %.
+
+**Frage:** Wie passt du Vertragsbeleg und Steuerkorrektur an?
+
+| Option | Antwort | Rückmeldung |
+|---|---|---|
+| A | Den Nachlass belegen und 9,50 € rückwirkend im Januar abziehen. | Die Höhe passt zum Nachlass. NAC-O7-06 belegt die Änderung im Februar; die Berichtigung gehört deshalb dorthin. |
+| B | Wegen der offenen Restforderung die gesamte Steuer von 76,00 € im Februar rückgängig machen. | OP-O7-06 belegt eine weiterhin einbringliche Restforderung. NAC-O7-06 mindert die Bemessungsgrundlage lediglich um 50,00 € netto. |
+| C | Den Nachlass als Vertragsänderung erfassen, die Steuer aber bis zum Zahlungseingang belassen. | Der Vertragsbezug in NAC-O7-06 stimmt. Die Berichtigung folgt dem wirksamen Nachlass im Februar und wartet hier nicht auf Zahlung. |
+| D | Den vereinbarten Nachlass referenzieren und 9,50 € im Februar zu AR-O7-06 berichtigen. | Richtig. NAC-O7-06 bindet den Preisnachlass an AR-O7-06. 19 % von 50,00 € ergeben 9,50 €. OP-O7-06 bleibt als Restforderung offen. |
+
+**Belegbezug beim Feedback:** AR-O7-06, NAC-O7-06 und OP-O7-06. [§ 311 Abs. 1 BGB](https://www.gesetze-im-internet.de/bgb/__311.html) · [§ 17 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html)
+
+**QA-Testvektoren:** D richtig. A falsch und NAC-O7-06 geöffnet. Keine rückwirkende Buchung durch die Bewertung.

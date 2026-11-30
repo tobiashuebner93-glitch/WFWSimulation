@@ -1,0 +1,24 @@
+# V5 – Messbare Optimalziel-Nachweise
+
+Jede unabhängig geprüfte Stufe zählt 20 Prozentpunkte. Die erste Stufe belegt einen vorhandenen Teil der jeweiligen Zieldefinition. Sie enthält keinen Vorgriff auf weitere Spielregeln. Grundlage sind die [SMART-Ziele](v5-goal-roadmap.md), die [Nachweiszuordnung](v5-abnahme-und-qualitaetsnachweise.md) und der V5-Mindestcommit cb44c0f.
+
+| Ziel | N1 · 20 % | N2 · 40 % kumuliert | N3 · 60 % kumuliert | N4 · 80 % kumuliert | N5 · 100 % kumuliert |
+|---|---|---|---|---|---|
+| O1 Rechtsstandwechsel | Ein gültiger versionierter Save wird deterministisch geladen, eine fremde Regelversion wird abgewiesen. | Zwei belegte Regeln mit ausführbarer Stichtagswahl. | Drei Stichtagspaare mit Neu- und Altvorgängen. | Alte Belege behalten Regelversion und Ergebnis bei Export/Restore. | Unabhängige Quellen- und Grenzfallabnahme des gesamten Wechsels. |
+| O2 Vertragsvarianten | Unveränderter Kauf, Gegenangebot und Werk belegt; ein verspäteter Annahmeversuch abgewiesen. | Nachtrag und Abnahmevorbehalt mit Belegen. | Nacherfüllung und Rückabwicklungsentscheidung, insgesamt sechs vollständige Verläufe. | Zwei Doppelaktionen ohne zweite Wirkung und referenzierte Vorher-/Nachher-Belege. | Unabhängige Abnahme aller Varianten im aktuellen Build. |
+| O3 Zahlungsstreit | Vorzeitige Mahnung, belegte Mahnung und rechtzeitige Zahlung geprüft. | Bestrittener Anspruch als eigener belegter Verlauf. | Endgültiger Ausfall mit Quellen- und Fristbezug. | Vier Gesamtpfade mit nachvollziehbarer Kosten- und Liquiditätswirkung. | Unabhängiger Fach- und Spielfallabgleich aller Wirkungen. |
+| O4 Arbeits-/Gesellschaftsrecht | Vier beleggebundene Entscheidungspaare aus M4 als Ausgangsbestand. | Zwei weitere fachlich eigenständige Fallpaare innerhalb der freigegebenen Formen. | Sechs einschlägige Arbeits-/Gesellschaftsrechtsfälle. | Alle Fälle mit konkreten Referenzen und dokumentierten Positiv-/Negativwirkungen. | Unabhängige Fach- und Bedienabnahme. |
+| O5 Steuerperioden | Belegte zwei Perioden mit Korrektur, Zahlungen und abgewiesener Kopie. | Ein reproduzierbares Drei-Perioden-Szenario. | Vier unterscheidbare Szenarien über je drei Perioden. | Vortrag, Prüfung falscher Belege und Centabgleich aller vier Szenarien. | Unabhängige Abnahme der Perioden- und Bankreconciliation. |
+| O6 Steuervergleich | Ein Vergleich mit identischer Geschäftsbasis und nur verändertem Rechnungszugang; Periodensaldo und Bank geprüft. | Erstes vollständiges Paar mit separater Bemessungs-, Gewinn- und Cashwirkung. | Zweites und drittes vollständiges Vergleichspaar. | Im Spiel beleggebunden vergleichbar und centgenau abgestimmt. | Unabhängige fachliche Prüfung aller drei Vergleichspaare. |
+| O7 Prüfungstransfer | Sechs Originalaufgaben, je zwei pro Lernstufe, mit fallspezifischem Feedback. | Acht Aufgaben in mindestens vier Fällen. | Zwölf Aufgaben und mindestens vier Kombinationen. | Falschantworten führen zum jeweils einschlägigen Beleg oder Regelhinweis. | Unabhängige Abnahme von Eigenständigkeit, Tiefe und Bedienung. |
+| O8 Robustheit und Bedienung | Mindestens ein negativer Test je Kategorie Frist, Berechtigung, Steuercent und Spielstandsmanipulation. | Zwölf einzeln ausgewiesene unabhängige Grenzfälle. | Desktop-Prüfung beider Kernpfade mit Belegen in beiden Ausrichtungen. | Beide Kernpfade je iPhone und iPad einschließlich Belegnachweis in beiden Ausrichtungen. | Unabhängige Gesamtprüfung auf einer eindeutig identifizierten Revision. |
+
+## N1-Nachweise
+
+- O1: case-save-regressions sowie die drei V5-Integrationspfade. Ein zweiter produktiver Rechtsstand wird noch nicht geführt.
+- O2: Vertragsregressionen und A12-Retest CP-0803/0804. Die drei positiven Varianten enthalten nachvollziehbare feste Konditionen. Der negative Fristfall lässt keinen Vertrag entstehen.
+- O3/O4: CP-0800/0801 und Rechtsregressionen. Vorzeitiger Verzug bleibt ohne Wirkung. Pünktliche Zahlung und späterer Verzug sind getrennte Varianten. Die vier fallbezogenen Paare enthalten auch die kaufmännische Rüge als Teilnachweis.
+- O5: VAT-Session und E2E-02. Januar 15,20 €, Februar 22,80 €, Korrektur −3,80 €, Endbank 9.962,00 €. Fehlende oder doppelte Belege werden abgewiesen.
+- O6: Einfaktorvergleich in vat-case-regressions. Nur der Eingang von ER-501 wandert von Januar auf Februar. Die Zahllasten ändern sich von 15,20 €/26,60 € auf 22,80 €/19,00 €. Summe 41,80 €, identische Nettogrundlage und unveränderte Bank vor Freigabe. Die Werkstatt führt hierfür keine allgemeine Gewinnrechnung und erzeugt keine Zahlung.
+- O7: Quellenabgleich des Lern-Builders und Browserprotokoll CP-0800. Sechs Aufgaben mit originalen Fallbelegen und Antwortfeedback.
+- O8: verspätete Annahme, falsche Abnahmerolle, unzutreffende Steuerhöhe und neu gehashte Save-Verfälschung in Vertrags-, VAT- und Integrationsprüfungen. Der weitergehende Geräteumfang wird in N4 gesondert geprüft.
