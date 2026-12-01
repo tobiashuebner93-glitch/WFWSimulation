@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Werkstatt · Unternehmensführung</title>
+<link rel="stylesheet" href="../v4/run.css">
+<style>
+body { overflow-wrap: anywhere; }
+.v6-nav { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-block: 1rem; }
+.v6-scroll { overflow-x: auto; }
+.v6-kpis { width: 100%; border-collapse: collapse; }
+.v6-kpis :is(th,td) { text-align: left; vertical-align: top; padding: .5rem; border-bottom: 1px solid currentColor; }
+.v6-card { margin-block: 1rem; }
+.v6-card :is(h3,p) { margin-block: .5rem; }
+.v6-card button { margin: .25rem .25rem .25rem 0; white-space: normal; }
+#leadershipStatus { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main class="shell">
+<h1>Unternehmensführung in der Werkstatt</h1>
+<p>Plane Maßnahmen, delegiere Aufgaben und überprüfe die Ergebnisse am Monatsende.</p>
+<nav class="v6-nav" aria-label="Übungsbereiche">
+  <a href="#cycle">Führungszyklus</a>
+  <a href="#organization">Organisation und Personal</a>
+  <a href="#forms">Rechtsformen</a>
+  <a href="#learning">Lernfälle</a>
+  <a href="#save">Spielstand</a>
+</nav>
+<section id="cycle" aria-labelledby="cycleTitle">
+  <h2 id="cycleTitle">Führungszyklus und Kennzahlen</h2>
+  <div id="cycleContent"></div>
+</section>
+<section id="organization" aria-labelledby="organizationTitle">
+  <h2 id="organizationTitle">Organisation und Personal</h2>
+  <p>Rollen, CNC-Kompetenzen und Freigaben gelten in diesen Übungsfällen. Eine betriebliche Unterweisung, Beauftragung oder anerkannte Ausbildung ist gesondert nachzuweisen.</p>
+  <div id="organizationContent"></div>
+</section>
+<section id="forms" aria-labelledby="formsTitle">
+  <h2 id="formsTitle">Rechtsformen und Organe</h2>
+  <div id="formsContent"></div>
+</section>
+<section id="learning" aria-labelledby="learningTitle">
+  <h2 id="learningTitle">Lernfälle</h2>
+  <div id="learningContent"></div>
+</section>
+<section id="save" class="card panel" aria-labelledby="saveTitle">
+  <h2 id="saveTitle">Spielstand</h2>
+  <div class="toolbar-actions">
+    <button id="leadershipSave" type="button">Spielstand exportieren</button>
+    <button id="leadershipReset" type="button">Fälle neu beginnen</button>
+  </div>
+  <label for="leadershipLoad">Spielstand laden</label>
+  <input id="leadershipLoad" type="file" accept=".json,application/json">
+  <p id="leadershipStatus" role="status"></p>
+</section>
+</main>
+<script type="module" src="./leadership-ui.mjs"></script>
+</body>
+</html>

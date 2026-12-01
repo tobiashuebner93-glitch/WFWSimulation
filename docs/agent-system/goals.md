@@ -72,3 +72,9 @@ Der Nutzer erlässt den erneuten 12-Monats-Smoke für den aktuellen V3-Release. 
 V4 erreicht 100 % Mindestziele und 95,5 % Optimalziele, davon fünf volle Nachweise. O2, O3, O4, O5 und O10 bleiben als V4-Qualitätsnacharbeit mit Originalbezug erhalten. Laut V4-Roadmap sind die Optimalziele keine Mindest-Releaseblocker. Der formale V4-Releaseabschluss wartet weiterhin auf das Rechtsaktualitäts-Gate und die separate Veröffentlichung. D-0244 bleibt maßgeblich.
 
 **V5-Status: PLANUNG AKTIV.** Recht und Steuern (WBQ) sind die nächste aktive Fachstufe. Die neue [V5-SMART-Roadmap](v5-goal-roadmap.md) definiert Mindest- und Optimalziele, Zuständigkeiten und Freigaben. Der erste V5-Umsetzungsauftrag hat auf Nutzerwunsch eine Stoppgrenze von mindestens einem unabhängig geprüften Ticket.
+
+## V5-Abnahme und V6-Planung
+
+V5 hat acht von acht Mindestzielen und acht von acht Optimalzielen erreicht. Nachweise [CP-0808](checkpoints/CP-0808.md) und [V5-Fortschritt](v5-goal-progress.md). Der geprüfte Qualitätsstand ist als c4d7961 nach origin/main gepusht. Folgearbeiten einzelner Tickets bleiben im Ticketboard separat sichtbar.
+
+V6 ist als nächste Fachstufe ausgearbeitet. Die [V6-Roadmap](v6-goal-roadmap.md) operationalisiert sieben Mindest- und sieben Optimalziele für Unternehmensführung (WBQ) einschließlich der vier Rechtsformfälle nach D-0189. Startwert je Ziel 0 %. Alle sieben Mindestziele sind unabhängig abgenommen. Die Optimalziele stehen bei 5,7 %. Nachweise stehen im [Fortschrittsbericht](v6-goal-progress.md) und in [CP-0813](checkpoints/CP-0813.md). Der Abnahmestand liegt lokal.

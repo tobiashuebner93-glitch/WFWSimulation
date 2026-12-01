@@ -2296,3 +2296,17 @@ A02/A03 bestätigen den Zielkonflikt: bei beliebiger Profilfolge lassen sich exa
 | T-0154 | Isolierter V5-Vertragsprototyp nach R01/R02 sowie Nachweise M2 und Anschluss M3/M4 | A02/A08 | IN_PROGRESS – M2-Ablaufkorrektur durch A05 umgesetzt, A02-Fachreview PASS und unabhängiger A12-Browser-Retest PASS: Kauf/Werk bis Rechnung, Gegenangebot, Fristablauf sowie Bestellerabnahme. CP-0803 dokumentiert Belege; weitere T-0154-Arbeit bleibt offen. |
 | T-0155 | Eigener lokaler V5-Fallspielstand mit JSON-Export/-Import und Replay | A04, A10, A09 | IN_PROGRESS – D-0246 |
 | T-0156 | Isolierter USt-Spielpfad mit Belegprüfung, Steuernachweis und expliziter simul. Abführung | A03/A08, A09 | IN_PROGRESS – D-0247 |
+
+## V6 – Mindestabnahme Unternehmensführung
+
+Basis [V6-Roadmap](v6-goal-roadmap.md), [CP-0809](checkpoints/CP-0809.md), 100 % je Mindestziel. Reversible Lehrfallannahmen stehen im [Prüfprotokoll](test-reports/v6-minimum-desktop-cp0810.md).
+
+| Ticket | Mindestziel | Verantwortlich | Stand |
+|---|---|---|---|
+| T-0157 | M1 Führungszyklus | A02/A05 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+| T-0158 | M2 Betriebsorganisation | A02/A04 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+| T-0159 | M3 Personalentwicklung | A02/A08 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+| T-0160 | M4 Planung und Analyse | A02/A03 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+| T-0161 | M5 Rechtsformen und Organe | A08/A02 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+| T-0162 | M6 Lernen am Vorgang | A06/A07 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+| T-0163 | M7 Integrationsabnahme | A09/A12 mit A04/A10 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
