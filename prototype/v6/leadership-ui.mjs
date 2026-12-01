@@ -1,6 +1,6 @@
-import { leadershipScenario } from './leadership-cycle.mjs';
+import { leadershipQualityScenario, leadershipScenario } from './leadership-cycle.mjs';
 import { organizationCases, organizationEvent } from './organization.mjs';
-import { LEGAL_FORM_CASES } from './legal-forms.mjs';
+import { LEGAL_FORM_CASES, LEGAL_FORM_QUALITY_CASES } from './legal-forms.mjs';
 import { assessLeadershipAnswer, leadershipLearning, qualificationSource } from './leadership-learning.mjs';
 import { exportLeadershipRun, importLeadershipRun, projectLeadershipRun } from './leadership-run.mjs';
 
@@ -64,21 +64,31 @@ function renderCycle() {
   const root = byId('cycleContent');
   root.replaceChildren();
   const { currentPeriod: period, cycles, stage, complete } = state.cycle;
-  const panel = card(root, complete ? 'Drei Führungszyklen abgeschlossen' : 'Monat ' + period);
+  const scenario = state.cycle.horizon === 6 ? leadershipQualityScenario : leadershipScenario;
+  const panel = card(root, complete ? scenario.periods.length + ' Führungszyklen abgeschlossen' : 'Monat ' + period);
   const assumptions = element('details');
-  assumptions.append(element('summary', 'Ausgangsdaten der Übung'), element('p', leadershipScenario.assumptions));
+  assumptions.append(element('summary', 'Ausgangsdaten der Übung'), element('p', scenario.assumptions));
   panel.append(assumptions);
   const errors = status(panel);
   const apply = event => append('cycle', event, renderCycle, errors);
+  if (!cycles.length && scenario === leadershipScenario) {
+    button(panel, 'Sechs Monate vergleichen', () => apply({ type: 'configure', horizon: 6 }));
+  }
   if (stage === 'plan') {
-    for (const [choiceId, choice] of Object.entries(leadershipScenario.choices)) {
+    for (const [choiceId, choice] of Object.entries(scenario.choices)) {
       panel.append(element('p', choice.owner + ' · ' + choice.measure + ' · Ziel: ' + choice.target));
       button(panel, choice.title, () => apply({ type: 'plan', period, choiceId }));
     }
   } else if (stage === 'close') button(panel, 'Monat abschließen', () => apply({ type: 'close', period }));
   else if (stage === 'review') {
-    for (const [followUpId, followUp] of Object.entries(leadershipScenario.followUps)) {
-      button(panel, followUp.title, () => apply({ type: 'review', period, followUpId }));
+    const hypotheses = Object.entries(scenario.hypotheses ?? {});
+    let hypothesisId = hypotheses[0]?.[0];
+    if (hypotheses.length) {
+      options(panel, 'Ursachenhypothese', hypotheses.map(([id, value]) => [id, value.title]),
+        hypothesisId, id => { hypothesisId = id; });
+    }
+    for (const [followUpId, followUp] of Object.entries(scenario.followUps)) {
+      button(panel, followUp.title, () => apply({ type: 'review', period, followUpId, ...(hypothesisId ? { hypothesisId } : {}) }));
     }
   }
   for (const cycle of [...cycles].reverse()) {
@@ -87,6 +97,33 @@ function renderCycle() {
     if (cycle.followUp) {
       proof.append(element('p', 'Folgeentscheidung: ' + cycle.followUp.title + ' · Zuständig: ' + cycle.followUp.owner +
         ' · Beleg ' + cycle.followUp.ref + ' aus ' + cycle.followUp.basedOn));
+    }
+    if (cycle.hypothesis) {
+      proof.append(element('p', cycle.hypothesis.title + ' · ' + cycle.hypothesis.finding + ' · ' +
+        [cycle.hypothesis.ref, ...cycle.hypothesis.sources].join(' · ')));
+    }
+    if (cycle.tradeoff) {
+      proof.append(element('p', cycle.tradeoff.ref + ' · Vorteil Terminpriorität: ' +
+        describe(cycle.tradeoff.deliveryAdvantage, 'pp') + ' Termintreue. Vorteil Zusatzprüfung: ' +
+        describe(cycle.tradeoff.qualityAdvantage, 'pp') + ' weniger Nacharbeit.'));
+    }
+    if (cycle.comparison) {
+      const mode = cycle.comparison.mode === 'control' ? 'Kontrolllauf' : 'Planänderung';
+      const deltas = Object.entries(cycle.comparison.deltas).map(([id, delta]) =>
+        scenario.kpis[id].title + ' ' + describe(delta, scenario.kpis[id].unit === '%' ? 'pp' : scenario.kpis[id].unit));
+      proof.append(element('p', mode + ' · ' + cycle.comparison.ref + ' · ' + cycle.comparison.basedOn + ' · ' + deltas.join(' · ')));
+      const comparison = element('details');
+      comparison.append(element('summary', 'Ausgangsplan und Vergleichsbelege'));
+      for (const [id, control] of Object.entries(cycle.comparison.baseline)) {
+        const rule = scenario.kpis[id];
+        comparison.append(element('p', rule.title + ' · Ausgangsplan: ' + describe(control, rule.unit) +
+          ' · Ist: ' + describe(cycle.comparison.actual[id], rule.unit) +
+          ' · ' + cycle.comparison.sources[id].join(' · ')));
+      }
+      proof.append(comparison);
+    }
+    for (const diagnostic of Object.values(cycle.diagnostics ?? {})) {
+      proof.append(element('p', diagnostic.text + ' · ' + diagnostic.sources.join(' · ')));
     }
     if (cycle.evidence) {
       const details = element('details');
@@ -149,10 +186,31 @@ function renderOrganization() {
 function renderForms() {
   const root = byId('formsContent');
   root.replaceChildren();
-  for (const item of LEGAL_FORM_CASES) {
-    const panel = card(root, item.title);
-    panel.append(element('p', item.scenario), element('p', 'Haftung · ' + item.liability),
-      element('p', 'Vertretung · ' + item.representation));
+  const cases = [...LEGAL_FORM_CASES, ...LEGAL_FORM_QUALITY_CASES];
+  const comparisons = [
+    ['organvertrag', 'Vergleich · Maschinenmiete vom Vorstandsmitglied'],
+    ['materialbestellung', 'Vergleich · Materialbestellung beim unabhängigen Händler'],
+  ];
+  for (const [id, title] of comparisons) {
+    const panel = card(root, title);
+    const list = element('ul');
+    for (const item of cases.filter(row => row.comparison === id)) {
+      const line = element('li');
+      const form = LEGAL_FORM_CASES.find(row => row.id === item.formId);
+      const link = element('a', form.title.split(' · ')[0] + ' · ' + item.evidenceId);
+      link.href = '#legal-' + item.id;
+      const evidence = state.forms.entries.filter(entry => entry.caseId === item.id);
+      line.append(link, element('p', evidence.length ? evidence.map(entry => entry.feedback).join(' ') : 'Entscheidung offen.'));
+      list.append(line);
+    }
+    panel.append(list);
+  }
+  for (const item of cases) {
+    const form = item.formId ? LEGAL_FORM_CASES.find(row => row.id === item.formId) : item;
+    const panel = card(root, item.formId ? form.title.split(' · ')[0] + ' · ' + item.title : item.title);
+    panel.id = 'legal-' + item.id;
+    panel.append(element('p', item.scenario), element('p', 'Haftung · ' + form.liability),
+      element('p', 'Vertretung · ' + form.representation));
     if (item.formation) panel.append(element('p', 'Kapital und Gründung · ' + item.formation));
     const sources = element('ul');
     for (const source of item.sources) {
@@ -180,18 +238,34 @@ function renderLearning() {
   for (const item of leadershipLearning) {
     const panel = card(root, item.question);
     panel.append(element('p', item.level + ' · ' + item.area));
-    const proof = element('a', item.proof);
-    proof.href = item.link;
-    if (item.organizationId) proof.addEventListener('click', () => {
-      organizationId = item.organizationId;
-      renderOrganization();
-    });
-    panel.append(proof, element('div'));
+    const refs = item.id === 'L6-T4' ? [
+      { title: 'QS-622 · Rückmeldung', organizationId: 'feedback' },
+      { title: 'PE-623 · Kursnachweis', organizationId: 'training' },
+    ] : [{ title: item.proofLabel ? item.proof + ' · ' + item.proofLabel : item.proof, organizationId: item.organizationId }];
+    const appendReferences = parent => {
+      for (const [index, ref] of refs.entries()) {
+        if (index) parent.append(' · ');
+        const link = element('a', ref.title);
+        link.href = item.link;
+        if (ref.organizationId) link.addEventListener('click', () => {
+          organizationId = ref.organizationId;
+          renderOrganization();
+        });
+        parent.append(link);
+      }
+    };
+    const evidence = element('p');
+    appendReferences(evidence);
+    panel.append(evidence);
     const feedback = status(panel);
     for (const [index, [label]] of item.answers.entries()) {
       button(panel, label, () => {
         const answer = assessLeadershipAnswer(item.id, index);
         feedback.textContent = (answer.correct ? 'Richtig. ' : 'Prüfe den Fallbeleg. ') + answer.feedback;
+        if (!answer.correct) {
+          feedback.append(' ');
+          appendReferences(feedback);
+        }
       });
     }
   }

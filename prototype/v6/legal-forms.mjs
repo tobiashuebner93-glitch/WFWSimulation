@@ -106,8 +106,242 @@ export const LEGAL_FORM_CASES = [
   },
 ];
 
+export const LEGAL_FORM_QUALITY_CASES = [
+  {
+    "formId": "ag",
+    "id": "ag-organ",
+    "evidenceId": "V6-AG-ORG-02",
+    "title": "Vertrag mit einem Vorstandsmitglied",
+    "scenario": "Die Werkstatt-AG möchte von ihrem amtierenden Vorstandsmitglied persönlich eine Maschine mieten. Dieses Mitglied ist selbst die Gegenpartei.",
+    "comparison": "organvertrag",
+    "sources": [
+      {
+        "label": "§ 112 AktG",
+        "url": "https://www.gesetze-im-internet.de/aktg/__112.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Der Aufsichtsrat übernimmt die Vertretung in genau diesem Vertrag.",
+        "allowed": true,
+        "feedback": "Der Aufsichtsrat vertritt die AG gegenüber dem Vorstandsmitglied."
+      },
+      {
+        "id": "abweichend",
+        "label": "Der Vorstand zeichnet anstelle des Aufsichtsrats auf AG-Seite.",
+        "allowed": false,
+        "feedback": "Der Vorgang bleibt wegen der besonderen Vertretungsregel gesperrt."
+      }
+    ]
+  },
+  {
+    "formId": "ag",
+    "id": "ag-aussen",
+    "evidenceId": "V6-AG-AUSS-03",
+    "title": "Materialbestellung beim unabhängigen Händler",
+    "scenario": "Bei dieser Werkstatt-AG müssen laut Satzung zwei Vorstandsmitglieder gemeinsam zeichnen. Es gibt keine Einzelermächtigung.",
+    "comparison": "materialbestellung",
+    "sources": [
+      {
+        "label": "§ 78 AktG",
+        "url": "https://www.gesetze-im-internet.de/aktg/__78.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Zwei Vorstandsmitglieder zeichnen gemeinsam.",
+        "allowed": true,
+        "feedback": "Beide Unterschriften erfüllen die dokumentierte Gesamtvertretung."
+      },
+      {
+        "id": "abweichend",
+        "label": "Ein einzelnes Vorstandsmitglied zeichnet allein.",
+        "allowed": false,
+        "feedback": "Einzelvertretung ist im vorliegenden Sachverhalt nicht belegt."
+      }
+    ]
+  },
+  {
+    "formId": "eg",
+    "id": "eg-organ",
+    "evidenceId": "V6-EG-ORG-02",
+    "title": "Vertrag mit einem Vorstandsmitglied",
+    "scenario": "Die Werkstatt-eG mit bestehendem Aufsichtsrat möchte von ihrem amtierenden Vorstandsmitglied persönlich eine Maschine mieten. Dieses Mitglied ist selbst die Gegenpartei.",
+    "comparison": "organvertrag",
+    "sources": [
+      {
+        "label": "§ 39 GenG",
+        "url": "https://www.gesetze-im-internet.de/geng/__39.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Der Aufsichtsrat übernimmt die Vertretung in genau diesem Vertrag.",
+        "allowed": true,
+        "feedback": "§ 39 GenG weist diesen Vertrag auf eG-Seite dem Aufsichtsrat zu."
+      },
+      {
+        "id": "abweichend",
+        "label": "Der Genossenschaftsvorstand unterschreibt auf eG-Seite.",
+        "allowed": false,
+        "feedback": "Die gewöhnliche Vorstandszuständigkeit greift bei dieser Gegenpartei nicht."
+      }
+    ]
+  },
+  {
+    "formId": "eg",
+    "id": "eg-aussen",
+    "evidenceId": "V6-EG-AUSS-03",
+    "title": "Materialbestellung beim unabhängigen Händler",
+    "scenario": "Die Werkstatt-eG hat zwei Vorstandsmitglieder mit Gesamtvertretung. Eine Einzelermächtigung besteht nicht.",
+    "comparison": "materialbestellung",
+    "sources": [
+      {
+        "label": "§ 25 GenG",
+        "url": "https://www.gesetze-im-internet.de/geng/__25.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Beide Vorstandsmitglieder zeichnen gemeinsam.",
+        "allowed": true,
+        "feedback": "Die für die eG dokumentierte Gesamtvertretung ist erfüllt."
+      },
+      {
+        "id": "abweichend",
+        "label": "Ein Mitglied der Genossenschaft zeichnet ohne Vollmacht.",
+        "allowed": false,
+        "feedback": "Die Mitgliedschaft begründet für diese Bestellung keine Vertretungsbefugnis."
+      }
+    ]
+  },
+  {
+    "formId": "kgaa",
+    "id": "kgaa-organ",
+    "evidenceId": "V6-KGAA-ORG-02",
+    "title": "Aufsichtsratsbesetzung bei persönlicher Haftung",
+    "scenario": "Die einzige persönlich haftende Gesellschafterin der KGaA soll zusätzlich Aufsichtsratsmitglied werden. Als Alternative steht eine unabhängige und im Sachverhalt geeignete Person zur Wahl.",
+    "sources": [
+      {
+        "label": "§ 287 Abs. 3 AktG",
+        "url": "https://www.gesetze-im-internet.de/aktg/__287.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Die unabhängige Person zur Wahl vorschlagen.",
+        "allowed": true,
+        "feedback": "Der Vorschlag hält die hier geprüfte Sperre gegen die Doppelfunktion ein."
+      },
+      {
+        "id": "abweichend",
+        "label": "Die persönlich haftende Gesellschafterin zur Wahl vorschlagen.",
+        "allowed": false,
+        "feedback": "Eine persönlich haftende Gesellschafterin kann nicht dem Aufsichtsrat angehören."
+      }
+    ]
+  },
+  {
+    "formId": "kgaa",
+    "id": "kgaa-aussen",
+    "evidenceId": "V6-KGAA-AUSS-03",
+    "title": "Materialbestellung beim unabhängigen Händler",
+    "scenario": "Die Fall-KGaA hat genau eine natürliche Person als vertretungsberechtigte Komplementärin. Der Händler ist unabhängig.",
+    "comparison": "materialbestellung",
+    "sources": [
+      {
+        "label": "§ 278 Abs. 2 AktG",
+        "url": "https://www.gesetze-im-internet.de/aktg/__278.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Die natürliche Person als Komplementärin zeichnet für die KGaA.",
+        "allowed": true,
+        "feedback": "Die Komplementärin handelt für die KGaA im gewöhnlichen Betrieb."
+      },
+      {
+        "id": "abweichend",
+        "label": "Ein Kommanditaktionär ohne Vollmacht zeichnet.",
+        "allowed": false,
+        "feedback": "Aktienbesitz allein begründet keine Vertretungsbefugnis."
+      }
+    ]
+  },
+  {
+    "formId": "gmbh-co-kgaa",
+    "id": "gckgaa-aussen",
+    "evidenceId": "V6-GCKGAA-AUSS-02",
+    "title": "Materialbestellung beim unabhängigen Händler",
+    "scenario": "Die einzige Komplementärin ist die Werkstatt-GmbH mit einzelvertretungsberechtigter Geschäftsführung. Der Händler ist unabhängig. Eine gesonderte Vollmacht des Aufsichtsrats liegt nicht vor.",
+    "comparison": "materialbestellung",
+    "sources": [
+      {
+        "label": "§ 278 Abs. 2 AktG",
+        "url": "https://www.gesetze-im-internet.de/aktg/__278.html"
+      },
+      {
+        "label": "§ 35 GmbHG",
+        "url": "https://www.gesetze-im-internet.de/gmbhg/__35.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Die Geschäftsführung zeichnet als Vertreterin der Komplementär-GmbH für die KGaA.",
+        "allowed": true,
+        "feedback": "Im Normalgeschäft führt die Vertretungskette über die Komplementär-GmbH."
+      },
+      {
+        "id": "abweichend",
+        "label": "Der Aufsichtsrat zeichnet allein wie beim Vertrag mit der eigenen GmbH.",
+        "allowed": false,
+        "feedback": "Die Sonderzuständigkeit aus dem Geschäft mit der eigenen Komplementärin greift bei diesem Händler nicht."
+      }
+    ]
+  },
+  {
+    "formId": "gmbh-co-kgaa",
+    "id": "gckgaa-kapital",
+    "evidenceId": "V6-GCKGAA-KAP-03",
+    "title": "Kapitalnachweise bei der Gründung trennen",
+    "scenario": "Die KGaA soll 50.000 € Grundkapital und ihre Komplementär-GmbH 25.000 € Stammkapital erhalten. Die Unterlagen werden für die notarielle Prüfung vorbereitet.",
+    "sources": [
+      {
+        "label": "§ 7 AktG",
+        "url": "https://www.gesetze-im-internet.de/aktg/__7.html"
+      },
+      {
+        "label": "§ 5 GmbHG",
+        "url": "https://www.gesetze-im-internet.de/gmbhg/__5.html"
+      }
+    ],
+    "options": [
+      {
+        "id": "geordnet",
+        "label": "Zwei getrennte Kapitalnachweise für die jeweiligen Rechtsträger zuordnen.",
+        "allowed": true,
+        "feedback": "Der dokumentierte Ansatz prüft beide gesetzlichen Schwellen getrennt."
+      },
+      {
+        "id": "abweichend",
+        "label": "Den GmbH-Betrag als Anteil desselben KGaA-Grundkapitals ausweisen.",
+        "allowed": false,
+        "feedback": "Die Kapitalangaben gehören zu zwei Rechtsträgern und sind nicht derselbe Kapitalnachweis."
+      }
+    ]
+  }
+];
+
+
 export function evaluateLegalFormChoice(caseId, optionId) {
-  const currentCase = LEGAL_FORM_CASES.find(row => row.id === caseId);
+  const currentCase = [...LEGAL_FORM_CASES, ...LEGAL_FORM_QUALITY_CASES].find(row => row.id === caseId);
   if (!currentCase) throw new RangeError('Unbekannter V6-Rechtsformfall.');
   const option = currentCase.options.find(row => row.id === optionId);
   if (!option) throw new RangeError('Diese Option gehört nicht zum gewählten Rechtsformfall.');

@@ -35,6 +35,192 @@ const work = [
   { id: 'check', title: 'Maßprüfung dokumentieren', competence: 'Qualitätssicherung', owner: 'reviewer', deputy: 'deputy', minutes: 35 },
 ];
 
+
+const organizationQualityCase = 'organization-quality';
+const developmentCase = 'personnel-development';
+const absenceCase = 'personnel-absence';
+const coachingCase = 'personnel-coaching';
+
+const qualityVariants = {
+  central: { title: 'Zentralfreigabe (Werkstattleitung gibt alle Schritte frei)', approvalMinutes: [12, 14, 14] },
+  distributed: { title: 'Dezentrale Fachfreigabe (je Station gibt der zuständige Fachbereich frei)', approvalMinutes: [4, 5, 6] },
+  hybrid: { title: 'Freigabe nach Risiko (Fachfreigabe für Planung und Prüfung, Leitung für CNC)', approvalMinutes: [5, 13, 7] },
+};
+const qualityAbsences = {
+  'machine-absence': {
+    title: 'Tom fehlt in der Fertigung',
+    substitute: 'Lina übernimmt die CNC-Fertigung.',
+    waitMinutes: { central: 25, distributed: 15, hybrid: 20 },
+  },
+  'inspection-absence': {
+    title: 'Sam fehlt in der Maßprüfung',
+    substitute: 'Nina übernimmt die Maßprüfung mit dokumentierter Zusatzqualifikation.',
+    waitMinutes: { central: 18, distributed: 22, hybrid: 12 },
+  },
+};
+const shiftLimitMinutes = 225;
+const transferRepairMinutes = 20;
+
+function qualityOptions({ variantId, absenceId, handoffFailed, comparison }) {
+  if (comparison.length === Object.keys(qualityVariants).length * Object.keys(qualityAbsences).length && !variantId) return [];
+  if (!variantId) return Object.entries(qualityVariants)
+    .filter(([id]) => comparison.filter(row => row.variantId === id).length < Object.keys(qualityAbsences).length)
+    .map(([id, entry]) => action(id, entry.title));
+  if (!absenceId) return Object.entries(qualityAbsences)
+    .filter(([id]) => !comparison.some(row => row.variantId === variantId && row.absenceId === id))
+    .map(([id, entry]) => action(id, entry.title));
+  if (handoffFailed) return [action('repair-handoff', 'Fehlenden Messwert ergänzen und erneut übergeben')];
+  return [
+    action('verified-handoff', 'Messwerte für alle acht Wellen mitgeben'),
+    action('incomplete-handoff', 'Auftrag mit fehlendem Messwert übergeben'),
+  ];
+}
+
+function applyQuality(state, id) {
+  if (!state.variantId) {
+    state.variantId = id;
+    return;
+  }
+  if (!state.absenceId) {
+    state.absenceId = id;
+    return;
+  }
+  const { variantId, absenceId, handoffFailed } = state;
+  const proofId = 'AU-620-' + variantId + '-' + absenceId;
+  if (id === 'incomplete-handoff') {
+    state.handoffFailed = true;
+    state.evidence.push(evidence(proofId + '-SPERRE', 'Übergabe gescheitert',
+      'Ein Messwert fehlt. Die Übergabe wird zurückgewiesen. Die Freigabe wartet auf einen vollständigen Prüfbeleg.'));
+    return;
+  }
+  const units = 8;
+  const machiningMinutesPerUnit = work[1].minutes / units;
+  const preparationAndInspectionMinutes = work[0].minutes + work[2].minutes;
+  const approvalMinutes = qualityVariants[variantId].approvalMinutes.reduce((sum, minutes) => sum + minutes, 0);
+  const absenceMinutes = qualityAbsences[absenceId].waitMinutes[variantId];
+  const repairMinutes = handoffFailed ? transferRepairMinutes : 0;
+  const overheadMinutes = preparationAndInspectionMinutes + approvalMinutes + absenceMinutes + repairMinutes;
+  const readyAtCutoff = Math.min(units, Math.max(0, Math.floor((shiftLimitMinutes - overheadMinutes) / machiningMinutesPerUnit)));
+  const handoffErrors = handoffFailed ? 1 : 0;
+  const row = {
+    variantId, absenceId, proofId, units, shiftLimitMinutes, readyAtCutoff, handoffErrors,
+    approvalMinutes, absenceMinutes, repairMinutes, preparationAndInspectionMinutes, machiningMinutesPerUnit,
+    leadTimeMinutes: overheadMinutes + machiningMinutesPerUnit * units,
+    backlogUnits: units - readyAtCutoff,
+    handoffErrorPercent: handoffErrors / units * 100,
+  };
+  state.comparison.push(row);
+  state.evidence.push(evidence(proofId, 'Auftrag nach geprüfter Übergabe abgeschlossen',
+    qualityAbsences[absenceId].substitute + ' · ' + formatQualityRow(row)));
+  state.variantId = null;
+  state.absenceId = null;
+  state.handoffFailed = false;
+}
+
+function formatQualityRow(row) {
+  return qualityVariants[row.variantId].title + ' / ' + qualityAbsences[row.absenceId].title +
+    ' · Bearbeitungszeit ' + row.leadTimeMinutes + ' Min. · Rückstand ' + row.backlogUnits +
+    ' Stück am Stichtag · Übergabefehler ' + row.handoffErrors + '/' + row.units +
+    ' (' + row.handoffErrorPercent.toLocaleString('de-DE') + ' %) · ' + row.proofId;
+}
+
+const developmentTracks = {
+  'mentored-practice': {
+    title: 'Interne Lernaufgaben mit Lernbegleitung',
+    scheduling: [300, 180, 0],
+    trainingCostsCents: 0,
+    finalCompetence: 'Maßprüfung unter Aufsicht (interner Lernnachweis)',
+    qualifiedMinutesPerUnit: 24,
+  },
+  'external-training': {
+    title: 'Externer Kurs mit interner Praxisprüfung',
+    scheduling: [240, 120, 0],
+    trainingCostsCents: 18000,
+    finalCompetence: 'Maßprüfung mit Stichprobenkontrolle (interner Lernnachweis)',
+    qualifiedMinutesPerUnit: 20,
+  },
+};
+const developmentPeriods = [
+  { id: '2027-05', availableMinutes: 9600, absenceMinutes: 0 },
+  { id: '2027-06', availableMinutes: 9600, absenceMinutes: 480 },
+  { id: '2027-07', availableMinutes: 9600, absenceMinutes: 0 },
+];
+
+function developmentOptions({ trackId, developmentMonths, developmentHistory }) {
+  if (!trackId) {
+    return Object.entries(developmentTracks)
+      .filter(([id]) => !developmentHistory.some(row => row.trackId === id))
+      .map(([id, entry]) => action(id, entry.title));
+  }
+  const next = developmentPeriods[developmentMonths.length];
+  return next ? [action('close-development-' + next.id, 'Lern- und Leistungsbelege ' + next.id + ' prüfen und Monat abschließen')] : developmentHistory.length < Object.keys(developmentTracks).length
+    ? [action('compare-development-track', 'Zweiten Entwicklungsweg vom selben Ausgangsstand erproben')]
+    : [];
+}
+
+function applyDevelopment(state, id) {
+  if (id === 'compare-development-track') {
+    state.trackId = null;
+    state.competence = null;
+    state.developmentMonths = [];
+    return;
+  }
+  if (!state.trackId) {
+    state.trackId = id;
+    const track = developmentTracks[id];
+    state.evidence.push(evidence('PE-624-' + id, 'Entwicklungsweg gewählt',
+      track.title + ' · ' + (track.trainingCostsCents / 100) + ' € direkte Szenariokosten. Keine Änderung der Freigabebefugnis.'));
+    return;
+  }
+  const monthIndex = state.developmentMonths.length;
+  const period = developmentPeriods[monthIndex];
+  const track = developmentTracks[state.trackId];
+  const scheduledTrainingMinutes = track.scheduling[monthIndex];
+  const productiveMinutes = period.availableMinutes - period.absenceMinutes - scheduledTrainingMinutes;
+  const competentDuringMonth = state.competence !== null;
+  const minutesPerUnit = competentDuringMonth ? track.qualifiedMinutesPerUnit : 30;
+  if (monthIndex === 1) state.competence = track.finalCompetence;
+  const row = {
+    period: period.id, availableMinutes: period.availableMinutes, absenceMinutes: period.absenceMinutes,
+    scheduledTrainingMinutes, productiveMinutes, minutesPerUnit,
+    unitsProduced: Math.floor(productiveMinutes / minutesPerUnit),
+    competenceAtClose: state.competence ?? 'Transport und Einlegetätigkeit',
+    releaseAuthority: 'Werkstattleitung',
+    evidenceId: 'PE-624-' + state.trackId + '-' + period.id,
+  };
+  state.developmentMonths.push(row);
+  state.evidence.push(evidence(row.evidenceId, 'Monatsbeleg ' + period.id, formatDevelopmentMonth(row)));
+  if (monthIndex === 1) state.evidence.push(evidence('KN-624-' + state.trackId, 'Lernfortschritt belegt',
+    'Übung und Praxisprüfung dokumentiert. Die Kompetenz wirkt im Folgemonat. Freigabebefugnis bleibt bei der Werkstattleitung.'));
+  if (state.developmentMonths.length === developmentPeriods.length) {
+    state.developmentHistory.push({ trackId: state.trackId, months: state.developmentMonths });
+  }
+}
+
+function formatDevelopmentMonth(row) {
+  return row.period + ' · Kapazität ' + row.availableMinutes + ' Min. − Ausfall ' + row.absenceMinutes +
+    ' Min. − Lernen ' + row.scheduledTrainingMinutes + ' Min. = ' + row.productiveMinutes + ' Min. · Leistung ' +
+    row.unitsProduced + ' Stück bei ' + row.minutesPerUnit + ' Min./Stück · Kompetenz ' + row.competenceAtClose +
+    ' · Freigabebefugnis ' + row.releaseAuthority + ' · ' + row.evidenceId;
+}
+
+const peopleQualityChoices = {
+  [absenceCase]: {
+    'schedule-cover': { label: 'Qualifizierte Vertretung mit 240 Minuten Kapazität einplanen',
+      result: 'Die Vertretung übernimmt vier von acht Wellen. Vier bleiben im Rückstand. Die Freigabe bleibt bei der Werkstattleitung.', proofId: 'PE-625-SO', remainingUnits: 4, completedUnits: 4 },
+    'keep-absence-uncovered': { label: 'Auf Einarbeitung verzichten und Auftrag zurückstellen',
+      result: 'Keine geeignete Kraft übernimmt den Auftrag. Acht Wellen bleiben im Rückstand.', proofId: 'PE-625-RS', remainingUnits: 8, completedUnits: 0 },
+  },
+  [coachingCase]: {
+    'supervision-with-checkpoint': { label: 'Betreute Übung mit vier Messproben und Auswertung',
+      result: 'Alle vier Proben dokumentiert. Der Lernfortschritt ist belegt. Befugnis zur Losfreigabe bleibt bei der Werkstattleitung.', proofId: 'PE-626-PROBE', documentedSamples: 4,
+      releaseAuthority: 'Werkstattleitung' },
+    'supervision-without-checkpoint': { label: 'Übung ohne dokumentierte Auswertung',
+      result: 'Die vier Übungen wurden durchgeführt. Es fehlt ein Nachweis über die erreichte Kompetenz.', proofId: 'PE-626-OFFEN', documentedSamples: 0,
+      releaseAuthority: 'Werkstattleitung' },
+  },
+};
+
 export const organizationCases = Object.freeze([
   Object.freeze({ id: 'organization', title: 'Auftrag bei Personalausfall organisieren',
     context: 'Auftrag AU-620 verlangt acht Wellen. Arbeitsvorbereitung, Fertigung und Maßprüfung brauchen jeweils Aufgabe, Verantwortung, Vertretung und Freigabe. Wähle eine Organisationsform. Die geeignete Vertretung wurde für diese Schicht eingeplant.',
@@ -48,6 +234,18 @@ export const organizationCases = Object.freeze([
   Object.freeze({ id: 'training', title: 'Kompetenzlücke in der Maßprüfung schließen',
     context: 'Entwicklungsakte PE-623: Ben arbeitet im internen Materialtransport. Für die spätere Maßprüfung fehlen Übung und ein dokumentierter Kompetenznachweis. Im Szenario kostet der Kurs 180 € und bindet am 3. und 4. Mai 2027 je zwei Arbeitsstunden.',
     source: wbqSource, reference: 'PE-623' }),
+  Object.freeze({ id: organizationQualityCase, title: 'Organisation · Varianten und Ausfälle vergleichen',
+    context: 'Derselbe Auftrag AU-620 mit acht Wellen. Vergleiche drei Freigabeverfahren bei Ausfall in Fertigung oder Maßprüfung. Jede Kombination startet frisch. Der Vergleichsstichtag liegt 225 Minuten nach Auftragsbeginn. Ein fehlender Messwert stoppt die Übergabe bis zur Korrektur.',
+    source: wbqSource, reference: 'AU-620-V' }),
+  Object.freeze({ id: developmentCase, title: 'Personal · Entwicklungswege über drei Monate',
+    context: 'Entwicklungsplan PE-624: Ben startet mit Transport- und Einlegetätigkeit, 160 Stunden je Monat und 30 Minuten je Stück im betreuten Ablauf. Juni enthält einen Ausfalltag. Interne Lernaufgaben und externer Kurs beanspruchen unterschiedlich viel Zeit. Die Praxisprüfung am Ende des Juni begründet einen internen Lernnachweis. Die Werkstattleitung gibt das Los frei.',
+    source: wbqSource, reference: 'PE-624' }),
+  Object.freeze({ id: absenceCase, title: 'Personal · Schicht bei Ausfall neu planen',
+    context: 'Einsatzplan PE-625: Acht Wellen müssen bearbeitet werden. Die einzige verfügbare, für diese Aufgabe qualifizierte Vertretung kann in der Restschicht vier Wellen bearbeiten. Die Fertigungsfreigabe bleibt der Werkstattleitung vorbehalten.',
+    source: wbqSource, reference: 'PE-625' }),
+  Object.freeze({ id: coachingCase, title: 'Personal · Lernfortschritt mit Messproben belegen',
+    context: 'Lernakte PE-626: Ben kann vier Messproben unter Aufsicht durchführen. Die Werkstattleitung entscheidet über die Losfreigabe. Zwischen Lernen und Freigabe liegt eine dokumentierte Auswertung.',
+    source: wbqSource, reference: 'PE-626' }),
 ]);
 
 export function organizationEvent(actionId) {
@@ -66,6 +264,13 @@ function initialState(caseId) {
     case 'training':
       return { phase: 'choice', blockedMinutes: 0, trainingCostsCents: 0, competencies: ['Materialtransport'],
         reservations: [], elapsedDays: 0, evidence: [] };
+    case organizationQualityCase:
+      return { variantId: null, absenceId: null, handoffFailed: false, comparison: [], evidence: [] };
+    case developmentCase:
+      return { trackId: null, competence: null, developmentMonths: [], developmentHistory: [], evidence: [] };
+    case absenceCase:
+    case coachingCase:
+      return { selection: null, result: null, evidence: [] };
     default:
       throw new RangeError('Unbekannter Organisationsfall.');
   }
@@ -101,6 +306,15 @@ function optionsFor(caseId, state) {
   switch (caseId) {
     case 'organization':
       return organizationOptions(state);
+    case organizationQualityCase:
+      return qualityOptions(state);
+    case developmentCase:
+      return developmentOptions(state);
+    case absenceCase:
+    case coachingCase:
+      return state.selection === null
+        ? Object.entries(peopleQualityChoices[caseId]).map(([id, choice]) => action(id, choice.label))
+        : [];
     case 'delegation':
       return state.selection === null
         ? [action('delegate-skilled', 'An Nina mit Rückmeldetermin delegieren'), action('delegate-unskilled', 'An Ben ohne Arbeitsplanungskompetenz delegieren')]
@@ -207,6 +421,21 @@ function applyPersonal(caseId, state, id) {
 }
 
 function formatOrganization(caseId, state) {
+  if (caseId === organizationQualityCase) {
+    return { summary: ['Vergleich AU-620 · Stand ' + state.comparison.length + '/6 Varianten-Ausfall-Kombinationen',
+      ...(state.variantId ? [qualityVariants[state.variantId].title] : []),
+      ...(state.absenceId ? [qualityAbsences[state.absenceId].title] : []),
+      ...(state.handoffFailed ? ['Übergabe gesperrt · 20 Minuten Nacharbeit nach Korrektur.'] : []),
+      ...state.comparison.map(formatQualityRow)] };
+  }
+  if (caseId === developmentCase) {
+    return { summary: [state.trackId ? developmentTracks[state.trackId].title : 'Entwicklungsweg offen',
+      ...state.developmentHistory.flatMap(row => [developmentTracks[row.trackId].title, ...row.months.map(formatDevelopmentMonth)]),
+      ...(state.developmentMonths.length === developmentPeriods.length ? [] : state.developmentMonths.map(formatDevelopmentMonth))] };
+  }
+  if (caseId === absenceCase || caseId === coachingCase) {
+    return { summary: state.result ? [state.result.result] : ['Entscheidung offen'] };
+  }
   if (caseId === 'organization') {
     const selected = variants[state.variantId];
     const tasks = work.map((task, index) => ({
@@ -250,6 +479,13 @@ export function projectOrganization(caseId, events) {
       throw new Error('Die Aktion ist für diesen Fall oder Verarbeitungsschritt nicht zulässig.');
     }
     if (caseId === 'organization') applyOrganization(state, event.actionId);
+    else if (caseId === organizationQualityCase) applyQuality(state, event.actionId);
+    else if (caseId === developmentCase) applyDevelopment(state, event.actionId);
+    else if (caseId === absenceCase || caseId === coachingCase) {
+      state.selection = event.actionId;
+      state.result = peopleQualityChoices[caseId][state.selection];
+      state.evidence.push(evidence(state.result.proofId, 'Personalentscheidung dokumentiert', state.result.result));
+    }
     else applyPersonal(caseId, state, event.actionId);
   }
   const actions = optionsFor(caseId, state);

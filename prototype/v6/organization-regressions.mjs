@@ -83,9 +83,75 @@ test('M3 · course books capacity and cost once; competency appears only after a
   assert.throws(() => played('training', ['book-course', 'advance-training', 'certify-training', 'certify-training']), /nicht zulässig/);
 });
 
-test('all four lessons use unique keyed cases and traceable competency sources', () => {
-  assert.deepEqual(organizationCases.map(row => row.id), ['organization', 'delegation', 'feedback', 'training']);
-  assert.equal(new Set(organizationCases.map(row => row.reference)).size, 4);
+test('all eight cases use unique keyed cases and traceable competency sources', () => {
+  assert.deepEqual(organizationCases.map(row => row.id), ['organization', 'delegation', 'feedback', 'training', 'organization-quality', 'personnel-development', 'personnel-absence', 'personnel-coaching']);
+  assert.equal(new Set(organizationCases.map(row => row.reference)).size, 8);
   assert.ok(organizationCases.every(row => row.source.startsWith('https://www.gesetze-im-internet.de/')));
   assert.throws(() => project('unknown', []), /Unbekannter/);
+});
+
+
+test('O2 · compare three approval routes and two staff absences on the same eight units', () => {
+  const id = 'organization-quality';
+  const actions = [
+    'central', 'machine-absence', 'incomplete-handoff', 'repair-handoff',
+    'central', 'inspection-absence', 'verified-handoff',
+    'distributed', 'machine-absence', 'verified-handoff',
+    'distributed', 'inspection-absence', 'verified-handoff',
+    'hybrid', 'machine-absence', 'verified-handoff',
+    'hybrid', 'inspection-absence', 'verified-handoff',
+  ];
+  const rejected = played(id, actions.slice(0, 3));
+  assert.deepEqual(rejected.comparison, []);
+  assert.match(rejected.evidence[0].id, /-SPERRE$/);
+  assert.deepEqual(rejected.actions.map(row => row.id), ['repair-handoff']);
+  assert.throws(() => played(id, [...actions.slice(0, 3), 'verified-handoff']), /nicht zulässig/);
+  const completed = played(id, actions);
+  assert.equal(completed.complete, true);
+  assert.deepEqual(completed.comparison.map(row => [row.leadTimeMinutes, row.backlogUnits, row.handoffErrorPercent]),
+    [[285, 4, 12.5], [258, 3, 0], [230, 1, 0], [237, 1, 0], [245, 2, 0], [237, 1, 0]]);
+  assert.equal(completed.comparison.every(row => row.units === 8 && row.shiftLimitMinutes === 225), true);
+  const withoutFailure = played(id, ['central', 'machine-absence', 'verified-handoff']).comparison[0];
+  const repaired = completed.comparison[0];
+  assert.equal(repaired.leadTimeMinutes - withoutFailure.leadTimeMinutes, 20);
+  assert.equal(repaired.backlogUnits > withoutFailure.backlogUnits, true);
+  assert.equal(repaired.handoffErrors, 1);
+  assert.equal(completed.evidence.some(row => /Nina übernimmt/.test(row.detail)), true);
+  assert.equal(completed.evidence.some(row => /Lina übernimmt/.test(row.detail)), true);
+  assert.throws(() => played(id, [...actions.slice(0, 4), 'central', 'machine-absence']), /nicht zulässig/);
+  assert.deepEqual(project(id, JSON.parse(JSON.stringify(actions.map(event)))), completed);
+});
+
+test('O3 · both development paths use independent ledgers from May to July and show capacity, competence and output', () => {
+  const id = 'personnel-development';
+  const months = ['close-development-2027-05', 'close-development-2027-06', 'close-development-2027-07'];
+  const actions = ['mentored-practice', ...months, 'compare-development-track', 'external-training', ...months];
+  const beforeCertification = played(id, actions.slice(0, 2));
+  assert.equal(beforeCertification.competence, null);
+  assert.equal(beforeCertification.developmentMonths[0].releaseAuthority, 'Werkstattleitung');
+  assert.throws(() => played(id, ['mentored-practice', 'close-development-2027-06']), /nicht zulässig/);
+  const result = played(id, actions);
+  const [internal, external] = result.developmentHistory;
+  assert.equal(result.complete, true);
+  assert.deepEqual(result.developmentHistory.map(row => row.trackId), ['mentored-practice', 'external-training']);
+  assert.deepEqual(internal.months.map(row => [row.productiveMinutes, row.unitsProduced]), [[9300, 310], [8940, 298], [9600, 400]]);
+  assert.deepEqual(external.months.map(row => [row.productiveMinutes, row.unitsProduced]), [[9360, 312], [9000, 300], [9600, 480]]);
+  for (const track of [internal, external]) {
+    assert.equal(track.months[1].absenceMinutes, 480);
+    assert.equal(track.months[1].minutesPerUnit, 30);
+    assert.match(track.months[2].competenceAtClose, /interner Lernnachweis/);
+    assert.ok(track.months.every(row => row.releaseAuthority === 'Werkstattleitung'));
+  }
+  assert.notEqual(internal.months[2].competenceAtClose, external.months[2].competenceAtClose);
+  assert.equal(new Set(result.evidence.map(row => row.id)).size, result.evidence.length);
+  assert.deepEqual(project(id, JSON.parse(JSON.stringify(actions.map(event)))), result);
+});
+
+test('O3 · dispatch and coached proof are two further personnel cases with contrasting outcomes', () => {
+  assert.equal(played('personnel-absence', ['schedule-cover']).result.remainingUnits, 4);
+  assert.equal(played('personnel-absence', ['keep-absence-uncovered']).result.remainingUnits, 8);
+  const documented = played('personnel-coaching', ['supervision-with-checkpoint']).result;
+  const undocumented = played('personnel-coaching', ['supervision-without-checkpoint']).result;
+  assert.deepEqual([documented.documentedSamples, undocumented.documentedSamples], [4, 0]);
+  assert.equal(documented.releaseAuthority, undocumented.releaseAuthority);
 });

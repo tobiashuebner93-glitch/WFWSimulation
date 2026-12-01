@@ -61,6 +61,66 @@ export const leadershipLearning = [
       ['Konkreten Vorgang besprechen, Übung mit Nachweis vereinbaren und den nächsten Einsatz kontrollieren.', 'Die Leitung kann zwischen fehlender Instruktion und tatsächlichem Entwicklungsbedarf unterscheiden.'],
     ], correct: 2,
   },
+  {
+    id: 'L6-G3', level: 'Grundwissen', area: 'Personalführung', link: '#organization', organizationId: 'delegation',
+    proof: "DE-621", proofLabel: "Delegationsbeleg prüfen",
+    question: "Welche Angabe muss bei einer Delegation geklärt sein, damit später eine Rückmeldung zur Leistung möglich ist?",
+    answers: [
+      ["Nur der Zeitpunkt der Rückmeldung.","Der Delegationsbeleg braucht vorab einen nachvollziehbaren Auftrag."],
+      ["Aufgabe, Entscheidungsspielraum und erwartetes Ergebnis.","Die Rückmeldung lässt sich auf den vereinbarten Rahmen beziehen."],
+      ["Nur der Name der Person.","Der Delegationsbeleg zeigt dann nicht, welche Entscheidungen zulässig waren."],
+    ], correct: 1,
+  },
+  {
+    id: 'L6-G4', level: 'Grundwissen', area: 'Betriebsorganisation', link: '#organization', organizationId: 'organization',
+    proof: "AU-620", proofLabel: "Aufgabenmatrix öffnen",
+    question: "Welche Information hilft beim Personalausfall, wenn mehrere Beschäftigte die nötige Fachkompetenz haben?",
+    answers: [
+      ["Die Reihenfolge der eingegangenen Aufträge.","Die Aufgabe kann priorisiert sein, obwohl ihre Freigabe ungeklärt bleibt."],
+      ["Der letzte Qualitätswert der Abteilung.","Die Kennzahl allein weist keiner Person eine Freigabebefugnis zu."],
+      ["Die dokumentierte Zuordnung von Freigabe und Vertretung.","Die Leitung kann den berechtigten Ersatz gezielt einsetzen."],
+    ], correct: 2,
+  },
+  {
+    id: 'L6-A3', level: 'Aufbauwissen', area: 'Personalentwicklung', link: '#organization', organizationId: 'training',
+    proof: "PE-623 / KN-623", proofLabel: "Kurs- und Kompetenzbelege öffnen", combinedDecisions: true,
+    question: "Eine Schulung ist gebucht, zugleich fehlt morgen eine Fachkraft. Wie verbindest du Entwicklungsentscheidung und Einsatzplanung?",
+    answers: [
+      ["Die Kurszeit einplanen und für die Fachaufgabe eine bereits befugte Vertretung einsetzen.","Die Weiterbildung bleibt möglich und der Auftrag behält seine Freigabe."],
+      ["Die Kursteilnehmerin vorsorglich als bereits qualifiziert eintragen.","KN-623 fehlt. Damit würde die Personalplanung verfügbare Kompetenz zu früh ausweisen."],
+      ["Die belegte Kurszeit vollständig als verfügbare Fertigungszeit zählen.","PE-623 bindet Zeit, die bei der Belegung der Werkstatt fehlt."],
+    ], correct: 0,
+  },
+  {
+    id: 'L6-A4', level: 'Aufbauwissen', area: 'Betriebsorganisation', link: '#organization', organizationId: 'organization',
+    proof: "SPERRE-620 / SO-620", proofLabel: "Sperr- und Vertretungsbeleg öffnen", combinedDecisions: true,
+    question: "Eine Freigabe wurde wegen fehlender Berechtigung abgewiesen. Welche Kombination aus Rollenklärung und Prozessentscheidung ist angemessen?",
+    answers: [
+      ["Der Zuarbeit mehr Zeit geben und dann denselben Freigabeweg erneut versuchen.","SPERRE-620 beruht auf der Befugnis und bleibt trotz längerer Bearbeitung wirksam."],
+      ["Den Auftrag nach erfolgreicher Vorbereitung als freigegeben kennzeichnen.","Der Abschluss der Vorbereitung ersetzt den fehlenden Freigabebeleg nicht."],
+      ["Die Vertretung gemäß Rollenmatrix einsetzen und die Freigabe nachholen.","SO-620 dokumentiert die Ersatzbefugnis. Die Aufgabe bleibt im regulären Prozess."],
+    ], correct: 2,
+  },
+  {
+    id: 'L6-T3', level: 'Transferwissen', area: 'Planung und Analyse (Querschnitt)', link: '#cycle',
+    proof: "Termintreue / Nacharbeitsquote", proofLabel: "Kennzahlen und Monatsabschluss öffnen", combinedDecisions: true,
+    question: "Die Termintreue steigt und zugleich nimmt die Nacharbeit zu. Wie verbindest du Maßnahmenwahl und Folgemessung?",
+    answers: [
+      ["Den schnelleren Ablauf übernehmen und nur die Termintreue weiter erfassen.","Die Nacharbeitsquote fehlt damit für den Vergleich der beiden Ziele."],
+      ["Eine begrenzte Qualitätsmaßnahme wählen und beide Kennzahlen in der Folgeperiode vergleichen.","Erst die gemeinsame Folgemessung zeigt, welche Änderung den Zielkonflikt entschärft."],
+      ["Neue Sollwerte unmittelbar auf die aktuellen Ist-Werte setzen.","Der Monatsvergleich verliert den ursprünglichen Maßstab für die Wirkung der Maßnahme."],
+    ], correct: 1,
+  },
+  {
+    id: 'L6-T4', level: 'Transferwissen', area: 'Personalführung', link: '#organization', organizationId: 'feedback',
+    proof: "QS-622 / PE-623", proofLabel: "Rückmeldungsbeleg prüfen", combinedDecisions: true,
+    question: "Nach einem konkreten Fehler ist unklar, ob die Übergabe oder fehlende Übung die Ursache war. Welche Kombination aus Rückmeldung und Entwicklung hilft?",
+    answers: [
+      ["Den Übergabevorgang besprechen, eine gezielte Übung vereinbaren und den nächsten Einsatz kontrollieren.","Die Rückmeldung hält die Übergabelücke fest, die Kontrolle zeigt die Wirkung der Übung."],
+      ["Einen Kurs buchen und die Person sofort für die nächste Sonderaufgabe freigeben.","QS-622 klärt die Ursache noch nicht. Eine Kursbuchung liefert zudem keinen Abschlussnachweis."],
+      ["Den Fehler beim nächsten Einsatz nur über eine höhere Stückzahl ausgleichen.","Die Leistungsmenge behebt weder den belegten Übergabefehler noch einen Entwicklungsbedarf."],
+    ], correct: 0,
+  },
 ];
 
 export function assessLeadershipAnswer(id, index) {
