@@ -81,7 +81,7 @@ V6 ist als nächste Fachstufe ausgearbeitet. Die [V6-Roadmap](v6-goal-roadmap.md
 
 ## V7 – Betriebliches Management
 
-Die [V7-Roadmap](v7-goal-roadmap.md) definiert neun messbare Mindest- und neun Optimalziele. Der Betriebsspielpfad verbindet Planungsstatistik, Organisation und Personal, IT/Wissensmanagement, Managementtechniken, Produktionssteuerung, Produktverbesserung und Herstellungsrechte. Lernintegration und ein gemeinsamer, reproduzierbarer Abnahmestand ergänzen den Fachumfang. Alle neun Mindestziele sind unabhängig zu 100 % abgenommen. Die Optimalziele stehen bei 0 %. Der V7-Abnahmestand liegt lokal. [Fortschritt](v7-goal-progress.md) · [CP-0819](checkpoints/CP-0819.md). Der V6-Push ist in [CP-0816](checkpoints/CP-0816.md) dokumentiert.
+Die [V7-Roadmap](v7-goal-roadmap.md) definiert neun messbare Mindest- und neun Optimalziele. Der Betriebsspielpfad verbindet Planungsstatistik, Organisation und Personal, IT/Wissensmanagement, Managementtechniken, Produktionssteuerung, Produktverbesserung und Herstellungsrechte. Lernintegration und ein gemeinsamer, reproduzierbarer Abnahmestand ergänzen den Fachumfang. Alle neun Mindestziele sind unabhängig zu 100 % abgenommen. Auch die neun Optimalziele sind unabhängig zu 100 % abgenommen. Der Mindeststand ist als 8fe7a8a auf origin/main gesichert. Der Qualitätsabnahmestand liegt lokal. [Fortschritt](v7-goal-progress.md) · [CP-0823](checkpoints/CP-0823.md). Der V6-Push ist in [CP-0816](checkpoints/CP-0816.md) dokumentiert.
 
 ## V13 – Die Fachmodule zu einem durchgängigen Spiel verbinden
 

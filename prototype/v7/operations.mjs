@@ -51,8 +51,8 @@ function budgetFor(state, extra) {
 }
 
 function dateFor(week, day) {
-  const date = new Date(weekStarts[week - 1] + 'T12:00:00Z');
-  date.setUTCDate(date.getUTCDate() + day - 1);
+  const date = new Date(weekStarts[0] + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() + (week - 1) * 7 + day - 1);
   return date.toISOString().slice(0, 10);
 }
 
@@ -95,10 +95,16 @@ function reserve(slots, allocations, person, usesCnc, duration, earliest, block,
 
 function createCapacity(state, context) {
   const buffer = (context.measure ?? context.selectedMeasure) === 'buffer' ? 30 : 0;
-  const budget = budgetFor(state, buffer);
+  const budget = state.comparisonBudget ?? budgetFor(state, buffer);
   const slots = { ...budget };
   const allocations = Object.fromEntries(Object.keys(budget).map(key => [key, []]));
   const blocks = [];
+  for (const booking of state.comparisonBookings ?? []) {
+    const { person, machine, minutes, support, ...block } = booking;
+    const added = reserve(slots, allocations, person, machine, minutes, 0, block, state.current.week, support);
+    if (!added) throw new Error('Der geschützte Vergleichsblock ist nicht einplanbar.');
+    blocks.push(added);
+  }
   if (state.personnel === 'training' && state.current.week === 1) {
     const course = reserve(slots, allocations, 'lead', false, 45, 0,
       { orderId: 'PE-710', stepName: 'Lernauftrag begleiten', step: 'coaching' }, state.current.week);
@@ -413,5 +419,22 @@ export function projectOperations(events, contexts = {}) {
     evidence: [...state.history, ...state.current.proof],
     reports: state.reports, plan: state.current.plan ?? null, actualBlocks: state.current.actualBlocks,
     orders: state.current.orders, priority: state.focus ? 'due-date' : null,
+  };
+}
+
+/** Use the same finite resource scheduler for versioned optimizer scenarios. */
+export function planOperationsComparison({ week, orders, budget, strategy, context = {}, bookings = [], repair = false }) {
+  const state = { current: { week, orders }, comparisonBudget: budget, comparisonBookings: bookings };
+  const output = makePlan(state, strategy, context);
+  if (!repair) return { ...output, correction: [] };
+  const firstCompleted = output.result.find(row => row.cursor === 3);
+  if (!firstCompleted) return { ...output, correction: [] };
+  state.current = {
+    week, actual: output, actualBlocks: output.blocks, inspectedUnits: 0, repairOrder: firstCompleted, proof: [],
+  };
+  rework(state);
+  return { ...output,
+    used: Object.fromEntries(Object.keys(budget).map(key => [key, budget[key] - output.slots[key]])),
+    costCents: output.blocks.reduce((sum, block) => sum + block.costCents, 0), correction: state.current.proof,
   };
 }

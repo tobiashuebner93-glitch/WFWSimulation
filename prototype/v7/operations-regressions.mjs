@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canonicalizeV4Json } from '../v4/v4-run-save.js';
 import { projectOperations } from './operations.mjs';
+import { projectOperationsQuality } from './operations-quality.mjs';
 
 const reserve = ['reserve-cover', 'plan-due-date', 'try-unsafe', 'safety-release',
   'execute-week', 'rework-first-lot', 'close-week'];
@@ -116,4 +117,104 @@ test('M7 · an expired right stops a queued license lot independently of machine
   assert.equal(state.safetyReleased, true);
   assert.ok(state.orders.some(row => row.licenseRequired && row.units === 5));
   assert.equal(state.actualBlocks.some(row => row.orderId === 'AU-LIZ-01' && row.step === 'machine'), false);
+});
+
+function playComparison(events, take) {
+  while (take(projectOperationsQuality(events))) {
+    const next = projectOperationsQuality(events).actions[0];
+    assert.ok(next, 'Für den laufenden Fall fehlt eine Folgeaktion');
+    events.push(next.id);
+  }
+  return projectOperationsQuality(events);
+}
+
+test('O1 · two replayable 12-week runs with matched forecast comparison and invalid denominators', () => {
+  const events = [];
+  for (const variant of ['standard', 'pressure']) {
+    events.push('statistics-' + variant);
+    playComparison(events, view => view.active !== null);
+  }
+  const state = projectOperationsQuality(events);
+  assert.deepEqual(state.statisticsRuns.map(run => [run.variant, run.weeks.length]), [['standard', 12], ['pressure', 12]]);
+  for (const { weeks, metrics } of state.statisticsRuns) {
+    const raw = weeks.flatMap(week => week.durations).sort((a, b) => a - b);
+    assert.equal(metrics.orders, raw.length);
+    assert.equal(metrics.mean, raw.reduce((sum, duration) => sum + duration, 0) / raw.length);
+    assert.equal(metrics.median, (raw[Math.floor((raw.length - 1) / 2)] + raw[Math.floor(raw.length / 2)]) / 2);
+    assert.equal(metrics.frequencies.reduce((sum, row) => sum + row.absolute, 0), raw.length);
+    assert.ok(Math.abs(metrics.frequencies.reduce((sum, row) => sum + row.relative, 0) - 1) < 1e-10);
+    assert.equal(metrics.forecastComparisonWeeks, 9);
+    assert.ok(weeks.slice(3).every(row => row.forecasts.last.error !== null && row.forecasts.moving.error !== null));
+    assert.notEqual(metrics.meanAbsoluteError.last, metrics.meanAbsoluteError.moving);
+    assert.deepEqual([weeks[4].inspectedUnits, weeks[4].scrap], [null, null]);
+    assert.deepEqual([weeks[7].dueCount, weeks[7].onTimeRatio], [0, null]);
+    for (const delivered of weeks[7].delivered) assert.ok(weeks[8].dueRefs.includes(delivered.id));
+  }
+  assert.notDeepEqual(state.statisticsRuns[0].weeks.map(week => week.intake), state.statisticsRuns[1].weeks.map(week => week.intake));
+  assert.deepEqual(projectOperationsQuality(JSON.parse(JSON.stringify(events))), state);
+  assert.equal(canonicalizeV4Json(state), canonicalizeV4Json(projectOperationsQuality(events)));
+});
+
+test('O2 · every organizational variant exercises two personnel paths, safeguards and six weeks', () => {
+  const events = [];
+  for (const variant of ['central', 'decentral', 'hybrid']) {
+    for (const path of ['short', 'long']) {
+      events.push('staff-' + variant, 'staff-' + path);
+      playComparison(events, view => view.active !== null);
+    }
+  }
+  const state = projectOperationsQuality(events);
+  assert.equal(state.staffRuns.length, 6);
+  assert.equal(new Set(state.staffRuns.map(run => run.comparison.releaseAuthority)).size, 3);
+  assert.equal(new Set(state.staffRuns.map(run => run.variant + ':' + run.path)).size, 6);
+  for (const { variant, path, weeks, comparison } of state.staffRuns) {
+    assert.equal(weeks.length, 6);
+    assert.ok(weeks[3].absenceMinutes > 0);
+    assert.ok(weeks[3].coverProof);
+    assert.ok(weeks[3].used.deputy > 0);
+    assert.ok(weeks.every(row => row.releaseAuthority === comparison.releaseAuthority));
+    assert.equal(comparison.costCents, weeks.reduce((sum, row) => sum + row.staffCostsCents, 0));
+    if (path === 'long') {
+      assert.deepEqual(weeks.slice(0, 3).map(week => week.used.learning), [30, 30, 0]);
+      assert.deepEqual(weeks.slice(0, 2).map(week => week.used.deputy), [0, 0]);
+      assert.match(weeks[2].competence, /belegt/);
+      assert.ok(state.evidence.some(item => item.id === 'O2-' + variant + '-long-SPERRE'));
+      assert.ok(state.evidence.some(item => item.id === 'O2-' + variant + '-long-KORREKTUR'));
+    }
+  }
+  assert.throws(() => projectOperationsQuality(['staff-decentral', 'staff-long', 'staff-run-week', 'staff-prove-training']), /nicht zulässig/);
+  assert.deepEqual(projectOperationsQuality(JSON.parse(JSON.stringify(events))), state);
+});
+
+test('O5 · six order IDs survive the two bottlenecks and three measured responses', () => {
+  const events = [];
+  const block = ['bottleneck-deny-unsafe', 'bottleneck-fix-safety', 'bottleneck-execute', 'bottleneck-fix-quality', 'bottleneck-close'];
+  for (const scenario of ['machine', 'staff']) {
+    for (const response of ['priority', 'batch', 'reserve']) {
+      events.push('bottleneck-' + scenario, 'bottleneck-' + response, ...block);
+    }
+  }
+  const state = projectOperationsQuality(events);
+  const runs = state.bottleneckRuns;
+  assert.equal(runs.length, 6);
+  assert.equal(new Set(runs.map(run => run.variant + ':' + run.reaction)).size, 6);
+  for (const run of runs) {
+    assert.equal(run.orderIds.length, 6);
+    assert.deepEqual(run.orderIds, runs[0].orderIds);
+    assert.equal(run.comparison.due, 6);
+    assert.equal(run.comparison.costsCents, run.actual.blocks.reduce((sum, row) => sum + row.costCents, 0));
+    assert.equal(run.comparison.cncMinutes, run.actual.blocks.filter(row => row.machine).reduce((sum, row) => sum + row.minutes, 0));
+  }
+  assert.ok(new Set(runs.map(run => run.comparison.onTime)).size > 1);
+  assert.ok(new Set(runs.map(run => run.comparison.costsCents)).size > 3);
+  assert.ok(runs.some(run => run.comparison.quality === 'freigegeben' && run.comparison.reworkMinutes === 25));
+  assert.ok(runs.some(run => run.comparison.quality === 'zurückgestellt'));
+  const started = ['bottleneck-staff', 'bottleneck-priority'];
+  assert.throws(() => projectOperationsQuality([...started, 'bottleneck-execute']), /nicht zulässig/);
+  assert.equal(projectOperationsQuality([...started, ...block.slice(0, 1)]).active.actual, null);
+  const inspected = projectOperationsQuality([...started, ...block.slice(0, 3)]);
+  assert.ok(inspected.active.heldOrderId);
+  assert.ok(inspected.summary.some(item => item.includes('Auslieferung gesperrt:')));
+  assert.equal(inspected.actions.some(item => item.id === 'bottleneck-close'), false);
+  assert.deepEqual(projectOperationsQuality(JSON.parse(JSON.stringify(events))), state);
 });

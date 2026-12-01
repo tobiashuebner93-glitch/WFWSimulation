@@ -1,5 +1,7 @@
+import { learningEvidence } from './learning-evidence.mjs';
 import { domains, exportWorkshop, importWorkshop, projectWorkshop } from './workshop-run.mjs';
 import { learningTasks } from './methods.mjs';
+import { qualityLearningTasks } from './methods-quality.mjs';
 
 const nav = document.getElementById('workshopNav');
 const body = document.getElementById('viewBody');
@@ -37,9 +39,10 @@ function selectPlace(place) {
 }
 function render() {
   const route = selectPlace(location.hash.slice(1).split(':')[0]);
+  if (route.endsWith('Quality') || route === 'learningChains') extra.open = true;
   heading.textContent = places[route];
   body.replaceChildren();
-  for (const link of nav.children) {
+  for (const link of nav.querySelectorAll('a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -47,7 +50,23 @@ function render() {
   else if (route === 'save') renderSave();
   else renderDomain(route);
   const marker = location.hash.split(':')[1];
-  if (marker) document.getElementById('evidence-' + marker)?.scrollIntoView();
+  if (marker) {
+    let evidence = document.getElementById('evidence-' + marker);
+    const example = evidence ? undefined : learningEvidence(route, marker);
+    if (example) {
+      evidence = card('Beispielbeleg · ' + example.id);
+      evidence.id = 'evidence-' + marker;
+      evidence.tabIndex = -1;
+      evidence.append(node('p', example.title + ' · ' + example.detail));
+      body.prepend(evidence);
+    }
+    if (evidence) {
+      evidence.scrollIntoView({ block: 'center' });
+      evidence.focus({ preventScroll: true });
+    } else {
+      status.textContent = 'Der Beleg ' + marker + ' entsteht, sobald der zugehörige Vorgang ausgeführt wurde.';
+    }
+  }
 }
 function renderDomain(id) {
   const current = views[id];
@@ -61,6 +80,12 @@ function renderDomain(id) {
       events = proposed;
       status.textContent = 'Entscheidung gespeichert.';
       render();
+      const latest = views[id].evidence.at(-1);
+      if (id === 'learningChains' && latest?.id.endsWith('-SPERRE')) {
+        const feedback = node('a', 'Entscheidungsbeleg öffnen');
+        feedback.href = '#' + id + ':' + latest.id;
+        status.append(' ', feedback);
+      }
       heading.setAttribute('tabindex', '-1');
       heading.focus({ preventScroll: true });
     } catch (error) {
@@ -88,6 +113,7 @@ function renderDomain(id) {
     for (const proof of [...current.evidence].reverse()) {
       const row = node('li', proof.id + ' · ' + proof.title + ' · ' + proof.detail);
       row.id = 'evidence-' + proof.id;
+      row.tabIndex = -1;
       list.append(row);
     }
     proofs.append(list);
@@ -95,7 +121,7 @@ function renderDomain(id) {
   }
 }
 function renderLearning() {
-  for (const item of learningTasks) {
+  for (const item of [...learningTasks, ...qualityLearningTasks]) {
     const panel = card(item.question);
     panel.append(node('p', item.level + ' · ' + item.area));
     const ref = node('a', 'Vorgang öffnen · ' + item.proof);
@@ -149,10 +175,17 @@ function renderSave() {
   panel.append(group, label);
   body.append(panel);
 }
+const extra = node('details');
+extra.append(node('summary', 'Vertiefung'));
+const extraLinks = node('div');
+extraLinks.className = 'v7-nav';
+extra.append(extraLinks);
 for (const [id, title] of Object.entries(places)) {
   const link = node('a', title);
   link.href = '#' + id;
-  nav.append(link);
+  if (id.endsWith('Quality') || id === 'learningChains') extraLinks.append(link);
+  else nav.append(link);
 }
+nav.append(extra);
 window.addEventListener('hashchange', render);
 render();

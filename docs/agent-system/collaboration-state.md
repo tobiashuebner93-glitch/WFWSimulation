@@ -2312,3 +2312,11 @@ A02 stellte fest, dass eine Zukunftstranche das spätere Kategorieprofil vorauss
 ## A01-Fortschreibung CP-0719 – D-0238 Online-Glättung
 
 Der Nutzer bestätigte Online-Glättung als D-0227-Referenz. Kundenzahlungen und Endausfallentscheidungen warten nicht auf den Abschluss der 1.000er-Tranche; terminal bezahlte Rechnungen werden nicht rückwirkend umgeordnet. Die 12/6/2-Werte bleiben Kategorie-Zielquoten, eine exakte Erfüllung je 1.000er-Tranche ist online nicht garantiert; Quotenreste werden deterministisch kategorierein weitergeführt. D-0238 löst D-0235/D-0236 für D-0227 ab; D-0225 bleibt für den gespeicherten Zahlungstag und die Vollausfallkorrektur maßgeblich. A02 ist nächster Adressat für präzisen Glättungs-/Abstandsalgorithmus, stabile Rangfolge, Restführung und Regressionen. T-0136 bleibt `IN_PROGRESS`, bis Umsetzung, Persistenz/Replay und unabhängige QA belegt sind. [D-0238](decision-log.md#d-0238--online-referenz-fur-d-0227-ausfallplatzierung), [CP-0719](checkpoints/CP-0719.md).
+
+## A01-Fortschreibung CP-0822 – V7-Optimalreview
+
+O1–O8 unabhängig abgenommen. O9 steht bei 60 %, zwölf Grenzfälle, drei E2Es und Desktop hoch/quer belegt. Der identifizierte Qualitätsbuild ist für den physischen iPhone-/iPad-Test bereit. A09 schließt nach positivem Gerätebeleg ab. Der V7-Mindeststand ist auf 8fe7a8a gesichert; das Qualitätsdelta liegt lokal. [CP-0822](checkpoints/CP-0822.md) · [V7-Fortschritt](v7-goal-progress.md)
+
+## A01-Fortschreibung CP-0823 – V7-Gesamtabnahme
+
+Die gemeinsame Nutzerbestätigung für iPhone und iPad ist dem Paket aus CP-0822 zugeordnet. A09 nahm O9 abschließend ab. V7 erreicht 100 % bei allen neun Mindest- und allen neun Optimalzielen. Der Mindeststand ist auf 8fe7a8a gesichert. Der Qualitätsstand liegt lokal. [CP-0823](checkpoints/CP-0823.md) · [V7-Fortschritt](v7-goal-progress.md)

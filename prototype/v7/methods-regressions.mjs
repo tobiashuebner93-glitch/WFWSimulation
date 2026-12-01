@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { learningTasks, projectKnowledge, projectMethods } from './methods.mjs';
+import { projectKnowledgeQuality, projectMethodsQuality, projectLearningChains, qualityLearningTasks } from './methods-quality.mjs';
 
 test('M3 · two instructions require both drafting and role-specific release', () => {
   const beginning = projectKnowledge([]);
@@ -70,4 +71,61 @@ test('M8 · eight original questions cover four areas, distinct levels and opera
     assert.ok(item.answers.every(answer => answer.label.length > 10 && answer.feedback.length > 20));
     assert.equal(new Set(item.answers.map(answer => answer.feedback)).size, item.answers.length);
   }
+});
+
+test('O3 · both IT variants preserve rights, versions and recovery and compare measurable effort', () => {
+  const steps = ['access', 'version', 'search', 'resume', 'complete'];
+  const events = ['try-files', ...steps, 'try-managed', ...steps];
+  assert.throws(() => projectKnowledgeQuality(['try-managed', 'search']), /nicht zulässig/);
+  const completed = projectKnowledgeQuality(events);
+  assert.deepEqual(completed.results, [
+    { variant: 'files', searchMinutes: 6, errors: 2, totalMinutes: 25 },
+    { variant: 'managed', searchMinutes: 2, errors: 0, totalMinutes: 9 },
+  ]);
+  assert.equal(completed.summary.filter(line => /@\d/.test(line)).length, 5);
+  assert.match(completed.summary[1], /Arbeitsvorbereitung.*Qualitätssicherung.*Werkstattleitung/);
+  for (const variant of ['FILES', 'MANAGED']) {
+    assert.match(completed.evidence.find(row => row.id === 'IT-' + variant + '-ACCESS').detail, /gesperrt/);
+    assert.match(completed.evidence.find(row => row.id === 'IT-' + variant + '-VERSION').detail, /AA-710@1 wird gesperrt/);
+    assert.match(completed.evidence.find(row => row.id === 'IT-' + variant + '-SEARCH').detail, /AA-710@2 und AA-711@1/);
+    assert.match(completed.evidence.find(row => row.id === 'IT-' + variant + '-RESUME').detail, /bestätigte Erststückprüfung/);
+    assert.match(completed.evidence.find(row => row.id === 'IT-' + variant + '-COMPLETE').detail, /nicht erneut/);
+  }
+  assert.deepEqual(projectKnowledgeQuality(JSON.parse(JSON.stringify(events))), completed);
+  assert.throws(() => projectKnowledgeQuality([...events, 'try-files']), /nicht zulässig/);
+});
+
+test('O4 · competing priorities change rank and produce measurable control comparisons in both cases', () => {
+  const events = ['open-rush', 'weight-delivery', 'compare-quality', 'choose-buffer', 'test-control', 'justify-retain',
+    'open-defects', 'weight-quality', 'compare-delivery', 'choose-checklist', 'test-control', 'justify-reconsider'];
+  const result = projectMethodsQuality(events);
+  assert.deepEqual(result.results.map(row => [row.caseId, row.selection, row.deltas]), [
+    ['rush', 'buffer', [18, 0, 55]],
+    ['defects', 'checklist', [-2, -4, 19]],
+  ]);
+  assert.equal(result.evidence.filter(row => row.id.endsWith('-RANG') && row.detail.includes('Rangwechsel')).length, 2);
+  assert.equal(result.evidence.filter(row => row.id.endsWith('-IST') && row.detail.includes('Gleicher Auftragsmix')).length, 2);
+  assert.deepEqual(projectMethodsQuality(JSON.parse(JSON.stringify(events))), result);
+  assert.throws(() => projectMethodsQuality([...events.slice(0, 4), 'justify-retain']), /nicht zulässig/);
+});
+
+test('O8 · 16 original tasks, six or more transfer items and two playable three-step chains', () => {
+  const all = [...learningTasks, ...qualityLearningTasks];
+  assert.equal(all.length, 16);
+  assert.equal(new Set(all.map(item => item.id)).size, 16);
+  assert.equal(new Set(all.map(item => item.question)).size, 16);
+  assert.equal(new Set(all.map(item => item.area)).size, 4);
+  for (const area of new Set(all.map(item => item.area))) assert.equal(all.filter(item => item.area === area).length, 4);
+  assert.ok(all.filter(item => item.level === 'Transferwissen').length >= 6);
+  assert.ok(all.every(item => item.answers.length === 3 && item.answers[item.correct] && item.proof &&
+    item.answers.every(row => row.label.length > 10 && row.feedback.length > 20)));
+  const events = ['open-surge', 'reject-1', 'apply-1', 'apply-2', 'apply-3', 'open-drift', 'apply-1', 'reject-2', 'apply-2', 'apply-3'];
+  const completed = projectLearningChains(events);
+  assert.deepEqual(completed.completed, ['surge', 'drift']);
+  assert.equal(completed.evidence.filter(row => !row.id.endsWith('-SPERRE')).length, 6);
+  assert.equal(completed.evidence.filter(row => row.id.endsWith('-SPERRE')).length, 2);
+  assert.match(completed.evidence.find(row => row.id === 'LK-SURGE-2').detail, /25 Minuten/);
+  assert.match(completed.evidence.find(row => row.id === 'LK-DRIFT-3').detail, /Folgeauftrag übernimmt/);
+  assert.throws(() => projectLearningChains(['open-surge', 'reject-1', 'apply-2']), /nicht zulässig/);
+  assert.deepEqual(projectLearningChains(JSON.parse(JSON.stringify(events))), completed);
 });

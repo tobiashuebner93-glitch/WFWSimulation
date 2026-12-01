@@ -3,7 +3,11 @@ import { projectOperations } from './operations.mjs';
 import { projectKnowledge, projectMethods } from './methods.mjs';
 import { manufacturingPermission, projectLicenses, projectProduct } from './product.mjs';
 
-export const domains = {
+import { projectOperationsQuality } from './operations-quality.mjs';
+import { projectKnowledgeQuality, projectMethodsQuality, projectLearningChains } from './methods-quality.mjs';
+import { projectProductQuality, projectLicensesQuality } from './product-quality.mjs';
+
+const baseDomains = {
   operations: { title: 'Aufträge und Wochenplanung', project: projectOperations },
   knowledge: { title: 'Arbeitswissen', project: projectKnowledge },
   methods: { title: 'Managementmethoden', project: projectMethods },
@@ -11,11 +15,21 @@ export const domains = {
   licenses: { title: 'Herstellungsrechte', project: projectLicenses },
 };
 
-export function projectWorkshop(events) {
+const qualityDomains = {
+  operationsQuality: { title: 'Betriebsvergleiche', project: projectOperationsQuality },
+  knowledgeQuality: { title: 'IT und Dokumentation', project: projectKnowledgeQuality },
+  methodsQuality: { title: 'Entscheidungen und Kontrolle', project: projectMethodsQuality },
+  productQuality: { title: 'Verbesserungsprojekte', project: projectProductQuality },
+  licensesQuality: { title: 'Lizenzverhandlungen', project: projectLicensesQuality },
+  learningChains: { title: 'Vernetzte Praxisfälle', project: projectLearningChains },
+};
+export const domains = { ...baseDomains, ...qualityDomains };
+
+function project(events, availableDomains) {
   if (!Array.isArray(events)) throw new TypeError('Der Betrieb benötigt eine Ereignisliste.');
-  const histories = Object.fromEntries(Object.keys(domains).map(id => [id, []]));
+  const histories = Object.fromEntries(Object.keys(availableDomains).map(id => [id, []]));
   const operationInputs = [];
-  const views = Object.fromEntries(Object.entries(domains).map(([id, domain]) => [id, domain.project([])]));
+  const views = Object.fromEntries(Object.entries(availableDomains).map(([id, domain]) => [id, domain.project([])]));
   let licenseState = views.licenses;
   const context = () => ({
     releasedInstructions: views.knowledge.releasedInstructions,
@@ -48,7 +62,7 @@ export function projectWorkshop(events) {
   updateViews();
   for (const event of events) {
     if (!event || Object.keys(event).length !== 2 || !Object.hasOwn(event, 'domain') ||
-        !Object.hasOwn(event, 'action') || !Object.hasOwn(domains, event.domain) ||
+        !Object.hasOwn(event, 'action') || !Object.hasOwn(availableDomains, event.domain) ||
         typeof event.action !== 'string') throw new TypeError('Ungültiger Betriebsvorgang.');
     const { domain, action } = event;
     if (!views[domain].actions.some(option => option.id === action)) {
@@ -57,12 +71,20 @@ export function projectWorkshop(events) {
     histories[domain].push(action);
     if (domain === 'operations') operationInputs.push(context());
     else if (domain === 'licenses') licenseState = projectLicenses(histories.licenses);
-    else views[domain] = domains[domain].project(histories[domain]);
-    updateViews();
+    else views[domain] = availableDomains[domain].project(histories[domain]);
+    if (Object.hasOwn(baseDomains, domain)) updateViews();
   }
   return views;
 }
 
-const contract = { caseId: 'V7-BETRIEBLICHES-MANAGEMENT', rulesVersion: 'V7-WORKSHOP-1', project: projectWorkshop };
+export const projectWorkshop = events => project(events, domains);
+const caseId = 'V7-BETRIEBLICHES-MANAGEMENT';
+const contract = { caseId, rulesVersion: 'V7-WORKSHOP-2', project: projectWorkshop };
+const legacyContract = { caseId, rulesVersion: 'V7-WORKSHOP-1', project: events => project(events, baseDomains) };
 export const exportWorkshop = events => encodeV5CaseSave({ ...contract, events }, contract);
-export const importWorkshop = text => decodeV5CaseSave(text, contract);
+export async function importWorkshop(text) {
+  const version = JSON.parse(text)?.rulesVersion;
+  if (version !== legacyContract.rulesVersion) return decodeV5CaseSave(text, contract);
+  const old = await decodeV5CaseSave(text, legacyContract);
+  return { ...old, projection: projectWorkshop(old.events) };
+}

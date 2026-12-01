@@ -81,3 +81,88 @@ test('M7 eigene Rechte: Angebot und Annahme separat, keine Fremdlizenz-Unterlize
   assert.equal(ended.evidence.at(-1).id, 'V7-LIZ-ANGEBOTSFRIST-01');
   assert.throws(() => projectLicenses(['offer-own-rights', 'advance-license-week', 'accept-own-rights-offer']), /unzulässige/);
 });
+
+import { projectProductQuality, projectLicensesQuality } from './product-quality.mjs';
+
+function runImprovement(strategy) {
+  const events = [];
+  let projection = projectProductQuality(events);
+  while (projection.actions.length) {
+    events.push((projection.actions.find(row => row.id.startsWith('review-')) ??
+      projection.actions.find(row => row.id.startsWith('release-')) ??
+      projection.actions.find(row => row.id.startsWith(strategy))).id);
+    projection = projectProductQuality(events);
+  }
+  return { events, projection };
+}
+
+test('O6 zwei Projekte und Kundenaufträge verbrauchen dieselbe endliche Kapazität', () => {
+  const orders = runImprovement('orders');
+  const projects = runImprovement('projects');
+  assert.deepEqual(orders.projection.weeks[0].completed.map(item => item.id),
+    ['Q-AU-01', 'halterwinkel-control']);
+  assert.ok(orders.projection.weeks[0].deferred.some(item => item.id === 'halterwinkel-lehre'));
+  assert.ok(projects.projection.weeks[0].deferred.some(item => item.id === 'Q-AU-01'));
+  assert.ok(projects.projection.weeks.some(row => row.week > 1 && row.completed.some(job => job.id === 'Q-AU-01')));
+  for (const { events, projection } of [orders, projects]) {
+    assert.equal(projection.completed.length, 9);
+    assert.deepEqual(projectProductQuality(events), projection);
+    assert.ok(projection.weeks.every(row => row.completed.reduce((sum, item) => sum + item.minutes, 0) <= row.capacityMinutes));
+  }
+});
+
+test('O6 je Projekt liegt ein Kontrolllos vor, eine Pilotvariante wird eingeführt und eine verworfen', () => {
+  const { events, projection } = runImprovement('orders');
+  assert.throws(() => projectProductQuality(['review-halterwinkel']), /unzulässige/);
+  assert.throws(() => projectProductQuality(['release-halterwinkel']), /unzulässige/);
+  assert.throws(() => projectProductQuality([...events, 'review-grundplatte']), /Doppelte/);
+  assert.equal(projection.decisions.length, 2);
+  const retained = projectProductQuality(events.map(id => id === 'release-halterwinkel' ? 'retain-halterwinkel' : id));
+  assert.equal(retained.decisions.find(row => row.projectId === 'halterwinkel').disposition, 'Zurückgestellt');
+  assert.equal(retained.decisions.find(row => row.projectId === 'halterwinkel').variants[0].introductionWeek, null);
+  for (const result of projection.decisions) {
+    const [passing, rejected] = result.variants;
+    assert.ok(result.control.week <= passing.pilotWeek && result.control.week <= rejected.pilotWeek);
+    assert.equal(result.disposition, 'Freigegeben');
+    assert.equal(passing.passes, true);
+    assert.equal(rejected.passes, false);
+    assert.equal(passing.introductionWeek, result.reviewedWeek + 1);
+    assert.equal(rejected.introductionWeek, null);
+    assert.notEqual(passing.expectedCostCents, passing.costCents);
+    assert.notEqual(result.oldRevision, result.newRevision);
+  }
+});
+
+const negotiation = model => ['compare-fees', 'accept-' + model, 'record-first-usage', 'close-first-license-period',
+  'try-after-license-expiry', 'make-renewal-counteroffer', 'receive-renewal-acceptance', 'record-second-usage'];
+
+test('O7 Gegenangebot lässt Sperre bestehen, fristgerechte Annahme gibt Woche 2 frei', () => {
+  const events = negotiation('piece');
+  const expired = projectLicensesQuality(events.slice(0, 5));
+  assert.equal(expired.permitted, false);
+  assert.equal(expired.contracts.length, 1);
+  assert.ok(expired.evidence.some(row => row.id === 'V7-O7-SPERRE'));
+  const proposal = projectLicensesQuality(events.slice(0, 6));
+  assert.equal(proposal.permitted, false);
+  assert.equal(proposal.counteroffer.feeCents, 700);
+  assert.throws(() => projectLicensesQuality([...events.slice(0, 6), events[7]]), /unzulässige/);
+  const resumed = projectLicensesQuality(events.slice(0, 7));
+  assert.equal(resumed.permitted, true);
+  assert.equal(resumed.contracts[1].firstWeek, 2);
+  assert.equal(resumed.contracts[1].lastWeek, 2);
+  assert.throws(() => projectLicensesQuality([...events, events[7]]), /Doppelte/);
+});
+
+test('O7 identische Mengenpfade und vertragsgebundene Belege in beiden Perioden', () => {
+  const flat = projectLicensesQuality(negotiation('flat'));
+  const piece = projectLicensesQuality(negotiation('piece'));
+  assert.deepEqual(flat.comparison, piece.comparison);
+  assert.deepEqual(flat.records.map(row => [row.units, row.feeCents]), [[8, 6500], [10, 6700]]);
+  assert.deepEqual(piece.records.map(row => [row.units, row.feeCents]), [[8, 6400], [10, 7000]]);
+  for (const result of [flat, piece]) for (const [index, row] of result.records.entries()) {
+    assert.equal(row.week, index + 1);
+    assert.equal(row.contractId, result.contracts[index].id);
+    assert.ok(result.evidence.some(item => item.id === row.usageId && item.detail.includes(row.contractId)));
+    assert.ok(result.evidence.some(item => item.id === row.feeId && item.detail.includes(row.contractId) && item.detail.includes(row.usageId)));
+  }
+});
