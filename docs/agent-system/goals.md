@@ -81,7 +81,11 @@ V6 ist als nächste Fachstufe ausgearbeitet. Die [V6-Roadmap](v6-goal-roadmap.md
 
 ## V7 – Betriebliches Management
 
-Die [V7-Roadmap](v7-goal-roadmap.md) definiert neun messbare Mindest- und neun Optimalziele. Der Betriebsspielpfad verbindet Planungsstatistik, Organisation und Personal, IT/Wissensmanagement, Managementtechniken, Produktionssteuerung, Produktverbesserung und Herstellungsrechte. Lernintegration und ein gemeinsamer, reproduzierbarer Abnahmestand ergänzen den Fachumfang. Alle neun Mindestziele sind unabhängig zu 100 % abgenommen. Auch die neun Optimalziele sind unabhängig zu 100 % abgenommen. Der Mindeststand ist als 8fe7a8a auf origin/main gesichert. Der Qualitätsabnahmestand liegt lokal. [Fortschritt](v7-goal-progress.md) · [CP-0823](checkpoints/CP-0823.md). Der V6-Push ist in [CP-0816](checkpoints/CP-0816.md) dokumentiert.
+Die [V7-Roadmap](v7-goal-roadmap.md) definiert neun messbare Mindest- und neun Optimalziele. Der Betriebsspielpfad verbindet Planungsstatistik, Organisation und Personal, IT/Wissensmanagement, Managementtechniken, Produktionssteuerung, Produktverbesserung und Herstellungsrechte. Lernintegration und ein gemeinsamer, reproduzierbarer Abnahmestand ergänzen den Fachumfang. Alle neun Mindestziele sind unabhängig zu 100 % abgenommen. Auch die neun Optimalziele sind unabhängig zu 100 % abgenommen. Der Mindeststand ist als 8fe7a8a auf origin/main gesichert. Der Qualitätsabnahmestand ist als 8c3addf auf origin/main gesichert. [Fortschritt](v7-goal-progress.md) · [CP-0823](checkpoints/CP-0823.md). Der V6-Push ist in [CP-0816](checkpoints/CP-0816.md) dokumentiert.
+
+## V8 – Investition, Finanzierung, betriebliches Rechnungswesen und Controlling
+
+Die [V8-Roadmap](v8-goal-roadmap.md) definiert acht messbare Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Der gemeinsame Werkstattfall verbindet Investitionsvergleich, Kapitalbedarf und Finanzierung mit Buchungsbelegen, dynamischer KLR/BAB, Steuerungsmaßnahmen und Lerntransfer. Bewertungsbasis V8-1. Alle acht Mindestziele und alle acht Optimalziele sind nach Nutzer-Gerätebelegen und unabhängiger A09-Gesamtabnahme zu 100 % erreicht. Der V8-Abnahmestand liegt lokal. [Fortschritt](v8-goal-progress.md) · [CP-0828](checkpoints/CP-0828.md)
 
 ## V13 – Die Fachmodule zu einem durchgängigen Spiel verbinden
 

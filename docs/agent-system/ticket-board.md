@@ -2326,3 +2326,18 @@ MG-002, Mindestziel je Ziel 100 %. [Roadmap](v7-goal-roadmap.md) · [CP-0817](ch
 | T-0134 | M7 Herstellungsrechte | A08 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
 | T-0170 | M8 Lernen am Betriebsvorgang | A06 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
 | T-0171 | M9 Integration und Abnahme | A09 | COMPLETED · A09-Gesamtabnahme PASS in [CP-0819](checkpoints/CP-0819.md) |
+
+## V8 – Investition, Finanzierung, betriebliches Rechnungswesen und Controlling
+
+| Ticket | Mindestziel | Federführung | Status |
+|---|---|---|---|
+| T-0172 | M1 Investitionsentscheidung | A03 | COMPLETED · A09 PASS CP-0825 |
+| T-0173 | M2 Finanzplanung | A03 | COMPLETED · A09 PASS CP-0825 |
+| T-0174 | M3 Finanzierung | A03 | COMPLETED · A09 PASS CP-0825 |
+| T-0175 | M4 Buchungsbezug und Monatsabschluss | A03 | COMPLETED · A09 PASS CP-0825 |
+| T-0176 | M5 Kosten- und Leistungsrechnung | A03 | COMPLETED · A09 PASS CP-0825 |
+| T-0177 | M6 Controlling und Maßnahme | A02 | COMPLETED · A09 PASS CP-0825 |
+| T-0178 | M7 Lerntransfer | A06 | COMPLETED · A09 PASS CP-0825 |
+| T-0179 | M8 Integration und Abnahme | A09 | COMPLETED · Nutzer-Gerätebeleg und A09 PASS CP-0826 |
+
+[Roadmap](v8-goal-roadmap.md) · [Fortschritt](v8-goal-progress.md) · [CP-0825](checkpoints/CP-0825.md)

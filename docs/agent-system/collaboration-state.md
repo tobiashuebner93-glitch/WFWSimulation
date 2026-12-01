@@ -2320,3 +2320,23 @@ O1–O8 unabhängig abgenommen. O9 steht bei 60 %, zwölf Grenzfälle, drei E2Es
 ## A01-Fortschreibung CP-0823 – V7-Gesamtabnahme
 
 Die gemeinsame Nutzerbestätigung für iPhone und iPad ist dem Paket aus CP-0822 zugeordnet. A09 nahm O9 abschließend ab. V7 erreicht 100 % bei allen neun Mindest- und allen neun Optimalzielen. Der Mindeststand ist auf 8fe7a8a gesichert. Der Qualitätsstand liegt lokal. [CP-0823](checkpoints/CP-0823.md) · [V7-Fortschritt](v7-goal-progress.md)
+
+## A01-Fortschreibung CP-0824 – V7-Push und V8-Zielplanung
+
+V7-Qualitätsstand 8c3addf verifiziert auf origin/main. V8 startet planerisch mit acht Mindest- und acht Optimalzielen nach Bewertungsbasis V8-1. Fachrollen und Abhängigkeiten stehen in der Roadmap. [CP-0824](checkpoints/CP-0824.md) · [V8-Roadmap](v8-goal-roadmap.md)
+
+## A01-Fortschreibung CP-0825 – V8-Mindestfall und Gerätetest
+
+A09 nahm M1–M7 ab. Für M8 liegen Integration, Desktop und D-0161 vor. Der Nutzer prüft den identifizierten Offline-Build auf iPhone und iPad. A09 schließt T-0179 nach dem Gerätebeleg. [Fortschritt](v8-goal-progress.md) · [CP-0825](checkpoints/CP-0825.md)
+
+## A01-Fortschreibung CP-0826 – V8-Mindestabnahme
+
+Das Nutzer-PASS gilt dem V8-Paket aus CP-0825 auf iPhone und iPad. A09 hat T-0179 und M8 abschließend abgenommen. V8 erreicht 100 % bei allen acht Mindestzielen. [CP-0826](checkpoints/CP-0826.md) · [V8-Fortschritt](v8-goal-progress.md)
+
+## A01-Fortschreibung CP-0827 – V8-Optimalreview
+
+O1–O7 unabhängig bestanden. O8 steht bei 40 %, zwölf Grenzfälle und drei Zwölfmonats-Replays belegt. Desktop- und physische iPhone-/iPad-Nachweise fehlen für den aktuellen Qualitätsbuild. Der Qualitätstest nutzt das in CP-0827 per Hash identifizierte ZIP. [Fortschritt](v8-goal-progress.md) · [CP-0827](checkpoints/CP-0827.md)
+
+## A01-Fortschreibung CP-0828 – V8-Optimalabnahme
+
+A09 nahm O8 nach dem Nutzer-PASS für den Build r2 auf Desktop, iPhone und iPad ab. V8 erreicht bei Mindest- und Optimalzielen je 100 %. Der geprüfte V8-Stand liegt lokal. [Fortschritt](v8-goal-progress.md) · [CP-0828](checkpoints/CP-0828.md)

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt · Investition und Controlling</title>
+<link rel="stylesheet" href="../v4/run.css">
+<style>
+body { overflow-wrap: anywhere; }
+nav, .actions, form { display:flex; flex-wrap:wrap; gap:.65rem; align-items:end; margin-block:1rem; }
+nav a, button, input, select { padding:.55rem .65rem; font:inherit; }
+nav [aria-current] { font-weight:700; border-bottom:2px solid currentColor; }
+label { display:grid; gap:.25rem; }
+input, select { max-width:100%; min-width:0; }
+.panel { margin-block:1rem; }
+.table-wrap { overflow:auto; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:.55rem; text-align:left; border-bottom:1px solid #c6d3ce; vertical-align:top; }
+summary { cursor:pointer; padding-block:.45rem; }
+[role="status"] { min-height:1.5em; }
+</style>
+</head>
+<body>
+<main class="shell">
+<h1>Werkstatt · Investition und Controlling</h1>
+<nav id="nav" aria-label="Betriebsbereiche"></nav>
+<p id="status" role="status"></p>
+<section aria-labelledby="heading"><h2 id="heading"></h2><div id="view"></div></section>
+<script type="module" src="./ui.mjs"></script>
+</main>
+</body>
+</html>
