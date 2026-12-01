@@ -178,3 +178,7 @@ AG, eG, KGaA und GmbH & Co. KGaA: quellengeprüfte Wahl, Kapital-/Gründungsanfo
 ### V4 operative Abnahme 2026-11-13
 
 V4 ist aktiviert. Zehn binäre Minimalgates und zehn Optimalgates, Agentenzuweisungen und Übergänge aus offenen Tickets: [v4-goal-steam-roadmap.md](v4-goal-steam-roadmap.md). V4-Mindestabschluss erfordert 10/10 PASS inklusive unabhängiger QA und responsive Browserprüfung. Es werden keine nicht implementierten Werte als Null behandelt. Ein paralleler SLG-002.6-Track führt Windows-/Steam-Early-Access; aktueller Status NOT READY.
+
+## V13 – Integration zum gemeinsamen Betriebsspiel
+
+Die [V13-Roadmap](v13-goal-roadmap.md) führt die abgenommenen Funktionen in einen Betrieb mit gemeinsamer Zeit, Datenhoheit und Spielstand zusammen. V8–V12 behalten ihre Fachzuordnung. Die Integrationsarbeit kann fachübergreifend vorbereitet werden. Belegt wird der Fortschritt durch durchgängige Betriebsfälle und sichtbare Auswirkungen über mehrere Ansichten.

@@ -450,3 +450,13 @@ A08 prüfte die acht zusätzlichen Fälle zum 01.12.2026. A01 übernahm die Prä
 | V6-KGAA-ORG-02 | Die persönlich haftende Gesellschafterin ist vom Aufsichtsrat ausgeschlossen. [§ 287 Abs. 3 AktG](https://www.gesetze-im-internet.de/aktg/__287.html) |
 | V6-KGAA-AUSS-03, V6-GCKGAA-AUSS-02 | Außenauftrag über die jeweils vertretungsberechtigte Komplementärin. Für die Komplementär-GmbH handelt deren Geschäftsführung. [§ 278 AktG](https://www.gesetze-im-internet.de/aktg/__278.html), [§ 161 HGB](https://www.gesetze-im-internet.de/hgb/__161.html), [§ 124 HGB](https://www.gesetze-im-internet.de/hgb/__124.html), [§ 35 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__35.html) |
 | V6-GCKGAA-KAP-03 | Grundkapital und Stammkapital sind zwei getrennte Belege. [§§ 7 und 278 AktG](https://www.gesetze-im-internet.de/aktg/), [§ 5 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5.html) |
+
+### V7 – Betriebliches Management
+
+A08 prüfte die für V7 geänderten Übungsfälle zum 01.12.2026 nach D-0161. Der Fachbefund gilt für den abgegrenzten lokalen Spielstand.
+
+| Bereich | Befund und amtliche Grundlagen |
+|---|---|
+| Arbeitsanweisung und Arbeitsschutz | Der Spielbetrieb sperrt Maschinenarbeit ohne wirksame Anweisungsfassung und Schutz-/Unterweisungsbeleg. Beaufsichtigte CNC-Praxis und Maßprotokoll wirken als internes Entwicklungsziel. Maschinenfreigabe bleibt eigener Vorgang. Pilot- und Lizenzbereich setzen dokumentierte Prüfung und Unterweisung fallbezogen voraus. [§§ 5 und 12 ArbSchG](https://www.gesetze-im-internet.de/arbschg/), [§ 4 BetrSichV](https://www.gesetze-im-internet.de/betrsichv_2015/__4.html), [§ 12 BetrSichV](https://www.gesetze-im-internet.de/betrsichv_2015/__12.html) |
+| Herstellungsrechte und Vertrag | Zwei getrennte fiktive einfache Herstellungsrechte mit Umfang, Laufzeit und Vergütung. Angebot und Annahme sind unterscheidbar. Gemeinsamer Wochenwechsel beendet Recht und Annahmefrist. Vertragsmenge begrenzt beide Nutzungswege. Keine Aussage zu einer realen Lizenz. [§ 9 PatG](https://www.gesetze-im-internet.de/patg/__9.html), [§ 15 PatG](https://www.gesetze-im-internet.de/patg/__15.html), [§ 145 BGB](https://www.gesetze-im-internet.de/bgb/__145.html), [§ 148 BGB](https://www.gesetze-im-internet.de/bgb/__148.html) |
+| IT/Wissensmanagement | Die Fälle verarbeiten synthetische Betriebsrollen und lokale Ereignis-IDs. Kein Freigabebefund für Verarbeitung realer Personaldaten. [Art. 4 und 5 DSGVO](https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu) |

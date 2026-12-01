@@ -92,8 +92,8 @@
 | T-0132 | MG-002 / SLG-002.2 / V3-Nacharbeit | Personalbereich, deutsche Lagerbegriffe und verständliche Kosten-/Qualitätsanzeige | A05 führt; A02/A03 Fachreview; A09 QA; A12 Browser | IN_PROGRESS — Personalbereich, deutsche Materialnamen, Abwesenheitsplanung und nichtbuchender Angebotskostenplan mit A02/A03/A06/A09-PASS im abgegrenzten Umfang. A12-Responsive-Gate BLOCKED: kein Browser im Agentenkontext. CP-0601.
 | T-0133 | MG-002 / SLG-002.2 / V3-Nacharbeit / V3-09 | Handwerkzeug und Maschinen: Produktivität, Qualität und Stückkosten | A02 führt; A03 Finanzgrenze; A05 UI; A09 QA; A12 Browser | IN_PROGRESS — drei reproduzierbare synthetische Vergleichsfälle; A03/A09 PASS. A01-Mobileansicht und 390-px-Selbstprüfung liegen vor. Unabhängiger A12-Responsive-Re-Review BLOCKED mangels Browser im Agentenkontext. Keine Istkosten-/BAB-/COGS-Buchung. CP-0601.
 
-## Vorgemerkter, noch nicht aktiver V7-Backlog
-| T-0134 | MG-002 / V7 (V5-Rechtsbezug, V10-Vermarktung) | Herstellungsrechte/Lizenzen kaufen und verkaufen | Vorgesehener Owner A08; A02 Modell; A03/A05/A09 Mitwirkung | BACKLOG — erst nach Aktivierung von V7 bearbeiten; keine aktuelle Rechts-, Vertrags- oder Finanzfreigabe. Details: `a01-browser-feedback-ticket-package-cp0587.md`. |
+## Historische Vormerkung V7
+| T-0134 | MG-002 / V7 (V5-Rechtsbezug, V10-Vermarktung) | Herstellungsrechte/Lizenzen kaufen und verkaufen | Vorgesehener Owner A08; A02 Modell; A03/A05/A09 Mitwirkung | Aktiviert als V7-M7, siehe aktueller V7-Ticketabschnitt. Die Vormerkung erteilte keine Rechts-, Vertrags- oder Finanzfreigabe. Details: `a01-browser-feedback-ticket-package-cp0587.md`. |
 
 
 **Fortschreibung CP-0474 (2026-11-01):** A01 führte 34 gezielte Regressionen zu T-0063/65/66/67/69 sowie T-0064/68-Anschlussmodulen aus. Fehler im T-0069 Ein-Auftrags-Jahresfixture (fehlende Lagerumrechnung/Platz) sind korrigiert; der 362-Tage-Auftragspfad besteht zweimal mit identischem State-/Restore-Hash. `run.html` wurde über den offiziellen Graphbuilder auf den aktuellen 25-Modul-Graph gebracht; zwei UI-Cache-Regressionen bestehen danach. Der aktuelle Vierprofil-Jahres-Rerun wurde wegen auffällig langer Laufzeit ohne Ergebnis kontrolliert abgebrochen. T-0066 G1–G6-Regressionen und die in CP-0473 dokumentierten A03/A09 G7–G10-Reviews bestehen; visueller Browser-Smoke fehlt weiterhin. T-0063, T-0065, T-0066, T-0067 und T-0069 bleiben IN_PROGRESS; Gesamtjahres-/Finanzreconciliation und vollständige Unternehmenswirkungen bleiben offen. Details: [CP-0474](checkpoints/CP-0474.md), [A01-Bericht](a01-v3-open-tickets-progress-cp0474.md). Kein Commit/Push.
@@ -2310,3 +2310,19 @@ Basis [V6-Roadmap](v6-goal-roadmap.md), [CP-0809](checkpoints/CP-0809.md), 100 %
 | T-0161 | M5 Rechtsformen und Organe | A08/A02 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
 | T-0162 | M6 Lernen am Vorgang | A06/A07 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
 | T-0163 | M7 Integrationsabnahme | A09/A12 mit A04/A10 | COMPLETED · A09-Mindestabnahme PASS in [CP-0813](checkpoints/CP-0813.md) |
+
+## V7 – Betriebliches Management
+
+MG-002, Mindestziel je Ziel 100 %. [Roadmap](v7-goal-roadmap.md) · [CP-0817](checkpoints/CP-0817.md)
+
+| Ticket | Ziel | Federführung | Status |
+|---|---|---|---|
+| T-0164 | M1 Planung und Betriebsstatistik | A02 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0165 | M2 Organisations- und Personalentwicklung | A02 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0166 | M3 IT und Wissensmanagement | A04 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0167 | M4 Managementtechniken | A06 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0168 | M5 Auftrags-, Prozess- und Qualitätssteuerung | A02 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0169 | M6 Kontinuierliche Produktverbesserung | A02 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0134 | M7 Herstellungsrechte | A08 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0170 | M8 Lernen am Betriebsvorgang | A06 | COMPLETED · [CP-0818](checkpoints/CP-0818.md) |
+| T-0171 | M9 Integration und Abnahme | A09 | COMPLETED · A09-Gesamtabnahme PASS in [CP-0819](checkpoints/CP-0819.md) |
