@@ -89,7 +89,11 @@ Die [V8-Roadmap](v8-goal-roadmap.md) definiert acht messbare Mindest- und acht O
 
 ## V9 – Logistik
 
-Die [V9-Roadmap](v9-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Vom Materialbedarf bis zum Kundenrückfluss führt ein Werkstattfall durch Beschaffung, Lager, Fertigungsversorgung, Versand und Rationalisierung. Bewertungsbasis V9-1. Alle acht Mindest- und alle acht Optimalziele sind nach Nutzer-Gerätebelegen und A09-Schlussabnahme zu 100 % erreicht. Der V9-Abnahmestand liegt lokal. [Fortschritt](v9-goal-progress.md) · [CP-0833](checkpoints/CP-0833.md)
+Die [V9-Roadmap](v9-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Vom Materialbedarf bis zum Kundenrückfluss führt ein Werkstattfall durch Beschaffung, Lager, Fertigungsversorgung, Versand und Rationalisierung. Bewertungsbasis V9-1. Alle acht Mindest- und alle acht Optimalziele sind nach Nutzer-Gerätebelegen und A09-Schlussabnahme zu 100 % erreicht. Der V9-Abnahmestand ist als e8ad6fd auf origin/main gesichert. [Fortschritt](v9-goal-progress.md) · [CP-0833](checkpoints/CP-0833.md)
+
+## V10 – Marketing und Vertrieb
+
+Die [V10-Roadmap](v10-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Bewertungsbasis V10-1. Der gemeinsame Betriebsfall verbindet Positionierung, Angebot, Marketingbudget, Kundenergebnis, Auslandsgeschäft und Lerntransfer. Alle acht Mindest- und alle acht Optimalziele sind zu 100 % abgenommen. [Fortschritt](v10-goal-progress.md) · [CP-0838](checkpoints/CP-0838.md)
 
 ## V13 – Die Fachmodule zu einem durchgängigen Spiel verbinden
 

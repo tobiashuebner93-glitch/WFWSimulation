@@ -2356,3 +2356,17 @@ O1–O7 unabhängig bestanden. O8 steht bei 60 %, zwölf Grenzfälle und sechs A
 ## A01-Fortschreibung CP-0833 – V9-Optimalabnahme
 
 A09 nahm O8 nach dem Nutzer-PASS für den Build aus CP-0832 ab. V9 erreicht bei allen Mindest- und Optimalzielen 100 %. Der geprüfte Stand liegt lokal. [Fortschritt](v9-goal-progress.md) · [CP-0833](checkpoints/CP-0833.md)
+
+## A01-Fortschreibung CP-0835 – V10-Mindeststand
+
+V9 ist auf e8ad6fd gesichert. V10-M1–M7 bestanden nach A09 und abschließendem A08-D-0161-Befund. M8 benötigt physische Gerätebelege für iPhone/iPad und A09-Schlussabnahme. [Fortschritt](v10-goal-progress.md) · [CP-0835](checkpoints/CP-0835.md)
+
+## A01-Fortschreibung CP-0836 – V10-Mindestabnahme
+
+A09 nahm M8 nach dem Nutzer-PASS für iPhone und iPad mit Speichern und Laden ab. Alle acht V10-Mindestziele stehen bei 100 %. Der geprüfte Stand liegt lokal. [Fortschritt](v10-goal-progress.md) · [CP-0836](checkpoints/CP-0836.md)
+
+- V10-Qualitätsstand [CP-0837](checkpoints/CP-0837.md): O1–O7 bestätigt, O8 60 %. A09 bestätigt sechs Perioden, zwölf Grenzen und Kombinationsreplay. Gerätebelege des Qualitätsbuilds und A09-Schlussabnahme offen. [Bewertung je Ziel](v10-goal-progress.md)
+
+## A01-Fortschreibung CP-0838 – V10-Schlussabnahme
+
+A09 nahm O8 anhand der unabhängigen Regressionen und des Nutzer-PASS für den Qualitätsbuild ab. Mindest- und Optimalziele stehen bei je 100 %. [CP-0838](checkpoints/CP-0838.md)

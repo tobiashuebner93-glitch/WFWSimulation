@@ -1,0 +1,29 @@
+# V10 – Marketing und Vertrieb
+
+Bewertungsbasis V10-1. Der Spieler positioniert die Werkstatt, plant ihren Marketing-Mix, verteidigt einen tragfähigen Preis, verarbeitet Zustimmung oder Ablehnung und misst die Wirkung auf Absatz, Deckungsbeitrag und Kundenbindung. Der Auslandsfall ergänzt die Entscheidungen um Vertriebskosten, Lieferverantwortung und Kommunikation. Lehrgrundlage sind die fünf Prüfungsfelder nach [§ 5 Abs. 4 WFachwPrV](https://www.gesetze-im-internet.de/wfachwprv/__5.html).
+
+| Zielpaar und Federführung | Mindestziel | Optimalziel |
+|---|---|---|
+| M1/O1 Marketingplanung · A02 | Drei Kundensegmente mit belegten Bedürfnissen und Preisband, zwei Positionierungen mit messbar unterschiedlichem Ergebnis. Das Fachwirt-Startprofil verändert mindestens eine Verkaufsentscheidung bei unveränderten übrigen Eingaben nachvollziehbar. | Fünf Segmente, zwei Märkte und drei Prognosefälle. Nachfrage, Wettbewerbsintensität, Segmentattraktivität und Positionierung über sechs Perioden validieren. |
+| M2/O2 Marketing-Mix · A02 | Zwei Leistungen und je mindestens zwei Preis-, Vertriebs- und Kommunikationsoptionen. Ein verbindliches Marketingbudget, eine sichtbare Budgetgrenze und zwei Kampagnen mit unterscheidbaren Kosten und Reaktionen. | Drei Maßnahmenkombinationen mit gleichen Vergleichsgrundlagen in je drei Marktlagen. Budget iterativ umschichten, Kanalwirkung, Akquisitionskosten und Deckungsbeitrag nach Marketing vergleichen. |
+| M3/O3 Vertrieb und Verhandlung · A02 | Datiertes Angebot, vor Bindung ein Gegenangebot, zeitversetzte Annahme oder Ablehnung und mindestens ein Ablauf. Angenommene Konditionen bleiben fest. Ein Auftrag wird erfüllt und eine Kapazitätsgrenze geprüft. | Sechs parallele Anfragen, mindestens drei Verhandlungsmuster, getrennte Rabatt-, Termin- und Mengenwirkungen. Vergleichsbericht in drei Auftragsgrößen ohne Einzelpreise der Konkurrenz. |
+| M4/O4 Wirtschaftlichkeit und Kundenbindung · A03 | Ein profitabler und ein unwirtschaftlicher Verkauf. Erlös, variable Kosten, Kanal-/Kampagnenkosten und Beitrag sind beleggebunden. Erfüllung oder Lieferproblem wirkt auf eine konkrete Folgeanfrage oder Bindungsentscheidung. | Sechs Perioden mit kanalbezogener Kundenakquise, Wiederkäufen, verlorenen Kunden, Deckungsbeitragsentwicklung und KPI-Reconciliation. Zwei Kundenbindungsmaßnahmen vergleichen. |
+| M5/O5 Internationale Geschäftsentwicklung · A02 | Inland und ein Auslandsmarkt mit Preis, Fracht, Kommunikation und Lieferzuständigkeit vergleichen. Zwei dokumentierte Vorgehensweisen verändern Kosten, Risiko oder Auftragserfolg. Ein Missverständnis wird per schriftlicher Rückbestätigung geklärt. | Zwei Auslandsmärkte, zwei Vertriebswege je Markt und drei Gegenläufe zu Wechselkurs, Lieferkosten oder Zahlung. Eine nachvollziehbare Markteintritts- und Rückzugsentscheidung. |
+| M6/O6 Recht · A08 | Drei Fälle mit eigenem Beleg und Folgen: belegbare Werbeaussage, Einwilligung bei elektronischer Direktwerbung, Angebot/Gegenangebot. D-0161 vor Abschluss. | Fünf Rechtsfälle einschließlich Vergleichswerbung, länderspezifischer Ansprache oder Widerruf der Einwilligung. Entscheidungsfolgen im Marketingprozess und zeitlich passende Primärquellen. |
+| M7/O7 Lerntransfer · A06 | Zwölf eigene Fragen, mindestens zwei je Prüfungsfeld, mindestens vier Transferfragen. Eine verzweigte Drei-Schritt-Entscheidung mit konkretem Lernbeleg für jede Fehlentscheidung. | Zwanzig Fragen, vier pro Feld, mindestens acht Transfers. Zwei verzweigte Drei-Schritt-Ketten. A07 prüft Tiefe und Distraktoren, A09 die Belegziele. |
+| M8/O8 Integration · A09 | Drei E2Es für profitablen Verkaufszyklus, riskantes oder gesperrtes Angebot und Auslandskommunikation. Gemeinsamer Spielstand, Restore/Replay und Dublettenschutz. Identischer Build auf Desktop, iPhone und iPad. Rechtscheck und unabhängige Abnahme. | Sechs Perioden, zwölf benannte Grenzfälle und Kombinationsreplay. Desktop breit/schmal, iPhone/iPad hoch/quer einschließlich Save/Load am selben Build. |
+
+## Stufen zu je 20 Prozentpunkten
+
+| Paar | M-Stufen | O-Stufen |
+|---|---|---|
+| 1 | Segmente / Positionen / vergleichbarer Wirkungsnachweis / Profileffekt / Abnahme | fünf Segmente / zwei Märkte / drei Prognosen / sechs Perioden / Abnahme |
+| 2 | zwei Leistungen / vier Instrumente / Budgetgrenze / zwei Kampagnen / Abnahme | drei Kombinationen / drei Lagen / Budgetrevision / Kennzahlenabgleich / Abnahme |
+| 3 | konkretes Angebot / Gegenangebot / Annahme, Ablehnung, Ablauf / gebundener Auftrag mit Kapazität / Abnahme | sechs Anfragen / drei Muster / Konditioneneffekte / Konkurrenzbericht / Abnahme |
+| 4 | Belegdaten / positive und negative Fälle / Kostenabgleich / Bindungswirkung / Abnahme | sechs Perioden / Wiederkauf / zwei Maßnahmen / KPI-Abgleich / Abnahme |
+| 5 | Inlands- und Auslandsfall / Preis und Fracht / zwei Alternativen / Klärung und Folge / Abnahme | zwei Länder / zwei Kanäle / drei Schocks / Eintritt oder Rückzug / Abnahme |
+| 6 | Quellenrahmen / Nachweis Werbung / Einwilligung / Gegenangebot / Abnahme | Quellenrahmen / fünf Fälle / gesonderte Rechtsfolgen / Runtime-Belege / Abnahme |
+| 7 | Abdeckung / zwölf Fragen / vier Transfers / Fallkette und Belegnavigation / Abnahme | zwanzig Fragen / acht Transfers / zwei Ketten / fachlicher Retest / Abnahme |
+| 8 | Matrix / drei E2Es / Persistenz / Geräte / Rechts- und Schlussabnahme | sechs Perioden / zwölf Grenzen / Kombinationsreplay / Geräteformate / Abnahme |
+
+Startwert 0 % je Ziel. A03 prüft Ergebnisabgrenzung, A04 Ereignisse und Replay, A05 Oberflächen, A06/A07 Lernfälle, A08 aktuelles Recht, A09 unabhängige QA, A10 Paketidentität, A12 Browser und Geräte. A01 veröffentlicht nach A09 alle Prozentwerte und Deltas. V13 übernimmt die versionsübergreifende Betriebsintegration. Dieser Plan beschreibt Simulationsfälle und deren Nachweise.
