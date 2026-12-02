@@ -2370,3 +2370,7 @@ A09 nahm M8 nach dem Nutzer-PASS für iPhone und iPad mit Speichern und Laden ab
 ## A01-Fortschreibung CP-0838 – V10-Schlussabnahme
 
 A09 nahm O8 anhand der unabhängigen Regressionen und des Nutzer-PASS für den Qualitätsbuild ab. Mindest- und Optimalziele stehen bei je 100 %. [CP-0838](checkpoints/CP-0838.md)
+
+## A01-Fortschreibung CP-0840 – V11-Mindestabnahme
+
+V11-M1–M8 sind vollständig abgenommen. A09 prüfte 21 Regressionen und die Buildidentität. Der Gerätebeleg stammt vom Nutzer. [CP-0840](checkpoints/CP-0840.md) · [Fortschritt](v11-goal-progress.md)

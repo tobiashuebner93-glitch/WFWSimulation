@@ -98,3 +98,9 @@ Die [V10-Roadmap](v10-goal-roadmap.md) definiert acht Mindest- und acht Optimalz
 ## V13 – Die Fachmodule zu einem durchgängigen Spiel verbinden
 
 V13 ist als Integrationsversion unter MG-002 geplant. Die spielbaren Fachbereiche teilen einen Betrieb, eine Spielzeit, einen versionierten Spielstand und fachlich abgestimmte Daten. Die grafische Navigation öffnet Ansichten dieses Betriebs. Gemeinsame Aufträge, Bestände, Personalentscheidungen und Buchungen sind über durchgängige Belege verbunden. Die bisherige Offline-Betriebsakte dient als Referenz für die mitgebrachten Funktionen. [V13-Roadmap](v13-goal-roadmap.md) · [CP-0820](checkpoints/CP-0820.md)
+
+## V11 – Führung und Zusammenarbeit
+
+Die [V11-Roadmap](v11-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Bewertungsbasis V11-1. Der Betriebsfall verknüpft Kooperation, Mitarbeitergespräch, Konflikt, Förderung, Ausbildung, Moderation und Präsentation. [Preflight CP-0839](checkpoints/CP-0839.md)
+
+Alle acht V11-Mindestziele stehen nach Nutzer-PASS und A09-Schlussabnahme bei 100 %. [Fortschritt](v11-goal-progress.md) · [CP-0840](checkpoints/CP-0840.md)
