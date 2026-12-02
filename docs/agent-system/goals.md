@@ -103,4 +103,4 @@ V13 ist als Integrationsversion unter MG-002 geplant. Die spielbaren Fachbereich
 
 Die [V11-Roadmap](v11-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Bewertungsbasis V11-1. Der Betriebsfall verknüpft Kooperation, Mitarbeitergespräch, Konflikt, Förderung, Ausbildung, Moderation und Präsentation. [Preflight CP-0839](checkpoints/CP-0839.md)
 
-Alle acht V11-Mindestziele stehen nach Nutzer-PASS und A09-Schlussabnahme bei 100 %. [Fortschritt](v11-goal-progress.md) · [CP-0840](checkpoints/CP-0840.md)
+Alle acht V11-Mindestziele und alle acht Optimalziele stehen nach Nutzer-PASS und A09-Schlussabnahme bei 100 %. [Fortschritt](v11-goal-progress.md) · [CP-0842](checkpoints/CP-0842.md)

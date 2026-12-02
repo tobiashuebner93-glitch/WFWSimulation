@@ -1,9 +1,14 @@
 import { exportRun, importRun, projectRun } from './run.mjs';
 import { learningProofs, learningTasks } from './learning.mjs';
 
+import { qualityLearningProofs, qualityLearningTasks } from './quality-learning.mjs';
+
+const qualitySections = { 'q-cooperation': 'Sechs Wochen im Team', 'q-talk': 'Gesprächsverläufe',
+  'q-conflict': 'Konflikte und Verhandlung', 'q-development': 'Entwicklungspläne',
+  'q-training': 'Ausbildungsphasen', 'q-project': 'Projektgruppen und Präsentation' };
 const sections = { cooperation: 'Zusammenarbeit', talk: 'Mitarbeitergespräch', conflict: 'Konflikt',
   development: 'Förderung', training: 'Ausbildung', project: 'Projekt und Präsentation',
-  learning: 'Lernaufgaben', save: 'Spielstand' };
+  learning: 'Lernaufgaben', save: 'Spielstand', ...qualitySections };
 const nav = document.getElementById('workshopNav');
 const body = document.getElementById('viewBody');
 const status = document.getElementById('workshopStatus');
@@ -78,7 +83,8 @@ function renderView(view, route, domain) {
 function renderLearning() {
   renderView(state.learning, 'learning', 'learning');
 
-  for (const task of learningTasks) {
+  renderView(state.qualityLearning, 'quality-learning', 'qualityLearning');
+  for (const task of [...learningTasks, ...qualityLearningTasks]) {
     const p = panel(task.question);
     p.append(node('p', task.area + ' · ' + task.level));
     if (task.context) p.append(node('p', task.context));
@@ -131,9 +137,10 @@ function renderSave() {
 }
 function render() {
   const [route, marker] = location.hash.slice(1).split(':');
-  const current = route === 'presentation' ? 'project' : Object.hasOwn(sections, route) ? route : 'cooperation';
+  const current = route === 'q-presentation' ? 'q-project' : route === 'presentation' ? 'project' : Object.hasOwn(sections, route) ? route : 'cooperation';
+  if (Object.hasOwn(qualitySections, current)) advanced.open = true;
   heading.textContent = sections[current];
-  dayLabel.textContent = 'Werkstatttag · ' + state.team.day;
+  dayLabel.textContent = Object.hasOwn(qualitySections, current) ? 'Werkstattwoche · ' + state.qualityTeam.week : 'Werkstatttag · ' + state.team.day;
   for (const tab of nav.querySelectorAll('a')) {
     if (tab.hash === '#' + current) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
@@ -142,6 +149,14 @@ function render() {
   if (current === 'learning') renderLearning();
   else if (current === 'save') renderSave();
   else if (current === 'training') renderView(state.training, current, 'training');
+  else if (current === 'q-training') renderView(state.qualityTraining, current, 'qualityTraining');
+  else if (Object.hasOwn(qualitySections, current)) {
+    renderView(state.qualityTeam.views[current.slice(2)], current, 'qualityTeam');
+    if (current !== 'q-cooperation') {
+      const advance = state.qualityTeam.views.cooperation.actions.find(action => action.id === 'advance-week');
+      if (advance) panel('Wochenabschluss').append(button(advance.label, () => apply('qualityTeam', advance.id)));
+    }
+  }
   else {
     renderView(state.team.views[current], current, 'team');
     if (['talk', 'development'].includes(current)) {
@@ -149,8 +164,8 @@ function render() {
       if (advance) panel('Arbeitszeit').append(button(advance.label, () => apply('team', advance.id)));
     }
   }
-  const example = learningProofs[marker];
-  if (example && (example.proof === current || (current === 'project' && example.proof === 'presentation'))) {
+  const example = qualityLearningProofs[marker] ?? learningProofs[marker];
+  if (example && (example.proof === current || (current === 'project' && example.proof === 'presentation') || (current === 'q-project' && example.proof === 'q-presentation'))) {
     const p = panel('Lernbeleg · ' + example.title);
     p.id = 'proof-' + marker;
     p.append(node('p', example.detail));
@@ -167,6 +182,13 @@ function render() {
   }
 }
 
-for (const [route, label] of Object.entries(sections)) nav.append(link(label, route));
+const advanced = node('details');
+advanced.append(node('summary', 'Führung und Zusammenarbeit vertiefen'));
+const advancedLinks = actions();
+advanced.append(advancedLinks);
+for (const [route, label] of Object.entries(sections)) {
+  (Object.hasOwn(qualitySections, route) ? advancedLinks : nav).append(link(label, route));
+}
+nav.append(advanced);
 window.addEventListener('hashchange', render);
 render();

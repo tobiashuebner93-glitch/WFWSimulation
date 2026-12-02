@@ -2374,3 +2374,11 @@ A09 nahm O8 anhand der unabhängigen Regressionen und des Nutzer-PASS für den Q
 ## A01-Fortschreibung CP-0840 – V11-Mindestabnahme
 
 V11-M1–M8 sind vollständig abgenommen. A09 prüfte 21 Regressionen und die Buildidentität. Der Gerätebeleg stammt vom Nutzer. [CP-0840](checkpoints/CP-0840.md) · [Fortschritt](v11-goal-progress.md)
+
+## A01-Fortschreibung CP-0841 – V11-Optimalreview
+
+V11-Mindeststand auf origin/main als a7ccf14 gesichert. O1–O7 nach Fachreview und unabhängigem A09-Retest abgenommen, O8 60 %. Der Qualitätsbuild benötigt einen eigenen Gerätenachweis. [CP-0841](checkpoints/CP-0841.md) · [Fortschritt](v11-goal-progress.md)
+
+## A01-Fortschreibung CP-0842 – V11 komplett abgenommen
+
+Nutzer-PASS und A09-Schlussabnahme decken den Qualitätsbuild ab. V11-Mindest- und Optimalziele stehen bei je 100 %. [CP-0842](checkpoints/CP-0842.md) · [Fortschritt](v11-goal-progress.md)

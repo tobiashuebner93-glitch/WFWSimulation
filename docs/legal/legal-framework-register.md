@@ -492,3 +492,9 @@ A08-Fachprüfung zum V10-Qualitätsstand am 02.12.2026 (D-0161, deutscher B2B-Fa
 Rechtsprüfung A08 am 02.12.2026 nach D-0161. Der Fall trennt die Eignung der Ausbildungsstätte, die persönliche Eignung und die fachliche Eignung einschließlich berufs- und arbeitspädagogischer Kompetenzen. Die ergänzende externe Station ist Teil des gewählten Industrieprofils. Mitarbeitende unterstützen im geeigneten Umfang unter Verantwortung der ausdrücklich bestellten Ausbilderin. Aufgabe, Bereitstellung der Ausbildungsmittel, Unterweisung und Nachweis werden getrennt modelliert. Der Fall setzt einen bereits vereinbarten Ausbildungsplatz voraus.
 
 [§ 14 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__14.html) · [§ 27 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__27.html) · [§ 28 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__28.html) · [§ 29 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__29.html) · [§ 30 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__30.html) · [§ 3 AEVO](https://www.gesetze-im-internet.de/ausbeignv_2009/__3.html)
+
+### V11-Qualitätsstand – Probezeit und Ausbildungsmitwirkung
+
+A08-Fachprüfung zum IHK-Industriefall am 02.12.2026 nach D-0161. Der Fall setzt eine vereinbarte dreimonatige Probezeit an. Das Szenario sperrt eine Sechsmonatsoption und eine Kündigung nach der Probezeit per E-Mail ohne wichtigen Grund. Eine geeignete Fachkraft darf einen klar abgegrenzten Übungsteil unter Verantwortung der bestellten Ausbilderin begleiten. Der Nachweis der zweiten Lernphase setzt die begleitete Durchführung und Kontrolle voraus.
+
+[§ 14 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__14.html) · [§ 20 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__20.html) · [§ 22 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__22.html) · [§ 28 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__28.html) · [§ 3 AEVO](https://www.gesetze-im-internet.de/ausbeignv_2009/__3.html)
