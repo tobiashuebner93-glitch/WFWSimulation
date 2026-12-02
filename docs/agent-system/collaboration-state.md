@@ -2340,3 +2340,19 @@ O1–O7 unabhängig bestanden. O8 steht bei 40 %, zwölf Grenzfälle und drei Zw
 ## A01-Fortschreibung CP-0828 – V8-Optimalabnahme
 
 A09 nahm O8 nach dem Nutzer-PASS für den Build r2 auf Desktop, iPhone und iPad ab. V8 erreicht bei Mindest- und Optimalzielen je 100 %. Der geprüfte V8-Stand liegt lokal. [Fortschritt](v8-goal-progress.md) · [CP-0828](checkpoints/CP-0828.md)
+
+## A01-Fortschreibung CP-0830 – V9-Mindeststand
+
+A09 nahm M1–M7 ab. M8 benötigt den Browser- und Gerätebeleg desselben Offline-Builds. Der V9-Stand liegt lokal. [V9-Fortschritt](v9-goal-progress.md) · [CP-0830](checkpoints/CP-0830.md)
+
+## A01-Fortschreibung CP-0831 – V9-Mindestabnahme
+
+A09 nahm M8 nach dem Nutzer-PASS für Desktop, iPhone und iPad einschließlich Speichern und Laden ab. Alle acht V9-Mindestziele stehen bei 100 %. Der geprüfte Stand liegt lokal. [Fortschritt](v9-goal-progress.md) · [CP-0831](checkpoints/CP-0831.md)
+
+## A01-Fortschreibung CP-0832 – V9-Optimalreview
+
+O1–O7 unabhängig bestanden. O8 steht bei 60 %, zwölf Grenzfälle und sechs Aufträge im gemeinsamen Replay belegt. Desktop- und physische iPhone-/iPad-Nachweise fehlen für den aktuellen Qualitätsbuild. [Fortschritt](v9-goal-progress.md) · [CP-0832](checkpoints/CP-0832.md)
+
+## A01-Fortschreibung CP-0833 – V9-Optimalabnahme
+
+A09 nahm O8 nach dem Nutzer-PASS für den Build aus CP-0832 ab. V9 erreicht bei allen Mindest- und Optimalzielen 100 %. Der geprüfte Stand liegt lokal. [Fortschritt](v9-goal-progress.md) · [CP-0833](checkpoints/CP-0833.md)

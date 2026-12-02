@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt · Logistik</title>
+<link rel="stylesheet" href="../v4/run.css">
+<style>
+body { overflow-wrap: anywhere; }
+.v7-nav, .v7-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1rem; }
+.v7-nav a, .v7-actions button { padding: .6rem .75rem; }
+.v7-actions button { white-space: normal; }
+.v7-nav details { flex-basis: 100%; }
+.v7-nav summary { padding: .6rem .75rem; cursor: pointer; }
+.v7-nav a[aria-current="page"] { font-weight: 700; }
+.v7-card { margin-block: .85rem; }
+.v7-card h3 { margin-top: 0; }
+.v7-card li { margin-block: .35rem; }
+[role="status"] { min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main class="shell">
+<h1>Werkstatt · Logistik</h1><p id="workday"></p>
+
+<nav id="workshopNav" class="v7-nav" aria-label="Betriebsbereiche"></nav>
+<p id="workshopStatus" role="status"></p>
+<section id="workshopView" aria-labelledby="viewTitle"><h2 id="viewTitle">Beschaffung</h2><div id="viewBody"></div></section>
+<script type="module" src="./ui.mjs"></script>
+</main>
+</body>
+</html>

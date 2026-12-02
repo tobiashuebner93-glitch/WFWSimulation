@@ -87,6 +87,10 @@ Die [V7-Roadmap](v7-goal-roadmap.md) definiert neun messbare Mindest- und neun O
 
 Die [V8-Roadmap](v8-goal-roadmap.md) definiert acht messbare Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Der gemeinsame Werkstattfall verbindet Investitionsvergleich, Kapitalbedarf und Finanzierung mit Buchungsbelegen, dynamischer KLR/BAB, Steuerungsmaßnahmen und Lerntransfer. Bewertungsbasis V8-1. Alle acht Mindestziele und alle acht Optimalziele sind nach Nutzer-Gerätebelegen und unabhängiger A09-Gesamtabnahme zu 100 % erreicht. Der V8-Abnahmestand liegt lokal. [Fortschritt](v8-goal-progress.md) · [CP-0828](checkpoints/CP-0828.md)
 
+## V9 – Logistik
+
+Die [V9-Roadmap](v9-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. Vom Materialbedarf bis zum Kundenrückfluss führt ein Werkstattfall durch Beschaffung, Lager, Fertigungsversorgung, Versand und Rationalisierung. Bewertungsbasis V9-1. Alle acht Mindest- und alle acht Optimalziele sind nach Nutzer-Gerätebelegen und A09-Schlussabnahme zu 100 % erreicht. Der V9-Abnahmestand liegt lokal. [Fortschritt](v9-goal-progress.md) · [CP-0833](checkpoints/CP-0833.md)
+
 ## V13 – Die Fachmodule zu einem durchgängigen Spiel verbinden
 
 V13 ist als Integrationsversion unter MG-002 geplant. Die spielbaren Fachbereiche teilen einen Betrieb, eine Spielzeit, einen versionierten Spielstand und fachlich abgestimmte Daten. Die grafische Navigation öffnet Ansichten dieses Betriebs. Gemeinsame Aufträge, Bestände, Personalentscheidungen und Buchungen sind über durchgängige Belege verbunden. Die bisherige Offline-Betriebsakte dient als Referenz für die mitgebrachten Funktionen. [V13-Roadmap](v13-goal-roadmap.md) · [CP-0820](checkpoints/CP-0820.md)
