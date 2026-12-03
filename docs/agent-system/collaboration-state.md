@@ -2382,3 +2382,15 @@ V11-Mindeststand auf origin/main als a7ccf14 gesichert. O1–O7 nach Fachreview 
 ## A01-Fortschreibung CP-0842 – V11 komplett abgenommen
 
 Nutzer-PASS und A09-Schlussabnahme decken den Qualitätsbuild ab. V11-Mindest- und Optimalziele stehen bei je 100 %. [CP-0842](checkpoints/CP-0842.md) · [Fortschritt](v11-goal-progress.md)
+
+## A01-Fortschreibung CP-0844 – V12-Mindeststand
+
+V12-M1–M6 abgenommen, M7 bei 80 %, M8 bei 60 %. Mindeststand 92,5 %. Offene Nachweise: Tastatur/Touch und Save/Load am selben Build auf Desktop, iPhone und iPad. Danach unabhängige Schlussabnahme. [CP-0844](checkpoints/CP-0844.md) · [Fortschritt](v12-goal-progress.md)
+
+## A01-Fortschreibung CP-0845 – Gemeinsamer V12-Abnahmebuild
+
+M1–M6 und O1–O6 umgesetzt und fachlich geprüft. Die funktionalen Oberflächen- und Integrationsnachweise sind vorhanden. Mindest- und Optimalziele stehen bei je 92,5 %. Übriger Umfang: gemeinsame Geräteprüfung und A09-Schlussabnahme. [CP-0845](checkpoints/CP-0845.md) · [Fortschritt](v12-goal-progress.md)
+
+## A01-Fortschreibung CP-0846 – V12 abgeschlossen
+
+Nutzer-PASS für alle Geräte und A09-Schlussabnahme am gemeinsamen Build. Mindest- und Optimalziele je 100 %. [CP-0846](checkpoints/CP-0846.md)
