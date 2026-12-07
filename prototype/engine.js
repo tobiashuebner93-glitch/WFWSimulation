@@ -1,3 +1,7 @@
+import { FACILITIES } from './facility-catalog.js';
+export { FACILITIES };
+import { TEMP_AGENCIES, TEMP_AGENCY_OFFERS } from './temp-agencies.js';
+export { TEMP_AGENCIES, TEMP_AGENCY_OFFERS };
 import { updateEconomicIndices } from './economics.js';
 import { equipmentEffects, equipmentSatisfiesTool } from './equipment.js';
 export const GAME_VERSION = 6;
@@ -6,20 +10,6 @@ const LEGACY_START_DATE = '2027-01-01';
 // V1 procurement baseline, captured 2026-10-27. These are representative
 // German supplier prices, not executable offers or historical-cost evidence.
 export const MATERIAL_PRICE_BASELINE = Object.freeze({steel:1.63,aluminium:9.20,parts:0.57});
-export const TEMP_AGENCY_OFFERS = Object.freeze([{id:'flex',label:'Flexibel',monthlyBaseFee:0,hourlyRate:55,description:'Kein Monatsgrundpreis, höherer Stundenpreis.'},{id:'balanced',label:'Ausgewogen',monthlyBaseFee:120,hourlyRate:43,description:'Mittlerer Grund- und Stundenpreis.'},{id:'volume',label:'Hohe Auslastung',monthlyBaseFee:300,hourlyRate:31,description:'Höherer Grundpreis und niedrigerer Stundenpreis.'}]);
-export const TEMP_AGENCIES = Object.freeze([
- {id:'flex',name:'Personalwerk Flex',pool:[{id:'TZ-F01',name:'Nina Scholz',skill:['CNC','QUALITY'],motivation:78,competencies:{fach:72,methoden:68,sozial:66,individual:74}},{id:'TZ-F02',name:'Omar Yilmaz',skill:['PREP','PACK'],motivation:83,competencies:{fach:64,methoden:72,sozial:78,individual:70}},{id:'TZ-F03',name:'Eva Brandt',skill:['CNC','PREP'],motivation:69,competencies:{fach:76,methoden:61,sozial:65,individual:67}},{id:'TZ-F04',name:'Ben Krüger',skill:['PACK','QUALITY'],motivation:88,competencies:{fach:68,methoden:70,sozial:80,individual:76}}]},
- {id:'balanced',name:'RheinPersonal Technik',pool:[{id:'TZ-R01',name:'Milan Fischer',skill:['CNC','QUALITY'],motivation:86,competencies:{fach:82,methoden:76,sozial:72,individual:80}},{id:'TZ-R02',name:'Sara Neumann',skill:['PREP','PACK'],motivation:74,competencies:{fach:70,methoden:75,sozial:77,individual:72}},{id:'TZ-R03',name:'Tim Berger',skill:['CNC','PREP'],motivation:80,competencies:{fach:79,methoden:71,sozial:68,individual:76}},{id:'TZ-R04',name:'Lara König',skill:['QUALITY','PACK'],motivation:91,competencies:{fach:75,methoden:83,sozial:85,individual:82}}]},
- {id:'volume',name:'Industriepool Süd',pool:[{id:'TZ-I01',name:'Mehmet Arslan',skill:['CNC','QUALITY'],motivation:72,competencies:{fach:88,methoden:72,sozial:67,individual:75}},{id:'TZ-I02',name:'Clara Weiss',skill:['PREP','PACK'],motivation:81,competencies:{fach:73,methoden:79,sozial:78,individual:77}},{id:'TZ-I03',name:'Jan Peters',skill:['CNC','PREP'],motivation:76,competencies:{fach:84,methoden:70,sozial:71,individual:69}},{id:'TZ-I04',name:'Aylin Demir',skill:['QUALITY','PACK'],motivation:85,competencies:{fach:78,methoden:81,sozial:82,individual:84}}]},
-]);
-const TEMP_POOL_NAMES=['Max Bauer','Sofia Hartmann','Daniel Wolf','Mia Schneider','Emil Hoffmann','Elisa Koch','Leo Wagner','Aylin Becker','Noah Richter','Amira Schulz'];
-for(const agency of TEMP_AGENCIES){const seed=agency.pool.slice();while(agency.pool.length<10){const base=seed[agency.pool.length%seed.length],n=agency.pool.length+1;agency.pool.push({...base,id:`${base.id}-P${n}`,name:TEMP_POOL_NAMES[agency.pool.length],skill:[...base.skill],competencies:{...base.competencies}});}}
-// Each modeled person gets a stable synthetic identity. Names may repeat across agencies and are presentation only.
-for(const agency of TEMP_AGENCIES)for(const worker of agency.pool)worker.workerIdentityId??=`TEMP-PERSON-${agency.id}-${worker.id}`;
-for (const agency of TEMP_AGENCIES) for (const worker of agency.pool) {
- worker.maxPotential = Object.fromEntries(Object.entries(worker.competencies).map(([key,value]) => [key, Math.min(100,value + (key === 'fach' ? 12 : 15))]));
- worker.qualifications = {machines:worker.skill.includes('CNC')?['CNC-01']:[],trainer:false};
-}
 export const MARKETING_CAMPAIGNS = Object.freeze([{id:'targeted',name:'Gezielte Kundenansprache',cost:650,inviteBonus:8,description:'Geringere Reichweite, Fokus auf passende Fertigungsanfragen.'},{id:'trade-fair',name:'Fachmesse und Direktvertrieb',cost:1100,inviteBonus:14,description:'Höhere Reichweite und Kosten; Wirkung auf die nächste Marktchance.'}]);
 export const HARDWARE_TOOL_RENTALS=Object.freeze([{id:'bench-clamp-set',name:'Maschinenschraubstock und Spannmittel',dailyRate:12,requiredSkill:'BASIC',description:'Für Aufträge mit manueller Bearbeitung und besonderer Werkstückspannung.'},{id:'cnc-metrology-kit',name:'Präzisionsmessmittel-Satz',dailyRate:10,requiredSkill:'QUALITY',description:'Für Aufträge mit CNC-Bearbeitung und dokumentierter Qualitätsmessung.'}]);
 export function rentHardwareTool(s,toolId,days=1){const tool=HARDWARE_TOOL_RENTALS.find(x=>x.id===toolId),duration=Math.max(1,Math.min(30,Math.floor(Number(days)||1))),needed=s.orders.some(o=>o.requiredToolId===toolId&&!o.closedAt&&!o.deliveredAt&&!['ANGEBOT','ANGEBOT_EINGEREICHT','ANGEBOT_ABGELAUFEN','MARKT_VERLOREN'].includes(o.status));if(!tool||!needed)return null;s.rentedTools||=[];const rental={id:`TOOL-${s.date}-${s.rentedTools.length+1}`,toolId:tool.id,name:tool.name,requiredSkill:tool.requiredSkill,startedAt:s.date,returnDate:addWorkdays(s.date,duration-1),dailyRate:tool.dailyRate,status:'GEBUCHT'};s.rentedTools.push(rental);pushEvent(s,1,'WERKZEUG_GEMIETET',`${tool.name} im Baumarkt für ${duration} Arbeitstag(e) gebucht; Rückgabe ${rental.returnDate}.`,null);return rental;}
@@ -31,8 +21,6 @@ export const STAFF = [
   { id: 'MA-PROD', name: 'Jonas Weber', role: 'Fertigung / Versand', skill: ['PREP','PACK'], monthlyCost: 3751, trainerQualified:false },
   { id: 'MA-AV', name: 'Lea Hoffmann', role: 'Arbeitsvorbereitung', skill: ['PLAN'], monthlyCost: 4235, trainerQualified:false },
 ];
-const SITE_LOCATIONS=[['Altstadt','München Zentrum',50,45],['Sendling','München Südwest',39,57],['Giesing','München Südost',59,58],['Milbertshofen','München Nord',53,27],['Moosach','München Nordwest',36,30],['Trudering','München Ost',71,50],['Freiham','München West',23,46],['Riem','München Ost',78,42],['Obersendling','München Süd',45,68],['Feldmoching','München Nord',46,16],['Dachau','Umland Nordwest',17,18],['Garching','Umland Nord',58,7],['Freising','Umland Nordost',80,4],['Erding','Umland Ost',96,27],['Vaterstetten','Umland Ost',88,54],['Ottobrunn','Umland Südost',75,73],['Grünwald','Umland Süd',59,88],['Planegg','Umland Südwest',28,74],['Germering','Umland West',12,52],['Fürstenfeldbruck','Umland West',4,33]];
-export const FACILITIES=SITE_LOCATIONS.map(([place,area,x,y],i)=>({id:`site-${i+1}`,name:i===0?'Mietgarage Altstadt':`Werkstatt ${place}`,place,area,x,y,warehouse:20+(i%5)*18,office:12+(i%4)*12,staff:12+(i%4)*12,workshop:30+(i%5)*48,machineCapacity:Math.max(0,Math.floor((30+(i%5)*48)/70)),rent:Math.round((550+(i%5)*430)*(1+(i<10?.16:0))),purchasePrice:Math.round((42000+(i%5)*38000)*(1+(i<10?.18:0))),tenureOptions:i<10?['rent']:['purchase'],demandMultiplier:Number((1.32-i*.028).toFixed(2)),kind:i===0?'garage':'workshop'}));
 export const CONTINUING_COURSES = [
  {id:'CNC-ADV',name:'CNC-Rüsten und Prozessoptimierung',days:4,cost:780,skill:'CNC',competency:'fach',bonus:.04},
  {id:'QUALITY',name:'Qualitätssicherung und Messmittel',days:3,cost:560,skill:'QUALITY',competency:'fach',bonus:0},

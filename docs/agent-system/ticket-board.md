@@ -2341,3 +2341,11 @@ MG-002, Mindestziel je Ziel 100 %. [Roadmap](v7-goal-roadmap.md) · [CP-0817](ch
 | T-0179 | M8 Integration und Abnahme | A09 | COMPLETED · Nutzer-Gerätebeleg und A09 PASS CP-0826 |
 
 [Roadmap](v8-goal-roadmap.md) · [Fortschritt](v8-goal-progress.md) · [CP-0825](checkpoints/CP-0825.md)
+
+## V13 – Gemeinsamer Betrieb · offene Fachabdeckung
+
+| Ticket | Ziel | Federführung | Status |
+|---|---|---|---|
+| T-0180 | V13-M2-Abschluss der Integrationsmatrix I01–I23: je Zeile Herkunft, wirksame Regel, gemeinsame Ansicht, Eigentümer, Regression und offener Ersatz eindeutig nachweisen; die nachstehenden Restpakete schließen und A08/A09 unabhängig prüfen lassen. Technische Geräteabnahme folgt nach dem Mindestumfang. | A01 (Koordination), A02/A03/A05/A08 fachlich, A09 unabhängig | IN_PROGRESS · M2 60 % gemäß V13-Fortschritt; CP-0918 |
+
+T-0180-Restpakete: (1) I02/I03/I17 Garching `site-12` vom separaten Kreditangebot über Grundschuld, Erwerbsbelege, wirtschaftlichen Standortwechsel, Monatsrate und AfA bis Replay integrieren; Privatentnahme D-0266 im Gesamtpfad gegenprüfen. (2) I15/I20 weitere Methoden, Delegationsrollen und Ausbildungs-/Projektformate anhand realer Betriebsbelege abgleichen oder begründet als bestätigten Ersatz kennzeichnen. (3) I16 freie Losgröße, erteilte Lizenzen und Bewertung in der aktiven Fertigung verifizieren; D-0265-Fall erhalten. (4) I01–I23 die verbleibenden Teilnachweise und historischen Konflikte einzeln schließen, doppelte oder widersprüchliche Datums-, Steuer-, Zahlungs- und Bewertungsregeln auflösen. (5) I23 vollständigen gemeinsamen Build mit Export/Import, unveränderten Ereignissen nach Replay und Fehlerimport prüfen. Akzeptanz: 23/23 Zeilen mit ausführbarem Nachweis oder ausdrücklich bestätigtem Ersatz, keine ungeklärte Konfliktzeile, A08-Fachreview und A09-unabhängige QA PASS. Keine historische CP-Abnahme wird stillschweigend auf V13 übertragen.

@@ -1,0 +1,592 @@
+{
+  "id": "V13-REGULAR-30-V1",
+  "start": "2027-02-10",
+  "end": "2027-03-12",
+  "eventsBeforeMeasurement": 54,
+  "events": [
+    {
+      "domain": "start",
+      "action": "garage"
+    },
+    {
+      "domain": "operations",
+      "action": "machine-move-sendling"
+    },
+    {
+      "domain": "operations",
+      "action": "employee-train-E01"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "machine-rent-mill"
+    },
+    {
+      "domain": "operations",
+      "action": "employee-certify-E01"
+    },
+    {
+      "domain": "operations",
+      "action": "product-revise-plate"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O010-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O011-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O011-buy"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O012-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O011-pay-supplier"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O011-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O011-ship"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O013-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O011-invoice"
+    },
+    {
+      "domain": "learning",
+      "action": {
+        "type": "stop-answer",
+        "id": "V13-LERN-RECHNUNG",
+        "option": 0
+      }
+    },
+    {
+      "domain": "operations",
+      "action": "order-O013-buy"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O013-pay-supplier"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-rights"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-buy"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O013-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O013-ship"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-pay-supplier"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-ship"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O013-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-customer-acceptance"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O014-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O015-offer-value"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O017-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O015-buy"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O016-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O016-buy"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O015-pay-supplier"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O016-pay-supplier"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O015-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O015-ship"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O015-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O016-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O016-ship"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-rights"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-buy"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "finance",
+      "action": "pay-vat-2027-02"
+    },
+    {
+      "domain": "finance",
+      "action": "allocate-cost:2027-02"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O016-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-pay-supplier"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-ship"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O021-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O021-buy"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-customer-acceptance"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O022-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O021-pay-supplier"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O021-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O021-ship"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-rights"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-buy"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-pay-supplier"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-ship"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O021-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O028-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-customer-acceptance"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O025-invoice"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O028-rights"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O028-buy"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O030-offer-value"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O028-pay-supplier"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O028-inspect"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O028-ship"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O030-rights"
+    },
+    {
+      "domain": "operations",
+      "action": "order-O030-buy"
+    },
+    {
+      "domain": "clock",
+      "action": "next-day"
+    }
+  ]
+}

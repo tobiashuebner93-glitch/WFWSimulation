@@ -1,0 +1,1104 @@
+import { toolDepreciation, toolRentalCatalog, workplaceEquipment } from './workplace-tools.mjs';
+import { allocatedTaxCents, isCustomerReceipt } from './receivables.mjs';
+import { compactMill, compactMillLease, leasePeriods, machineDepreciation } from './machine-asset.mjs';
+import { dueDay, isoDay, openingBankCents as defaultBank, taxCents } from './profile.mjs';
+
+const labels = {
+  bank: 'Bank', machineAssets: 'Maschinen im Anlagevermögen', machineDepreciation: 'Abschreibung auf Maschinen', machineDebt: 'Schuld aus CNC-Ratenkauf', machineInterest: 'Zinsaufwand CNC-Ratenkauf', equity: 'Eröffnungskapital', material: 'Rohmaterial', wip: 'Unfertige Erzeugnisse',
+  finished: 'Fertige Erzeugnisse', receivedNotInvoiced: 'Wareneingang ohne Rechnung',
+  payable: 'Lieferantenverbindlichkeiten', receivable: 'Kundenforderungen',
+  laborAccrual: 'Fertigungslohn-Verrechnung', revenue: 'Umsatzerlöse',
+  creditPrincipal: 'Gezogener Disporahmen', creditInterestExpense: 'Dispozinsaufwand', creditInterestIncome: 'Dispozinsertrag',
+  receivableLoss: 'Forderungsausfall', marketingExpense: 'Marketingaufwand',
+  cogs: 'Kosten der verkauften Erzeugnisse', inputSimTax: 'Eingangs-SimTAX', outputSimTax: 'Ausgangs-SimTAX',
+};
+Object.assign(labels, { premisesRent: 'Werkstattmiete', machineRent: 'Maschinenmiete', trainingExpense: 'Weiterbildung', personnelExpense: 'Personalaufwand', agencyExpense: 'Zeitarbeitsagentur',
+  overheadPayable: 'Offene Betriebskosten', inputVat: 'Vorsteuer', outputVat: 'Umsatzsteuer', unbilledVat: 'Umsatzsteuer aus noch nicht berechneten Leistungen' });
+const operatingAccounts = { premises: 'premisesRent', machine: 'machineRent', training: 'trainingExpense', personnel: 'personnelExpense', agency: 'agencyExpense' };
+const accounts = Object.keys(labels);
+Object.assign(labels, { leaseSetup: 'Leasinginstallation', exportRevenue: 'Steuerfreie Ausfuhrerlöse',
+  fxGain: 'Kursgewinne', fxLoss: 'Kursverluste', warrantyExpense: 'Aufwand für Ersatzlieferung', licenseExpense: 'Lizenzaufwand', ownerDrawings: 'Privatentnahme' });
+Object.assign(operatingAccounts, { 'lease-installation': 'leaseSetup', 'lease-rate': 'machineRent' });
+Object.assign(labels, { supplierAdvance: 'Geleistete Vorauszahlungen', customerAdvance: 'Erhaltene Vorauszahlungen',
+  workplaceAssets: 'Werkstattausstattung im Anlagevermögen', workplaceExpense: 'Werkstattausstattung als Aufwand',
+  workplaceDepreciation: 'Abschreibung auf Werkstattausstattung', toolRentalExpense: 'Werkzeugmiete' });
+const zeroBalances = () => Object.fromEntries(accounts.map(account => [account, 0]));
+const key = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.:/-]{0,159}$/i.test(value);
+const positive = value => Number.isSafeInteger(value) && value > 0;
+const unsigned = value => Number.isSafeInteger(value) && value >= 0;
+const periodPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function checkedAdd(first, second) {
+  const result = first + second;
+  if (!Number.isSafeInteger(result)) throw new RangeError('Buchungsbetrag überschreitet den exakten Centbereich.');
+  return result;
+}
+const sum = values => values.reduce(checkedAdd, 0);
+const dr = (account, cents) => ({ account, debitCents: cents, creditCents: 0 });
+const cr = (account, cents) => ({ account, debitCents: 0, creditCents: cents });
+const fail = message => { throw new RangeError(message); };
+
+function posting(id, kind, day, orderId, lines, documentId = null) {
+  const items = lines.filter(line => line.debitCents || line.creditCents);
+  const debit = sum(items.map(line => line.debitCents));
+  if (debit !== sum(items.map(line => line.creditCents))) fail('Soll und Haben stimmen für den Beleg nicht überein.');
+  return { id, kind, orderId, documentId, day, date: isoDay(day), lines: items };
+}
+function addPosting(balances, entry) {
+  for (const line of entry.lines) balances[line.account] = checkedAdd(balances[line.account] ?? 0, line.debitCents - line.creditCents);
+}
+
+export function createLedger({
+  openingBankCents = defaultBank, regularVat = false, openingDay = 0, openingDocumentId = null, entityId = null,
+} = {}) {
+  if (!unsigned(openingBankCents) || !unsigned(openingDay) || (openingDocumentId !== null && !key(openingDocumentId)) || (entityId !== null && !key(entityId))) {
+    fail('Ungültiger Eröffnungsbeleg.');
+  }
+  const balances = zeroBalances();
+  const opening = posting('ledger-opening', 'opening', openingDay, null,
+    [dr('bank', openingBankCents), cr('equity', openingBankCents)], openingDocumentId);
+  addPosting(balances, opening);
+  return { ...(entityId ? { entityId } : {}), regularVat, balances, journal: [opening], overhead: {}, orders: {}, months: [], lastDay: openingDay,
+    invoiceDocumentIds: {}, receiptMovementIds: {}, sourceIds: { [opening.id]: true } };
+}
+
+function requireStep(condition, message) {
+  if (!condition) fail(message);
+}
+function requireFunds(ledger, amount) {
+  requireStep(ledger.balances.bank >= amount, 'Bankguthaben reicht für die simulierte Zahlung nicht aus.');
+}
+
+function resaleSupplierOrder(ledger, buyerOrderId, reference, buyerOrder) {
+  requireStep(reference && key(reference.supplierOrderId) && key(reference.receiptId) && key(reference.supplierInvoiceId),
+    'Wiederverkaufsfall benötigt Wareneingang, Lieferantenauftrag und Lieferantenrechnung.');
+  const sourceId = reference.supplierOrderId;
+  const existing = sourceId === buyerOrderId ? buyerOrder : ledger.orders[sourceId];
+  requireStep(existing, 'Wiederverkaufsfall verweist auf keinen Lieferantenauftrag.');
+  const source = sourceId === buyerOrderId ? existing : { ...existing,
+    ...(existing.receipt ? { receipt: { ...existing.receipt } } : {}),
+    ...(existing.supplierInvoice ? { supplierInvoice: { ...existing.supplierInvoice } } : {}) };
+  const receipt = source.receipt;
+  requireStep(receipt?.inventoryKind === 'resale-goods' && receipt.id === reference.receiptId &&
+    source.supplierInvoice?.documentId === reference.supplierInvoiceId &&
+    source.supplierInvoice.netCents === receipt.netCents,
+  'Wiederverkaufsfall benötigt den belegten Netto-Wareneingang samt Lieferantenrechnung.');
+  requireStep(!receipt.soldByOrderId && (!receipt.reservedForOrder || receipt.reservedForOrder === buyerOrderId),
+    'Wiederverkaufsbestand ist bereits verkauft oder für einen anderen Kundenauftrag reserviert.');
+  return source;
+}
+
+const receivableAdjustments = new Set(['customer-part-payment', 'customer-write-off', 'customer-recovery']);
+
+function adjustmentLines(row) {
+  const net = row.grossCents - row.taxCents;
+  switch (row.kind) {
+    case 'customer-write-off':
+      return [dr('receivableLoss', net), dr('outputVat', row.taxCents), cr('receivable', row.grossCents)];
+    case 'customer-recovery':
+      return [dr('bank', row.grossCents), cr('receivableLoss', net), cr('outputVat', row.taxCents)];
+    case 'customer-part-payment':
+      return [dr('bank', row.grossCents), cr('receivable', row.grossCents)];
+  }
+}
+
+function regularReceivablePosting(ledger, event, order) {
+  const { id, kind, day, amount, invoiceId, proofId, writeOffId } = event;
+  const invoice = order.customerInvoice;
+  const entries = order.receivableAdjustments ?? [];
+  requireStep(ledger.regularVat && invoice?.documentId === invoiceId && invoice.currency === undefined && !order.customerPayment &&
+    !order.customerDefault && !invoice?.advanceId && key(proofId) && id === kind + ':' + proofId &&
+    !Object.hasOwn(ledger.receivableProofIds ?? {}, proofId),
+  'Forderungsvorgang benötigt die passende Rechnung und einen eindeutigen Nachweis im Regelsteuerprofil.');
+
+  let tax = 0;
+  if (kind === 'customer-recovery') {
+    const source = entries.find(row => row.kind === 'customer-write-off' && row.id === writeOffId);
+    requireStep(source, 'Spätere Vereinnahmung benötigt einen referenzierten Forderungsausfall.');
+    const recovered = sum(entries.filter(row => row.writeOffId === writeOffId).map(row => row.grossCents));
+    requireStep(amount <= source.grossCents - recovered, 'Vereinnahmung überschreitet den abgeschriebenen Rest.');
+    tax = allocatedTaxCents(source.grossCents, source.taxCents, recovered, amount);
+  } else {
+    const open = invoice.grossCents - sum(entries.filter(row => row.kind !== 'customer-recovery').map(row => row.grossCents));
+    requireStep(amount <= open, 'Forderungsvorgang überschreitet den offenen Rechnungsbetrag.');
+    if (kind === 'customer-write-off') {
+      requireStep(event.reason === 'documented-uncollectible',
+        'Forderungsausfall benötigt einen dokumentierten Uneinbringlichkeitsnachweis.');
+      const effective = event.effectiveDay ?? day;
+      requireStep(unsigned(effective) && effective >= invoice.day && effective <= day &&
+        isoDay(effective).slice(0, 7) === isoDay(day).slice(0, 7),
+      'Wirksamer Ausfalltag und Buchung müssen dieselbe offene Periode betreffen.');
+      const writtenOff = sum(entries.filter(row => row.kind === kind).map(row => row.grossCents));
+      tax = allocatedTaxCents(invoice.grossCents, invoice.taxCents, writtenOff, amount);
+    }
+  }
+  const row = { id, kind, day, proofId, invoiceId, grossCents: amount, taxCents: tax,
+    ...(kind === 'customer-recovery' ? { writeOffId } : {}),
+    ...(event.effectiveDay === undefined ? {} : { effectiveDay: event.effectiveDay }) };
+  order.receivableAdjustments = [...entries, row];
+  ledger.receivableProofIds = { ...ledger.receivableProofIds, [proofId]: id };
+  return adjustmentLines(row);
+}
+
+const workplaceToolKinds = new Set(['workplace-tool-purchase', 'workplace-tool-depreciation', 'workplace-tool-rental']);
+const advances = new Set(['supplier-prepayment', 'customer-prepayment']);
+
+function advancePosting(ledger, event, order) {
+  const { id, kind, day, amount, invoiceId, netCents } = event;
+  const supplier = kind === 'supplier-prepayment';
+  const field = supplier ? 'supplierAdvance' : 'customerAdvance';
+  const tax = taxCents(netCents);
+  requireStep(ledger.regularVat && key(invoiceId) && id === kind + ':' + invoiceId &&
+    positive(netCents) && checkedAdd(netCents, tax) === amount && !order[field] &&
+    (supplier ? !order.receipt && !order.supplierInvoice : !order.taxablePerformance && !order.customerInvoice),
+  'Vorauszahlung benötigt einen eindeutigen Beleg vor Wareneingang oder Leistung.');
+  if (supplier) requireFunds(ledger, amount);
+  order[field] = { id, day, invoiceId, netCents };
+  return supplier ? [dr(field, netCents), dr('inputVat', tax), cr('bank', amount)] :
+    [dr('bank', amount), cr(field, netCents), cr('outputVat', tax)];
+}
+
+function chfToEur(chfCents, rate) {
+  return Number((BigInt(chfCents) * BigInt(rate) + 50n) / 100n);
+}
+
+function bankRate(day) {
+  return day % 2 === 0 ? 100 : 110;
+}
+
+function exportInvoiceLines(invoice) {
+  return [dr('receivable', invoice.netCents), cr('exportRevenue', invoice.netCents),
+    dr('cogs', invoice.cogsCents), cr('finished', invoice.cogsCents)];
+}
+
+function exportPaymentLines(invoice, amount) {
+  const difference = amount - invoice.grossCents;
+  return [dr('bank', amount), cr('receivable', invoice.grossCents),
+    ...(difference > 0 ? [cr('fxGain', difference)] : difference < 0 ? [dr('fxLoss', -difference)] : [])];
+}
+
+function warrantyLines(amount) {
+  return [dr('warrantyExpense', amount), cr('finished', amount)];
+}
+
+function paidDomesticInvoice(order, day) {
+  return order?.customerInvoice?.currency === undefined && order?.customerInvoice &&
+    (order.customerPayment?.day <= day ||
+      (order.customerInvoice.advanceId && order.customerInvoice.day <= day));
+}
+
+function orderPosting(ledger, event, order) {
+  const { id, kind, amount, invoiceId, day } = event;
+  if (receivableAdjustments.has(kind)) return regularReceivablePosting(ledger, event, order);
+  if (advances.has(kind)) return advancePosting(ledger, event, order);
+  switch (kind) {
+    case 'purchase-receipt':
+      requireStep(!order.receipt, 'Wareneingang ist für diesen Auftrag bereits gebucht.');
+      requireStep(event.inventoryKind === undefined || event.inventoryKind === 'resale-goods',
+        'Unbekannte Wareneingangsart.');
+      order.receipt = { id, netCents: amount, movementId: event.movementId ?? null,
+        ...(event.inventoryKind ? { inventoryKind: event.inventoryKind } : {}) };
+      return [dr(event.inventoryKind === 'resale-goods' ? 'finished' : 'material', amount), cr('receivedNotInvoiced', amount)];
+    case 'supplier-invoice': {
+      requireStep(order.receipt?.netCents === amount && !order.supplierInvoice,
+        'Lieferantenrechnung benötigt einen passenden offenen Wareneingang.');
+      const tax = taxCents(amount);
+      const gross = checkedAdd(amount, tax);
+      order.supplierInvoice = { id, documentId: invoiceId, netCents: amount, taxCents: tax, grossCents: gross,
+        ...(event.paymentTermDays === undefined ? {} : { dueDay: dueDay(day, event.paymentTermDays) }) };
+      if (event.advanceId !== undefined || order.supplierAdvance) {
+        requireStep(order.supplierAdvance?.invoiceId === event.advanceId && order.supplierAdvance?.netCents === amount,
+          'Lieferanten-Endrechnung benötigt die unveränderte Vorauszahlungsrechnung.');
+        order.supplierInvoice.advanceId = event.advanceId;
+        return [dr('receivedNotInvoiced', amount), cr('supplierAdvance', amount)];
+      }
+      return [dr('receivedNotInvoiced', amount), dr(ledger.regularVat ? 'inputVat' : 'inputSimTax', tax), cr('payable', gross)];
+    }
+    case 'supplier-payment':
+      requireStep(order.supplierInvoice?.grossCents === amount && !order.supplierPayment && !order.supplierInvoice.advanceId &&
+          order.supplierInvoice.documentId === invoiceId,
+        'Lieferantenzahlung benötigt genau den offenen Bruttorechnungsbetrag.');
+      requireFunds(ledger, amount);
+      order.supplierPayment = { id, invoiceId: order.supplierInvoice.id, grossCents: amount };
+      return [dr('payable', amount), cr('bank', amount)];
+    case 'production-cost': {
+      const { materialAmount, laborAmount } = event;
+      requireStep(!order.production, 'Herstellkosten sind für diesen Auftrag bereits gebucht.');
+      requireStep(order.receipt?.inventoryKind !== 'resale-goods',
+        'Zugekaufte Fertigware darf nicht als Eigenfertigung gebucht werden.');
+      requireStep(unsigned(materialAmount) && unsigned(laborAmount) && checkedAdd(materialAmount, laborAmount) === amount,
+        'Herstellkosten benötigen eine belegte Material- und Lohnaufteilung.');
+      const orderReceipt = order.receipt?.netCents ?? 0;
+      requireStep(materialAmount <= orderReceipt && materialAmount <= ledger.balances.material,
+        'Herstellkosten benötigen ausreichend Materialwert aus eigenem Wareneingang.');
+      order.production = { id, totalCents: amount, materialCents: materialAmount, laborCents: laborAmount,
+        ...(event.movementId ? { movementId: event.movementId } : {}),
+        ...(positive(event.units) ? { units: event.units, day } : {}) };
+      const priorWip = order.additionalCostCents ?? 0;
+      requireStep(priorWip <= ledger.balances.wip, 'Vorfinanzierter Herstellkostenanteil fehlt im WIP-Bestand.');
+      const transferred = checkedAdd(amount, priorWip);
+      return [dr('wip', materialAmount), cr('material', materialAmount), dr('wip', laborAmount),
+        cr('laborAccrual', laborAmount), dr('finished', transferred), cr('wip', transferred)];
+    }
+    case 'taxable-performance': {
+      const resalePath = !order.production && Boolean(event.resaleSource);
+      requireStep(ledger.regularVat && (order.production || resalePath) && !order.taxablePerformance && !order.customerInvoice && !order.warrantyReplacement && key(event.performanceId),
+        'Umsatzsteuer benötigt einen eindeutigen Leistungsbeleg.');
+      if (resalePath) {
+        const source = resaleSupplierOrder(ledger, event.orderId, event.resaleSource, order);
+        source.receipt.reservedForOrder = event.orderId;
+        if (event.resaleSource.supplierOrderId !== event.orderId) {
+          Object.defineProperty(ledger.orders, event.resaleSource.supplierOrderId,
+            { value: source, enumerable: true, writable: true, configurable: true });
+        }
+        order.resaleSale = { ...event.resaleSource, costCents: source.receipt.netCents,
+          performanceId: event.performanceId, performanceDay: day };
+      }
+      const vat = taxCents(amount);
+      order.taxablePerformance = { id, day, netCents: amount };
+      if (event.advanceId !== undefined || order.customerAdvance) {
+        requireStep(order.customerAdvance?.invoiceId === event.advanceId && order.customerAdvance?.netCents === amount,
+          'Leistung benötigt die unveränderte Kundenvorauszahlung.');
+        order.taxablePerformance.advanceId = event.advanceId;
+        return [];
+      }
+      return [dr('unbilledVat', vat), cr('outputVat', vat)];
+    }
+    case 'customer-invoice': {
+      const resalePath = !order.production && Boolean(event.resaleSource);
+      requireStep((order.production || resalePath) && !order.customerInvoice && !order.warrantyReplacement,
+        'Kundenrechnung benötigt belegte Fertigung oder einen belegten Wiederverkauf und einen offenen Auftrag.');
+      const tax = taxCents(amount);
+      const gross = checkedAdd(amount, tax);
+      let costs;
+      if (resalePath) {
+        const source = resaleSupplierOrder(ledger, event.orderId, event.resaleSource, order);
+        const sale = order.resaleSale;
+        requireStep(ledger.regularVat && sale && sale.supplierOrderId === event.resaleSource.supplierOrderId &&
+          sale.receiptId === event.resaleSource.receiptId && sale.supplierInvoiceId === event.resaleSource.supplierInvoiceId &&
+          source.receipt.reservedForOrder === event.orderId && order.taxablePerformance?.netCents === amount &&
+          event.advanceId === undefined && !order.customerAdvance,
+        'Wiederverkaufsrechnung benötigt den zuvor belegten Versand und den reservierten vollständigen Wareneingang.');
+        costs = source.receipt.netCents;
+        source.receipt.soldByOrderId = event.orderId;
+        source.receipt.soldByInvoiceId = invoiceId;
+        if (event.resaleSource.supplierOrderId !== event.orderId) {
+          Object.defineProperty(ledger.orders, event.resaleSource.supplierOrderId,
+            { value: source, enumerable: true, writable: true, configurable: true });
+        }
+        order.resaleSale.invoiceId = invoiceId;
+      } else {
+        costs = checkedAdd(order.production.totalCents, order.additionalCostCents ?? 0);
+      }
+      requireStep(ledger.balances.finished >= costs, 'Fertigwarenwert für die Umsatzbuchung fehlt.');
+      const due = dueDay(day, event.paymentTermDays);
+      const terminalDay = event.paymentDay ?? due;
+      requireStep(unsigned(terminalDay) && terminalDay >= due, 'Gespeicherter Zahlungstag darf nicht vor der Rechnungsfälligkeit liegen.');
+      isoDay(terminalDay);
+      order.customerInvoice = { id, documentId: invoiceId, day, dueDay: due, terminalDay,
+        netCents: amount, taxCents: tax, grossCents: gross, cogsCents: costs,
+        ...(resalePath ? { resaleSource: { ...event.resaleSource } } : {}) };
+      requireStep(!ledger.regularVat || order.taxablePerformance?.netCents === amount,
+        'Rechnung benötigt einen passenden Leistungsbeleg.');
+      if (event.advanceId !== undefined || order.customerAdvance) {
+        requireStep(order.customerAdvance?.invoiceId === event.advanceId && order.customerAdvance?.netCents === amount &&
+          order.taxablePerformance?.advanceId === event.advanceId, 'Kunden-Endrechnung benötigt genau die belegte Vorauszahlung.');
+        order.customerInvoice.advanceId = event.advanceId;
+        return [dr('customerAdvance', amount), cr('revenue', amount), dr('cogs', costs), cr('finished', costs)];
+      }
+      return [dr('receivable', gross), cr('revenue', amount), cr(ledger.regularVat ? 'unbilledVat' : 'outputSimTax', tax),
+        dr('cogs', costs), cr('finished', costs)];
+    }
+    case 'warranty-replacement-delivered': {
+      const { originalOrderId, returnId, proofId } = event;
+      const original = Object.hasOwn(ledger.orders, originalOrderId) ? ledger.orders[originalOrderId] : null;
+      requireStep(ledger.regularVat && key(originalOrderId) && originalOrderId !== event.orderId &&
+        paidDomesticInvoice(original, day) && returnId === 'RT-' + originalOrderId &&
+        proofId === 'LE-' + event.orderId && id === 'WARRANTY:' + proofId &&
+        !Object.hasOwn(ledger.warrantyReturnIds ?? {}, returnId),
+      'Ersatzlieferung benötigt den bezahlten Inlandsauftrag und einen eindeutigen Rücknahme- und Lieferbeleg.');
+      requireStep(order.production?.day <= day && !order.customerInvoice && !order.warrantyReplacement &&
+        !order.taxablePerformance && !order.customerAdvance && event.invoiceId === undefined,
+      'Ersatzlieferung benötigt einen neu gefertigten Auftrag ohne eigenen Umsatzbeleg.');
+      const cost = checkedAdd(order.production.totalCents, order.additionalCostCents ?? 0);
+      requireStep(amount === cost && ledger.balances.finished >= cost,
+        'Ersatzlieferung benötigt den exakten belegten Herstellwert im Fertigwarenbestand.');
+      ledger.warrantyReturnIds = { ...ledger.warrantyReturnIds, [returnId]: id };
+      order.warrantyReplacement = { id, day, originalOrderId, returnId, proofId, costCents: cost };
+      return warrantyLines(cost);
+    }
+    case 'export-invoice': {
+      const { chfCents, performanceDay, proofId, units } = event;
+      requireStep(ledger.regularVat && order.production && !order.customerInvoice && !order.warrantyReplacement && !order.taxablePerformance &&
+        !order.customerAdvance && !event.advanceId && !event.resaleSource && proofId === 'AV-CH-' + event.orderId && positive(units) &&
+        units === order.production.units && unsigned(performanceDay) && performanceDay >= order.production.day && performanceDay <= day &&
+        isoDay(performanceDay).slice(0, 7) === isoDay(day).slice(0, 7) &&
+        !Object.hasOwn(ledger.exportProofIds ?? {}, proofId),
+      'Ausfuhrrechnung benötigt einen eigenen Produktions- und Ausfuhrnachweis für dieselbe offene Periode.');
+      requireStep(positive(chfCents) && chfToEur(chfCents, 105) === amount,
+        'Ausfuhrrechnung benötigt den belegten CHF-Betrag und den exakten EUR-Gegenwert.');
+      const due = dueDay(day, event.paymentTermDays);
+      const terminalDay = event.paymentDay;
+      requireStep(unsigned(terminalDay) && terminalDay >= due, 'CHF-Zahlungstag liegt vor der Rechnungsfälligkeit.');
+      isoDay(terminalDay);
+      const costs = checkedAdd(order.production.totalCents, order.additionalCostCents ?? 0);
+      requireStep(ledger.balances.finished >= costs, 'Fertigwarenwert für die Ausfuhrrechnung fehlt.');
+      ledger.exportProofIds = { ...ledger.exportProofIds, [proofId]: id };
+      order.customerInvoice = { id, documentId: invoiceId, day, dueDay: due, terminalDay,
+        currency: 'CHF', chfCents, proofId, performanceDay, units, netCents: amount,
+        grossCents: amount, taxCents: 0, cogsCents: costs };
+      return exportInvoiceLines(order.customerInvoice);
+    }
+    case 'export-payment': {
+      const invoice = order.customerInvoice;
+      requireStep(ledger.regularVat && invoice?.currency === 'CHF' && invoice.documentId === invoiceId &&
+        !order.customerPayment && day === invoice.terminalDay && invoice.chfCents === event.chfCents,
+      'CHF-Zahlung benötigt genau die offene Ausfuhrrechnung am gespeicherten Zahlungstag.');
+      requireStep(chfToEur(invoice.chfCents, bankRate(day)) === amount,
+        'CHF-Zahlung benötigt den exakten EUR-Wert des simulierten Bankkurses.');
+      order.customerPayment = { id, day, invoiceId: invoice.id, grossCents: invoice.grossCents,
+        amountCents: amount, chfCents: invoice.chfCents };
+      return exportPaymentLines(invoice, amount);
+    }
+    case 'customer-payment':
+      requireStep(order.customerInvoice?.currency === undefined && order.customerInvoice?.grossCents === amount && !order.customerInvoice.advanceId && !order.customerPayment && !order.customerDefault && !order.receivableAdjustments &&
+          order.customerInvoice.documentId === invoiceId,
+        'Kundenzahlung benötigt genau den offenen Bruttorechnungsbetrag.');
+      order.customerPayment = { id, day, invoiceId: order.customerInvoice.id, grossCents: amount };
+      return [dr('bank', amount), cr('receivable', amount)];
+    case 'customer-final-default': {
+      const invoice = order.customerInvoice;
+      requireStep(invoice?.documentId === invoiceId && invoice.grossCents === amount && !order.customerPayment && !order.customerDefault,
+        'Endgültiger Vollausfall benötigt die passende vollständig offene Kundenrechnung.');
+      requireStep(!ledger.regularVat, 'Der SimTAX-Ausfalltest ist im Regelsteuerprofil unzulässig.');
+      requireStep(day === invoice.terminalDay, 'Endgültiger Vollausfall ist nur am gespeicherten Zahlungstag möglich.');
+      order.customerDefault = { id, day, invoiceId: invoice.id, grossCents: invoice.grossCents,
+        lossNetCents: invoice.netCents, simTaxCorrectionCents: -invoice.taxCents || 0 };
+      return [dr('receivableLoss', invoice.grossCents), cr('receivable', invoice.grossCents),
+        dr('outputSimTax', invoice.taxCents), cr('receivableLoss', invoice.taxCents)];
+    }
+    default:
+      return fail('Unbekannter Finanzvorgang.');
+  }
+}
+
+const invoiceKinds = new Set(['supplier-invoice', 'customer-invoice', 'export-invoice', 'license-invoice']);
+const manufacturingLicenseId = 'V13-LIZ-ERWERB-01';
+const manufacturingLicenseSource = 'V7-LIZ-ERWERB-01';
+const manufacturingLicenseNetCents = 16000;
+
+export const OWNER_DRAW_TARGET_CENTS = 169500;
+
+function availableForOwnerDraw(balances) {
+  return Math.min(OWNER_DRAW_TARGET_CENTS, Math.max(0, checkedAdd(balances.bank, balances.creditPrincipal)));
+}
+
+function ownerDrawLines(amount) {
+  return [dr('ownerDrawings', amount), cr('bank', amount)];
+}
+
+export function ownerDrawEffect(ledger, day) {
+  const date = isoDay(day);
+  const period = date.slice(0, 7);
+  const id = 'PRIVATENTNAHME:' + period;
+  if (!ledger.regularVat || ledger.entityId || day < ledger.lastDay ||
+      ledger.months.at(-1)?.period >= period || Object.hasOwn(ledger.sourceIds, id)) return null;
+  const amount = availableForOwnerDraw(ledger.balances);
+  return amount > 0 ? { id, kind: 'owner-draw', day, orderId: null, amount } : null;
+}
+
+function licenseInvoiceLines(amount) {
+  const tax = taxCents(amount);
+  return [dr('licenseExpense', amount), dr('inputVat', tax), cr('overheadPayable', checkedAdd(amount, tax))];
+}
+const paymentKinds = new Set(['supplier-payment', 'customer-payment', 'export-payment']);
+const interestKinds = new Set(['credit-interest-charge', 'credit-interest-credit']);
+function creditPosting(ledger, event, previous, following) {
+  const { amount, day, id, kind, orderId, invoiceId } = event;
+  const principal = -ledger.balances.creditPrincipal;
+  if (kind === 'credit-draw') {
+    const order = Object.hasOwn(ledger.orders, orderId) ? ledger.orders[orderId] : undefined;
+    const invoice = order?.supplierInvoice;
+    requireStep(invoice && !order.supplierPayment && invoice.documentId === invoiceId &&
+        amount === invoice.grossCents - ledger.balances.bank && following?.kind === 'supplier-payment' &&
+        following.amount === invoice.grossCents && following.orderId === orderId &&
+        following.invoiceId === invoiceId && following.day === day,
+      'Dispoziehung benötigt genau den Fehlbetrag der zugeordneten sofortigen Vollzahlung.');
+    return [dr('bank', amount), cr('creditPrincipal', amount)];
+  }
+  if (kind === 'credit-repayment') {
+    requireStep(isCustomerReceipt(previous?.kind) && previous.id === event.receiptId &&
+        previous.day === day && previous.orderId === orderId && previous.invoiceId === invoiceId &&
+        amount === Math.min(principal, previous.amount),
+      'Disporückführung benötigt den eindeutigen Kundeneingang und seinen gesamten verfügbaren Rückführungsanteil.');
+    requireFunds(ledger, amount);
+    return [dr('creditPrincipal', amount), cr('bank', amount)];
+  }
+  const period = isoDay(day).slice(0, 7);
+  requireStep(orderId === null && event.period === period && id === 'credit-interest:' + period &&
+      isoDay(day + 1).slice(0, 7) !== period,
+    'Dispozinsbeleg benötigt eindeutigen Monatsabschluss und den letzten Kalendertag.');
+  if (kind === 'credit-interest-charge') {
+    requireFunds(ledger, amount);
+    return [dr('creditInterestExpense', amount), cr('bank', amount)];
+  }
+  return [dr('bank', amount), cr('creditInterestIncome', amount)];
+}
+
+export function applyFinancialEffects(ledger, effects) {
+  if (!Array.isArray(effects)) fail('Finanzwirkungen müssen als Liste vorliegen.');
+  if (!effects.length) return ledger;
+  const next = { ...ledger, balances: { ...ledger.balances }, journal: [...ledger.journal],
+    overhead: { ...ledger.overhead }, orders: { ...ledger.orders }, invoiceDocumentIds: { ...ledger.invoiceDocumentIds }, receiptMovementIds: { ...ledger.receiptMovementIds }, sourceIds: { ...ledger.sourceIds } };
+  for (const [index, event] of effects.entries()) {
+    if (!key(event?.id) || !positive(event.amount) || !unsigned(event.day) ||
+        (event.kind !== 'operating-cost' && event.kind !== 'owner-draw' && event.kind !== 'license-invoice' && event.kind !== 'operating-payment' && event.kind !== 'vat-payment' && event.kind !== 'vat-refund' && event.kind !== 'vat-refund-approval' && event.kind !== 'tax-payment' && event.kind !== 'marketing-expense' && event.kind !== 'machine-purchase' && event.kind !== 'company-private-machine-purchase' && event.kind !== 'machine-depreciation' && event.kind !== 'machine-installment' && event.kind !== 'machine-early-payoff' && event.kind !== 'machine-option-credit-draw' && !interestKinds.has(event.kind) && !workplaceToolKinds.has(event.kind) && !key(event.orderId)) || (event.invoiceId !== undefined && !key(event.invoiceId))) fail('Finanzwirkung benötigt eindeutigen Beleg, Auftrag, Tag und positive Cent.');
+    if (Object.hasOwn(next.sourceIds, event.id)) fail('Finanzbeleg ist bereits gebucht.');
+    const invoice = invoiceKinds.has(event.kind);
+    const payment = paymentKinds.has(event.kind);
+    if ((invoice || payment || event.kind === 'customer-final-default' || receivableAdjustments.has(event.kind)) && !key(event.invoiceId)) {
+      fail('Rechnung, Vollzahlung oder Forderungsausfall benötigt eine ausdrückliche Rechnungskennung.');
+    }
+    const invoiceKind = event.kind === 'export-invoice' ? 'customer-invoice' :
+      event.kind === 'license-invoice' ? 'supplier-invoice' : event.kind;
+    const invoiceKey = invoice ? invoiceKind + ':' + event.invoiceId : null;
+    if (invoiceKey && Object.hasOwn(next.invoiceDocumentIds, invoiceKey)) fail('Die Rechnungskennung ist für diese Rechnungsart bereits verwendet.');
+    const movementId = event.movementId ?? null;
+    if (movementId !== null) {
+      if (!['purchase-receipt', 'production-cost'].includes(event.kind) || !key(movementId)) {
+        fail('Ungültige Lagerbewegungskennung für den Finanzbeleg.');
+      }
+      if (Object.hasOwn(next.receiptMovementIds, movementId)) fail('Die Lagerbewegung ist bereits mit einem Finanzbeleg verknüpft.');
+      const suffix = event.kind === 'purchase-receipt' ? '-receipt' : '-consume';
+      if (movementId !== 'L-' + event.orderId + suffix) {
+        fail(event.kind === 'purchase-receipt' ? 'Die Lagerbewegung gehört nicht zum Wareneingang dieses Auftrags.'
+          : 'Die Lagerbewegung gehört nicht zur Materialentnahme dieses Auftrags.');
+      }
+    }
+    if (event.day < next.lastDay) fail('Ein Finanzvorgang darf nicht rückdatiert werden.');
+    const date = isoDay(event.day);
+    if (next.months.at(-1)?.period >= date.slice(0, 7)) fail('Der Buchungsmonat ist bereits abgeschlossen.');
+    let lines;
+    let documentId = movementId;
+    if (event.kind === 'owner-draw') {
+      const expected = ownerDrawEffect(next, event.day);
+      requireStep(expected && event.orderId == null && event.invoiceId === undefined &&
+        event.id === expected.id && event.amount === expected.amount,
+      'Privatentnahme benötigt das gedeckte Guthaben des Einzelunternehmens und einen offenen Monat.');
+      documentId = event.id;
+      lines = ownerDrawLines(event.amount);
+    } else if (event.kind === 'marketing-expense') {
+      requireStep(event.orderId == null && (event.campaignId === undefined || key(event.campaignId)),
+        'Marketingaufwand benötigt einen betrieblichen Kampagnenbeleg ohne Auftragszuordnung.');
+      requireFunds(next, event.amount);
+      lines = [dr('marketingExpense', event.amount), cr('bank', event.amount)];
+      documentId = event.campaignId ?? null;
+    } else if (event.kind === 'company-private-machine-purchase') {
+      requireStep(next.entityId && event.entityId === next.entityId && event.orderId == null && key(event.assetId),
+        'Der Kaufbeleg muss zum Gesellschaftskonto gehören.');
+      requireFunds(next, event.amount);
+      documentId = event.assetId;
+      lines = [dr('machineAssets', event.amount), cr('bank', event.amount)];
+    } else if (event.kind === 'workplace-tool-purchase') {
+      const item = workplaceEquipment.find(row => row.id === event.catalogId);
+      requireStep(next.regularVat && event.orderId == null && key(event.assetId) && event.id === 'KAUF:' + event.assetId &&
+        item && event.amount === item.price * 100, 'Werkzeugkauf benötigt einen passenden Katalog- und Anlagenbeleg.');
+      const tax = taxCents(event.amount);
+      const gross = checkedAdd(event.amount, tax);
+      requireFunds(next, gross);
+      documentId = event.assetId;
+      if (event.amount > 80000) {
+        next.workplaceAssets = { ...next.workplaceAssets, [documentId]: { id: documentId, day: event.day,
+          netCents: event.amount, lifeMonths: item.usefulLifeYears * 12 } };
+      }
+      lines = [dr(event.amount <= 80000 ? 'workplaceExpense' : 'workplaceAssets', event.amount),
+        dr('inputVat', tax), cr('bank', gross)];
+    } else if (event.kind === 'workplace-tool-depreciation') {
+      const asset = key(event.assetId) && next.workplaceAssets?.[event.assetId];
+      const expected = asset && toolDepreciation(asset, event.day);
+      requireStep(next.regularVat && event.orderId == null && expected?.id === event.id && expected.amount === event.amount &&
+        isoDay(event.day + 1).endsWith('-01') && next.balances.workplaceAssets >= event.amount,
+      'Werkzeugabschreibung benötigt Anlagenbeleg und passenden Monatsplan.');
+      documentId = event.assetId;
+      lines = [dr('workplaceDepreciation', event.amount), cr('workplaceAssets', event.amount)];
+    } else if (event.kind === 'workplace-tool-rental') {
+      requireStep(next.regularVat && key(event.orderId) && key(event.assetId) && event.assetId.startsWith('WERKZEUGMIETE-' + event.orderId + '-') &&
+        /^[1-9]\d*$/.test(event.assetId.slice(('WERKZEUGMIETE-' + event.orderId + '-').length)) &&
+        event.id === event.assetId + ':miete' &&
+        Object.values(toolRentalCatalog).some(tool => [tool.rateCents, 3 * tool.rateCents].includes(event.amount)),
+      'Werkzeugmiete benötigt einen Auftragsbezug und einen gültigen Tarif.');
+      const tax = taxCents(event.amount);
+      const gross = checkedAdd(event.amount, tax);
+      requireFunds(next, gross);
+      documentId = event.assetId;
+      lines = [dr('toolRentalExpense', event.amount), dr('inputVat', tax), cr('bank', gross)];
+    } else if (event.kind === 'machine-option-credit-draw') {
+      const profile = compactMillLease.optionAsset;
+      const following = effects[index + 1];
+      requireStep(next.regularVat && event.orderId == null && event.id === 'AUSZAHLUNG-CNC-OPTION' &&
+        event.invoiceId === profile.invoiceId && event.assetId === profile.id &&
+        event.amount === profile.grossCents - next.balances.bank && next.balances.machineDebt === 0 &&
+        following?.id === profile.invoiceId && following.kind === 'machine-purchase' && following.day === event.day,
+      'Investitionskredit benötigt den exakten Fehlbetrag und den nachfolgenden Optionskauf.');
+      documentId = event.invoiceId;
+      lines = [dr('bank', event.amount), cr('machineDebt', event.amount)];
+    } else if (event.kind === 'machine-purchase') {
+      const profile = event.id === compactMillLease.optionAsset.invoiceId ? compactMillLease.optionAsset : compactMill;
+      requireStep(next.regularVat && event.orderId == null && event.assetId === profile.id &&
+        event.id === profile.invoiceId && event.amount === profile.netCents &&
+        !Object.hasOwn(next.sourceIds, compactMill.invoiceId) &&
+        !Object.hasOwn(next.sourceIds, compactMillLease.optionAsset.invoiceId), 'Maschinenkauf benötigt den eindeutigen Anlagenbeleg.');
+      if (profile === compactMillLease.optionAsset) {
+        const monthly = next.journal.filter(entry => entry.kind === 'operating-cost' && entry.id.startsWith('CNC-LEASING:'));
+        requireStep(Object.hasOwn(next.sourceIds, 'CNC-LEASING-INSTALLATION') &&
+          monthly.length === compactMillLease.months && event.day === Math.max(monthly.at(-1).day + 1,
+            leasePeriods(next.journal.find(entry => entry.id === 'CNC-LEASING-INSTALLATION').day).at(-1).dueDay),
+        'Optionskauf benötigt den vollständigen Leasingbeleg und die abgelaufene Grundmietzeit.');
+      }
+      const financed = event.financedCents ?? 0;
+      requireStep(unsigned(financed) && (profile === compactMill || financed === 0) && financed <= profile.grossCents &&
+        (financed === 0 || financed === profile.grossCents - next.balances.bank), 'Finanzierung benötigt den exakten Fehlbetrag.');
+      requireFunds(next, profile.grossCents - financed);
+      documentId = event.assetId;
+      lines = [dr('machineAssets', event.amount), dr('inputVat', profile.vatCents),
+        cr('bank', profile.grossCents - financed), cr('machineDebt', financed)];
+    } else if (event.kind === 'machine-installment') {
+      requireStep(next.regularVat && event.orderId == null && event.assetId === compactMill.id &&
+        positive(event.principalCents) && event.principalCents <= event.amount && event.principalCents <= -next.balances.machineDebt,
+        'CNC-Rate benötigt Tilgung, Zinsbetrag und eine offene Maschinenschuld.');
+      requireFunds(next, event.amount);
+      documentId = event.assetId;
+      lines = [dr('machineDebt', event.principalCents), dr('machineInterest', event.amount - event.principalCents), cr('bank', event.amount)];
+    } else if (event.kind === 'machine-early-payoff') {
+      requireStep(next.regularVat && event.orderId == null && event.assetId === compactMill.id &&
+        event.amount === -next.balances.machineDebt, 'CNC-Ablösung benötigt die vollständige offene Restschuld.');
+      requireFunds(next, event.amount);
+      documentId = event.assetId;
+      lines = [dr('machineDebt', event.amount), cr('bank', event.amount)];
+    } else if (event.kind === 'machine-depreciation') {
+      const purchase = next.journal.find(entry => entry.id === compactMill.invoiceId || entry.id === compactMillLease.optionAsset.invoiceId);
+      const expected = machineDepreciation(purchase, event.day);
+      requireStep(next.regularVat && event.orderId == null && event.assetId === compactMill.id &&
+        expected?.id === event.id && expected.amount === event.amount && next.balances.machineAssets >= event.amount &&
+        isoDay(event.day + 1).endsWith('-01'), 'Abschreibung benötigt Anlage, offenen Monatsabschluss und den exakten Planbetrag.');
+      documentId = event.assetId;
+      lines = [dr('machineDepreciation', event.amount), cr('machineAssets', event.amount)];
+    } else if (event.kind === 'license-invoice') {
+      const { id, licenseId, invoiceId, amount, day, validThroughDay } = event;
+      requireStep(next.regularVat && event.orderId == null && licenseId === manufacturingLicenseId &&
+        id === 'LIZ-RE:' + licenseId && amount === manufacturingLicenseNetCents &&
+        validThroughDay === day + 6 && isoDay(validThroughDay).slice(0, 7) === date.slice(0, 7),
+      'Lizenzrechnung benötigt den freigegebenen befristeten Inlandsfall in einer offenen Periode.');
+      const gross = checkedAdd(amount, taxCents(amount));
+      next.overhead[id] = { id, title: labels.licenseExpense, amount: gross, day, paidDay: null,
+        license: { licenseId, sourceId: manufacturingLicenseSource, invoiceId, validThroughDay, netCents: amount } };
+      documentId = invoiceId;
+      lines = licenseInvoiceLines(amount);
+    } else if (event.kind === 'operating-cost') {
+      requireStep(next.regularVat && Object.hasOwn(operatingAccounts, event.category) && event.orderId == null, 'Ungültiger Betriebskostenbeleg.');
+      const installation = event.category === 'lease-installation';
+      const leaseRate = event.category === 'lease-rate';
+      if (installation || leaseRate) {
+        requireStep(event.amount === (installation ? compactMillLease.installationNetCents : compactMillLease.monthlyNetCents) &&
+          event.id === (installation ? 'CNC-LEASING-INSTALLATION' : 'CNC-LEASING:' + date.slice(0, 7)),
+        'CNC-Leasing benötigt den vereinbarten Installations- oder Monatsbeleg.');
+        if (installation) {
+          requireStep(date.endsWith('-01'), 'CNC-Leasing beginnt am Monatsersten.');
+          requireFunds(next, event.amount + taxCents(event.amount));
+        } else {
+          const start = next.journal.find(entry => entry.id === 'CNC-LEASING-INSTALLATION');
+          const billed = next.journal.filter(entry => entry.kind === 'operating-cost' && entry.id.startsWith('CNC-LEASING:')).length;
+          requireStep(start && leasePeriods(start.day)[billed]?.day === event.day,
+            'CNC-Leasing benötigt den nächsten Monatsendbeleg der Grundmietzeit.');
+        }
+      }
+      if (event.category === 'training') requireFunds(next, event.amount);
+      if (event.layoutId !== undefined) {
+        requireStep(event.category === 'premises' && key(event.layoutId), 'Flächenbezug gehört zu einem gültigen Mietbeleg.');
+        documentId = event.layoutId;
+      }
+      const inputVat = event.category === 'agency' || installation || leaseRate ? taxCents(event.amount) : 0;
+      const gross = checkedAdd(event.amount, inputVat);
+      const open = leaseRate || next.balances.bank < gross;
+      if (open) next.overhead[event.id] = { id: event.id, title: labels[operatingAccounts[event.category]],
+        amount: gross, day: event.day, paidDay: null };
+      lines = [dr(operatingAccounts[event.category], event.amount), dr('inputVat', inputVat),
+        cr(open ? 'overheadPayable' : 'bank', gross)];
+    } else if (event.kind === 'manufacturing-adjustment') {
+      const order = Object.hasOwn(next.orders, event.orderId) ? { ...next.orders[event.orderId] } : null;
+      const source = next.journal.find(entry => entry.id === event.sourceId && ['operating-cost', 'machine-depreciation'].includes(entry.kind));
+      const expense = source?.lines.find(line =>
+        ['premisesRent', 'personnelExpense', 'machineRent', 'machineDepreciation'].includes(line.account) && line.debitCents > 0);
+      const month = source && next.months.find(row => row.period === source.date.slice(0, 7));
+      const allocation = month?.costReport?.manufacturingPreview.find(row =>
+        row.orderId === event.orderId && row.sourceId === source.id &&
+        row.kind === 'manufacturing' && !row.reviewRequired);
+      requireStep(next.regularVat && order?.receipt && order.receipt.inventoryKind !== 'resale-goods' && expense && allocation?.cents === event.amount &&
+        event.id === 'HK:' + source.id + ':' + event.orderId, 'Umbuchung benötigt den exakten belegten Anteil eines abgeschlossenen Fertigungsauftrags.');
+      const alreadyAllocated = sum(next.journal.filter(entry => entry.kind === event.kind && entry.documentId === source.id)
+        .flatMap(entry => entry.lines.filter(line => line.account === expense.account).map(line => line.creditCents)));
+      requireStep(checkedAdd(alreadyAllocated, event.amount) <= expense.debitCents, 'Umbuchung überschreitet den ursprünglichen Kostenbeleg.');
+      if (!order.customerInvoice && !order.warrantyReplacement) order.additionalCostCents = checkedAdd(order.additionalCostCents ?? 0, event.amount);
+      next.orders[event.orderId] = order;
+      documentId = source.id;
+      const destination = order.warrantyReplacement ? 'warrantyExpense' :
+        order.customerInvoice ? 'cogs' : order.production ? 'finished' : 'wip';
+      lines = [dr(destination, event.amount), cr(expense.account, event.amount)];
+    } else if (event.kind === 'operating-payment') {
+      const row = Object.hasOwn(next.overhead, event.invoiceId) ? next.overhead[event.invoiceId] : null;
+      requireStep(next.regularVat && row && row.paidDay === null && row.amount === event.amount && event.orderId == null,
+        'Zahlung benötigt genau den offenen Betriebskostenbeleg.');
+      requireFunds(next, event.amount);
+      next.overhead[row.id] = { ...row, paidDay: event.day };
+      documentId = row.id;
+      lines = [dr('overheadPayable', event.amount), cr('bank', event.amount)];
+    } else if (event.kind === 'vat-refund-approval' || event.kind === 'vat-refund') {
+      const row = vatReturns(next).find(item => item.period === event.period);
+      requireStep(row && !row.paidDate && -row.payableCents === event.amount, 'Vorsteuerüberschuss fehlt oder wurde bereits ausgeglichen.');
+      if (event.kind === 'vat-refund-approval') {
+        requireStep(!row.approvedDate, 'Die Zustimmung zur Erstattung ist bereits erfasst.');
+        lines = [];
+      } else {
+        requireStep(row.approvedDate, 'Zustimmung zur Erstattung fehlt.');
+        const output = row.outputCents < 0 ? cr('outputVat', -row.outputCents) : dr('outputVat', row.outputCents);
+        lines = [output, dr('bank', event.amount), cr('inputVat', row.inputCents)];
+      }
+      documentId = 'UStVA-' + event.period;
+    } else if (event.kind === 'vat-payment') {
+      const row = vatReturns(next).find(item => item.period === event.period);
+      requireStep(row && !row.paidDate && row.payableCents === event.amount, 'Fällige offene Umsatzsteuerperiode fehlt.');
+      requireFunds(next, event.amount);
+      lines = [dr('outputVat', row.outputCents), cr('inputVat', row.inputCents), cr('bank', event.amount)];
+      documentId = 'UStVA-' + event.period;
+    } else if (event.kind === 'tax-payment') {
+      requireStep(!next.regularVat, 'SimTAX ist im Regelsteuerprofil unzulässig.');
+      const input = next.balances.inputSimTax;
+      const output = -next.balances.outputSimTax;
+      requireStep(output - input === event.amount, 'Ausgleich erfordert den gesamten positiven SimTAX-Saldo.');
+      requireFunds(next, event.amount);
+      lines = [dr('outputSimTax', output), cr('inputSimTax', input), cr('bank', event.amount)];
+    } else if (event.kind === 'credit-draw' || event.kind === 'credit-repayment' || interestKinds.has(event.kind)) {
+      lines = creditPosting(next, event, effects[index - 1], effects[index + 1]);
+      documentId = event.invoiceId ?? null;
+    } else {
+      const order = Object.hasOwn(next.orders, event.orderId) ? { ...next.orders[event.orderId] } : {};
+      lines = orderPosting(next, event, order);
+      if (event.kind === 'taxable-performance') documentId = event.performanceId;
+      if (event.kind === 'warranty-replacement-delivered') documentId = event.proofId;
+      if (advances.has(event.kind)) documentId = event.invoiceId;
+      if (event.kind === 'supplier-payment' || event.kind === 'supplier-invoice') documentId = order.supplierInvoice.documentId;
+      if (event.kind === 'customer-payment' || event.kind === 'customer-invoice' || event.kind === 'export-payment' ||
+          event.kind === 'export-invoice' || event.kind === 'customer-final-default' || receivableAdjustments.has(event.kind)) documentId = order.customerInvoice.documentId;
+      Object.defineProperty(next.orders, event.orderId, { value: order, enumerable: true, writable: true, configurable: true });
+    }
+    const entry = posting(event.id, event.kind, event.day, event.orderId ?? null, lines, documentId);
+    addPosting(next.balances, entry);
+    next.journal.push(entry);
+    if (invoiceKey) next.invoiceDocumentIds[invoiceKey] = event.orderId ?? null;
+    if (movementId) next.receiptMovementIds[movementId] = event.id;
+    Object.defineProperty(next.sourceIds, event.id, { value: true, enumerable: true, writable: true, configurable: true });
+    next.lastDay = event.day;
+  }
+  return next;
+}
+
+function nextCalendarMonth(period) {
+  const date = new Date(period + '-01T00:00:00Z');
+  date.setUTCMonth(date.getUTCMonth() + 1);
+  return date.toISOString().slice(0, 7);
+}
+
+function closingTotals(ledger, period) {
+  const balances = zeroBalances();
+  const monthMovements = zeroBalances();
+  const overheadOpen = new Map();
+  const ar = new Map(), ap = new Map();
+  const openAdvances = { supplier: new Map(), customer: new Map() };
+  const invoiceKeys = new Set();
+  const movementKeys = new Set();
+  let totalDebit = 0, totalCredit = 0;
+  let bankOpening = 0;
+  let simTaxDefaultCorrection = 0;
+  for (const entry of ledger.journal) {
+    const month = entry.date.slice(0, 7);
+    if (month > period) break;
+    addPosting(balances, entry);
+    if (month === period && entry.kind !== 'opening') {
+      addPosting(monthMovements, entry);
+      totalDebit = checkedAdd(totalDebit, sum(entry.lines.map(line => line.debitCents)));
+      totalCredit = checkedAdd(totalCredit, sum(entry.lines.map(line => line.creditCents)));
+    }
+    if (month < period || entry.kind === 'opening') {
+      bankOpening = checkedAdd(bankOpening, sum(entry.lines.filter(line => line.account === 'bank')
+        .map(line => line.debitCents - line.creditCents)));
+    }
+
+    if (entry.kind === 'purchase-receipt' && entry.documentId !== null) {
+      const expected = 'L-' + entry.orderId + '-receipt';
+      const source = ledger.orders[entry.orderId]?.receipt;
+      if (movementKeys.has(entry.documentId) || entry.documentId !== expected || source?.id !== entry.id ||
+          source.movementId !== entry.documentId || ledger.receiptMovementIds[entry.documentId] !== entry.id) {
+        fail('Wareneingang und Lagerbewegung stimmen im Finanzjournal nicht ab.');
+      }
+      movementKeys.add(entry.documentId);
+    }
+
+    if (entry.kind === 'taxable-performance') {
+      const order = ledger.orders[entry.orderId];
+      if (order?.resaleSale) {
+        const proof = order.taxablePerformance;
+        const vat = taxCents(proof?.netCents ?? 0);
+        const expected = [dr('unbilledVat', vat), cr('outputVat', vat)].filter(line => line.debitCents || line.creditCents);
+        if (proof?.id !== entry.id || proof.day !== entry.day || entry.documentId !== order.resaleSale.performanceId ||
+            order.resaleSale.performanceDay !== entry.day ||
+            JSON.stringify(entry.lines) !== JSON.stringify(expected)) {
+          fail('Wiederverkaufs-Leistungsbeleg stimmt nicht mit Versand und Umsatzsteuerjournal ab.');
+        }
+      }
+    }
+
+    if (entry.kind === 'customer-invoice') {
+      const order = ledger.orders[entry.orderId];
+      const invoice = order?.customerInvoice;
+      if (invoice?.resaleSource) {
+        const source = ledger.orders[invoice.resaleSource.supplierOrderId];
+        const receipt = source?.receipt;
+        const sale = order.resaleSale;
+        const vat = invoice.taxCents;
+        const cost = receipt?.netCents;
+        const expected = [dr('receivable', invoice.grossCents), cr('revenue', invoice.netCents),
+          cr('unbilledVat', vat), dr('cogs', cost ?? 0), cr('finished', cost ?? 0)]
+          .filter(line => line.debitCents || line.creditCents);
+        if (invoice.id !== entry.id || invoice.day !== entry.day || invoice.documentId !== entry.documentId ||
+            invoice.cogsCents !== cost || receipt?.id !== invoice.resaleSource.receiptId ||
+            source.supplierInvoice?.documentId !== invoice.resaleSource.supplierInvoiceId ||
+            receipt.soldByOrderId !== entry.orderId || receipt.soldByInvoiceId !== invoice.documentId ||
+            receipt.reservedForOrder !== entry.orderId || sale?.invoiceId !== invoice.documentId ||
+            sale.supplierOrderId !== invoice.resaleSource.supplierOrderId ||
+            sale.receiptId !== invoice.resaleSource.receiptId ||
+            sale.supplierInvoiceId !== invoice.resaleSource.supplierInvoiceId ||
+            JSON.stringify(entry.lines) !== JSON.stringify(expected)) {
+          fail('Wiederverkaufsrechnung, Wareneingang und COGS stimmen nicht miteinander ab.');
+        }
+      }
+    }
+
+    if (entry.kind === 'production-cost' && entry.documentId !== null) {
+      const source = ledger.orders[entry.orderId]?.production;
+      const materialCredit = sum(entry.lines.filter(line => line.account === 'material').map(line => line.creditCents));
+      if (movementKeys.has(entry.documentId) || entry.documentId !== 'L-' + entry.orderId + '-consume' ||
+          source?.id !== entry.id || source.movementId !== entry.documentId ||
+          source.materialCents !== materialCredit || ledger.receiptMovementIds[entry.documentId] !== entry.id) {
+        fail('Materialentnahme und Herstellkosten stimmen im Finanzjournal nicht ab.');
+      }
+      movementKeys.add(entry.documentId);
+    }
+
+    if (entry.kind === 'warranty-replacement-delivered') {
+      const order = ledger.orders[entry.orderId];
+      const replacement = order?.warrantyReplacement;
+      const original = replacement ? ledger.orders[replacement.originalOrderId] : null;
+      if (!replacement || replacement.id !== entry.id || replacement.proofId !== entry.documentId ||
+          replacement.day !== entry.day || replacement.returnId !== 'RT-' + replacement.originalOrderId ||
+          replacement.proofId !== 'LE-' + entry.orderId || entry.id !== 'WARRANTY:' + entry.documentId ||
+          ledger.warrantyReturnIds?.[replacement.returnId] !== entry.id || !paidDomesticInvoice(original, entry.day) ||
+          replacement.costCents !== checkedAdd(order.production.totalCents, order.additionalCostCents ?? 0) ||
+          JSON.stringify(entry.lines) !== JSON.stringify(warrantyLines(replacement.costCents))) {
+        fail('Ersatzaufwand stimmt nicht mit ursprünglichem Auftrag, Rücknahme und Ersatzlieferung ab.');
+      }
+    }
+
+    if (entry.kind === 'customer-final-default') {
+      const order = ledger.orders[entry.orderId];
+      const invoice = order?.customerInvoice;
+      const writeOff = order?.customerDefault;
+      const expectedLines = invoice ? [
+        dr('receivableLoss', invoice.grossCents), cr('receivable', invoice.grossCents),
+        dr('outputSimTax', invoice.taxCents), cr('receivableLoss', invoice.taxCents),
+      ].filter(line => line.debitCents || line.creditCents) : [];
+      if (writeOff?.id !== entry.id || writeOff.invoiceId !== invoice?.id || order.customerPayment ||
+          entry.documentId !== invoice.documentId || entry.day !== invoice.terminalDay || entry.day !== writeOff.day ||
+          ar.get(entry.orderId) !== writeOff.grossCents || writeOff.grossCents !== invoice.grossCents ||
+          writeOff.lossNetCents !== invoice.netCents || writeOff.simTaxCorrectionCents !== -invoice.taxCents ||
+          JSON.stringify(entry.lines) !== JSON.stringify(expectedLines)) {
+        fail('Forderungsausfall und ursprünglicher SimTAX-Beleg stimmen im Nebenbuch nicht ab.');
+      }
+      ar.delete(entry.orderId);
+      if (month === period) simTaxDefaultCorrection = checkedAdd(simTaxDefaultCorrection, writeOff.simTaxCorrectionCents);
+    }
+
+    if (receivableAdjustments.has(entry.kind)) {
+      const order = ledger.orders[entry.orderId];
+      const row = order?.receivableAdjustments?.find(item => item.id === entry.id);
+      if (!row || row.kind !== entry.kind || row.day !== entry.day || row.invoiceId !== entry.documentId ||
+          ledger.receivableProofIds?.[row.proofId] !== entry.id ||
+          JSON.stringify(entry.lines) !== JSON.stringify(adjustmentLines(row).filter(line => line.debitCents || line.creditCents))) {
+        fail('Forderungsbuchung stimmt nicht mit Rechnungs- und Nachweisbeleg ab.');
+      }
+      if (row.kind !== 'customer-recovery') {
+        const open = ar.get(entry.orderId);
+        if (!open || row.grossCents > open) fail('Forderungsbuchung übersteigt den offenen Posten.');
+        if (row.grossCents === open) ar.delete(entry.orderId);
+        else ar.set(entry.orderId, open - row.grossCents);
+      }
+    }
+
+    if (entry.kind === 'owner-draw') {
+      const amount = entry.lines.find(line => line.account === 'bank')?.creditCents;
+      const reconstructBank = unsigned(amount) ? checkedAdd(balances.bank, amount) : 0;
+      if (!ledger.regularVat || ledger.entityId || entry.orderId !== null || !positive(amount) ||
+          entry.id !== 'PRIVATENTNAHME:' + month || entry.documentId !== entry.id ||
+          amount !== availableForOwnerDraw({ ...balances, bank: reconstructBank }) ||
+          JSON.stringify(entry.lines) !== JSON.stringify(ownerDrawLines(amount))) {
+        fail('Privatentnahme stimmt nicht mit Geschäftsguthaben, Monatsbeleg und Eigenkapital ab.');
+      }
+    }
+
+    if (entry.kind === 'license-invoice') {
+      const original = ledger.overhead[entry.id];
+      const license = original?.license;
+      const invoiceKey = 'supplier-invoice:' + entry.documentId;
+      if (!license || license.licenseId !== manufacturingLicenseId || entry.id !== 'LIZ-RE:' + license.licenseId ||
+          license.sourceId !== manufacturingLicenseSource || license.invoiceId !== entry.documentId || license.validThroughDay !== entry.day + 6 ||
+          isoDay(license.validThroughDay).slice(0, 7) !== month || original.day !== entry.day ||
+          ledger.invoiceDocumentIds[invoiceKey] !== null || invoiceKeys.has(invoiceKey) ||
+          license.netCents !== manufacturingLicenseNetCents ||
+          original.amount !== checkedAdd(license.netCents, taxCents(license.netCents)) || overheadOpen.has(entry.id) ||
+          JSON.stringify(entry.lines) !== JSON.stringify(licenseInvoiceLines(license.netCents))) {
+        fail('Lizenzrechnung stimmt nicht mit Vorsteuer, offenem Posten und Nutzungsperiode ab.');
+      }
+      invoiceKeys.add(invoiceKey);
+      overheadOpen.set(entry.id, original.amount);
+    } else if (entry.kind === 'operating-cost') {
+      const line = entry.lines.find(row => row.account === 'overheadPayable');
+      if (line) {
+        const original = ledger.overhead[entry.id];
+        if (!original || original.amount !== line.creditCents || original.day !== entry.day || overheadOpen.has(entry.id)) {
+          fail('Offener Betriebskostenbeleg stimmt nicht mit dem Journal ab.');
+        }
+        overheadOpen.set(entry.id, original.amount);
+      }
+    } else if (entry.kind === 'operating-payment') {
+      const original = ledger.overhead[entry.documentId];
+      const amount = overheadOpen.get(entry.documentId);
+      if (!original || original.paidDay !== entry.day || amount !== original.amount ||
+          JSON.stringify(entry.lines) !== JSON.stringify([dr('overheadPayable', amount), cr('bank', amount)])) {
+        fail('Betriebskostenzahlung stimmt nicht mit dem offenen Beleg ab.');
+      }
+      overheadOpen.delete(entry.documentId);
+    }
+
+    // Reconcile open items independently from the account totals using the source journal and exact invoice links.
+    const bookKind = entry.kind === 'export-invoice' ? 'customer-invoice' :
+      entry.kind === 'export-payment' ? 'customer-payment' : entry.kind;
+    if (entry.kind === 'export-invoice' || entry.kind === 'export-payment') {
+      const order = ledger.orders[entry.orderId];
+      const invoice = order?.customerInvoice;
+      if (invoice?.currency !== 'CHF' || invoice.taxCents !== 0 || invoice.units !== order.production?.units ||
+          invoice.proofId !== 'AV-CH-' + entry.orderId || ledger.exportProofIds?.[invoice.proofId] !== invoice.id ||
+          !positive(invoice.chfCents) || chfToEur(invoice.chfCents, 105) !== invoice.grossCents ||
+          invoice.netCents !== invoice.grossCents || invoice.performanceDay < order.production?.day ||
+          invoice.performanceDay > invoice.day || isoDay(invoice.performanceDay).slice(0, 7) !== isoDay(invoice.day).slice(0, 7)) {
+        fail('Ausfuhrrechnung stimmt nicht mit Ware, Währung und Nachweis ab.');
+      }
+      const payment = order.customerPayment;
+      if (entry.kind === 'export-payment' && (payment?.day !== entry.day || payment.day !== invoice.terminalDay ||
+          payment.chfCents !== invoice.chfCents ||
+          chfToEur(invoice.chfCents, bankRate(entry.day)) !== payment.amountCents)) {
+        fail('CHF-Zahlung stimmt nicht mit Rechnung, Kurs und Zahlungstag ab.');
+      }
+      const lines = entry.kind === 'export-invoice' ? exportInvoiceLines(invoice) : exportPaymentLines(invoice, payment.amountCents);
+      if (JSON.stringify(entry.lines) !== JSON.stringify(lines.filter(line => line.debitCents || line.creditCents))) {
+        fail('Ausfuhrbeleg stimmt nicht mit den Buchungszeilen ab.');
+      }
+    }
+    for (const [family, book] of [['supplier', ap], ['customer', ar]]) {
+      const order = ledger.orders[entry.orderId];
+      const invoice = order?.[family + 'Invoice'];
+      const payment = order?.[family + 'Payment'];
+      if (entry.kind === family + '-prepayment') {
+        const advance = order?.[family + 'Advance'];
+        if (!advance || advance.id !== entry.id || advance.invoiceId !== entry.documentId ||
+            openAdvances[family].has(entry.orderId)) fail('Vorauszahlungsbeleg stimmt nicht mit dem Nebenbuch ab.');
+        openAdvances[family].set(entry.orderId, advance);
+      } else if (bookKind === family + '-invoice') {
+        const invoiceKey = bookKind + ':' + entry.documentId;
+        if (invoiceKeys.has(invoiceKey)) fail('Nebenbuch enthält eine doppelte Rechnungskennung.');
+        invoiceKeys.add(invoiceKey);
+        if (invoice?.id !== entry.id || !key(entry.documentId) || entry.documentId !== invoice.documentId || book.has(entry.orderId) ||
+            ledger.invoiceDocumentIds[invoiceKey] !== entry.orderId) {
+          fail('Nebenbuch enthält keine eindeutige offene Rechnung.');
+        }
+        if (invoice.advanceId) {
+          const advance = openAdvances[family].get(entry.orderId);
+          if (advance?.invoiceId !== invoice.advanceId || advance.netCents !== invoice.netCents) {
+            fail('Endrechnung stimmt nicht mit der offenen Vorauszahlung ab.');
+          }
+          openAdvances[family].delete(entry.orderId);
+        } else book.set(entry.orderId, invoice.grossCents);
+      } else if (bookKind === family + '-payment') {
+        if (payment?.id !== entry.id || payment.invoiceId !== invoice?.id || entry.documentId !== invoice?.documentId ||
+            book.get(entry.orderId) !== payment.grossCents) {
+          fail('Nebenbuchzahlung stimmt nicht mit offener Rechnung überein.');
+        }
+        book.delete(entry.orderId);
+      }
+    }
+  }
+  const bankClosing = balances.bank;
+  const accountsReceivable = sum([...ar.values()]);
+  const accountsPayable = sum([...ap.values()]);
+  if (isoDay(ledger.lastDay).slice(0, 7) <= period) {
+    const orders = Object.values(ledger.orders);
+    const expectedWip = sum(orders.filter(order => !order.production).map(order => order.additionalCostCents ?? 0));
+    const ownFinished = sum(orders.filter(order => order.production && !order.customerInvoice && !order.warrantyReplacement)
+      .map(order => checkedAdd(order.production.totalCents, order.additionalCostCents ?? 0)));
+    const resaleFinished = sum(orders.filter(order => order.receipt?.inventoryKind === 'resale-goods' && !order.receipt.soldByOrderId)
+      .map(order => order.receipt.netCents));
+    const expectedFinished = checkedAdd(ownFinished, resaleFinished);
+    if (expectedWip !== balances.wip || expectedFinished !== balances.finished) {
+      fail('Auftragswerte stimmen nicht mit unfertigen und fertigen Erzeugnissen ab.');
+    }
+  }
+  if (totalDebit !== totalCredit || sum(Object.values(balances)) !== 0 ||
+      checkedAdd(bankOpening, monthMovements.bank) !== bankClosing ||
+      accountsReceivable !== balances.receivable || accountsPayable !== -balances.payable ||
+      sum([...openAdvances.supplier.values()].map(row => row.netCents)) !== (balances.supplierAdvance ?? 0) ||
+      sum([...openAdvances.customer.values()].map(row => row.netCents)) !== -(balances.customerAdvance ?? 0) ||
+      sum([...overheadOpen.values()]) !== -balances.overheadPayable ||
+      (isoDay(ledger.lastDay).slice(0, 7) <= period && Object.keys(balances).some(account => balances[account] !== ledger.balances[account]))) {
+    fail('Monatsabschluss stimmt bei Soll/Haben, Bank oder Nebenbuch nicht ab.');
+  }
+  return { period, totalDebitCents: totalDebit, totalCreditCents: totalCredit, bankOpeningCents: bankOpening,
+    bankMovementCents: monthMovements.bank, bankClosingCents: bankClosing,
+    receivableCents: accountsReceivable, payableCents: accountsPayable, inventoryCents: sum([balances.material, balances.wip, balances.finished]),
+    ...(Object.hasOwn(balances, 'supplierAdvance') ? { supplierAdvanceCents: balances.supplierAdvance } : {}),
+    ...(Object.hasOwn(balances, 'customerAdvance') ? { customerAdvanceCents: -balances.customerAdvance || 0 } : {}),
+    materialCents: balances.material, wipCents: balances.wip, finishedCents: balances.finished,
+    machineAssetCents: balances.machineAssets, machineDepreciationCents: monthMovements.machineDepreciation,
+    simTaxCents: -balances.outputSimTax - balances.inputSimTax || 0,
+    revenueCents: -checkedAdd(monthMovements.revenue, monthMovements.exportRevenue ?? 0) || 0,
+    ...(Object.hasOwn(balances, 'exportRevenue') ? { exportRevenueCents: -monthMovements.exportRevenue || 0,
+      fxGainCents: -monthMovements.fxGain || 0, fxLossCents: monthMovements.fxLoss ?? 0 } : {}),
+    cogsCents: monthMovements.cogs,
+    ...(Object.hasOwn(balances, 'warrantyExpense') ? { warrantyExpenseCents: monthMovements.warrantyExpense ?? 0 } : {}),
+    ...(Object.hasOwn(balances, 'licenseExpense') ? { licenseExpenseCents: monthMovements.licenseExpense ?? 0 } : {}),
+    ...(Object.hasOwn(balances, 'ownerDrawings') ? { ownerDrawingsCents: monthMovements.ownerDrawings ?? 0 } : {}),
+    marketingExpenseCents: monthMovements.marketingExpense,
+    ...(ledger.regularVat ? { premisesRentCents: monthMovements.premisesRent, machineRentCents: monthMovements.machineRent,
+      trainingExpenseCents: monthMovements.trainingExpense, personnelExpenseCents: monthMovements.personnelExpense,
+      agencyExpenseCents: monthMovements.agencyExpense, overheadPayableCents: -balances.overheadPayable || 0 } : {}),
+    receivableLossCents: monthMovements.receivableLoss, simTaxDefaultCorrectionCents: simTaxDefaultCorrection,
+    creditPrincipalCents: -balances.creditPrincipal || 0,
+    creditInterestExpenseCents: monthMovements.creditInterestExpense,
+    creditInterestIncomeCents: -monthMovements.creditInterestIncome || 0,
+    balanceSheetCents: sum([balances.bank, balances.receivable, balances.material, balances.wip, balances.finished, balances.inputSimTax, Math.max(0, balances.outputSimTax), balances.inputVat, balances.unbilledVat, balances.machineAssets, balances.supplierAdvance ?? 0, balances.workplaceAssets ?? 0]),
+    reconciliation: 'PASS' };
+}
+
+export function closeLedgerMonth(ledger, period) {
+  const last = ledger.months.at(-1);
+  const expected = last ? nextCalendarMonth(last.period) : ledger.journal[0].date.slice(0, 7);
+  if (typeof period !== 'string' || !periodPattern.test(period) || period !== expected) {
+    fail('Monatsabschluss muss einmalig und lückenlos erfolgen.');
+  }
+  return { ...ledger, months: [...ledger.months, closingTotals(ledger, period)] };
+}
+
+const euro = amount => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount / 100);
+const money = amount => euro(amount || 0);
+
+export function receivableStatus(ledger, orderId, day) {
+  isoDay(day);
+  const order = Object.hasOwn(ledger.orders, orderId) ? ledger.orders[orderId] : null;
+  const invoice = order?.customerInvoice;
+  if (!invoice || invoice.day > day) return null;
+  const entries = order.receivableAdjustments?.filter(row => row.day <= day);
+  if (entries?.length) {
+    const paidCents = sum(entries.filter(row => row.kind === 'customer-part-payment').map(row => row.grossCents));
+    const writtenOffCents = sum(entries.filter(row => row.kind === 'customer-write-off').map(row => row.grossCents));
+    const recoveredCents = sum(entries.filter(row => row.kind === 'customer-recovery').map(row => row.grossCents));
+    const outstandingCents = invoice.grossCents - paidCents - writtenOffCents;
+    const status = outstandingCents ? (day < invoice.dueDay ? 'open' : day === invoice.dueDay ? 'due' : 'overdue') :
+      writtenOffCents > recoveredCents ? 'defaulted' : 'paid';
+    return { orderId, invoiceId: invoice.documentId, status, grossCents: invoice.grossCents, outstandingCents,
+      paidCents, writtenOffCents, recoveredCents, dueDay: invoice.dueDay, terminalDay: invoice.terminalDay,
+      outcomeDay: outstandingCents ? null : entries.at(-1).day };
+  }
+  if (invoice.advanceId) return { orderId, invoiceId: invoice.documentId, status: 'paid',
+    grossCents: invoice.grossCents, outstandingCents: 0, dueDay: invoice.dueDay,
+    terminalDay: invoice.terminalDay, outcomeDay: order.customerAdvance.day };
+  const terminal = [order.customerPayment, order.customerDefault].find(row => row?.day <= day);
+  const status = terminal ? (terminal === order.customerDefault ? 'defaulted' : 'paid') :
+    day < invoice.dueDay ? 'open' : day === invoice.dueDay ? 'due' : 'overdue';
+  return { orderId, invoiceId: invoice.documentId, status, grossCents: invoice.grossCents,
+    outstandingCents: terminal ? 0 : invoice.grossCents,
+    ...(invoice.currency === 'CHF' ? { currency: invoice.currency, chfCents: invoice.chfCents,
+      outstandingChfCents: terminal ? 0 : invoice.chfCents, ...(terminal ? { paidEurCents: terminal.amountCents } : {}) } : {}),
+    dueDay: invoice.dueDay,
+    terminalDay: invoice.terminalDay, outcomeDay: terminal?.day ?? null };
+}
+
+export function vatReturns(ledger) {
+  if (!ledger.regularVat) return [];
+  const periods = new Map(ledger.months.map(({ period }) => [period, {
+    period, outputCents: 0, inputCents: 0, paidDate: null,
+  }]));
+  for (const entry of ledger.journal) {
+    if (entry.kind === 'vat-refund-approval') {
+      periods.get(entry.documentId.slice(6)).approvedDate = entry.date;
+      continue;
+    }
+    if (entry.kind === 'vat-payment' || entry.kind === 'vat-refund') {
+      periods.get(entry.documentId.slice(6)).paidDate = entry.date;
+      continue;
+    }
+    const row = periods.get(entry.date.slice(0, 7));
+    if (!row) continue;
+    for (const line of entry.lines) {
+      if (line.account === 'outputVat') row.outputCents = checkedAdd(row.outputCents, line.creditCents - line.debitCents);
+      if (line.account === 'inputVat') row.inputCents = checkedAdd(row.inputCents, line.debitCents - line.creditCents);
+    }
+  }
+  return [...periods.values()].map(row => ({ ...row, payableCents: row.outputCents - row.inputCents }));
+}
+
+export function ledgerView(ledger) {
+  const { balances, journal, months } = ledger;
+  const close = months.at(-1);
+  return {
+    title: 'Finanzen',
+    summary: [
+      'Bank ' + money(balances.bank) + ' · offene Forderungen ' + money(balances.receivable) +
+        ' · offene Verbindlichkeiten ' + money(-balances.payable),
+      'Rohmaterial ' + money(balances.material) + ' · unfertige Erzeugnisse ' + money(balances.wip) +
+        ' · Fertigwaren ' + money(balances.finished),
+      'Nettoerlöse ' + money(-checkedAdd(balances.revenue, balances.exportRevenue ?? 0)) +
+        ' · Herstellkosten verkaufter Aufträge ' + money(balances.cogs) +
+        ' · Fertigungslohn-Verrechnung ' + money(-balances.laborAccrual),
+      ...(Object.hasOwn(balances, 'exportRevenue') ? ['Ausfuhrerlöse ' + money(-balances.exportRevenue) +
+        ' · Kursgewinne ' + money(-balances.fxGain) + ' · Kursverluste ' + money(balances.fxLoss)] : []),
+      ...(ledger.regularVat ? [
+        'Umsatzsteuer · Ausgang ' + money(-balances.outputVat) + ', Vorsteuer ' + money(balances.inputVat),
+      ] : [
+        'SimTAX-Simulation · Ausgang ' + money(-balances.outputSimTax) + ', Eingang ' + money(balances.inputSimTax) +
+          ', Saldo ' + money(-balances.outputSimTax - balances.inputSimTax),
+      ]),
+      ...(balances.ownerDrawings ? ['Privatentnahmen ' + money(balances.ownerDrawings) + ' · Eigenkapital wird gemindert'] : []),
+      ...(balances.licenseExpense ? ['Lizenzaufwand ' + money(balances.licenseExpense)] : []),
+      ...(balances.warrantyExpense ? ['Aufwand für Ersatzlieferungen ' + money(balances.warrantyExpense)] : []),
+      ...(balances.marketingExpense ? ['Marketingaufwand ' + money(balances.marketingExpense)] : []),
+      ...(balances.receivableLoss ? [(ledger.regularVat ? 'Forderungsausfall nach Umsatzsteuerkorrektur ' : 'Forderungsausfall nach SimTAX-Korrektur ') + money(balances.receivableLoss)] : []),
+      ...(balances.creditPrincipal || balances.creditInterestExpense || balances.creditInterestIncome ?
+        ['Gezogener Dispo ' + money(-balances.creditPrincipal) + ' · Zinsaufwand ' + money(balances.creditInterestExpense) +
+          ' · Zinsertrag ' + money(-balances.creditInterestIncome)] : []),
+      ...(close ? ['Monatsabschluss ' + close.period + ' · Soll/Haben ' + money(close.totalDebitCents) +
+        ' · Banküberleitung ' + money(close.bankOpeningCents) + ' → ' + money(close.bankClosingCents) + ' · abgeglichen'] : []),
+    ],
+    evidence: journal.map(entry => ({ id: entry.id, kind: entry.kind, orderId: entry.orderId, documentId: entry.documentId,
+      title: entry.kind + (entry.orderId ? ' · ' + entry.orderId : '') + (entry.documentId ? ' · ' + entry.documentId : ''),
+      detail: entry.date + ' · ' + entry.lines.map(line => labels[line.account] + ' ' +
+        (line.debitCents ? 'Soll ' + money(line.debitCents) : 'Haben ' + money(line.creditCents))).join(' · ') })),
+    actions: [],
+  };
+}

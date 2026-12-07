@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { financePlan } from './finance.mjs';
-import { compareInvestmentQuality, rollingFinancePlan, compareFinancingQuality } from './finance-quality.mjs';
+import { compareInvestmentQuality, rollingFinancePlan, compareFinancingQuality, compareFinancingPayments } from './finance-quality.mjs';
 
 const sum = list => list.reduce((total, value) => total + value, 0);
 
@@ -125,4 +125,12 @@ test('O1–O3 · ungültige Planung und Kreditparameter werden früh verworfen',
   assert.throws(() => rollingFinancePlan({ startMonth: 0 }), /Finanzplan/);
   assert.throws(() => rollingFinancePlan({ financing: 'unknown' }), /Finanzierungsart/);
   assert.throws(() => compareFinancingQuality({ extraPrincipalCents: -1 }), /Finanzierung/);
+});
+
+test('Zahlungsreihen behalten ohne rollierende Betriebsplanung dieselben Angebotswerte', () => {
+  const full = compareFinancingQuality().options;
+  const direct = compareFinancingPayments();
+  assert.equal(direct.length, 3);
+  assert.deepEqual(direct, full.slice(0, 3).map(row =>
+    Object.fromEntries(Object.keys(direct[0]).map(key => [key, row[key]]))));
 });

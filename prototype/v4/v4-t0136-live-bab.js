@@ -11,7 +11,7 @@ function sumCents(amounts) {
   return total;
 }
 
-function allocate(cents, rows) {
+export function allocate(cents, rows) {
   if (!cents) return rows.map(row => ({ id: row.id, cents: 0 }));
   const denominator = rows.reduce((sum, row) => sum + BigInt(row.weight), 0n);
   const shares = rows.map(row => {

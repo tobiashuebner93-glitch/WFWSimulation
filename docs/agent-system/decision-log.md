@@ -2400,3 +2400,124 @@ Eigener lokaler JSON-Export und -Import für V5-Rechts-/Steuerfälle mit Fallken
 **Status:** BESTÄTIGT am 30.11.2026. **Quelle:** Nutzerantwort „Ja – dieses V5-Profil und die simulierten Buchungen freigeben (empfohlen)“. **Bezug:** V5-M5 / T-0156.
 
 Inlands-B2B, Regelbesteuerung, Sollbesteuerung und 19 % Regelsatz für den konkret geprüften Fall. Nur belegte Beträge werden im getrennten V5-Spielkonto erfasst. Separat ausgelöste simulierte Abführung ändert das Spielbankkonto. Rechtsprüfung des konkreten Betriebsfalls, der Voranmeldungsperiode und der Fälligkeit vor Umsetzung. Getrennt von V4-SimTAX. Kein Zahlungsverkehr außerhalb des Spiels und keine Releasefreigabe.
+
+## D-0248 – Vergleichsreferenz für V13-Leistung
+
+Status: APPROVED · 03.12.2026 · ausdrückliche Nutzerantwort „Ersten vollständig integrierten V13-Build als Referenz freigeben“.
+
+Für V13-M8 wird der erste vollständig integrierte und fachlich geprüfte V13-Build als unveränderliche Leistungsreferenz verwendet. Ein späterer Kandidat wird auf demselben Gerät, in derselben Laufzeit und mit fachlich identischen Eingaben und Endwerten verglichen. Je Seite werden drei frische Läufe gemessen. Der aktuelle Querschnitt und historische Module ohne dieselbe gekoppelte Last bleiben Diagnosebelege. Der Vergleich weist keine Verbesserung gegenüber V1–V12 aus. Die Zielwerte für CPU/RAM und der geprüfte fachliche Umfang bleiben bestehen. Die neue Bewertungsbasis V13-2 ersetzt für M8 und O8 die historische Vollbetriebsreferenz aus V13-1.
+
+## D-0249 – Regulärer V13-Garagenstart
+
+**Status:** BESTÄTIGT. **Quelle:** Nutzerantwort „Ich folge deinen Empfehlungen“ zum Garagenstart und Steuerprofil nach CP-0849.
+
+Der reguläre Betrieb beginnt am 01.01.2027 allein als Inhaber in einer gemieteten Garage mit 10.000 € Bank gegen Eigenkapital, leerem Materiallager und einfacher Werkbank. Einstellungen entstehen im Spielverlauf. Der bisherige Zwei-Personen-Fall bleibt ein technisches Testszenario.
+
+## D-0250 – Regelbesteuerung im regulären V13-Betrieb
+
+**Status:** BESTÄTIGT. **Quelle:** dieselbe Nutzerantwort nach CP-0849.
+
+Für den regulären Betrieb wird das V5-Modell für steuerpflichtige deutsche Inlandsumsätze übernommen: Regelbesteuerung, Sollbesteuerung und 19 % bei Umsätzen zum Regelsatz. Beleganforderungen, Perioden und separate Abführung müssen zum V13-Gründungsfall passen. Die Vorjahressteuer des V5-Bestandsbetriebs gehört nicht zum V13-Startprofil. Die vorhandenen SimTAX-Fälle bleiben technische Vergleichsfälle.
+
+## D-0251 – Dispozins im regulären V13-Betrieb
+
+**Status:** BESTÄTIGT. **Quelle:** Nutzerantwort vom 04.12.2026 „Ja, V13-Modellsatz plus 5,50 Prozentpunkte (empfohlen)“.
+
+Im regulären V13-Betrieb gilt der zum jeweiligen Simulationstag wirksame Modell-Hauptrefinanzierungssatz zuzüglich 5,50 Prozentpunkten. Der Startanker beträgt 2,65 %, daraus ergeben sich 8,15 % p.a. Ab Modellwechsel gilt der neue Satz ab seinem gespeicherten Wirktag. Berechnung täglich nach Actual/365 auf den gezogenen Betrag. Der Monatsbetrag wird gesammelt und einmal gerundet gebucht. Fehlt bei gezogenem Dispo ein Referenzsatz, bleibt die betroffene Zinsabrechnung offen. Die V4-Modellformel bleibt auf ihr historisches Profil beschränkt. Es handelt sich um Spielparameter.
+
+## D-0252 – Separate UG-/GmbH-Gründung in V13
+
+**Status:** BESTÄTIGT am 04.12.2026. **Bezug:** MG-002 / V13-M2 / I13. **Quelle:** Nutzerantwort „Ich folge deiner Empfehlung“ auf die Wahl zwischen separater Gründung und Übertragung des Einzelunternehmens.
+
+Für V13 wird eine UG (haftungsbeschränkt) oder GmbH als eigener Rechtsträger neben dem bestehenden Einzelunternehmen gegründet. Dessen Aufträge, Verträge, Vermögen, Verbindlichkeiten und Salden werden nicht automatisch übertragen. Eine Einbringung oder Übernahme vorhandener Geschäfte ist nicht Bestandteil dieses V13-Gründungspfads. Der Gründungspfad führt Nachweise, Kapital und Vertretung auf Ebene der neuen Gesellschaft. Die Freigabe betrifft den fachlichen Gründungsumfang. Eine gesonderte Freigabe produktiver Finanzbuchungen, Persistenzarchitektur oder Veröffentlichung ist damit nicht erteilt. [CP-0889](checkpoints/CP-0889.md)
+
+## D-0253 – Separates V13-Privatkonto und einmalige Gründungseinlage
+
+**Status:** BESTÄTIGT am 04.12.2026. **Bezug:** MG-002 / V13-M2 / I13 / D-0252. **Quelle:** Nutzerantwort „Separates Privatkonto stimme ich zu.“ zum vorgeschlagenen separaten 15.000-€-Privatkonto.
+
+Der reguläre V13-Spielstand erhält einmalig 15.000 € privates Startguthaben als Spielparameter. Nach dokumentierter notarieller Gründungsvorbereitung kann daraus eine Gründungseinlage in die neue UG oder GmbH gezahlt werden. Eine Ausführung mindert das Privatkonto und erzeugt auf Ebene der neuen Gesellschaft einen verbundenen Eröffnungsbeleg für deren Bank und eingezahltes Kapital. Unterdeckung, Unterschreitung der rechtlichen Mindesteinzahlung und Wiederholung werden gesperrt. Nennkapital und noch ausstehender Anteil bleiben getrennt. Das vorhandene Einzelunternehmen behält seine eigenen Salden, Belege und Aufträge. Der Beschluss ist auf lokale simulierte Gründungsfinanzen begrenzt. [CP-0891](checkpoints/CP-0891.md)
+
+## D-0254 – V13-Zahlungsbedingungen je Vertrag
+
+**BESTÄTIGT · Nutzerwahl 1C · MG-002/V13-M2 · C04/I01/I11/I12/I18.**
+
+14 Kalendertage bleiben Standard. Vor bindender Annahme können Vertragsparteien andere Zahlungsbedingungen vereinbaren, etwa 30 Kalendertage oder Vorkasse. Angebot, Gegenangebot, Annahme und Bindung der Zahlungsbedingung sind getrennt. Fälligkeit, tatsächlicher Zahlungstag und Buchungsperiode bleiben unterscheidbar. Vorkasse benötigt einen eigenen, beleggebundenen Finanzablauf. Diese Entscheidung wählt keine neue allgemeine Fristzählung. Der bisherige Spielstandard zählt bei Tageszielen den Rechnungstag mit und verschiebt Wochenendfälligkeit auf den nächsten Arbeitstag. [CP-0899](checkpoints/CP-0899.md)
+
+## D-0255 – V13-Lieferantenzahlung mit Freigabe je Rechnung
+
+**BESTÄTIGT · Nutzerwahl 2C · MG-002/V13-M2 · C07/I03/I18.**
+
+Eine offene Lieferantenrechnung bleibt standardmäßig manuell zahlbar. Der Spieler kann pro Rechnung eine automatische Vollzahlung bei Deckung freigeben. Kundeneingänge des wirksamen Simulationsdatums werden zuerst verarbeitet. Unterdeckung führt zu keiner Teilzahlung. Offene Rechnungen zeigen Unterdeckung, zehn Kalendertage nach Fälligkeit eine Erinnerung und weitere 14 Kalendertage später eine Mahnung. Der Betrieb läuft weiter. Die Spielmahnstufen sind kein allgemeiner gesetzlicher Verzugsmechanismus. [CP-0899](checkpoints/CP-0899.md)
+
+## D-0256 – V13-Voll- und Teilausfall im regulären Steuerprofil
+
+**BESTÄTIGT · Nutzerwahl 3C · MG-002/V13-M2 · C03/I03/I10/I12.**
+
+Ein belegter endgültiger Forderungsausfall kann vollständig oder teilweise sein. Bereits gezahlte, weiter offene und ausgefallene Beträge sind getrennt nachweisbar. Ein bloßes Zahlungsversäumnis löst keine Ausbuchung oder Umsatzsteuerkorrektur aus. Bei belegter Uneinbringlichkeit wird der betroffene Betrag samt Steueranteil periodengerecht und mit Bezug auf die Ursprungsrechnung korrigiert. Spätere Vereinnahmung braucht einen gesonderten Nachweis und erneute Steuerkorrektur. Fachliche Buchungs- und Rechtsprüfung sind vor Abnahme erforderlich. [CP-0899](checkpoints/CP-0899.md)
+
+## D-0257 – V13-Vertragspersonalkosten und getrennte Lohnübung
+
+**BESTÄTIGT · Nutzerwahl 4A · MG-002/V13-M2 · I10/I14/I20.**
+
+Vertragliche Personalkosten bleiben im regulären Betrieb ergebnis- und auftragswirksam. Die V4-Lohnübung mit Brutto, Netto und Abzügen bleibt ein eigenständiges Lern-/Analytikangebot. Ihr Szenario wird nicht zur operativen Lohnabrechnung oder Abführung im V13-Betrieb. [CP-0899](checkpoints/CP-0899.md)
+
+## D-0258 – V13-Storno bei ausbleibender Vorkasse
+
+**BESTÄTIGT · Nutzerwahl 1A · MG-002/V13-M2 · D-0254.**
+
+Bei ausbleibender vereinbarter Vorkasse bleiben Lieferung und Wareneingang gesperrt. Der Spieler kann nach Ablauf der ausdrücklich vereinbarten Zahlungs- und Abbruchfrist aktiv stornieren, sofern die Stornobedingung Vertragsbestandteil ist. Keine automatische Aufhebung. [CP-0902](checkpoints/CP-0902.md)
+
+## D-0259 – V13-Ausfallnachweis im Postfach und bewusste Buchung
+
+**BESTÄTIGT · Nutzerwahl 2A · MG-002/V13-M2 · D-0256.**
+
+Das Spiel stellt einen eindeutig zugeordneten Ausfallnachweis im Postfach bereit. Der Spieler prüft ihn und bestätigt die Buchung ausdrücklich. Zeitablauf oder Kenntnisnahme allein lösen keine Ausfall- oder Steuerbuchung aus. [CP-0902](checkpoints/CP-0902.md)
+
+## D-0260 – V13-Ausfallnachweis für eine abgeschlossene Periode
+
+**BESTÄTIGT · Nutzerwahl 3A · MG-002/V13-M2 · D-0256.**
+
+Wird ein Nachweis erst nach Abschluss seiner wirksamen Periode verfügbar oder bearbeitet, zeigt V13 den offenen Berichtigungsfall mit der ursprünglichen Periode an. Der bestätigte Abschluss bleibt erhalten. Das vollständige Berichtigungsverfahren folgt separat. Keine Verschiebung in eine beliebige andere Periode und keine automatische Finanzmutation aus dem offenen Fall. [CP-0902](checkpoints/CP-0902.md)
+
+## D-0261 – Operativer V13-Leasingfall mit Kaufoption
+
+**BESTÄTIGT · Nutzerwahl Kaufoption · MG-002/V13-M2 · I17.**
+
+Für die Kompakt-CNC soll ein eigener operativer Leasingfall mit Kaufoption ausgearbeitet werden. Restkaufpreis, Vertragszuordnung, Bilanz- und Steuerfolgen werden anhand der konkreten Vertragsbedingungen erarbeitet. Das bisherige V8-Rechenangebot aus CP-0882 ist eine Quelle für die Vergleichswerte. Die Wahl der Kaufoption entscheidet weder den Restkaufpreis noch die wirtschaftliche Zurechnung oder die Behandlung eines Startbetrags. [CP-0906](checkpoints/CP-0906.md)
+
+## D-0262 – Konditionen des CNC-Leasings mit Kaufoption
+
+**BESTÄTIGT · Nutzerwahl 1A · MG-002/V13-M2 · I17.**
+
+Der eigene V13-Vertragsfall nutzt die Kompakt-CNC, 36 Monate zu 174,22 € netto je Monat, 400,00 € netto als separat belegte Installation und 8.000,00 € netto bei Ausübung der Kaufoption. Während der Nutzungsüberlassung bleibt die marktgängige Maschine wirtschaftlich beim Leasinggeber, der das Restwertrisiko trägt. Rückgabe ist ohne Kaufpflicht möglich. Erst der ausgeübte und belegte Kauf führt zum Anlagenzugang. [CP-0908](checkpoints/CP-0908.md)
+
+## D-0263 – Separater Investitionskredit für die CNC-Kaufoption
+
+**BESTÄTIGT · Nutzerwahl 2C · MG-002/V13-M2 · I17.**
+
+Vor Vertragsende kann der Spieler für eine zu erwartende Finanzierungslücke einen eigenen Investitionskredit anfragen. Kreditangebot und bestätigte Kreditzusage ändern weder Bank noch Schulden. Der separat ausgelöste Kauf erfordert am Optionstag Bankdeckung oder eine passende Zusage und die erneute Deckungs- und Rahmenprüfung. Nur bei erfolgreichem Kauf fließt der benötigte Kreditbetrag. Ohne Kauf erfolgt Rückgabe. [CP-0908](checkpoints/CP-0908.md)
+
+
+## D-0264 – Schweizer Direktverkauf mit CHF-Rechnung und Zahlung
+
+**BESTÄTIGT · Nutzerwahl „Schweiz und CHF freigeben“ · MG-002/V13-M2 · I07/I19/I22.**
+
+V13 erhält einen Direktverkauf von Standardware aus dem deutschen Betrieb an einen gewerblichen Abnehmer in der Schweiz. Der Spielvertrag verwendet CHF für Angebot, Rechnung und Zahlung. Ausfuhrnachweis und Lieferung binden Menge und Auftrag. Die Werkstatt organisiert den Versand, der Abnehmer führt ein. Erlös, Forderung, Bank und Kursdifferenz werden in EUR mit nachvollziehbaren Kursbelegen erfasst. Der Fall führt keine deutsche Ausgangsumsatzsteuer bei belegter Steuerbefreiung; die Vorsteuer der inländischen Beschaffung bleibt separat. [CP-0910](checkpoints/CP-0910.md)
+
+## D-0265 – Operative inländische Fertigungslizenz im V13-Betrieb
+
+**Status:** BESTÄTIGT am 06.12.2026. **Bezug:** MG-002/V13 M2, I16, V7-LIZ-ERWERB-01. **Quelle:** Nutzerantwort „160 € netto plus 30,40 € Umsatzsteuer (Empfehlung)“ zum Vorschlag des operativen Inlandskaufs.
+
+Die bisherige Fertigungslizenz wird als inländischer V13-Vertragsfall für das dafür bestimmte Teil übernommen, für höchstens zwölf Stück innerhalb von sieben Tagen. Die Gebühr beträgt 160,00 € netto und 30,40 € Umsatzsteuer. V13 bindet die Lizenz an einen Rechnungsbeleg und eine getrennte Zahlung. Die frühere V7-Übung mit ihrem begrenzten Übungsumfang bleibt als Quellfall erhalten. A02/A03 prüfen operative Nutzung, Abgrenzung und Buchungsdetails. [CP-0914](checkpoints/CP-0914.md).
+
+## D-0266 – Monatliche Privatentnahme per Klick in V13
+
+**Status:** BESTÄTIGT am 06.12.2026. **Bezug:** MG-002/V13 M2, I02, D-0142/D-0253. **Quelle:** Nutzerantwort „1C, 2A“, Auswahl 1C.
+
+V13 zeigt den monatlichen Privatbedarf von 1.695 € im Einzelunternehmen und bucht die Entnahme nur auf bewussten Klick. Verfügbar ist höchstens das vorhandene eigene Geschäftsguthaben. Die Entnahme mindert Bank und Eigenkapital. Ein Fehlbetrag erzeugt keine Verbindlichkeit. Der Gründungsprivatbestand nach D-0253 und der Dispo dienen nicht zur Finanzierung der Entnahme. Die Buchung gehört zum Tag der Ausführung und ist pro offenem Monat einmalig. [CP-0917](checkpoints/CP-0917.md)
+
+## D-0267 – Finanzierten Werkstattkauf Garching in V13 umsetzen
+
+**Status:** BESTÄTIGT am 06.12.2026. **Bezug:** MG-002/V13 M2, I02, D-0142/D-0148. **Quelle:** Nutzerantwort „1C, 2A“, Auswahl 2A.
+
+Der vorbereitete Garchinger Werkstattkauf (`site-12`) verwendet 80.000 € Kaufpreis und ein separat verhandeltes Darlehen über 50.000 € zu 6,5 % nominal p.a. und 180 Monaten, besichert durch eine simulierte Grundschuld. Kaufnebenkosten, Aufteilung zwischen Gebäude und Boden und Abschreibung werden quellengebunden abgeleitet und vor operativer Buchungsintegration fachlich geprüft. Die Zustimmung betrifft diesen konkreten Betriebsfall. [CP-0917](checkpoints/CP-0917.md)

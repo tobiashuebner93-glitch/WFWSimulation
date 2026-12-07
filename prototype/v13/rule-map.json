@@ -1,0 +1,1735 @@
+{
+  "schema": "V13-RULE-MAP-1",
+  "tests": {
+    "work-instruction-plan": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I15: Arbeitsanweisung sperrt die Fertigung und Soll-Ist-Entscheidung ändert den Fertigstellungstag"
+    },
+    "opening": {
+      "file": "run-regressions.mjs",
+      "name": "Das reguläre Eröffnungsprofil startet allein in der Mietgarage mit leerem Lager"
+    },
+    "bank-day": {
+      "file": "run-regressions.mjs",
+      "name": "Garagenstart: Januarleistung, Februarrechnung und gesonderte Umsatzsteuerzahlung mit Replay"
+    },
+    "work-acceptance": {
+      "file": "run-regressions.mjs",
+      "name": "Werkauftrag sperrt Produktion für fehlendes Gerät, Befugnis und Material, dann Rechnung bis Bestellerabnahme"
+    },
+    "garage-work": {
+      "file": "run-regressions.mjs",
+      "name": "Einzelbetrieb: Standort, belegte Qualifikation und Maschinenmiete ermöglichen Werk bis Zahlung"
+    },
+    "purchase-contract": {
+      "file": "operations-regressions.mjs",
+      "name": "Kaufauftrag belegt eine unveränderte Preisfassung, Wareneingang, Erzeugniskosten, Lieferung, Rechnung und Zahlung"
+    },
+    "market-offer": {
+      "file": "run-regressions.mjs",
+      "name": "Kundenanfrage erscheint automatisch, Angebote bleiben bis zur Käuferentscheidung unverbindlich"
+    },
+    "mail-aging": {
+      "file": "run-regressions.mjs",
+      "name": "Postfach, Monatsbericht und verspäteter Kundeneingang werden gemeinsam wiederhergestellt"
+    },
+    "capacity-sick": {
+      "file": "run-regressions.mjs",
+      "name": "Krankheit blockiert Kapazität und verbraucht einen vorgemerkten freien Tag nicht"
+    },
+    "manual-blocks": {
+      "file": "operations-regressions.mjs",
+      "name": "Mehrere manuelle Tagesblöcke führen dieselbe Person zu unterschiedlichen Aufträgen und nutzen genau ihre Restkapazität"
+    },
+    "agency-logistics": {
+      "file": "run-regressions.mjs",
+      "name": "Betriebliche Zeitarbeit belegt einen realen Platz, übernimmt Logistik und endet bei Rückgabe"
+    },
+    "inventory-ship": {
+      "file": "run-regressions.mjs",
+      "name": "Fertigware belegt das Lager bis zum Versand und wird dann physisch ausgebucht"
+    },
+    "transport": {
+      "file": "run-regressions.mjs",
+      "name": "M3: Ein verspäteter Lieferant verschiebt die Fertigung im regulären Spiel"
+    },
+    "machine-credit": {
+      "file": "run-regressions.mjs",
+      "name": "CNC-Ratenkauf nutzt den gemeinsamen Kreditrahmen und bucht die erste Vollrate nach Guthabeneingang"
+    },
+    "screen-navigation": {
+      "file": "ui-regressions.mjs",
+      "name": "Eine gemeinsame Navigation verbindet Auftrag, Lager, Finanzen und Prüfungsentwurf"
+    },
+    "economy-phases": {
+      "file": "run-regressions.mjs",
+      "name": "Konjunktur wechselt im gemeinsamen Kalender und wirkt nur auf neue Beschaffungsangebote"
+    },
+    "economy-policy": {
+      "file": "run-regressions.mjs",
+      "name": "Wirtschaftspolitik wirkt zeitversetzt und neue Personalbedingungen bleiben vertraglich gebunden"
+    },
+    "product-revision": {
+      "file": "run-regressions.mjs",
+      "name": "V13-M8 Produktrevision bis Zahlung: zwei Fassungen behalten eigene Zeiten, Mengen und Kosten"
+    },
+    "bound-revision": {
+      "file": "operations-regressions.mjs",
+      "name": "Produktrevision wirkt auf mindestens zwei Folgemesswerte und verändert gebundene Aufträge nicht"
+    },
+    "cost-evidence": {
+      "file": "run-regressions.mjs",
+      "name": "BAB verweigert fehlende, doppelte und wertmäßig abweichende Materialentnahmen"
+    },
+    "cost-carry": {
+      "file": "run-regressions.mjs",
+      "name": "Monatsübergreifende Fertigung überträgt BAB-Anteile einmal von WIP zu Fertigware und COGS"
+    },
+    "default-tax": {
+      "file": "run-regressions.mjs",
+      "name": "Belegter Vollausfall mindert Forderung und SimTAX am Terminaltag ohne Bankbewegung"
+    },
+    "credit-live": {
+      "file": "run-regressions.mjs",
+      "name": "Regulärer Dispozins startet bei 8,15 Prozent und folgt dem wirksamen V13-Modellsatz"
+    },
+    "credit-effective": {
+      "file": "credit-regressions.mjs",
+      "name": "Actual/365 gebündelt rundet erst am Monatsende und teilt den Zins am Wirktag auf"
+    },
+    "credit-ceiling": {
+      "file": "credit-regressions.mjs",
+      "name": "Quartalsrahmen beruht erst ab April auf März und reduziert eine bestehende Hauptschuld nicht"
+    },
+    "counter-offer": {
+      "file": "operations-regressions.mjs",
+      "name": "Kundengegenangebot entsteht erst nach Entscheidung und bindet nur durch unveränderte fristgerechte Annahme"
+    },
+    "order-due": {
+      "file": "run-regressions.mjs",
+      "name": "Fälligkeitsanker zählt als Tag eins und Wochenende rollt auf Montag"
+    },
+    "payment-order": {
+      "file": "run-regressions.mjs",
+      "name": "Kundeneingang deckt die manuelle Lieferantenzahlung am tatsächlichen Tag im Folgemonat"
+    },
+    "tax-live": {
+      "file": "run-regressions.mjs",
+      "name": "V13-M4: Versand im Januar und Zustellung im Februar bleiben steuerlich im Januar"
+    },
+    "tax-refund": {
+      "file": "run-regressions.mjs",
+      "name": "Vorsteuerüberschuss wird erst nach Zustimmung als Bankeingang gebucht"
+    },
+    "tax-fixture": {
+      "file": "run-regressions.mjs",
+      "name": "SimTAX-Saldo kann nur durch eine eigene Vollzahlung beglichen werden"
+    },
+    "formation-scope": {
+      "file": "run-regressions.mjs",
+      "name": "Gesellschaftseinkauf prüft Register, Vertretung und Deckung und bucht ausschließlich in der Gesellschaft"
+    },
+    "formation-cash": {
+      "file": "run-regressions.mjs",
+      "name": "Gründungseinlage belastet das Privatkonto einmal und eröffnet ausschließlich die Gesellschaftsbank"
+    },
+    "personnel-delegation": {
+      "file": "run-regressions.mjs",
+      "name": "Personalgespräch und interne Einkaufsdelegation ändern Kapazität und Bestellfreigabe getrennt"
+    },
+    "plan-absence": {
+      "file": "run-regressions.mjs",
+      "name": "M3: Eine Erkrankung blockiert die manuelle Zuweisung und der Inhaber übernimmt den Auftrag"
+    },
+    "investment-comparison": {
+      "file": "run-regressions.mjs",
+      "name": "Drei V8-Rechenangebote vergleichen den Kapitalbedarf mit der tatsächlichen V13-Bank"
+    },
+    "customer-return": {
+      "file": "run-regressions.mjs",
+      "name": "Kundenretoure: vereinbarte Nacharbeit und Wiederversand behalten Originalvertrag und Buchungen"
+    },
+    "supplier-replacement": {
+      "file": "run-regressions.mjs",
+      "name": "Lieferantenaustausch bindet Sperrlos, Kapazität und ursprünglichen Rechnungsbeleg"
+    },
+    "campaign": {
+      "file": "run-regressions.mjs",
+      "name": "Kampagnenkosten buchen einmal und verändern nur die nächste passende Anfrage"
+    },
+    "day-questions": {
+      "file": "run-regressions.mjs",
+      "name": "Dashboard-Tagesfragen: fünf gemischte Antworten, begrenzte Rufwirkung und Fortsetzung nach Laden"
+    },
+    "neutral-study": {
+      "file": "run-regressions.mjs",
+      "name": "Schwächentraining greift Fehler im selben Spielstand auf und lässt Betrieb und Uhr unverändert"
+    },
+    "lesson-stop": {
+      "file": "run-regressions.mjs",
+      "name": "Kaufauftrag verbindet Vertrag, Lager, Arbeitszeit, Rechnung, Zahlung, Lernstopp und Abschluss"
+    },
+    "examination": {
+      "file": "run-regressions.mjs",
+      "name": "WBQ und HQ laufen bis zum Fachgespräch im selben Betrieb und bleiben nach dem Laden erhalten"
+    },
+    "restore-save": {
+      "file": "restore-regressions.mjs",
+      "name": "V13-O7: zehn Wiederherstellungspunkte setzen denselben Betriebsverlauf fort"
+    },
+    "foreign-save": {
+      "file": "run-regressions.mjs",
+      "name": "V13 erkennt ein Fremdformat ohne Änderung des aktuellen Zustands"
+    },
+    "two-owned-products": {
+      "file": "production-quality-regressions.mjs",
+      "name": "V13-O3: sechs Aufträge für zwei Eigenprodukte teilen den lokalen Stahlbestand und die Werkbank"
+    },
+    "guided-live-learning": {
+      "file": "guided-learning-regressions.mjs",
+      "name": "O6: vier betriebliche Lernfälle mit 16 Aufgaben und neun Fächern bis Debrief und Replay"
+    },
+    "management-half-year": {
+      "file": "management-quality-regressions.mjs",
+      "name": "O5: sechs Monate belegen Soll und Ist sowie den Zielkonflikt von Personalaufbau und Auslastung"
+    },
+    "customer-payment-profiles": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I01: pünktliche und verspätete Kunden begleichen ihre eigenen Rechnungen im selben Betrieb"
+    },
+    "tax-two-periods": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I12: zwei Steuerperioden gleichen Lieferbelege, Vorsteuer und separate Bankzahlungen ab"
+    },
+    "tax-foreign-invoice": {
+      "file": "ledger-regressions.mjs",
+      "name": "V13-I12: Vorsteuer sperrt einen fremden Rechnungsbeleg über die Monatsgrenze"
+    },
+    "licensed-production": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I16: Produktrevision und gesperrter Werkauftrag behalten getrennte Fertigungsbelege"
+    },
+    "supplier-autopay-consent": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0255: Lieferantenvollzahlung benötigt die widerrufbare Freigabe der offenen Rechnung"
+    },
+    "supplier-autopay-funds": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0255: unterdeckte Automatik wartet auf den Kundeneingang und bucht dessen Arbeitstag"
+    },
+    "contract-payment-terms": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0254: Zahlungsziele bleiben an der angenommenen Fassung und am jeweiligen Beleg"
+    },
+    "receivable-tax-allocation": {
+      "file": "receivables-regressions.mjs",
+      "name": "V13-D0256: Umsatzsteuer bei Teilausfall und späterer Vereinnahmung folgt dem Originalbeleg"
+    },
+    "receivable-tax-remainder": {
+      "file": "receivables-regressions.mjs",
+      "name": "V13-D0256: Splitbuchungen gleichen den Centrest aus und sperren Überbeträge"
+    },
+    "receivable-period-reconciliation": {
+      "file": "receivables-regressions.mjs",
+      "name": "V13-D0256: Hauptbuch und Monatsabschlüsse trennen Restforderung, Ausfall und Wiedervereinnahmung"
+    },
+    "receivable-mail-review": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0259/D0260: Postfachbeleg erfordert Bestätigung und sperrt geschlossene Perioden"
+    },
+    "contract-advance-flow": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0258: Vorkasse steuert Einkauf und Verkauf bis zum Monatsabschluss und erlaubt ausdrückliches Storno"
+    },
+    "contract-advance-funds": {
+      "file": "ledger-regressions.mjs",
+      "name": "V13-D0258: die Lieferantenvorauszahlung sperrt Unterdeckung und ein vorzeitiges Enddokument"
+    },
+    "contract-advance-work": {
+      "file": "production-quality-regressions.mjs",
+      "name": "V13-D0258: die Werk-Endrechnung nach Vorkasse erfordert den Beleg des Bestellers"
+    },
+    "customer-follow-up": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I01/I19: der einmalige Kundenkontakt nach Zahlung beeinflusst spätere Anfragen"
+    },
+    "tools-condition": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I05: Werkbank und Handwerkzeug verändern Fertigungszeit, verschleißen und bleiben im Anlagenbeleg nachvollziehbar"
+    },
+    "product-guided-pilot": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I08: die geführte Montageplattenrevision benötigt einen produzierten und geprüften Pilotauftrag"
+    },
+    "coaching-work-sample": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I20: Förderplan und Rollenvereinbarung wirken auf echte Kapazität und Arbeitsprobe"
+    },
+    "cnc-lease-term": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0262/D0263: CNC-Leasing bucht 36 Monatsbelege und die separate Kreditzusage bucht erst beim Kauf"
+    },
+    "cnc-lease-finance": {
+      "file": "ledger-regressions.mjs",
+      "name": "V13-D0263: CNC option loan draw and purchase balance atomically"
+    },
+    "cnc-lease-live-purchase": {
+      "file": "run-regressions.mjs",
+      "name": "V13-D0263: CNC-Optionskauf aus regulärem Betrieb mit Bankdeckung und separatem Kredit"
+    },
+    "bracket-guided-pilot": {
+      "file": "product-pilot-regressions.mjs",
+      "name": "V13-I08: Winkelpilot belegt Stahl, Fertigungszeit und Prüfung vor Katalogfreigabe"
+    },
+    "bracket-guided-pilot-cancellation": {
+      "file": "product-pilot-regressions.mjs",
+      "name": "V13-I08: Storno eines unbezahlten Winkelpiloten gibt nur seinen Pilotplatz wieder frei"
+    },
+    "swiss-export-run": {
+      "file": "export-run-regressions.mjs",
+      "name": "D-0264: Schweizer Auftrag hält CHF-Preis fest und bucht EUR-Zahlung mit Kursdifferenz"
+    },
+    "swiss-export-blocks": {
+      "file": "export-ledger-regressions.mjs",
+      "name": "V13-I19 CH: fehlt Nachweis, Menge, Kurs oder Fälligkeit, bleibt das Hauptbuch atomar unverändert"
+    },
+    "team-coaching-and-sales": {
+      "file": "historical-cases-regressions.mjs",
+      "name": "V13-I22 Werkstattteam: Zwei bezahlte Kaufverträge konkurrieren mit eingeplantem Coaching um Fachzeit"
+    },
+    "demand-and-cnc-rent": {
+      "file": "historical-cases-regressions.mjs",
+      "name": "V13-I22 Nachfrage: CNC-Miete verändert Leistung und Bank bei starkem und schwachem Markt"
+    },
+    "station-outage-and-bypass": {
+      "file": "inspection-route-regressions.mjs",
+      "name": "V13-I22 Plattenprüfstation: Handmessung verbraucht Arbeitszeit und gibt die Lieferung frei"
+    },
+    "station-capacity-guard": {
+      "file": "inspection-route-regressions.mjs",
+      "name": "V13-I22 Plattenprüfstation: Fehlende qualifizierte Arbeitszeit hält die Ware bis zur Wiederfreigabe gesperrt"
+    },
+    "resale-inventory-cogs": {
+      "file": "resale-ledger-regressions.mjs",
+      "name": "I08: zugekaufte Fertigware wird zum gelandeten Nettowert als Bestand geführt und erst beim Verkauf COGS"
+    },
+    "resale-ledger-guards": {
+      "file": "resale-ledger-regressions.mjs",
+      "name": "I08: Verkauf benötigt den versandgebundenen vollständigen Wareneingang und kann nicht doppelt verbrauchen"
+    },
+    "resale-live": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I08: Eigenfertigung und Fertigwarenbezug liefern denselben Auftrag mit getrennten Bestandskosten"
+    },
+    "urgent-order-fulfillment": {
+      "file": "rush-order-regressions.mjs",
+      "name": "I22 Eilauftrag: gleiche Zusage, lokaler Einkauf hält Termin und Onlinebestellung verspätet sich"
+    },
+    "complaint-skill-continuity": {
+      "file": "retention-case-regressions.mjs",
+      "name": "I22 Bindung und Reklamationen: geprüfte Tandemarbeit ermöglicht echte Nacharbeitsvertretung"
+    },
+    "workplace-catalog-ledger": {
+      "file": "workplace-equipment-regressions.mjs",
+      "name": "V13-I05: zehn Arbeitsplatzgruppen buchen Kauf, Verschleiß und belegte Logistikwirkung"
+    },
+    "weighted-measure-ranking": {
+      "file": "measure-selection-regressions.mjs",
+      "name": "V13-I15: Drei real ausführbare Engpassmaßnahmen reagieren auf gegenläufige Gewichtung"
+    },
+    "weighted-measure-release": {
+      "file": "measure-selection-regressions.mjs",
+      "name": "V13-I15: Freigabe löst genau die gewählte Bestandsaktion ohne Finanzänderung aus"
+    },
+    "weighted-measure-replay": {
+      "file": "measure-selection-regressions.mjs",
+      "name": "V13-I15: gemeinsame Freigabe und Nutzenvergleich bleiben im Spielstand erhalten"
+    },
+    "dated-work-replay": {
+      "file": "rolling-plan-regressions.mjs",
+      "name": "V13-I04: Zwei datierte Blöcke reservieren Arbeit und laufen an den gewählten Werktagen"
+    },
+    "dated-work-ui": {
+      "file": "rolling-plan-regressions.mjs",
+      "name": "V13-I04: Werkstatt und Personal zeigen denselben gewählten Arbeitsblock und nur Werktage"
+    },
+    "rent-location-ledger": {
+      "file": "facility-move-regressions.mjs",
+      "name": "V13-I02: gemeinsamer Standortkatalog und Mietwechsel wirken nach Monatsbeginn einmalig"
+    },
+    "lease-option-space-guard": {
+      "file": "facility-move-regressions.mjs",
+      "name": "V13-I02: Rückumzug in die Garage sperrt den CNC-Optionskauf vor Bank- und Anlagenbuchung"
+    },
+    "buyer-delegation-handover": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I14: Abwesenheit sperrt delegierten Einkauf bis zur dokumentierten Übergabe"
+    },
+    "monthly-plan-real-actual": {
+      "file": "monthly-operating-plan-regressions.mjs",
+      "name": "V13-I17: Monatsplan bleibt ohne Buchung und gleicht Ist mit dem abgeschlossenen Monat ab"
+    },
+    "equipment-storage-downgrade-guard": {
+      "file": "workplace-equipment-regressions.mjs",
+      "name": "V13-I05: kleineres Regal bleibt bei belegtem Lager ohne Teiländerung gesperrt"
+    },
+    "tax-preparation-proof": {
+      "file": "tax-preparation-regressions.mjs",
+      "name": "V13-I12: Steuer- und Lohnunterlagen beziehen sich auf echte Betriebsbelege ohne Zahlung"
+    },
+    "monthly-plan-live-revenue": {
+      "file": "monthly-operating-plan-regressions.mjs",
+      "name": "V13-I17: Verkaufsmonat bindet Rohergebnis an Erlöse und tatsächlich gebuchte Umsatzkosten"
+    },
+    "manual-overtime": {
+      "file": "rolling-plan-regressions.mjs",
+      "name": "V13-I04: Manuelle Mehrarbeit grenzt Personal und Inhaber ab und mindert nur dessen Motivation"
+    },
+    "automatic-normal-hours": {
+      "file": "rolling-plan-regressions.mjs",
+      "name": "V13-I04: Automatische Mehrtagesplanung bleibt innerhalb der Normalarbeitszeit"
+    },
+    "warranty-replacement-live": {
+      "file": "replacement-delivery-regressions.mjs",
+      "name": "V13-I11: Käuferwahl führt zur gefertigten Ersatzlieferung ohne zweite Kundenrechnung"
+    },
+    "monthly-plan-follow-up": {
+      "file": "measure-selection-regressions.mjs",
+      "name": "V13-I17: Januarabweichung löst im Februar eine beleggebundene Betriebsmaßnahme aus"
+    },
+    "license-accepted-invoice": {
+      "file": "manufacturing-license-run-regressions.mjs",
+      "name": "V13-I16: Lizenzrechnung, Nutzungsrecht und Zahlung teilen einen Beleg im laufenden Spiel"
+    },
+    "licensed-workshop-lots": {
+      "file": "licensed-workshop-regressions.mjs",
+      "name": "V13-I16 operativ: Rechte aus Annahme und Rechnung, realer Bestand, Mengenlimit und Ablauf"
+    },
+    "owner-draw-click": {
+      "file": "owner-draw-run-regressions.mjs",
+      "name": "V13-I02: Monatsbedarf bleibt ohne Klick und die Entnahme bucht einmal am gewählten Tag"
+    }
+  },
+  "rules": [
+    {
+      "id": "V13-R-OPENING",
+      "inventory": [
+        "I03",
+        "I05"
+      ],
+      "topic": "opening",
+      "scope": "regular",
+      "authority": [
+        "D-0249"
+      ],
+      "views": [
+        "dashboard",
+        "finance",
+        "inventory"
+      ],
+      "tests": [
+        "opening",
+        "bank-day"
+      ],
+      "coverage": "observed",
+      "statement": "Reguläre Eröffnung am 01.01.2027 in der Mietgarage mit einer Person, leerem Lager und 10.000 € Bank gegen Eigenkapital.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-MARKET",
+      "inventory": [
+        "I01",
+        "I19"
+      ],
+      "topic": "market",
+      "scope": "regular",
+      "authority": [
+        "CP-0874",
+        "CP-0876",
+        "CP-0898",
+        "CP-0905"
+      ],
+      "views": [
+        "orders",
+        "mail",
+        "market"
+      ],
+      "tests": [
+        "market-offer",
+        "mail-aging",
+        "customer-payment-profiles",
+        "customer-follow-up"
+      ],
+      "coverage": "partial",
+      "statement": "Preis und Ruf beeinflussen zeitversetzte Käuferentscheidungen. Die Monatsübersicht zeigt nur aggregierte Konkurrenzpreise.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-WORK-SLOTS",
+      "inventory": [
+        "I02",
+        "I04"
+      ],
+      "topic": "work-capacity",
+      "scope": "shared",
+      "authority": [
+        "D-0154",
+        "D-0158",
+        "CP-0891"
+      ],
+      "views": [
+        "personnel",
+        "workshop"
+      ],
+      "tests": [
+        "capacity-sick",
+        "manual-blocks",
+        "agency-logistics"
+      ],
+      "coverage": "partial",
+      "statement": "Planung grenzt manuelle Minuten, Tagesrest, verfügbare Personen, Platz und Agentureinsatz ab.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-MATERIAL",
+      "inventory": [
+        "I05",
+        "I18"
+      ],
+      "topic": "material-flow",
+      "scope": "regular",
+      "authority": [
+        "D-0145",
+        "CP-0888",
+        "CP-0890"
+      ],
+      "views": [
+        "purchasing",
+        "inventory",
+        "workshop"
+      ],
+      "tests": [
+        "inventory-ship",
+        "transport",
+        "supplier-replacement",
+        "customer-return"
+      ],
+      "coverage": "partial",
+      "statement": "Wareneingang, Freigabe und Versand verändern physische Lose. Gesperrte Kunden- oder Lieferantenware bleibt unverfügbar.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-ASSET",
+      "inventory": [
+        "I05",
+        "I17"
+      ],
+      "topic": "asset-financing",
+      "scope": "regular",
+      "authority": [
+        "D-0149",
+        "CP-0883",
+        "CP-0906"
+      ],
+      "views": [
+        "finance",
+        "inventory",
+        "workshop"
+      ],
+      "tests": [
+        "machine-credit",
+        "tools-condition"
+      ],
+      "coverage": "partial",
+      "statement": "CNC-Investition, Raten und Ablösung greifen auf den gemeinsamen Bank-, Bestands- und Schuldenstand zu.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-NAVIGATION",
+      "inventory": [
+        "I06",
+        "I23"
+      ],
+      "topic": "belegnavigation",
+      "scope": "regular",
+      "authority": [
+        "CP-0873",
+        "CP-0891"
+      ],
+      "views": [
+        "dashboard",
+        "orders",
+        "learning",
+        "storage"
+      ],
+      "tests": [
+        "screen-navigation"
+      ],
+      "coverage": "partial",
+      "statement": "Belegsprünge zwischen Ansichten erhalten die Auftragskennung und den gespeicherten Kontext.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-MACRO",
+      "inventory": [
+        "I07"
+      ],
+      "topic": "economic-effects",
+      "scope": "regular",
+      "authority": [
+        "CP-0870",
+        "CP-0871",
+        "CP-0904"
+      ],
+      "views": [
+        "market",
+        "purchasing",
+        "personnel"
+      ],
+      "tests": [
+        "economy-phases",
+        "economy-policy"
+      ],
+      "coverage": "partial",
+      "statement": "Konjunktur und angekündigte Politik ändern künftige Preise, Nachfrage oder Personalparameter.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-PRODUCT-REVISION",
+      "inventory": [
+        "I08",
+        "I16"
+      ],
+      "topic": "product-revision",
+      "scope": "shared",
+      "authority": [
+        "CP-0873",
+        "CP-0890",
+        "CP-0898",
+        "CP-0906",
+        "CP-0909"
+      ],
+      "views": [
+        "products",
+        "orders",
+        "workshop"
+      ],
+      "tests": [
+        "bound-revision",
+        "product-revision",
+        "licensed-production",
+        "product-guided-pilot",
+        "bracket-guided-pilot",
+        "bracket-guided-pilot-cancellation"
+      ],
+      "coverage": "partial",
+      "statement": "Freigegebene Produktrevisionen ändern Zeiten und Material für Folgeaufträge. Die alte Vertragsfassung bleibt gebunden.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-ACTUAL-COST",
+      "inventory": [
+        "I09"
+      ],
+      "topic": "actual-cost",
+      "scope": "regular",
+      "authority": [
+        "CP-0872",
+        "CP-0890"
+      ],
+      "views": [
+        "workshop",
+        "finance"
+      ],
+      "tests": [
+        "cost-evidence",
+        "cost-carry"
+      ],
+      "coverage": "partial",
+      "statement": "Nur belegte Istkosten werden verteilt und einmal periodengerecht in die Auftragsbewertung übernommen.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-TAX",
+      "inventory": [
+        "I10",
+        "I12"
+      ],
+      "topic": "tax-regime",
+      "scope": "regular",
+      "authority": [
+        "D-0250",
+        "CP-0872",
+        "CP-0898",
+        "D-0256",
+        "CP-0901",
+        "D-0259",
+        "D-0260",
+        "CP-0902"
+      ],
+      "views": [
+        "finance",
+        "learning",
+        "mail"
+      ],
+      "tests": [
+        "tax-live",
+        "bank-day",
+        "tax-refund",
+        "tax-two-periods",
+        "tax-foreign-invoice",
+        "receivable-tax-allocation",
+        "receivable-tax-remainder",
+        "receivable-period-reconciliation",
+        "receivable-mail-review"
+      ],
+      "coverage": "observed",
+      "statement": "Im regulären Betrieb entstehen Umsatzsteuer und eigene Steuerabführung aus dem belegten Leistungs- und Periodenfluss.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-SIMTAX",
+      "inventory": [
+        "I03",
+        "I10"
+      ],
+      "topic": "tax-regime",
+      "scope": "comparison",
+      "authority": [
+        "D-0250",
+        "CP-0872"
+      ],
+      "views": [
+        "finance",
+        "learning"
+      ],
+      "tests": [
+        "default-tax",
+        "tax-fixture"
+      ],
+      "coverage": "observed",
+      "statement": "Im Vergleichsprofil bleibt SimTAX getrennt. Der belegte Vollausfall korrigiert nur die verwiesene SimTAX.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-OVERDRAFT",
+      "inventory": [
+        "I03",
+        "I10",
+        "I17"
+      ],
+      "topic": "credit-rate",
+      "scope": "regular",
+      "authority": [
+        "D-0251",
+        "CP-0872"
+      ],
+      "views": [
+        "finance",
+        "market"
+      ],
+      "tests": [
+        "credit-live",
+        "credit-effective",
+        "credit-ceiling"
+      ],
+      "coverage": "observed",
+      "statement": "Der wirksame Modell-MRO plus 5,50 Prozentpunkte steuert den täglichen Dispozins mit Monatsbuchung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-ACCEPTANCE",
+      "inventory": [
+        "I08",
+        "I11"
+      ],
+      "topic": "contract-acceptance",
+      "scope": "shared",
+      "authority": [
+        "D-0157",
+        "CP-0874"
+      ],
+      "views": [
+        "orders",
+        "workshop",
+        "finance"
+      ],
+      "tests": [
+        "work-acceptance",
+        "garage-work",
+        "purchase-contract"
+      ],
+      "coverage": "observed",
+      "statement": "Kauf und Werk verwenden unterschiedliche Abnahme- und Rechnungsabläufe. Im Werk entscheidet der Besteller.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-COUNTER-OFFER",
+      "inventory": [
+        "I01",
+        "I11"
+      ],
+      "topic": "contract-offer",
+      "scope": "shared",
+      "authority": [
+        "D-0184",
+        "D-0185",
+        "CP-0874"
+      ],
+      "views": [
+        "orders",
+        "mail"
+      ],
+      "tests": [
+        "counter-offer",
+        "market-offer"
+      ],
+      "coverage": "observed",
+      "statement": "Ein Gegenangebot ändert die Vertragsfassung erst nach fristgerechter Annahme der unveränderten Fassung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-DUE",
+      "inventory": [
+        "I01",
+        "I03",
+        "I11"
+      ],
+      "topic": "customer-payment-date",
+      "scope": "shared",
+      "authority": [
+        "CP-0876",
+        "CP-0883",
+        "D-0254",
+        "CP-0900",
+        "D-0258",
+        "CP-0903",
+        "CP-0904"
+      ],
+      "views": [
+        "orders",
+        "finance",
+        "mail"
+      ],
+      "tests": [
+        "order-due",
+        "mail-aging",
+        "contract-payment-terms",
+        "contract-advance-flow",
+        "contract-advance-funds",
+        "contract-advance-work"
+      ],
+      "coverage": "partial",
+      "statement": "Vertrag und Bestellung unterstützen 14- und 30-Tage-Zahlungsziele und vollständige Vorkasse. Zahlung und Endrechnung bleiben getrennt.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-PAYMENT-ORDER",
+      "inventory": [
+        "I03",
+        "I12",
+        "I18"
+      ],
+      "topic": "payment-order",
+      "scope": "comparison",
+      "authority": [
+        "CP-0883",
+        "D-0255",
+        "CP-0899"
+      ],
+      "views": [
+        "finance",
+        "purchasing"
+      ],
+      "tests": [
+        "payment-order",
+        "supplier-autopay-consent",
+        "supplier-autopay-funds"
+      ],
+      "coverage": "partial",
+      "statement": "Kundeneingang und Disporückführung stehen vor der für die Rechnung freigegebenen Vollzahlung am Arbeitstagsabschluss. Ohne Freigabe bleibt sie manuell.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-FORMATION",
+      "inventory": [
+        "I13"
+      ],
+      "topic": "company-formation",
+      "scope": "regular",
+      "authority": [
+        "D-0252",
+        "D-0253",
+        "CP-0891"
+      ],
+      "views": [
+        "management",
+        "finance",
+        "inventory"
+      ],
+      "tests": [
+        "formation-cash",
+        "formation-scope"
+      ],
+      "coverage": "partial",
+      "statement": "Gründungseinlage, Register und Vertretung werden für die getrennte UG/GmbH geprüft. Der Einzelbetrieb bleibt unberührt.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-PERSONNEL",
+      "inventory": [
+        "I14",
+        "I20"
+      ],
+      "topic": "personnel-management",
+      "scope": "regular",
+      "authority": [
+        "CP-0873",
+        "CP-0890",
+        "CP-0891",
+        "CP-0895",
+        "CP-0907"
+      ],
+      "views": [
+        "personnel",
+        "management",
+        "purchasing"
+      ],
+      "tests": [
+        "personnel-delegation",
+        "management-half-year",
+        "coaching-work-sample"
+      ],
+      "coverage": "partial",
+      "statement": "Eintritt, Personalgespräch und Einkaufsrolle wirken auf nutzbare Minuten und Freigabegrenzen.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-SCHEDULE",
+      "inventory": [
+        "I04",
+        "I15"
+      ],
+      "topic": "work-order",
+      "scope": "shared",
+      "authority": [
+        "CP-0874",
+        "CP-0891",
+        "CP-0896"
+      ],
+      "views": [
+        "workshop",
+        "personnel",
+        "management"
+      ],
+      "tests": [
+        "plan-absence",
+        "manual-blocks",
+        "work-instruction-plan"
+      ],
+      "coverage": "partial",
+      "statement": "Zugewiesene Arbeitsblöcke und verfügbare Restkapazität bestimmen den tatsächlichen Fertigungsplan.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-INVESTMENT",
+      "inventory": [
+        "I17"
+      ],
+      "topic": "investment-comparison",
+      "scope": "regular",
+      "authority": [
+        "CP-0882",
+        "CP-0883",
+        "D-0262",
+        "D-0263",
+        "CP-0908"
+      ],
+      "views": [
+        "finance",
+        "workshop"
+      ],
+      "tests": [
+        "investment-comparison",
+        "machine-credit",
+        "cnc-lease-term",
+        "cnc-lease-finance",
+        "cnc-lease-live-purchase"
+      ],
+      "coverage": "partial",
+      "statement": "Investitionsangebote vergleichen die real verfügbare Bank; CNC-Raten wirken im gebuchten Belegpfad. CNC-Leasing erfasst Monatsbelege; die Kaufoption kann einen separat zugesagten Investitionskredit auslösen.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-CAMPAIGN",
+      "inventory": [
+        "I19"
+      ],
+      "topic": "campaign-effect",
+      "scope": "regular",
+      "authority": [
+        "CP-0875"
+      ],
+      "views": [
+        "market",
+        "finance",
+        "mail"
+      ],
+      "tests": [
+        "campaign"
+      ],
+      "coverage": "partial",
+      "statement": "Eine bezahlte Kampagne wirkt beim nächsten passenden Vorgang und kann nicht mehrfach verbraucht werden.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-DAILY-LEARNING",
+      "inventory": [
+        "I21"
+      ],
+      "topic": "learning-feedback",
+      "scope": "daily",
+      "authority": [
+        "D-0147",
+        "CP-0887"
+      ],
+      "views": [
+        "dashboard",
+        "learning"
+      ],
+      "tests": [
+        "day-questions"
+      ],
+      "coverage": "observed",
+      "statement": "Bis zu fünf unterschiedliche Dashboardfragen je Tag wirken mit kleiner Rufänderung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-NEUTRAL-LEARNING",
+      "inventory": [
+        "I06",
+        "I21",
+        "I22"
+      ],
+      "topic": "learning-feedback",
+      "scope": "study",
+      "authority": [
+        "D-0139",
+        "CP-0876"
+      ],
+      "views": [
+        "learning",
+        "examination"
+      ],
+      "tests": [
+        "neutral-study",
+        "examination"
+      ],
+      "coverage": "partial",
+      "statement": "Neutrales Training und Schwächenauswertung verwenden die Lernhistorie ohne Änderung von Bank und Uhr.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-MANDATORY-LEARNING",
+      "inventory": [
+        "I21"
+      ],
+      "topic": "learning-feedback",
+      "scope": "stop",
+      "authority": [
+        "CP-0873",
+        "CP-0876"
+      ],
+      "views": [
+        "dashboard",
+        "orders",
+        "learning"
+      ],
+      "tests": [
+        "lesson-stop"
+      ],
+      "coverage": "observed",
+      "statement": "Ein belegbezogener Pflichtstopp blockiert den Tagesfortschritt und verarbeitet die Antwort genau einmal.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-EXAMS",
+      "inventory": [
+        "I22"
+      ],
+      "topic": "exam-replay",
+      "scope": "shared",
+      "authority": [
+        "CP-0876",
+        "CP-0904"
+      ],
+      "views": [
+        "examination",
+        "storage",
+        "learning"
+      ],
+      "tests": [
+        "examination"
+      ],
+      "coverage": "partial",
+      "statement": "WBQ, schriftliche HQ und Fachgespräch bleiben über denselben Spielstand bis zur Auswertung erhalten.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-SAVE",
+      "inventory": [
+        "I06",
+        "I23"
+      ],
+      "topic": "save-contract",
+      "scope": "shared",
+      "authority": [
+        "CP-0873",
+        "CP-0886"
+      ],
+      "views": [
+        "storage"
+      ],
+      "tests": [
+        "restore-save",
+        "foreign-save"
+      ],
+      "coverage": "observed",
+      "statement": "Der Gesamtexport prüft Version, Integrität und vollständige Projektionsgleichheit bei Wiederherstellung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-PERFORMANCE",
+      "inventory": [
+        "I23"
+      ],
+      "topic": "performance-reference",
+      "scope": "regular",
+      "authority": [
+        "D-0248",
+        "CP-0885"
+      ],
+      "views": [
+        "storage"
+      ],
+      "tests": [],
+      "coverage": "pending",
+      "statement": "Der endgültige Leistungsvergleich wartet auf einen vollständig integrierten und fachlich geprüften Referenzbuild.",
+      "effective": "pending"
+    },
+    {
+      "id": "V13-R-CATALOG-EXTENSION",
+      "inventory": [
+        "I08",
+        "I16"
+      ],
+      "topic": "catalog-extension",
+      "scope": "regular",
+      "authority": [
+        "CP-0894"
+      ],
+      "views": [
+        "products",
+        "orders",
+        "mail",
+        "workshop"
+      ],
+      "tests": [
+        "two-owned-products"
+      ],
+      "coverage": "partial",
+      "statement": "Die freiwillige Katalogaufnahme ergänzt Stahl-Montagewinkel für neue Anfragen. Bereits gebundene Aufträge behalten ihre Produktfassung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-GUIDED-LEARNING",
+      "inventory": [
+        "I06",
+        "I21",
+        "I22"
+      ],
+      "topic": "guided-learning",
+      "scope": "regular",
+      "authority": [
+        "CP-0894"
+      ],
+      "views": [
+        "learning",
+        "orders",
+        "inventory",
+        "finance",
+        "personnel"
+      ],
+      "tests": [
+        "guided-live-learning"
+      ],
+      "coverage": "partial",
+      "statement": "Betriebliche Belege eröffnen vier Lernfälle. Schwächen priorisieren eine passende Frage, ohne Betriebsdaten zu ändern.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-SWISS-EXPORT",
+      "inventory": [
+        "I07",
+        "I19",
+        "I22"
+      ],
+      "topic": "swiss-direct-export",
+      "scope": "regular",
+      "authority": [
+        "D-0264",
+        "CP-0910"
+      ],
+      "views": [
+        "orders",
+        "finance",
+        "learning"
+      ],
+      "tests": [
+        "swiss-export-run",
+        "swiss-export-blocks"
+      ],
+      "coverage": "observed",
+      "statement": "Ein belegter Schweizer Direktverkauf bindet CHF-Vertrag, Ausfuhrnachweis, EUR-Forderung und Bankkurs.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-HISTORICAL-OPERATIONS",
+      "inventory": [
+        "I20",
+        "I22"
+      ],
+      "topic": "integrated-workshop-cases",
+      "scope": "regular",
+      "authority": [
+        "CP-0910",
+        "CP-0911"
+      ],
+      "views": [
+        "workshop",
+        "personnel",
+        "finance"
+      ],
+      "tests": [
+        "team-coaching-and-sales",
+        "demand-and-cnc-rent",
+        "station-outage-and-bypass",
+        "station-capacity-guard",
+        "urgent-order-fulfillment",
+        "complaint-skill-continuity"
+      ],
+      "coverage": "observed",
+      "statement": "Nachfrage, Teamcoaching und Prüfstation verändern gebundene Arbeitsaufträge, Kosten und Qualität im selben Betrieb.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-FINISHED-RESALE",
+      "inventory": [
+        "I08",
+        "I09"
+      ],
+      "topic": "finished-goods-procurement",
+      "scope": "regular",
+      "authority": [
+        "CP-0910"
+      ],
+      "views": [
+        "orders",
+        "inventory",
+        "finance"
+      ],
+      "tests": [
+        "resale-inventory-cogs",
+        "resale-ledger-guards",
+        "resale-live"
+      ],
+      "coverage": "observed",
+      "statement": "Die Voll-Los-Weiterveräußerung bezieht Warenwert und Vorsteuer aus getrennten Originalbelegen und bucht Umsatzkosten einmal.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-EQUIPMENT-CATALOG",
+      "inventory": [
+        "I05"
+      ],
+      "topic": "equipment-catalog",
+      "scope": "regular",
+      "authority": [
+        "CP-0911",
+        "CP-0912"
+      ],
+      "views": [
+        "inventory",
+        "finance"
+      ],
+      "tests": [
+        "workplace-catalog-ledger",
+        "equipment-storage-downgrade-guard"
+      ],
+      "coverage": "partial",
+      "statement": "Zehn Ausstattungsgruppen sind im Einkauf belegt und Arbeitsmittel wirken im Betriebsfluss.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-WEIGHTED-MEASURES",
+      "inventory": [
+        "I15"
+      ],
+      "topic": "weighted-measures",
+      "scope": "regular",
+      "authority": [
+        "CP-0911"
+      ],
+      "views": [
+        "management",
+        "orders"
+      ],
+      "tests": [
+        "weighted-measure-ranking",
+        "weighted-measure-release",
+        "weighted-measure-replay"
+      ],
+      "coverage": "partial",
+      "statement": "Gewichtete Engpassentscheidung bindet drei ausführbare Maßnahmen und den freigegebenen Vorgang.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-SCHEDULED-ASSIGNMENTS",
+      "inventory": [
+        "I04"
+      ],
+      "topic": "scheduled-assignments",
+      "scope": "regular",
+      "authority": [
+        "CP-0912",
+        "D-0153",
+        "D-0154",
+        "CP-0913"
+      ],
+      "views": [
+        "personnel",
+        "workshop"
+      ],
+      "tests": [
+        "dated-work-replay",
+        "dated-work-ui",
+        "manual-overtime",
+        "automatic-normal-hours"
+      ],
+      "coverage": "partial",
+      "statement": "Datierten Werktagsblöcken sind Auftragsmenge, Arbeitszeit und Spielstand gemeinsam zugeordnet.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-RENTED-LOCATION",
+      "inventory": [
+        "I02"
+      ],
+      "topic": "rented-location",
+      "scope": "regular",
+      "authority": [
+        "CP-0912"
+      ],
+      "views": [
+        "workshop",
+        "inventory",
+        "finance"
+      ],
+      "tests": [
+        "rent-location-ledger",
+        "lease-option-space-guard"
+      ],
+      "coverage": "partial",
+      "statement": "Standortwahl bindet Kapazität, Miete und Nachfrage an den tatsächlichen Mietwechsel.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-DELEGATION-HANDOVER",
+      "inventory": [
+        "I14"
+      ],
+      "topic": "delegation-handover",
+      "scope": "regular",
+      "authority": [
+        "CP-0912"
+      ],
+      "views": [
+        "management",
+        "purchasing"
+      ],
+      "tests": [
+        "buyer-delegation-handover"
+      ],
+      "coverage": "partial",
+      "statement": "Bei Ausfall der delegierten Person erhält der Inhaber den Einkauf durch eine belegte Übergabe.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-MONTHLY-PLAN",
+      "inventory": [
+        "I17"
+      ],
+      "topic": "monthly-plan",
+      "scope": "regular",
+      "authority": [
+        "CP-0912",
+        "CP-0913",
+        "CP-0914"
+      ],
+      "views": [
+        "finance"
+      ],
+      "tests": [
+        "monthly-plan-real-actual",
+        "monthly-plan-live-revenue",
+        "monthly-plan-follow-up"
+      ],
+      "coverage": "partial",
+      "statement": "Planwerte für Reserve und Rohergebnis werden anhand des abgeglichenen Monats verglichen.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-TAX-PREPARATION",
+      "inventory": [
+        "I12"
+      ],
+      "topic": "tax-preparation",
+      "scope": "regular",
+      "authority": [
+        "D-0250",
+        "D-0257",
+        "CP-0912",
+        "CP-0913"
+      ],
+      "views": [
+        "finance"
+      ],
+      "tests": [
+        "tax-preparation-proof"
+      ],
+      "coverage": "observed",
+      "statement": "Fehlende Überleitung und Abrechnungsmerkmale führen an belegten Monats-, Standort- und Personalvorgängen zu einer einmaligen Unterlagenanforderung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-WARRANTY-REPLACEMENT",
+      "inventory": [
+        "I11"
+      ],
+      "topic": "warranty-replacement",
+      "scope": "regular",
+      "authority": [
+        "CP-0913"
+      ],
+      "views": [
+        "orders",
+        "workshop",
+        "finance"
+      ],
+      "tests": [
+        "warranty-replacement-live"
+      ],
+      "coverage": "partial",
+      "statement": "Käuferwahl bindet die nachgewiesene Ersatzfertigung an die ursprüngliche Rechnungsfassung und den Ersatzaufwand.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-MANUFACTURING-LICENSE",
+      "inventory": [
+        "I16"
+      ],
+      "topic": "manufacturing-license",
+      "scope": "regular",
+      "authority": [
+        "D-0265",
+        "CP-0915"
+      ],
+      "views": [
+        "workshop",
+        "inventory",
+        "finance"
+      ],
+      "tests": [
+        "license-accepted-invoice",
+        "licensed-workshop-lots"
+      ],
+      "coverage": "partial",
+      "statement": "Eine inländische Fertigungslizenz bindet Rechnung, Vollzahlung, Laufzeit und geprüfte Lizenzlose.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-OWNER-DRAW",
+      "inventory": [
+        "I02"
+      ],
+      "topic": "owner-draw",
+      "scope": "regular",
+      "authority": [
+        "D-0266",
+        "CP-0917"
+      ],
+      "views": [
+        "finance"
+      ],
+      "tests": [
+        "owner-draw-click"
+      ],
+      "coverage": "observed",
+      "statement": "Private Lebenshaltung erscheint monatlich. Eine Entnahme bucht nur auf Klick aus eigenem Geschäftsguthaben.",
+      "effective": "documented"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C01",
+      "historical": [
+        {
+          "reference": "D-0010",
+          "variant": "V1-Maschinenbau-MVP mit anderem Startbestand"
+        },
+        {
+          "reference": "D-0152",
+          "variant": "V2 erlaubte 2019 und 2027"
+        }
+      ],
+      "rules": [
+        "V13-R-OPENING"
+      ],
+      "tests": [
+        "opening",
+        "bank-day"
+      ],
+      "status": "reproduced",
+      "note": "Der reguläre Garagenstart eröffnet genau einmal im Jahr 2027."
+    },
+    {
+      "id": "C02",
+      "historical": [
+        {
+          "reference": "D-0130",
+          "variant": "V1-Abnahmekonvention mit fünf Arbeitstagen"
+        },
+        {
+          "reference": "CP-0808",
+          "variant": "V5 trennt Kauf- und Werkvertrag"
+        }
+      ],
+      "rules": [
+        "V13-R-ACCEPTANCE"
+      ],
+      "tests": [
+        "work-acceptance",
+        "garage-work",
+        "purchase-contract"
+      ],
+      "status": "reproduced",
+      "note": "Kauf folgt Lieferung und Rechnung. Werk benötigt einen Abnahmebeleg des Bestellers."
+    },
+    {
+      "id": "C03",
+      "historical": [
+        {
+          "reference": "D-0225",
+          "variant": "V4-SimTAX-Korrektur als isolierter Vollausfall"
+        },
+        {
+          "reference": "D-0247",
+          "variant": "V5-Regelbesteuerung im isolierten Fall"
+        }
+      ],
+      "rules": [
+        "V13-R-TAX",
+        "V13-R-SIMTAX"
+      ],
+      "tests": [
+        "tax-live",
+        "bank-day",
+        "default-tax",
+        "tax-fixture"
+      ],
+      "status": "reproduced",
+      "note": "V13 prüft die getrennten Profile und den Januarsteuerbeleg bei Februarzustellung."
+    },
+    {
+      "id": "C04",
+      "historical": [
+        {
+          "reference": "D-0018",
+          "variant": "V1-AGB-Zahlungsziel"
+        },
+        {
+          "reference": "D-0019",
+          "variant": "V1-Individuelles Zahlungsziel"
+        },
+        {
+          "reference": "D-0165",
+          "variant": "V3-Übergangsregel von 14 Tagen"
+        },
+        {
+          "reference": "D-0205",
+          "variant": "V4-Katalogzahlungsziel"
+        },
+        {
+          "reference": "D-0219",
+          "variant": "V4 bestimmter tatsächlicher Zahlungstag"
+        }
+      ],
+      "rules": [
+        "V13-R-DUE"
+      ],
+      "tests": [
+        "order-due",
+        "mail-aging",
+        "contract-payment-terms",
+        "contract-advance-flow",
+        "contract-advance-funds",
+        "contract-advance-work"
+      ],
+      "status": "reproduced",
+      "note": "V13 prüft 14 und 30 Tage sowie vollständige Vorkasse mit Zahlungssperre, festem Endbetrag und aktiver Stornierung."
+    },
+    {
+      "id": "C05",
+      "historical": [
+        {
+          "reference": "D-0177",
+          "variant": "V3-Disporahmen und Zinsfluss"
+        },
+        {
+          "reference": "D-0191",
+          "variant": "Variabler V4-Dispozins im eigenen Szenario"
+        },
+        {
+          "reference": "D-0193",
+          "variant": "Monatsabrechnung mit signiertem Zins"
+        }
+      ],
+      "rules": [
+        "V13-R-OVERDRAFT"
+      ],
+      "tests": [
+        "credit-live",
+        "credit-effective",
+        "credit-ceiling"
+      ],
+      "status": "reproduced",
+      "note": "V13 startet mit 8,15 % und folgt dem Modell-MRO plus 5,50 Prozentpunkten."
+    },
+    {
+      "id": "C06",
+      "historical": [
+        {
+          "reference": "D-0010",
+          "variant": "V1 statischer BAB"
+        },
+        {
+          "reference": "D-0178",
+          "variant": "V3-COGS bis zur BAB-Lösung offen"
+        },
+        {
+          "reference": "D-0243",
+          "variant": "V4 Werkstattbeleg und nachträgliche Herstellkosten"
+        }
+      ],
+      "rules": [
+        "V13-R-ACTUAL-COST"
+      ],
+      "tests": [
+        "cost-evidence",
+        "cost-carry"
+      ],
+      "status": "reproduced",
+      "note": "Gebundene Istkosten gehen einmal über WIP und Fertigware in COGS, ohne Bank oder abgeschlossenen Januar zu ändern."
+    },
+    {
+      "id": "C07",
+      "historical": [
+        {
+          "reference": "D-0160",
+          "variant": "V2-Finanzreihenfolge"
+        },
+        {
+          "reference": "D-0241",
+          "variant": "V4-Lieferantenrechnung per manueller Vollzahlung"
+        }
+      ],
+      "rules": [
+        "V13-R-DUE",
+        "V13-R-PAYMENT-ORDER"
+      ],
+      "tests": [
+        "payment-order",
+        "supplier-autopay-consent",
+        "supplier-autopay-funds"
+      ],
+      "status": "mapped",
+      "note": "Manuelle Zahlung und freigegebene Vollzahlung nach Deckungsprüfung sind mit getrennter Kundenzahlung belegt."
+    },
+    {
+      "id": "C08",
+      "historical": [
+        {
+          "reference": "D-0159",
+          "variant": "Pflicht-Lernereignisse ausdrücklich außerhalb des V2-Umfangs"
+        },
+        {
+          "reference": "D-0141",
+          "variant": "Spielwirksame Tageslernfragen im historischen Profil"
+        }
+      ],
+      "rules": [
+        "V13-R-DAILY-LEARNING",
+        "V13-R-NEUTRAL-LEARNING",
+        "V13-R-MANDATORY-LEARNING"
+      ],
+      "tests": [
+        "day-questions",
+        "neutral-study",
+        "lesson-stop"
+      ],
+      "status": "reproduced",
+      "note": "V13 unterscheidet fünf Betriebsfragen, neutrales Training und den separaten Pflichtstopp mit einmaliger Wirkung."
+    },
+    {
+      "id": "C09",
+      "historical": [
+        {
+          "reference": "D-0231",
+          "variant": "Getrennter V4-Run-/Save-Vertrag"
+        },
+        {
+          "reference": "D-0246",
+          "variant": "Lokaler isolierter V5-Fallspielstand"
+        }
+      ],
+      "rules": [
+        "V13-R-SAVE"
+      ],
+      "tests": [
+        "restore-save",
+        "foreign-save"
+      ],
+      "status": "mapped",
+      "note": "V13-Gesamtexport und Fremdformatprüfung sind dokumentiert, historische Migration bleibt außerhalb des Nachweises."
+    },
+    {
+      "id": "C10",
+      "historical": [
+        {
+          "reference": "D-0188",
+          "variant": "V3-Release ohne erneuten Zwölfmonats-Smoke"
+        },
+        {
+          "reference": "D-0244",
+          "variant": "V4 begrenzter Finanzumfang für den Jahresnachweis"
+        }
+      ],
+      "rules": [
+        "V13-R-PERFORMANCE"
+      ],
+      "tests": [],
+      "status": "pending",
+      "note": "D-0248 fordert den ersten vollständig integrierten und geprüften V13-Build. Dieser Referenzvergleich steht aus."
+    }
+  ]
+}

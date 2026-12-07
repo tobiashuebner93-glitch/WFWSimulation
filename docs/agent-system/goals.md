@@ -97,7 +97,7 @@ Die [V10-Roadmap](v10-goal-roadmap.md) definiert acht Mindest- und acht Optimalz
 
 ## V13 – Die Fachmodule zu einem durchgängigen Spiel verbinden
 
-V13 ist als Integrationsversion unter MG-002 geplant. Die spielbaren Fachbereiche teilen einen Betrieb, eine Spielzeit, einen versionierten Spielstand und fachlich abgestimmte Daten. Die grafische Navigation öffnet Ansichten dieses Betriebs. Gemeinsame Aufträge, Bestände, Personalentscheidungen und Buchungen sind über durchgängige Belege verbunden. Die bisherige Offline-Betriebsakte dient als Referenz für die mitgebrachten Funktionen. [V13-Roadmap](v13-goal-roadmap.md) · [CP-0820](checkpoints/CP-0820.md)
+V13 ist als Integrationsversion unter MG-002 geplant. Die spielbaren Fachbereiche teilen einen Betrieb, eine Spielzeit, einen versionierten Spielstand und fachlich abgestimmte Daten. Die grafische Navigation öffnet Ansichten dieses Betriebs. Gemeinsame Aufträge, Bestände, Personalentscheidungen und Buchungen sind über durchgängige Belege verbunden. Die Bewertungsbasis V13-2 legt acht Mindest- und acht Optimalziele für den abgenommenen Umfang V1–V12 fest. Die bisherige Offline-Betriebsakte dient als funktionale Referenz. [V13-Roadmap](v13-goal-roadmap.md) · [CP-0847](checkpoints/CP-0847.md)
 
 ## V11 – Führung und Zusammenarbeit
 

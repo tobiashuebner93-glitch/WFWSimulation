@@ -308,6 +308,29 @@ function retainedPlan(input, cost, monthlyDiscount) {
     waitingMonth: waiting };
 }
 
+const financingOptions = [
+  { id: 'cash', label: 'Vorhandene Eigenmittel' },
+  { id: 'loan', label: 'Annuitätendarlehen' },
+  { id: 'lease', label: 'Leasingangebot' },
+];
+
+function financingPayments(option, offer, monthlyDiscount) {
+  const paymentsCents = [offer.initialPaymentCents, ...periods(24, month =>
+    offer.schedule[month - 1]?.paymentCents ?? offer.leaseMonthlyCents)];
+  return { ...option, contractId: offer.contractId, paymentHorizonMonths: 24, paymentsCents,
+    totalCents: sum(paymentsCents), presentValueCents: Math.round(sum(paymentsCents.map((amount, index) => amount / (1 + monthlyDiscount) ** index))),
+    effectiveAnnualRateBp: offer.effectiveAnnualRateBp ?? null, security: offer.security };
+}
+
+export function compareFinancingPayments({ machine = 'compact', quantity = assumptions.quantity,
+  years = assumptions.years, discountBp = assumptions.discountBp } = {}) {
+  const monthlyDiscount = (1 + discountBp / 10000) ** (1 / 12) - 1;
+  return financingOptions.map(option => {
+    const { offer } = financingSource({ machine, financing: option.id, scenario: 'base', quantity, years, discountBp });
+    return financingPayments(option, loan(offer, 'standard'), monthlyDiscount);
+  });
+}
+
 export function compareFinancingQuality({ machine = 'compact', scenario = 'base', rateChangeBp = 150,
   extraPrincipalCents = 100000, quantity = assumptions.quantity, years = assumptions.years,
   discountBp = assumptions.discountBp } = {}) {
@@ -316,20 +339,11 @@ export function compareFinancingQuality({ machine = 'compact', scenario = 'base'
       extraPrincipalCents > 500000) throw new RangeError('Ungültige Variante der Finanzierung.');
   const input = { machine, scenario, quantity, years, discountBp };
   const monthlyDiscount = (1 + discountBp / 10000) ** (1 / 12) - 1;
-  const choose = [
-    { id: 'cash', label: 'Vorhandene Eigenmittel' },
-    { id: 'loan', label: 'Annuitätendarlehen' },
-    { id: 'lease', label: 'Leasingangebot' },
-  ].map(option => {
+  const choose = financingOptions.map(option => {
     const plan = twoYearPlan({ ...input, financing: option.id });
-    const { offer } = plan;
-    const paymentsCents = [offer.initialPaymentCents, ...periods(24, month =>
-      offer.schedule[month - 1]?.paymentCents ?? offer.leaseMonthlyCents)];
     const lowestBankCents = Math.min(...plan.periods.map(row => row.lowestBankCents));
     const financingGapCents = Math.max(0, plan.minimumBankCents - lowestBankCents);
-    return { ...option, contractId: offer.contractId, paymentHorizonMonths: 24, paymentsCents,
-      totalCents: sum(paymentsCents), presentValueCents: Math.round(sum(paymentsCents.map((amount, index) => amount / (1 + monthlyDiscount) ** index))),
-      effectiveAnnualRateBp: offer.effectiveAnnualRateBp ?? null, security: offer.security, eligible: plan.eligible && !financingGapCents,
+    return { ...financingPayments(option, plan.offer, monthlyDiscount), eligible: plan.eligible && !financingGapCents,
       reason: financingGapCents ? 'Die Liquiditätsreserve wird im Vergleichszeitraum unterschritten.' : plan.reason, lowestBankCents, financingGapCents,
       endBanksCents: plan.periods.map(row => row.endingBankCents) };
   });

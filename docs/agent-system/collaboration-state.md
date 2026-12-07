@@ -2394,3 +2394,223 @@ M1–M6 und O1–O6 umgesetzt und fachlich geprüft. Die funktionalen Oberfläch
 ## A01-Fortschreibung CP-0846 – V12 abgeschlossen
 
 Nutzer-PASS für alle Geräte und A09-Schlussabnahme am gemeinsamen Build. Mindest- und Optimalziele je 100 %. [CP-0846](checkpoints/CP-0846.md)
+
+## A01-Fortschreibung CP-0848 – V13-Werkstatt-Testprofil
+
+Erster gemeinsamer Querschnitt, 25/25 lokale Regressionen. Mindestfortschritt 62,5 %. Offene Schwerpunkte sind Produktprofil, weitere Funktionsanbindung, gleichartige Leistungsreferenz und Geräte-/Schlussabnahme. [Fortschritt](v13-goal-progress.md) · [CP-0848](checkpoints/CP-0848.md)
+
+## CP-0849 – V13-Integrationsprüfung
+
+A09 bestätigt 43 Regressionen für den V13-Testquerschnitt. Die Integrationsmatrix weist die offenen Fach-, Geräte- und Freigabeprüfungen aus. D-0248 bestätigt die erste vollständig integrierte und fachlich geprüfte V13-Version als Leistungsreferenz. [CP-0849](checkpoints/CP-0849.md) · [V13-Fortschritt](v13-goal-progress.md)
+
+## CP-0851 – V13 im regulären Garagenbetrieb
+
+Garagenstart, Kauf, Werk, Monatsmiete und periodisierte Steuerabführung in einem Spielstand verbunden. A01-Selbstprüfung 47/47. Lokaler Browserstart scheiterte am Verbindungs-Timeout; unabhängiges Review und Geräteprüfung stehen aus. [CP-0851](checkpoints/CP-0851.md) · [V13-Fortschritt](v13-goal-progress.md)
+
+## CP-0852 – Auftragsmarkt und Postfach
+
+A01 hat Kundenanfragen, Käuferentscheidungen, Kalkulationsvorschau, Lesestatus und aggregierte Wettbewerbsberichte im regulären V13-Betrieb verbunden. 49/49 Regressionen bestanden. Unabhängige QA und Gerätebeleg ausstehend. [CP-0852](checkpoints/CP-0852.md)
+
+## CP-0853 – Lieferantennetz und Versandplanung
+
+Anbietervergleich, Bestellung, Lagerkapazität, Lieferantenrechnung, Zahlung und Versand im regulären Spiel verbunden. 53/53 V13-Regressionen in A01-Selbstprüfung bestanden. Unabhängige QA, Browser- und Geräteprüfung offen. [CP-0853](checkpoints/CP-0853.md)
+
+## CP-0854 – Mobiler Zwischenbeleg und Quiz-Auflage
+
+Nutzer meldet grundsätzlich PASS für das CP-0853-Paket mit Quiz-Auflage. V13 mischt die Antwortpositionen bei unveränderter Bewertung und Spielfortsetzung. 53/53 Regressionen. [CP-0854](checkpoints/CP-0854.md)
+
+## CP-0855 – Nutzer-PASS für den Quiz-Retest
+
+Nutzer-PASS ist dem aktualisierten V13-Quizpaket zugeordnet. Die Quiz-Auflage zum mobilen Zwischenbeleg ist abgeschlossen. [CP-0855](checkpoints/CP-0855.md)
+
+## CP-0857 – Zahlung offener Betriebskosten
+
+Offene Miet- und Personalbelege können nach Liquiditätszufluss vollständig und beleggerecht bezahlt werden. 56/56 A01-Regressionen, unabhängige Prüfung und Gerätetest dieses Deltas offen. [CP-0857](checkpoints/CP-0857.md)
+
+## CP-0858 – Analytischer Monats-BAB
+
+V13 verteilt gebuchte Raum-, Personal- und Maschinenkosten nach belegten Minuten und zeigt Leerkosten. 57 V13- und ein V4-Regressionstest bestanden. Historische Buchungen bleiben unverändert. [CP-0858](checkpoints/CP-0858.md)
+
+## CP-0859 – Nutzer-PASS und A09-Teilreview zum BAB
+
+Nutzer-PASS für das BAB-Testpaket CP-0858 und technischer A09-PASS dokumentiert. Die Gesamtbewertung bleibt unverändert. [CP-0859](checkpoints/CP-0859.md)
+
+## CP-0872 – V13-M4-Mindestziel abgenommen
+
+Der korrigierte Inlands-Versandfall und die beiden operativen Marktwirkungen bestehen den unabhängigen M4-Retest. M4 100 %, alle Mindestziele im Mittel 65 %. V13-Gesamt- und Releaseabnahme offen. [CP-0872](checkpoints/CP-0872.md)
+
+## CP-0873 – V13-Wiederherstellung (04.12.2026)
+
+A09 bestätigt M1 mit gemeinsamen Belegkennungen und Dublettenschutz sowie M7 mit vollständigem Replay und unverändertem Zustand nach abgewiesenen Importen. A09 bestätigt zusätzlich M5 für Priorisierung, Qualifizierung, Feedback und Revision. V13-Mindestfortschritt 72,5 Prozent (+7,5 pp), vier Ziele abgeschlossen. Die Integrationsmatrix trennt vorhandene Teilbelege und Restumfang. [Fortschritt](v13-goal-progress.md) · [Checkpoint](checkpoints/CP-0873.md)
+
+## CP-0874 – V13-Auftrag und Produktion (04.12.2026)
+
+A02, A08 und A09 bestätigen die M3-Nachweise. Die Fertigung verschiebt sich bei Lieferverzug. Beim Ausfall zeigt das Spiel den unterbrochenen Block und die tatsächliche Ersatzperson. Mindeststand 75 Prozent (+2,5 pp), fünf Ziele erfüllt. [Checkpoint](checkpoints/CP-0874.md) · [Fortschritt](v13-goal-progress.md)
+
+## CP-0876 – V13-Lernpfade und Leistungsdiagnostik
+
+A09 bestätigt 27 Fach-Stufen-Kombinationen, persistenten Schwächenpfad sowie WBQ und HQ bis zum Fachgespräch im gemeinsamen Spielstand. A01 weist die Bedienung aller drei Lernmodi im DOM nach. A01 hat die diagnostische 30-Tage-Last dreifach gemessen. 75 Prozent Mindestfortschritt, fünf von acht Zielen, Optimalziele null Prozent. [CP-0876](checkpoints/CP-0876.md)
+
+## CP-0877 – V13-Vertretung bei Materialbestellung
+
+A09 bestätigt Einkaufsvorschau, Ablehnung ohne Effekte und Schutz des aktiven Spielstands für vier V6-Vertretungsprofile. Der Gesellschaftswechsel bleibt offen. V13-Mindestfortschritt unverändert 75 Prozent. [CP-0877](checkpoints/CP-0877.md)
+
+## CP-0878 – V13-Prüfrücknahme im gemeinsamen Lager
+
+A08 und A09 bestätigen die Vereinbarung, gesperrte Zwischenlagerung, datierte Prüfung und Rückgabe. Offene Posten, Bank und Steuer bleiben unverändert. V13-Mindeststand 75 Prozent. [CP-0878](checkpoints/CP-0878.md)
+
+## CP-0879 – V13-CNC-Mietvorschau und Jahresregression
+
+A09 bestätigt den Mietvergleich auf Basis des aktiven Betriebsstands. Der Jahressmoke endet mit zwölf abgeglichenen Perioden, 79 bezahlten Aufträgen und identischer Projektion nach Reimport. Teilprüfung ohne M8-Referenzfreigabe. Mindeststand 75 Prozent. [CP-0879](checkpoints/CP-0879.md)
+
+## CP-0880 – V13-Dispozins und Zahlungsreihenfolge
+
+D-0251 bestätigt V13-Modell-MRO + 5,50 Prozentpunkte. A09 bestätigt Wirktag und Zahlungsreihenfolge über Monatsgrenze. A01 prüfte die Anzeige beider Zinssätze im DOM. Mindeststand 75 Prozent. [CP-0880](checkpoints/CP-0880.md)
+
+## CP-0881 – Finanzierung aus tatsächlicher V13-Bank
+
+A09 bestätigt die Vorschau für Barkauf, Darlehen und Leasing. Die Deckungslücke berücksichtigt optional offene Lieferanten- und Betriebskosten. Zahlungsreihen stimmen mit V8 überein. Operative Anschaffung und Finanzierung bleiben offen. Mindeststand 75 Prozent. [CP-0881](checkpoints/CP-0881.md)
+
+## CP-0882 – CNC-Barkauf im eigenen Betrieb
+
+A08 und A09 bestätigen Anlage, Vorsteuer, Zahlung und Monatsabschreibung. Der Barkauf verwendet einen gemeinsamen Beleg für Inventar und Finanzen und ist bei Unterdeckung gesperrt. Mindeststand 75 Prozent. [CP-0882](checkpoints/CP-0882.md)
+
+## CP-0883 – CNC-Ratenkauf im gemeinsamen Verschuldungsrahmen
+
+Der CNC-Kauf kann aus D-0149 den zulässigen Bruttofehlbetrag finanzieren. Rate, Wiederholungsversuch und Ablösung sind mit dem Hauptbuch verbunden. A08 und A09 bestätigen den abgegrenzten Ratenkauf. V13-Mindeststand 75 Prozent. [CP-0883](checkpoints/CP-0883.md)
+
+## CP-0884 – V13-M2 erreicht Stufe 3
+
+A08 und A09 bestätigen die Zuordnung aller 23 Funktionsgruppen zum laufenden V13-Betrieb samt bestätigtem Ersatz oder weiterhin erforderlicher Übernahme. M2 steigt von 40 auf 60 Prozent. V13-Mindeststand 77,5 Prozent (+2,5 pp), fünf von acht Zielen abgeschlossen. [Checkpoint](checkpoints/CP-0884.md) · [Fortschritt](v13-goal-progress.md)
+
+## CP-0885 – V13-M8 erreicht die Belastungsbasis
+
+A09 bestätigt die reguläre 30-Tage-Last mit identischem Replay. M8 steigt von 0 auf 20 Prozent. V13-Mindeststand 80 Prozent (+2,5 pp), fünf von acht Zielen vollständig. Referenzfreeze und Leistungsvergleich bleiben offen. [CP-0885](checkpoints/CP-0885.md)
+
+## CP-0886 – V13-O7 vollständig geprüft
+
+A09 bestätigt zehn Wiederherstellungspunkte und unveränderte Fachprojektion nach Fortsetzung. O7 100 Prozent. V13-Optimalfortschritt 12,5 Prozent (+12,5 pp), Mindestfortschritt unverändert 80 Prozent. [CP-0886](checkpoints/CP-0886.md)
+
+## CP-0887 – M2/M6 vor Optimalzielen
+
+Dashboard-Tagesfragen und erster operativer Agentureinsatz fachlich sowie unabhängig im jeweiligen Teilumfang geprüft. Offline-Build 67ad9103f742 im Desktop-Edge mit Tastatur und Testspielstand ausgeführt. Physische Gerätebelege bleiben offen. M2/M6 je 60 Prozent, Gesamtmindeststand 80 Prozent. [CP-0887](checkpoints/CP-0887.md)
+
+## CP-0888 – V13-M2 Lieferantenaustausch
+
+I18: O001 führt Mängelanzeige, Lieferantenzusage, Austausch und gesonderte Freigabe aus. Ein Zeitbeleg über 35 Minuten und die unveränderte Rechnung sind bestätigt. A09 Laufzeit-PASS, A01 132/132 Regressionen. M2/M6 je 60 Prozent, Gesamtmindeststand 80 Prozent, jeweils 0 Prozentpunkte Delta. Die I18-Folgearbeit ist Kundenrücklauf mit Nacharbeit und Wiederversand. [CP-0888](checkpoints/CP-0888.md)
+
+## CP-0889 – V13-M2 separate Gesellschaftsgründung
+
+D-0252 bestätigt die separate UG-/GmbH-Gründung. Der unverbindliche Kapitalcheck ist in der Betriebsführung verfügbar. A01 109/109 Regressionen. Register-, Kapital-, Vertretungs- und Einkaufsnachweis im laufenden Betrieb stehen aus. M2/M6 bleiben bei je 60 Prozent, der Gesamtmindeststand bei 80 Prozent. [CP-0889](checkpoints/CP-0889.md)
+
+## CP-0890 – V13-Mindestnachweise
+
+I18 Kundenrücklauf mit Nacharbeit, Freigabe und Wiederversand. I13 Gründungsakte bis zum dokumentierten Registerbeleg, A09-Auflage im DOM-Retest beendet. I14 Personalmaßnahmen und personengebundene Limitprüfung. M8 Diagnosevergleich 3+3 und dritter Fachlauf. M6 CP-0890-R2 mit Windows-Edge- und Layoutbeleg, physische Geräte offen. Mindeststatus 80 Prozent. [CP-0890](checkpoints/CP-0890.md)
+
+## CP-0891 – V13-Gründungseinlage und O1 80 Prozent
+
+I13 separate Einlage und erster Gesellschaftseinkauf, I04 durchgehende Planung und Agenturbeleg unabhängig belegt. Desktop-Paket mit ursprünglichem Lernspielstand und separatem Gründungsstand rechnerisch und im Edge geprüft. O1 technisch 80 Prozent mit zwei gleichen Jahres-Replays und sechs sperrenden Grenzfällen. Mindestziele gesamt 80 Prozent, Optimalziele gesamt 22,5 Prozent. [CP-0891](checkpoints/CP-0891.md)
+
+## CP-0892 – V13-O2 80 Prozent
+
+Stabiles Regelregister für 23 Funktionsgruppen, automatisch validierte Quellen-, Ansichts- und Testzuordnung, sechs reproduzierte historische Konflikte. A08/A09 PASS für den 80-Prozent-Umfang. O2 +80 Prozentpunkte, Optimalziele gesamt 32,5 Prozent. Mindestziele gesamt 80 Prozent. C04 bleibt als offene Geltungsfrage sichtbar. [CP-0892](checkpoints/CP-0892.md)
+
+## CP-0893 – Nutzer-PASS für CP-0891 auf iPhone und iPad
+
+M6 erreicht mit dem Desktopbeleg desselben Builds 80 Prozent (+20 pp). Mindestfortschritt gesamt 82,5 Prozent (+2,5 pp). O6 und M8 behalten ihre eigenen weiteren Nachweise. [CP-0893](checkpoints/CP-0893.md)
+
+## CP-0894 – V13-Optimalpakete
+
+O3 80 % (zwei Eigenprodukte, sechs Aufträge, geteilte Ressourcen, Störfälle), O4 80 % (vier abgeglichene Jahrespfade), O5 60 % (zwei Halbjahre, Plan/Ist-Fachnacharbeit), O6 60 % (16 Aufgaben, neun Fächer, vier reale Fälle, Geräte offen), O8 40 % (zwei gemessene Jahreslasten, Referenz offen). Gesamtoptimalfortschritt 72,5 %. [CP-0894](checkpoints/CP-0894.md)
+
+## CP-0895 – O5-Auflage und O8-Jahresvergleich
+
+O5 80 % nach bestandenem Soll/Ist-Retest und belegter Trennung zwischen Personalkostenquelle und Herstellkostenumbuchung. O8-Vergleichslogik getestet, freigegebene Referenz weiterhin ausstehend. Gesamtoptimalfortschritt 75 %. Für O6-Geräte gilt das neue Paket CP-0894. [CP-0895](checkpoints/CP-0895.md)
+
+## CP-0896 – V13-M6-Schlussprüfung und I15-Fortschritt
+
+M6 100 % (+20 pp) nach unabhängigem Edge-Retest des exakten Pakets CP-0891 und bestätigtem iPhone/iPad-PASS. M2 60 % mit belegter Arbeitsanweisung und Soll-Ist-Priorisierung. M8 20 % mit wiederholtem 30-Tage-Vorlauf. Mindestfortschritt 85 % (+2,5 pp), Optimalfortschritt 75 % unverändert. C04-Rechnungsprofil zur Entscheidung vorgelegt. [CP-0896](checkpoints/CP-0896.md)
+
+## CP-0897 – M2-Fachabgleich und Revisionsnachweis
+
+A02/A08 prüften Markt- und Finanzpfade. I16 hat einen neuen verbundenen Revisions-, Rechte- und Qualitätsnachweis. M2 bleibt 60 %, M6 100 %, Mindestziele gesamt 85 %. Ausstehende Produktentscheidungen und nächste Fachnachweise stehen in [CP-0897](checkpoints/CP-0897.md).
+
+## CP-0898 – M2-Steuer- und Marktbelege
+
+Zwei Steuerperioden bis Bankabführung abgeglichen, fremde Rechnungskennung gesperrt, zwei verschiedene Kundenzahlungsprofile belegt und die CNC-Arbeit nach Qualifikation geprüft. Unabhängiger Nachtest 4/4 PASS. M2 60 %, M6 100 %, Mindestziele gesamt 85 %. [CP-0898](checkpoints/CP-0898.md)
+
+## CP-0899 – Nutzerentscheidungen für V13-M2
+
+D-0254–D-0257 bestätigt. Zahlungsbedingungen je Vertrag, Opt-in für Lieferantenzahlungen, belegter Teil- und Vollausfall sowie getrennte Lohnübung. D-0255 im Betrieb implementiert und unabhängig geprüft. D-0254 Vertragswahl/Vorkasse und D-0256 regulärer Ausfall verbleiben. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0899](checkpoints/CP-0899.md)
+
+## CP-0900 – Vertragsfälligkeiten V13
+
+D-0254 für 14/30 Tage im Kundenangebot und Einkauf umgesetzt. Unabhängiger Retest einschließlich Mischfällen PASS. Vorkasse und D-0256 bleiben offen. M2 60 %, M6 100 %, Mindestziele 85 %. [CP-0900](checkpoints/CP-0900.md)
+
+## CP-0901 – D-0256-Hauptbuchkern
+
+Voll-/Teilausfall, Rest-OP, Steuerberichtigung und spätere Vereinnahmung über drei Perioden abgeglichen. Die Betriebsintegration und drei konkrete Produktfragen stehen in [CP-0901](checkpoints/CP-0901.md). M2 60 %, M6 100 %, V13-Mindestziele 85 %.
+
+## CP-0902 – Nutzerregeln und spielbarer Ausfallfall
+
+D-0258 bis D-0260 bestätigt. Postfachnachweis, aktive Freigabe, Periodensperre, Restzahlung und spätere Vereinnahmung im gewählten Regelfall belegt. D-0258 Vorkasse bleibt in Umsetzung. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0902](checkpoints/CP-0902.md)
+
+## CP-0903 – Vorkasse in Einkauf und Verkauf
+
+Vorkasse nach D-0254/D-0258 im regulären Spiel einschließlich Finanz- und Monatsabgleich nachgewiesen. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0903](checkpoints/CP-0903.md)
+
+## CP-0904 – Politik-, Prüfungs- und Werkbelege
+
+Drei zusätzliche Wirtschaftspolitikpfade mit Betriebswirkung, Prüfungsbelegnavigation mit Replay und Vorkasse im Werkfall mit Bestellerabnahme nachgewiesen. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0904](checkpoints/CP-0904.md)
+
+## CP-0905 – Kundenkontakt nach Geschäft und Nacharbeit
+
+Kundenbeziehung 58 → 59 an O015/O036 nachgewiesen. Das gleiche Regelwerk greift nach abgeschlossener Nacharbeit. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0905](checkpoints/CP-0905.md)
+
+## CP-0906 – Werkzeugwirtschaft, Pilot und Leasing mit Kaufoption
+
+Zwei Werkzeuggruppen mit je zehn Stufen und nutzungsbezogenem Verschleiß. Plattenrevision erst nach realer Pilotprüfung freigebbar. D-0261 Kaufoption bestätigt, konkrete Leasingkonditionen in Fachausarbeitung. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0906](checkpoints/CP-0906.md)
+
+## CP-0907 – Förderplan mit realer Arbeitsprobe
+
+I20 Betriebsfall mit zwei konkurrierenden Aufträgen, realen Zeitblöcken und Soll-Ist-Auswertung belegt. M2 60 %, M6 100 %, V13-Mindestziele 85 %. [CP-0907](checkpoints/CP-0907.md)
+
+## CP-0908 – CNC-Leasing und Optionsfinanzierung
+
+D-0262 und D-0263 sind implementiert. I17 umfasst 36 Monatsbelege, Rückgabe, Barkauf und separat finanzierten Optionskauf mit Replay und Abgleich. Nächstes M2-Paket an A02/A05 für I08, danach fachliche Übergabe an A03 bei Kostenbindung und Regression zu A09. M2 60 %, V13-Mindestziele 85 %, Optimalziele 75 %. [CP-0908](checkpoints/CP-0908.md)
+
+## CP-0909 – Zweiter Produktpilot und Build-Identität
+
+Aktive Schwelle mindestens 95 % V13-Mindestziele. A02/A09 schließen Winkelpilot ab. A01 verbindet den regulären Platten-Folgeauftrag mit Zahlung und prüft reproduzierbare Build-Identität. Folgeaufträge an A03/A01 für I08 Fertigwaren, A02 für I22 und A08 für I19. M2 60 %, M8 20 %, V13 85 % Minimum und 75 % Optimum vor weiteren Belegen. [CP-0909](checkpoints/CP-0909.md)
+
+## CP-0910 – CHF-Direktexport und gemeinsame Fachfälle
+
+D-0264 übernimmt die Nutzerfreigabe Schweiz/CHF. Ausfuhrnachweis, Kursdifferenz, Sperre des Monatswechsels und Wiederherstellung im regulären Spiel geprüft. Eigenfertigung/Fertigwaren, Personalengpass, Nachfrage und Prüfstation unabhängig geprüft. A02 übernimmt den Eilauftrag. A01 verfolgt weiter mindestens 95 % V13-Mindestziele, aktueller Nachweisstand 85 % Minimum und 75 % Optimum. [CP-0910](checkpoints/CP-0910.md)
+
+## CP-0911 – Sechs I22-Fälle belegt, V13-Browser und Abdeckungsprüfung
+
+CHF-Export im Browser bis Zahlung, CHF-Lernbeleg retestet. Unabhängige M2-Matrixprüfung: I22 vollständig im beschriebenen Umfang; weitere Gruppen bleiben teilgedeckt. I05 Ausstattung und I15 Methoden technisch ergänzt. A02 übernimmt datumsbezogene Personalplanung I04. A03 bearbeitet operatives Controlling I17. Schwelle weiterhin 95 %. [CP-0911](checkpoints/CP-0911.md)
+
+## CP-0912 – Werktagsplanung, sichere Mietumzüge und Monatsplan
+
+I02/I04/I05/I14/I17 weitere geprüfte Betriebsbelege. Lager- und CNC-Kapazitätsauflagen aus A09 behoben. Gesamtstand 85 % Minimum und 75 % Optimum, 95 %-Schwelle unverändert. Weiterer Auftrag für A02/A08/A03 zu offenen historischen Vertrags-, Personal-, Steuer- und Herstellungsfällen. [CP-0912](checkpoints/CP-0912.md)
+
+## CP-0913 – V13 Arbeitszeit, Ersatzlieferung und Monatsnachweise
+
+V13 M2: Mehrarbeit, Ersatzfertigung mit Finanzabgleich, beleggebundene Steuerunterlagen und operativer Monatsvergleich geprueft. 85 % Minimum und 75 % Optimum, jeweils 0 Prozentpunkte Delta. M2-Gesamtabdeckung und M8-Referenz bleiben offen. [CP-0913](checkpoints/CP-0913.md)
+
+## CP-0914 – Monatsfolgemaßnahme und Entscheidung zum Lizenzkauf
+
+Eine aus dem Januarabschluss begründete Prüfmaßnahme beeinflusst im Februar Auftrag, Material und Ergebnis. Die frühere Finanzperiode bleibt unverändert. Mehrarbeitsgrenzen, Ersatzlieferung und ein vollständiger Replay sind nachgetestet. A02 übernimmt die Lizenzfertigung, A03 die Buchungsseite von D-0265, A01 die gemeinsame Integration. Gesamtminimum 85 %, Gesamtoptimum 75 %, je 0 Prozentpunkte Änderung. [CP-0914](checkpoints/CP-0914.md)
+
+## CP-0915 – Fertigungslizenz, Rechnungsbeleg und sichere Beschaffung
+
+D-0265 durch A02/A03/A01 im regulären Spiel verbunden. Zwei Lizenzlose hergestellt, separat geprüft und nach Replay im Bestand. Der letzte Lizenztag und spätere Wareneingang sperren unzulässigen Einkauf vor Lager und Kreditor. A09-Retest PASS. M2 60 %, M8 20 %, Gesamtminimum 85 %, Gesamtoptimum 75 %, ohne Änderung. A03 bearbeitet den Privatentnahmebaustein nach D-0142. [CP-0915](checkpoints/CP-0915.md)
+
+## CP-0916 – Privatentnahme und Aktivierungsprobe
+
+Konten- und Monatslogik D-0142 für das Einzelunternehmen geprüft. Automatische Aktivierung im regulären Start nur im isolierten Versuch, da Liquidität in bereits geprüften Spielabläufen abweicht. Entscheidung über Rangfolge und Ausführung ist angefragt. Arbeitscheckout 186/186 Regressionen PASS. M2 60 %, M8 20 %, Gesamtminimum 85 %, Gesamtoptimum 75 %. [CP-0916](checkpoints/CP-0916.md)
+
+## CP-0917 – Nutzerentscheidungen zu Privatentnahme und Werkstattkauf
+
+D-0266 aktiviert die einmalige Privatentnahme je Monat durch Klick im laufenden Einzelunternehmen. D-0267 bestätigt den getrennt finanzierten Garchinger Werkstattkauf; A02 bearbeitet den Vertragsablauf, A03 die Quellen- und Bewertungsprüfung. Ein gemeinsamer Erwerbspfad steht aus. [CP-0917](checkpoints/CP-0917.md)
