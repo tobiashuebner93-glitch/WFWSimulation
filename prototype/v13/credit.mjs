@@ -121,12 +121,17 @@ export function repayCredit(credit, receipt) {
   return { credit: next, effect };
 }
 
-export function accrueCreditDay(credit, day) {
+export function accrueCreditDay(credit, day, { replayOwnedCredit = false } = {}) {
   const date = requireOpenDay(credit, day);
   requireCurrentLimit(credit, date);
   const period = date.slice(0, 7);
   if (credit.activeMonth && credit.activeMonth.period !== period) fail('Der frühere Dispozinsmonat muss zuerst abgeschlossen werden.');
   const current = credit.activeMonth ?? { period, numerator: '0', missingDays: [], accruals: [] };
+  if (replayOwnedCredit && credit.principalCents === 0) {
+    credit.lastAccruedDay = day;
+    credit.activeMonth = current;
+    return credit;
+  }
   const rate = rateAt(credit.mroSchedule, day);
   const missing = credit.principalCents > 0 && (rate?.mroBps === null || rate === undefined);
   const rateBps = rate?.mroBps === null || rate === undefined ? null : rate.mroBps + creditTestModel.spreadBps;

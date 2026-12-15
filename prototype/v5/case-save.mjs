@@ -1,4 +1,4 @@
-import { canonicalizeV4Json, fingerprintV4Json, parseStrictV4Json } from '../v4/v4-run-save.js';
+import { canonicalizeV4Json, fingerprintCanonicalV4Json, fingerprintV4Json, parseStrictV4Json } from '../v4/v4-run-save.js';
 
 const format = 'wfwsimulation.v5.case-save';
 const saveVersion = 'V5-CASE-SAVE-1';
@@ -21,11 +21,12 @@ function verifyEvents(events) {
 
 // The V4 imports are pure JSON primitives, independent of any V4 save format or state.
 function snapshot(value) {
-  return structuredClone(parseStrictV4Json(canonicalizeV4Json(value)));
+  // Canonical output has unique keys by construction. Imports still use the strict parser.
+  return JSON.parse(canonicalizeV4Json(value, { safeIntegers: true }));
 }
 
-async function replay(events, project) {
-  return snapshot(await project(structuredClone(events)));
+async function replayJson(events, project) {
+  return canonicalizeV4Json(await project(structuredClone(events)), { safeIntegers: true });
 }
 
 /** Encode a local V5 case as JSON text. The scenario validates events through project(events). */
@@ -33,10 +34,10 @@ export async function encodeV5CaseSave({ caseId, rulesVersion, events }, { proje
   verifyCase(caseId, rulesVersion, project);
   verifyEvents(events);
   const recordedEvents = snapshot(events);
-  const projection = await replay(recordedEvents, project);
+  const projectionJson = await replayJson(recordedEvents, project);
   const payload = {
     format, saveVersion, caseId, rulesVersion, events: recordedEvents,
-    resultFingerprint: await fingerprintV4Json(projection),
+    resultFingerprint: await fingerprintCanonicalV4Json(projectionJson),
   };
   const integrityFingerprint = await fingerprintV4Json(payload);
   return `${JSON.stringify({ ...payload, integrityFingerprint }, null, 2)}\n`;
@@ -62,9 +63,9 @@ export async function decodeV5CaseSave(text, { caseId, rulesVersion, project }) 
     throw new TypeError('Die Integritätsprüfung des V5-Spielstands ist fehlgeschlagen.');
   }
   const events = structuredClone(envelope.events);
-  const projection = await replay(events, project);
-  if (envelope.resultFingerprint !== await fingerprintV4Json(projection)) {
+  const projectionJson = await replayJson(events, project);
+  if (envelope.resultFingerprint !== await fingerprintCanonicalV4Json(projectionJson)) {
     throw new TypeError('Das Replay-Ergebnis stimmt nicht mit dem gespeicherten V5-Nachweis überein.');
   }
-  return { caseId, rulesVersion, events, projection };
+  return { caseId, rulesVersion, events, projection: JSON.parse(projectionJson) };
 }

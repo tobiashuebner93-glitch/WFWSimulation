@@ -2,7 +2,8 @@ import { FACILITIES } from '../facility-catalog.js';
 import { equipmentBonus, equipmentStorageCapacity, rentalSchedule, toolCondition, toolRentalCatalog, wearEquipment, workplaceEquipment, workplacePlan } from './workplace-tools.mjs';
 import { agencyOffers, assignAgencyPerson } from './agency.mjs';
 import { compactMill } from './machine-asset.mjs';
-import { finishManufacturingLot, manufacturingLotPermission, reserveManufacturingLot, startManufacturingLot }
+import { apprenticeshipModel, apprenticeshipOffer, apprenticeshipMonth, apprenticeDay } from './apprenticeship.mjs';
+import { finishManufacturingLot, manufacturingLotPermission, remainingManufacturingLicenseUnits, reserveManufacturingLot, startManufacturingLot }
   from './manufacturing-license.mjs';
 import { dueDay, extendedPaymentTermDays, isoDay, isWorkday, taxCents as tax } from './profile.mjs';
 
@@ -57,6 +58,7 @@ function rentalPremises(site) {
 
 function canMoveTo(ops, target, day) {
   return (!ops.devices.mill || target.area >= 70) &&
+    (target.area >= 70 || !ops.people.some(person => person.aevoCourse?.completedDay === null)) &&
     occupiedPositions(ops, day) <= target.staffSlots &&
     occupiedStorage(ops) <= equipmentStorageCapacity({ ...ops, premises: target });
 }
@@ -161,12 +163,43 @@ function usableMinutes(person) {
 
 const trainingOn = (person, day) => person.training && day >= person.training.scheduledDay &&
   day <= (person.training.finalDay ?? person.training.scheduledDay);
+const aevoOn = (person, day) => person.aevoCourse && day >= person.aevoCourse.firstDay && day <= person.aevoCourse.lastDay;
 const illOn = (person, day) => person.sickness?.some(range => day >= range.first && day <= range.last) ?? false;
 const occupiedPositions = (ops, day) => ops.people.filter(person => !person.agency ||
-  (person.agency.returnedDay === undefined && day <= person.agency.lastDay)).length;
+  (person.agency.returnedDay === undefined && day <= person.agency.lastDay)).length +
+  (ops.apprentice?.status === 'active' ? 1 : 0);
 export const availableOn = (person, day) => day >= (person.hiredDay ?? 0) && person.absentOn !== day &&
   (!person.agency || (person.agency.returnedDay === undefined && day <= person.agency.lastDay)) &&
-  !person.leaveDays?.includes(day) && !illOn(person, day) && !trainingOn(person, day);
+  !person.leaveDays?.includes(day) && !illOn(person, day) && !trainingOn(person, day) && !aevoOn(person, day);
+
+function apprenticeshipSiteReady(ops, day) {
+  return ops.premises && ops.premises.area >= 70 && ops.devices.mill &&
+    occupiedPositions(ops, day) + (ops.apprentice?.status === 'active' ? 0 : 1) <= ops.premises.staffSlots && !ops.pendingMove;
+}
+
+function apprenticeshipActions(ops, day) {
+  const owner = ops.people[0];
+  if (!ops.premises || ops.premises.area < 70 || ops.pendingMove) return [];
+  if (!owner.aevoCourse && (!owner.training || owner.training.completedDay !== null)) {
+    return [opAction('employee-aevo-course', 'AEVO-Modelllehrgang buchen · 10 Arbeitstage · 1.500 €')];
+  }
+  if (owner.aevoCourse?.completedDay != null && !owner.aevoProof) {
+    return [opAction('employee-aevo-proof', 'Bestandenes AEVO-Modellprüfungsergebnis erfassen')];
+  }
+  if (!ops.apprentice && ops.trainingSiteReview?.premises === ops.premises.name && owner.aevoProof &&
+      apprenticeshipOffer(day) && apprenticeshipSiteReady(ops, day) && availableOn(owner, day)) {
+    return [opAction('employee-start-apprenticeship', 'Modellausbildungsvertrag mit Alex Schneider abschließen')];
+  }
+  if (ops.apprentice?.status === 'ended' && ops.apprentice.practiceDays && ops.apprentice.schoolDays &&
+      apprenticeshipMonth(ops.apprentice, day) > ops.apprentice.termMonths) {
+    return [opAction('employee-confirm-apprenticeship-exam', 'Bestandene Modellabschlussprüfung erfassen')];
+  }
+  if (owner.aevoProof && isWorkday(day) && apprenticeshipSiteReady(ops, day) && availableOn(owner, day) && owner.skills.includes('mill') &&
+      ops.trainingSiteReview?.premises !== ops.premises.name) {
+    return [opAction('employee-review-training-site', 'Eignung und freien Ausbildungsplatz im Modell dokumentieren')];
+  }
+  return [];
+}
 const qualifies = (person, device, day) => availableOn(person, day) &&
   person.skills.includes(device) && person.motivation >= 40;
 
@@ -184,11 +217,28 @@ function freeMinutes(ops, person, day) {
   return Math.max(0, usableMinutes(person) - minutesUsed(ops, day, row => row.employeeId === person.id));
 }
 
+export function recordProjectWork(ops, orderId, day, minutes) {
+  const owner = ops.people.find(person => person.id === 'E01');
+  if (!owner || !isWorkday(day) || !availableOn(owner, day) || freeMinutes(ops, owner, day) < minutes) {
+    gate('Für die Projektarbeit fehlen heute verfügbare Minuten des Inhabers.');
+  }
+  const entry = { id: 'PROJEKT-' + orderId, employeeId: owner.id, orderId, day, minutes, kind: 'project-work' };
+  ops.work.push(entry);
+  return entry.id;
+}
+
 function canOpenReplacement(ops, order) {
   const returned = order.customerReturn;
   return ops.premises && !order.exportSwiss && !order.replacementOf && order.kind === 'kauf' &&
     order.productId === 'plate' && order.workMinutes > 0 && order.status === 'paid' &&
     returned?.status === 'held' && returned.inspection && !returned.reworkAgreement && !returned.replacement;
+}
+
+function canSettleWithdrawal(ops, order) {
+  const returned = order.customerReturn;
+  return Boolean(ops.premises && order.kind === 'kauf' && !order.exportSwiss && !order.replacementOf &&
+    order.status === 'paid' && !order.customerPrepayment && order.invoice &&
+    returned?.status === 'held' && returned.withdrawal?.restitution === 'pending');
 }
 
 function canPlanReturnCoverage(ops, order, day) {
@@ -244,6 +294,15 @@ export function canPlanWorkInstruction(order) {
   return order.status === 'contract' && !order.workMinutes && !order.workInstruction && order.procurement?.inventoryKind !== 'resale-goods';
 }
 
+export function reusableWorkInstruction(orders, target) {
+  if (!canPlanWorkInstruction(target)) return null;
+  return orders.find(source => source.id !== target.id && source.kind === target.kind &&
+    source.productId === target.productId && source.spec?.revision === target.spec.revision &&
+    source.workInstruction?.releasedDay !== undefined &&
+    source.workInstruction.device === target.spec.device &&
+    source.workInstruction.qualityTarget === target.spec.qualityTarget)?.workInstruction ?? null;
+}
+
 function instructionMissing(order) {
   const instruction = order.workInstruction;
   return instruction && (instruction.releasedDay === undefined || instruction.revision !== order.spec.revision);
@@ -288,9 +347,9 @@ function licenseBlock(ops, order, day) {
   return check.licensed ? null : check.reason;
 }
 
-function newLicenseLotBlock(ops, day) {
+function newLicenseLotBlock(ops, day, units) {
   return licenseBlock(ops, { internalLicenseLot: true, id: 'NEXT-LICENSE-LOT',
-    productId: licensedProduct.id, offer: { units: licenseLotUnits } }, day);
+    productId: licensedProduct.id, offer: { units } }, day);
 }
 
 function licensedInspector(ops, day) {
@@ -498,9 +557,18 @@ export function operationActions(ops, day) {
     opAction('order-request-kauf', 'Kaufanfrage für Montageplatten erfassen'),
     opAction('order-request-werk', 'Werk-Anfrage für Instandsetzung erfassen'),
   ];
-  if (ops.premises && ops.manufacturingLicense && !newLicenseLotBlock(ops, day) && !ops.orders.some(order =>
+  actions.push(...apprenticeshipActions(ops, day));
+  if (ops.premises && ops.manufacturingLicense && !ops.orders.some(order =>
       order.internalLicenseLot && order.status === 'contract')) {
-    actions.push(opAction('manufacturer-license-lot', 'Fünf Lizenzteile V7-KL-21 einplanen'));
+    const remaining = remainingManufacturingLicenseUnits(ops.manufacturingLicense);
+    for (let units = 1; units <= remaining; units++) {
+      if (!newLicenseLotBlock(ops, day, units)) {
+        actions.push(opAction('manufacturer-license-lot:' + units, units + ' Stück'));
+      }
+    }
+    if (!newLicenseLotBlock(ops, day, licenseLotUnits)) {
+      actions.push(opAction('manufacturer-license-lot', 'Fünf Lizenzteile V7-KL-21 einplanen'));
+    }
   }
   if (ops.premises) {
     if (ops.premises === garage && !ops.pendingMove) actions.push(opAction('machine-move-sendling', 'Werkstatt Sendling ab nächstem Monat mieten · 1.137 € pro Monat'));
@@ -528,7 +596,9 @@ export function operationActions(ops, day) {
       if (employee.coachedOn === null && availableOn(employee, day)) actions.push(opAction('employee-review-jonas', 'Mit Jonas ein Übergabeziel vereinbaren'));
       if (leaveAvailable(employee, target)) actions.push(opAction('employee-leave-jonas', 'Jonas am nächsten Arbeitstag freistellen'));
     }
-    if (!ops.people[0].training) actions.push(opAction('employee-train-E01', 'CNC-Grundkurs buchen · ' + (ops.market.trainingDays ?? 8) + ' Arbeitstage · 1.380 €'));
+    if (!ops.people[0].training && ops.people[0].aevoCourse?.completedDay !== null) {
+      actions.push(opAction('employee-train-E01', 'CNC-Grundkurs buchen · ' + (ops.market.trainingDays ?? 8) + ' Arbeitstage · 1.380 €'));
+    }
     if (ops.devices.mill && ops.people[0].training?.completedDay != null && !ops.people[0].skills.includes('mill')) {
       actions.push(opAction('employee-certify-E01', 'Praktische Arbeitsprobe und Einweisung des Inhabers dokumentieren'));
     }
@@ -685,7 +755,28 @@ export function operationActions(ops, day) {
       actions.push(opAction(prefix + 'inspect-return', order.id + ' · Prüfung der Kundenware dokumentieren'));
     }
     const returned = order.customerReturn;
-    if (returned?.status === 'held' && returned.inspection && !returned.replacement) {
+    if (canOpenReplacement(ops, order) && !order.customerPrepayment && !returned.remedyDeadline) {
+      actions.push(opAction(prefix + 'set-remedy-deadline', 'Nachfrist des Kunden im Modellfall dokumentieren'));
+    }
+    if (returned?.remedyDeadline && !returned.withdrawal && returned.status === 'held' &&
+        !returned.reworkAgreement && !returned.replacement && day > returned.remedyDeadline.throughDay) {
+      actions.push(returned.remedyExpiry
+        ? opAction(prefix + 'record-buyer-withdrawal', 'Zugang der Rücktrittserklärung des Käufers erfassen')
+        : opAction(prefix + 'record-remedy-expiry', 'Erfolglosen Ablauf der Modellnachfrist dokumentieren'));
+    }
+    if (canSettleWithdrawal(ops, order)) {
+      if (!returned.restitutionReceipt &&
+          occupiedStorage(ops) + order.offer.units - returned.units <= equipmentStorageCapacity(ops)) {
+        actions.push(opAction(prefix + 'receive-withdrawal-remainder', 'Vollständigen Warenrücklauf in Quarantäne erfassen'));
+      } else if (returned.restitutionReceipt) {
+        actions.push(opAction(prefix + 'settle-withdrawal', 'Rückgewähr mit der vollständigen Kaufpreiserstattung abschließen'));
+      }
+    }
+    if (ops.premises && !order.exportSwiss && order.status === 'invoice' && order.invoice &&
+        day > order.invoice.due && !order.customerDunning) {
+      actions.push(opAction(prefix + 'record-customer-dunning', 'Zugang der Kundenmahnung im Modellfall erfassen'));
+    }
+    if (returned?.status === 'held' && returned.inspection && !returned.replacement && !returned.withdrawal) {
       if (!returned.reworkAgreement) {
         actions.push(opAction(prefix + 'return-to-customer', order.id + ' · Rückgabe nach Prüfung an den Kunden erfassen'));
         actions.push(opAction(prefix + 'agree-rework', order.id + ' · Vereinbarte Nacharbeit der Kundenware dokumentieren'));
@@ -730,9 +821,15 @@ function leaveAvailable(employee, day) {
 }
 
 export function applyOperation(ops, actionId, day, inquiry = null) {
-  if (actionId === 'manufacturer-license-lot') {
+  if (actionId === 'manufacturer-license-lot' || actionId.startsWith('manufacturer-license-lot:')) {
     if (!ops.premises) gate('Das Fertigungslos benötigt ein laufendes Betriebsprofil.');
-    const reason = ops.manufacturingLicense ? newLicenseLotBlock(ops, day) : null;
+    const fixedLot = actionId === 'manufacturer-license-lot';
+    const rawUnits = actionId.slice('manufacturer-license-lot:'.length);
+    const units = fixedLot ? licenseLotUnits : Number(rawUnits);
+    if (!fixedLot && (!/^[1-9][0-9]*$/.test(rawUnits) || !Number.isSafeInteger(units))) {
+      gate('Die Losgröße muss eine positive ganze Stückzahl sein.');
+    }
+    const reason = ops.manufacturingLicense || !fixedLot ? newLicenseLotBlock(ops, day, units) : null;
     if (reason) gate(reason);
     if (ops.orders.some(order => order.internalLicenseLot && order.status === 'contract')) {
       gate('Ein noch nicht gefertigtes Lizenzlos ist bereits in Planung.');
@@ -741,9 +838,9 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
     ops.products[licensedProduct.id] = { ...licensedProduct };
     ops.orders.push({
       id, kind: 'kauf', status: 'contract', requestedDay: day, customer: 'Eigenfertigung unter Lizenz',
-      internalLicenseLot: true, requestUnits: licenseLotUnits, productId: licensedProduct.id,
+      internalLicenseLot: true, requestUnits: units, productId: licensedProduct.id,
       requiresRights: false, rightsId: null, receiptDay: null, spec: { ...licensedProduct },
-      offer: { units: licenseLotUnits, revision: licensedProduct.revision }, offers: [],
+      offer: { units, revision: licensedProduct.revision }, offers: [],
       procurement: null, workMinutes: 0, laborCents: 0, materialCents: 0, invoice: null, blockers: [], planDelay: 0,
     });
     ops.priorities.push(id);
@@ -824,11 +921,41 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
       return [];
     }
     if (actionId === 'employee-train-E01') {
-      if (owner.training) gate('Der Kurs ist bereits gebucht.');
+      if (owner.training || (owner.aevoCourse && owner.aevoCourse.completedDay === null)) {
+        gate('Der Kurs ist bereits gebucht oder überschneidet sich mit dem AEVO-Lehrgang.');
+      }
       const scheduledDay = nextWorkday(day);
       owner.training = { id: 'PE-E01-cnc', scheduledDay, finalDay: afterWorkdays(scheduledDay, (ops.market.trainingDays ?? 8) - 1), minutes: 480,
         completedDay: null, proofId: null };
       return [{ id: 'KURS-CNC-E01', day, kind: 'operating-cost', category: 'training', amount: trainingCents }];
+    }
+    if (['employee-aevo-course', 'employee-aevo-proof', 'employee-review-training-site',
+      'employee-start-apprenticeship', 'employee-confirm-apprenticeship-exam'].includes(actionId)) {
+      if (!apprenticeshipActions(ops, day).some(row => row.id === actionId)) {
+        gate('Für diesen Ausbildungsschritt fehlen Standort, Kursabschluss oder Betreuungskapazität.');
+      }
+      if (actionId === 'employee-aevo-course') {
+        const firstDay = nextWorkday(day);
+        owner.aevoCourse = { firstDay, lastDay: afterWorkdays(firstDay, 9), completedDay: null };
+        return [{ id: 'KURS-AEVO-E01', day, kind: 'operating-cost', category: 'training', amount: 150_000 }];
+      }
+      if (actionId === 'employee-start-apprenticeship') {
+        ops.apprentice = { ...apprenticeshipOffer(day), trainerId: owner.id, trainerProofId: owner.aevoProof.id,
+          siteProofId: ops.trainingSiteReview.id, status: 'active', schoolDays: 0, practiceDays: 0, blockedDays: 0 };
+        return [];
+      }
+      if (actionId === 'employee-confirm-apprenticeship-exam') {
+        ops.apprentice.status = 'completed';
+        ops.apprentice.examProof = { id: 'AZ-ABSCHLUSS-V13-01', day };
+        return [];
+      }
+      if (actionId === 'employee-aevo-proof') owner.aevoProof = { id: 'AEVO-E01-PRUEFUNG', day };
+      else {
+        ops.trainingSiteReview = { id: 'AUSB-ORT-' + day, premises: ops.premises.name,
+          trainerId: owner.id, trainerProofId: owner.aevoProof.id, day, modelOnly: true };
+        if (ops.apprentice?.status === 'active') ops.apprentice.siteProofId = ops.trainingSiteReview.id;
+      }
+      return [];
     }
     if (actionId === 'employee-certify-E01') {
       if (!ops.devices.mill || owner.training?.completedDay == null || owner.skills.includes('mill')) {
@@ -1218,10 +1345,13 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
     }
     return [payablePayment(ops, order, day)];
   }
-  if (action === 'plan-instruction' && ops.premises && canPlanWorkInstruction(order)) {
+  if (['plan-instruction', 'reuse-instruction'].includes(action) && ops.premises && canPlanWorkInstruction(order)) {
+    const source = action === 'reuse-instruction' ? reusableWorkInstruction(ops.orders, order) : null;
+    if (action === 'reuse-instruction' && !source) gate('Für diese Produktfassung gibt es keine freigegebene Vorlage.');
     order.workInstruction = { id: 'AA-' + order.id + '-R' + order.spec.revision, day,
       revision: order.spec.revision, units: order.offer.units, device: order.spec.device,
-      plannedMinutes: order.offer.units * order.spec.minutesPerUnit, qualityTarget: order.spec.qualityTarget };
+      plannedMinutes: order.offer.units * order.spec.minutesPerUnit, qualityTarget: order.spec.qualityTarget,
+      ...(source ? { sourceInstructionId: source.id } : {}) };
     return [];
   }
   if (action === 'release-instruction' && order.status === 'contract' && instructionMissing(order)) {
@@ -1339,6 +1469,9 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
     order.customerReturn.inspection = { id: order.customerReturn.id + '-PRUEFUNG', day };
     return [];
   }
+  if (order.customerReturn?.withdrawal && ['request-replacement', 'agree-rework', 'return-to-customer'].includes(action)) {
+    gate('Der Rücktritt ist erfasst. Die Rückgewähr bleibt offen.');
+  }
   if (action === 'return-to-customer' && order.customerReturn?.status === 'held') {
     if (!order.customerReturn.inspection) gate('Für die Rückgabe fehlt die dokumentierte Prüfung.');
     if (order.customerReturn.reworkAgreement) gate('Für diese Ware wurde bereits Nacharbeit mit Wiederversand vereinbart.');
@@ -1348,6 +1481,58 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
     return [];
   }
   const returned = order.customerReturn;
+  if (action === 'record-customer-dunning' && ops.premises && !order.exportSwiss &&
+      order.status === 'invoice' && order.invoice && day > order.invoice.due && !order.customerDunning) {
+    order.customerDunning = { id: 'KMAHNUNG-' + order.invoice.id, invoiceId: order.invoice.id,
+      dueDay: order.invoice.due, accessDay: day, openAtAccessCents: order.invoice.gross, modelOnly: true };
+    return [];
+  }
+  if (action === 'set-remedy-deadline' && canOpenReplacement(ops, order) &&
+      !order.customerPrepayment && !returned.remedyDeadline) {
+    returned.remedyDeadline = { id: returned.id + '-NACHFRIST', inspectionId: returned.inspection.id,
+      buyer: order.customer, accessDay: day, throughDay: day + 14,
+      assumedDefectScope: 'substantial-entire-lot', modelOnly: true };
+    return [];
+  }
+  if (action === 'record-remedy-expiry' && returned?.remedyDeadline && !returned.remedyExpiry &&
+      returned.status === 'held' && !returned.reworkAgreement && !returned.replacement &&
+      day > returned.remedyDeadline.throughDay) {
+    returned.remedyExpiry = { id: returned.id + '-FRISTABLAUF', deadlineId: returned.remedyDeadline.id, day };
+    return [];
+  }
+  if (action === 'record-buyer-withdrawal' && returned?.remedyExpiry && !returned.withdrawal &&
+      returned.status === 'held' && !returned.reworkAgreement && !returned.replacement) {
+    returned.withdrawal = { id: returned.id + '-RUECKTRITT', deadlineId: returned.remedyDeadline.id,
+      expiryId: returned.remedyExpiry.id, buyer: order.customer, accessDay: day, restitution: 'pending', modelOnly: true };
+    return [];
+  }
+  if (action === 'receive-withdrawal-remainder') {
+    if (!canSettleWithdrawal(ops, order) || returned.restitutionReceipt) {
+      gate('Ein vollständiger Warenrücklauf benötigt einen offenen Rückgewährfall aus einem regulär bezahlten Kauf.');
+    }
+    const remaining = order.offer.units - returned.units;
+    if (remaining < 0 || occupiedStorage(ops) + remaining > equipmentStorageCapacity(ops)) {
+      gate('Der vollständige Warenrücklauf passt nicht in das Quarantänelager.');
+    }
+    returned.units = order.offer.units;
+    returned.restitutionReceipt = { id: returned.id + '-VOLLSTAENDIG', withdrawalId: returned.withdrawal.id,
+      day, units: returned.units, voluntaryEarlyReturn: true };
+    return [];
+  }
+  if (action === 'settle-withdrawal') {
+    if (!canSettleWithdrawal(ops, order) || returned.restitutionReceipt?.units !== order.offer.units) {
+      gate('Die Erstattung benötigt den Nachweis der vollständigen Warenrückgabe.');
+    }
+    const id = 'RUECKGEWAEHR:' + order.invoice.id;
+    returned.withdrawal.restitution = 'settled';
+    returned.withdrawal.settlement = { id, day, receiptId: returned.restitutionReceipt.id, units: returned.units,
+      amount: order.invoice.gross };
+    returned.status = 'restituted-defective-held';
+    return [financeEffect(order.id, 'customer-withdrawal-refund', day, order.invoice.gross, {
+      id, invoiceId: order.invoice.id, withdrawalId: returned.withdrawal.id, returnId: returned.id,
+      receiptId: returned.restitutionReceipt.id, units: returned.units,
+    })];
+  }
   if (action === 'request-replacement') {
     if (!canOpenReplacement(ops, order)) {
       gate('Ersatzlieferung benötigt einen bezahlten Kaufauftrag, geprüften Rückläufer und eine eigene Käuferwahl.');
@@ -1453,7 +1638,7 @@ function dispatch(ops, order, day) {
 function occupiedStorage(ops) {
   return ops.materialLots.reduce((total, lot) => total + lot.units, 0)
     + ops.finishedLots.reduce((total, lot) => total + (lot.shippedDay === null ? lot.units : 0), 0)
-    + ops.orders.reduce((total, order) => total + (['held', 'replaced-defective-held'].includes(order.customerReturn?.status)
+    + ops.orders.reduce((total, order) => total + (['held', 'replaced-defective-held', 'restituted-defective-held'].includes(order.customerReturn?.status)
       ? order.customerReturn.units : 0), 0);
 }
 
@@ -1520,6 +1705,7 @@ export function advanceOperations(ops, day, reputation = 50, paymentHolds = null
     const target = ops.pendingMove === true ? workshop : ops.pendingMove;
     if (ops.pendingMove === true || canMoveTo(ops, target, day)) {
       ops.premises = target;
+      delete ops.trainingSiteReview;
       ops.pendingMove = false;
     } else {
       ops.notes.push({ id: 'SITE-WAIT-' + day, day, detail: 'Der Mietwechsel wartet auf ausreichend Platz am Zielstandort.' });
@@ -1527,6 +1713,23 @@ export function advanceOperations(ops, day, reputation = 50, paymentHolds = null
   }
   ops.lastAdvancedDay = day;
   const effects = [];
+  if (ops.apprentice?.status === 'active' && apprenticeshipMonth(ops.apprentice, day) > ops.apprentice.termMonths) {
+    ops.apprentice.status = 'ended';
+    ops.apprentice.endedDay = day;
+  }
+  if (ops.apprentice?.status === 'active') {
+    const apprentice = ops.apprentice;
+    const trainer = ops.people.find(person => person.id === apprentice.trainerId);
+    const supervised = trainer && ops.trainingSiteReview?.id === apprentice.siteProofId &&
+      ops.devices.mill && availableOn(trainer, day) && freeMinutes(ops, trainer, day) >= apprenticeshipModel.supervisionMinutes;
+    const activity = apprenticeDay(apprentice, day, supervised);
+    if (activity === 'school') apprentice.schoolDays++;
+    else if (activity === 'practice') {
+      apprentice.practiceDays++;
+      ops.work.push({ id: 'AZ-BETREUUNG:' + day, employeeId: trainer.id, orderId: null,
+        day, kind: 'apprentice-supervision', minutes: apprenticeshipModel.supervisionMinutes });
+    } else if (activity === 'blocked') apprentice.blockedDays++;
+  }
   if (isWorkday(day)) {
     for (const person of ops.people) {
       if (person.sickness && day >= person.hiredDay) {
@@ -1543,6 +1746,11 @@ export function advanceOperations(ops, day, reputation = 50, paymentHolds = null
         if (!ops.work.some(item => item.id === sessionId)) {
           ops.work.push({ id: sessionId, employeeId: person.id, orderId: null, day, minutes: person.training.minutes, kind: 'training' });
         }
+      }
+      if (aevoOn(person, day)) {
+        ops.work.push({ id: 'AEVO-' + person.id + '-' + day, employeeId: person.id,
+          orderId: null, day, minutes: 480, kind: 'training' });
+        if (day === person.aevoCourse.lastDay) person.aevoCourse.completedDay = day;
       }
     }
   }
@@ -1749,12 +1957,26 @@ function finishOrder(ops, order, day, effects) {
 
 export function operationViews(ops, day = 0) {
   const purchased = new Map();
+  const paidPurchases = new Map();
+  const materialByOrder = new Map();
   let totalPurchaseCents = 0;
   const retentionCases = ops.orders.map(order => order.customerReturn).filter(row => row?.coverage);
   for (const { procurement } of ops.orders) {
+    if (procurement?.supplier && procurement.paidDay !== null) {
+      paidPurchases.set(procurement.supplier, (paidPurchases.get(procurement.supplier) ?? 0) + 1);
+    }
     if (!procurement?.invoiceId) continue;
     purchased.set(procurement.supplier, (purchased.get(procurement.supplier) ?? 0) + procurement.amount);
     totalPurchaseCents += procurement.amount;
+  }
+  for (const lot of ops.materialLots) {
+    let totals = materialByOrder.get(lot.orderId);
+    if (!totals) {
+      totals = { reserved: 0, available: 0 };
+      materialByOrder.set(lot.orderId, totals);
+    }
+    totals.reserved += lot.units;
+    if (lot.status === 'released') totals.available += lot.units;
   }
   return structuredClone({
     orders: ops.orders.map(row => {
@@ -1768,8 +1990,8 @@ export function operationViews(ops, day = 0) {
             supplierOptions: procurementOptions(ops, row, day).map(({ arrival, ...quote }) => quote),
           } : {}),
           ...(order.status === 'request' ? { estimate: quoteEstimate(ops, row) } : {}) } : {}),
-        reservedUnits: reservedFor(ops, order.id),
-        availableUnits: ops.materialLots.filter(lot => lot.orderId === order.id && lot.status === 'released').reduce((sum, lot) => sum + lot.units, 0),
+        reservedUnits: materialByOrder.get(order.id)?.reserved ?? 0,
+        availableUnits: materialByOrder.get(order.id)?.available ?? 0,
         currentBlocker: order.status === 'contract' && order.procurement?.inventoryKind !== 'resale-goods' ?
           productionBlock(ops, order, day) : null };
     }),
@@ -1782,9 +2004,12 @@ export function operationViews(ops, day = 0) {
     suppliers: Object.entries(tradeSuppliers).map(([id, supplier]) => ({
       id, label: supplier.label, relation: ops.supplierRelations[id] ?? supplier.relation, reliability: supplier.reliability,
       purchaseShare: totalPurchaseCents ? Math.round((purchased.get(id) ?? 0) * 100 / totalPurchaseCents) : 0,
-      paidPurchases: ops.orders.filter(order => order.procurement?.supplier === id && order.procurement.paidDay !== null).length,
+      paidPurchases: paidPurchases.get(id) ?? 0,
     })),
     premises: ops.premises ? { ...ops.premises, pendingMove: Boolean(ops.pendingMove) } : null,
+    ...(ops.apprentice ? { apprenticeship: { ...ops.apprentice } } : {}),
+    ...(ops.trainingSiteReview ? { trainingSiteReview: { ...ops.trainingSiteReview,
+      ready: isWorkday(day) && apprenticeshipSiteReady(ops, day) && availableOn(ops.people[0], day) } } : {}),
     employees: ops.people.map(person => ({ ...person,
       available: isWorkday(day) && availableOn(person, day),
       usableMinutes: usableMinutes(person),

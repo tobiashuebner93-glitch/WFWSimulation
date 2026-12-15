@@ -60,3 +60,7 @@ A09 hat dieselbe dreifache Serie unabhängig reproduziert. Die fachlichen Werte 
 ## Build-Nachweis ab CP-0909
 
 Der 30-Tage-Runner protokolliert Prüfsummen von Laufzeit, Oberfläche, Stylesheet, Messlast und Runnern. Änderungen während der Messung oder zwischen den drei Prozessen führen zur Ablehnung. Der Vergleich lässt unterschiedliche Build-Hashes zu und verlangt weiterhin gleiche Fach- und Lasthashes. Der Offline-Builder schreibt HTML und Manifest mit derselben Quellidentität. Ein lokaler Build wurde erzeugt, der In-App-Browser erreichte den Loopback-Server nicht. Diagnose und Build-Verpackung sind von D-0248-Referenz und Geräteabnahme getrennt. [CP-0909](checkpoints/CP-0909.md)
+
+## Eingefrorene V13-Referenz ab CP-0928
+
+Der nach CP-0927 fachlich geprüfte Stand ist als `V13-M8-Referenz-CP0927.zip` lokal gesichert. Das Archiv enthält die bytegeprüften Quellassets, `reference-manifest.json` und die sechs Rohmessungen in `vergleich-serie.json`. Build-SHA-256 `17b9fcf822527e56b0014bcade9135d20b265f338cd69b93c2045823afe6f97c`. Der gleichzeitige Kontrolllauf verwendet dieselben Quellbytes. Für den formalen D-0248-Vergleich wird der spätere Kandidat mit derselben 30-Tage-Last, derselben Laufzeit und demselben Gerät gegen die entpackte Referenz gemessen. [CP-0928](checkpoints/CP-0928.md)

@@ -1,9 +1,10 @@
-import { completeQuestions } from './catalog.mjs';
+import { completeQuestions } from './catalog-questions.mjs';
 
 const modes = ['rotation', 'weakness', 'transfer'];
 const tiers = ['basic', 'applied', 'transfer'];
 
 export function projectStudy(events, questions = completeQuestions) {
+  if (Array.isArray(events) && events.length === 0) return { active: null, latest: null, stats: {} };
   const subjects = [...new Set(questions.map(row => row.areaId))];
   const byId = new Map(questions.map(row => [row.id, row]));
   const tallies = new Map();

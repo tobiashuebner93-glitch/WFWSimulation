@@ -24,6 +24,22 @@ Bei einer Übergabe an A12 für einen Live-Browsertest werden die erreichbare Ro
 Die Übergabe kennzeichnet reversible Annahmen und nennt den ersten spielbaren Stand als Prüftermin. Beim Erreichen dieses Stands wird je Annahme dokumentiert, ob sie bestätigt, geändert oder verworfen wurde.
 
 A01 vergibt je Übergabe ein klar begrenztes Arbeitspaket mit genau einem verantwortlichen Agenten, Akzeptanzkriterien, Änderungsgrenzen und erwarteten Belegen. Unabhängige Read-only-Reviews dürfen parallel laufen. Schreibaufträge mit überlappenden Dateien werden seriell ausgeführt oder erhalten ausdrücklich getrennte Pfade. Der Agent meldet nur Delta und benötigte Belege; keine großen Quelldateien, Logs oder unveränderte Vorgeschichte kopieren. Das Kurzformat umfasst: Status/Adressat/Goal/Ticket, geänderte Pfade, Kriterien PASS/NONPASS mit Test-/Fundstellen, nicht geprüfter Umfang, Blocker/Rückfragen sowie nächsten Adressaten. Ausführungs-, Fachreview-, unabhängige QA-, Browser-/Geräte- und Git-Nachweise bleiben klar getrennt; fehlende Prüfung wird ausdrücklich als nicht ausgeführt markiert.
+## Kostenbewusste Modellauswahl für die Projektentwicklung
+
+A01 bleibt Master-Orchestrator. Für Planung, Architekturabwägung und die abschließende Gesamtbewertung soll A01 das stärkste im jeweiligen Chat verfügbare und freigegebene Modell verwenden. Der aktuell bestätigte Kandidat ist GPT-6.3 Astra (`gpt-6.3-astra`). Wenn der Hauptchat das Modell nur über seine Modellwahl ändern kann, bittet A01 den Nutzer darum und nennt bis dahin das tatsächlich aktive Modell. Ein Subagent ersetzt weder A01s Gesamtbewertung noch eine erforderliche Nutzerfreigabe.
+
+Für klar abgegrenzte Teilaufgaben wählt A01 das günstigste verfügbare Profil, das die Akzeptanzkriterien zuverlässig erfüllt:
+
+| Profil | Startmodell und Denkstufe | Einsatz |
+|---|---|---|
+| Routine | GPT-6 Luna (`gpt-6-luna`), niedrig | Dateisuche, Zusammenfassungen von Logs und einfache Dokumentation. Kleinstaufgaben erledigt A01 direkt, wenn Briefing, Ausführung und Rückprüfung zusammen mehr Aufwand verursachen als die Eigenbearbeitung. |
+| Umsetzung | GPT-6.2 Sol (`gpt-6.2-sol`), mittel | Abgegrenzte Codeänderungen und Tests mit messbaren Kriterien, klaren Pfaden und nachvollziehbarem Ergebnis. |
+| Fachreview | GPT-6.3 Astra (`gpt-6.3-astra`), mittel | Liquidität, Buchungen, Änderungen an Spielzustand oder Speicherung, Architekturfragen und widersprüchliche Testergebnisse. Nach einem gezielten Korrekturversuch ohne PASS eskaliert A01 dieselben offenen Kriterien an das nächststärkere geeignete Profil. |
+
+Vor der Vergabe prüft A01 die tatsächlich angebotenen Modelle. Die Tabelle ist eine Startzuordnung. Bei einem nicht verfügbaren Modell verwendet A01 den nächstgeeigneten nachweislich verfügbaren Ersatz und kennzeichnet ihn. Der kompakte Auftrag nennt Profil, Akzeptanzkriterien, Änderungsgrenzen und Nachweis. Eine bewusste Modellwahl pro Auftrag wird nur als solche berichtet, wenn sie von der Laufzeit unterstützt und beim Start bestätigt wurde. Ohne diese Möglichkeit werden die Profile als Priorisierung mit dem verfügbaren Hauptmodell und gegebenenfalls echten, geerbten Subagenten verwendet. Dann sind unterschiedliche Modelle nicht garantiert. Lokal ausgeführte Fachrollen bleiben als Eigenprüfung gekennzeichnet.
+
+A01 delegiert bei konkretem Nutzen oder vorgeschriebener unabhängiger Prüfung und übergibt den kleinsten ausreichenden Kontext. A09 bleibt unabhängig von Autor und Umsetzung, auch bei gleichem Modell. Preflight, Rechtematrix, Freigaben und GitHub-Read-only-Regel gelten in allen Profilen unverändert. Ohne Messung werden keine Einsparungen beim Codex-Kontingent behauptet. Die Regel betrifft nur die Projektentwicklung.
+
 ## Dokumentationspflicht
 
 **Versionsziele und Fortschritt nach A09:** A01 operationalisiert Mindest- und Optimalziele vor dem ersten Umsetzungsticket einer neuen Version. Nach jeder abgeschlossenen A09-Prüfung aktualisiert A01 vor der Ergebnisübergabe den Prozentstand beider Zielgruppen und listet alle Einzelziele mit aktuellem Wert, Vorwert und Änderung in Prozentpunkten auf. Das gilt auch bei NONPASS und unverändertem Stand. A09 liefert den Nachweis und grenzt seinen Prüfumfang ab. Maßgeblich ist der [Berichtsstandard](docs/agent-system/version-goal-progress.md).

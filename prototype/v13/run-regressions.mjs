@@ -2418,6 +2418,15 @@ test('V13-I15: Arbeitsanweisung sperrt die Fertigung und Soll-Ist-Entscheidung Ã
   const events = [garageStart, ...order(), ...['O002', 'O003'].flatMap(id =>
     order().map(event => op(event.action.replace('O001', id))))];
   const operation = name => op('order-O002-' + name);
+  const reuse = op('order-O003-reuse-instruction');
+  assert.throws(() => projectRun([...events, reuse]), /keine freigegebene Vorlage/);
+  const reusedHistory = [...events, operation('plan-instruction'), operation('release-instruction'), reuse];
+  const reused = projectRun(reusedHistory);
+  const followup = getOrder(reused, 'O003').workInstruction;
+  assert.equal(followup.sourceInstructionId, 'AA-O002-R1');
+  assert.equal(followup.releasedDay, undefined);
+  assert.throws(() => projectRun([...reusedHistory, op('order-O003-assign-E01-60')]), /Arbeitsanweisung/);
+  assert.deepEqual((await importRun(await exportRun(reusedHistory))).projection, reused);
   events.push(op('order-O003-prioritize'), operation('plan-instruction'));
   assert.throws(() => projectRun([...events, operation('assign-E01-60')]), /Arbeitsanweisung/);
   assert.throws(() => projectRun([...events, operation('review-plan')]), /Auftragsstatus/);
@@ -2448,4 +2457,64 @@ test('V13-I15: Arbeitsanweisung sperrt die Fertigung und Soll-Ist-Entscheidung Ã
   assert.throws(() => projectRun([...events, decision, decision]), /Auftragsstatus/);
   assert.equal(getOrder(projectRun([...events, clock, clock]), 'O002').manufacturedDay, changed.day + 1);
   assert.deepEqual((await importRun(await exportRun(planned))).projection, changed);
+});
+
+test('V13-I15: drei abgeschlossene Betriebswochen grenzen Istminuten und Fertigstellungen ab', async () => {
+  const { events } = JSON.parse(readFileSync(new URL('./benchmark-regular-workload.json', import.meta.url), 'utf8'));
+  const state = projectRun(events);
+  const { weeks } = state.management;
+  assert.equal(weeks.length, 3);
+  assert.ok(weeks.at(-1).endDay < state.day);
+  assert.ok(weeks.some(week => week.manufacturingMinutes > 0));
+  assert.ok(weeks.some(week => week.finishedOrders > 0));
+  for (const [index, week] of weeks.entries()) {
+    if (index) assert.equal(week.startDay, weeks[index - 1].endDay + 1);
+    const within = day => day >= week.startDay && day <= week.endDay;
+    for (const [field, kind] of [['manufacturingMinutes', 'manufacturing'], ['trainingMinutes', 'training']]) {
+      assert.equal(week[field], state.operations.work.filter(row => row.kind === kind && within(row.day))
+        .reduce((sum, row) => sum + row.minutes, 0));
+    }
+    assert.equal(week.finishedOrders, state.operations.orders.filter(order => within(order.manufacturedDay)).length);
+  }
+  assert.deepEqual((await importRun(await exportRun(events))).projection.management.weeks, weeks);
+});
+
+test('V13-I03: Lieferantenmahnstufen sind einmalige Postfachbelege ohne Geldwirkung', async () => {
+  const opening = [liveGarage, clock, clock, clock, op('order-O001-offer-value'), clock, clock, clock,
+    op('order-O001-buy-local')];
+  const due = getOrder(projectRun(opening)).procurement.due;
+  const notices = state => state.mail.filter(row => row.supplierNotice && row.orderId === 'O001');
+  const events = [...opening];
+  to(events, state => state.day === due + 9);
+  assert.deepEqual(notices(projectRun(events)), []);
+  const reminder = to(events, state => state.day === due + 10);
+  assert.deepEqual(notices(reminder).map(row => [row.invoiceId, row.day]), [['LR-O001', due + 10]]);
+  events.push({ domain: 'mail', action: notices(reminder)[0].id });
+  const escalated = to(events, state => state.day === due + 24);
+  assert.deepEqual(notices(escalated).map(row => [row.id, row.read]), [
+    ['LIEFERANT-24-LR-O001', false], ['LIEFERANT-10-LR-O001', true],
+  ]);
+  assert.ok(!escalated.effects.some(row => row.kind.includes('notice') || row.kind === 'supplier-payment'));
+  const paidEarly = [...opening, op('order-O001-pay-supplier')];
+  assert.deepEqual(notices(to(paidEarly, state => state.day === due + 24)), []);
+  assert.deepEqual((await importRun(await exportRun(events))).projection, escalated);
+});
+
+test('V13-I11: Zugang der Kundenmahnung bindet den noch offenen Rechnungsbeleg', async () => {
+  const annual = JSON.parse(readFileSync(new URL('./annual-workload.json', import.meta.url), 'utf8'));
+  const firstInvoice = annual.findIndex(event => event.action === 'order-O001-invoice');
+  assert.ok(firstInvoice > 0);
+  const history = annual.slice(0, firstInvoice + 1);
+  const due = getOrder(projectRun(history)).invoice.due;
+  const notice = op('order-O001-record-customer-dunning');
+  to(history, state => state.day === due);
+  assert.throws(() => projectRun([...history, notice]), /Auftragsstatus/);
+  const before = to(history, state => state.day === due + 1);
+  history.push(notice);
+  const after = projectRun(history);
+  assert.equal(getOrder(after).customerDunning.invoiceId, getOrder(before).invoice.id);
+  assert.equal(getOrder(after).customerDunning.accessDay, due + 1);
+  assert.deepEqual(after.effects, before.effects);
+  assert.throws(() => projectRun([...history, notice]), /Auftragsstatus/);
+  assert.deepEqual((await importRun(await exportRun(history))).projection, after);
 });

@@ -5,19 +5,35 @@ export const openingBankCents = 1_000_000;
 export const startDate = '2027-01-01';
 const oneDay = 86_400_000;
 const opening = Date.parse(startDate + 'T00:00:00Z');
+const openingWeekday = new Date(opening).getUTCDay();
+// Replays reuse nearby days. A fixed-size cache keeps long runs bounded.
+const isoDayCacheSize = 512;
+const cachedDays = new Int32Array(isoDayCacheSize).fill(-1);
+const cachedDates = new Array(isoDayCacheSize);
+
+function validateDay(day) {
+  if (!Number.isSafeInteger(day) || day < 0 || day > 365_000) throw new RangeError('Ungültiger Betriebstag.');
+}
 
 export function isoDay(day) {
-  if (!Number.isSafeInteger(day) || day < 0 || day > 365_000) throw new RangeError('Ungültiger Betriebstag.');
-  return new Date(opening + oneDay * day).toISOString().slice(0, 10);
+  validateDay(day);
+  const slot = day % isoDayCacheSize;
+  if (cachedDays[slot] === day) return cachedDates[slot];
+  const date = new Date(opening + oneDay * day).toISOString().slice(0, 10);
+  cachedDays[slot] = day;
+  cachedDates[slot] = date;
+  return date;
 }
 export function dueDay(anchor, days = paymentTermDays) {
   if (days !== paymentTermDays && days !== extendedPaymentTermDays) throw new RangeError('Ungültiges Zahlungsziel.');
   let day = anchor + days - 1;
-  while ([0, 6].includes(new Date(isoDay(day) + 'T00:00:00Z').getUTCDay())) day++;
+  while (!isWorkday(day)) day++;
   return day;
 }
 export function isWorkday(day) {
-  return ![0, 6].includes(new Date(isoDay(day) + 'T00:00:00Z').getUTCDay());
+  validateDay(day);
+  const weekday = (openingWeekday + day) % 7;
+  return weekday > 0 && weekday < 6;
 }
 // The relevant mobile holidays for monthly Munich VAT deadlines come from Easter.
 function easterSunday(year) {
@@ -30,6 +46,20 @@ function easterSunday(year) {
   const m = Math.floor((a + 11 * h + 22 * l) / 451);
   const serial = h + l - 7 * m + 114;
   return Date.UTC(year, Math.floor(serial / 31) - 1, serial % 31 + 1);
+}
+
+const munichFixedHolidays = new Set(['01-01', '01-06', '05-01', '08-15', '10-03', '11-01', '12-25', '12-26']);
+
+export function nextMunichTaxBusinessDate(isoDate) {
+  let date = Date.parse(isoDate + 'T00:00:00Z');
+  for (;;) {
+    const candidate = new Date(date);
+    const text = candidate.toISOString().slice(0, 10);
+    const easterOffset = (date - easterSunday(candidate.getUTCFullYear())) / oneDay;
+    if (![0, 6].includes(candidate.getUTCDay()) && !munichFixedHolidays.has(text.slice(5)) &&
+        ![-2, 1, 39, 50, 60].includes(easterOffset)) return text;
+    date += oneDay;
+  }
 }
 
 export function vatDueDate(period) {

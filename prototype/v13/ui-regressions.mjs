@@ -610,5 +610,24 @@ test('Eine gemeinsame Navigation verbindet Auftrag, Lager, Finanzen und Prüfung
   visit('inventory');
   assert.ok(ids.viewBody.walk().some(el => /Zugekaufte Fertigware O001.*4 Stück im Lager/.test(el.textContent)));
 
+  visit('workshop');
+  assert.equal(button(/Annahme durch Wellenbau Süd erfassen/), undefined);
+  button(/Modellangebot unterbreiten/).events.click();
+  assert.ok(ids.viewBody.walk().some(el => /Angebot befristet bis einschließlich/.test(el.textContent)));
+  button(/Annahme durch Wellenbau Süd erfassen/).events.click();
+  assert.ok(ids.viewBody.walk().some(el => /V13-LIZ-EINRAEUMUNG-01.*Nutzung von/.test(el.textContent)));
+  assert.equal(button(/Annahme durch Wellenbau Süd erfassen/), undefined);
+
+  for (let days = 0; days < 14; days++) button(/Nächsten Tag/).events.click();
+  assert.ok(ids.viewBody.walk().some(el => /240,00.*45,60.*285,60/.test(el.textContent)));
+  button(/Vollständigen Lizenzeingang erfassen/).events.click();
+  assert.equal(button(/Vollständigen Lizenzeingang erfassen/), undefined);
+  visit('finance:V13-LIZ-EINRAEUMUNG-01');
+  assert.ok(ids.viewBody.walk().some(el => /Lizenzvergütung erhalten/.test(el.textContent)));
+
+  visit('personnel');
+  assert.ok(ids.viewBody.walk().some(el => /Ausbildung über zwei Lernphasen/.test(el.textContent)));
+  button(/Drei Monate mit Zwischenfeedback/).events.click();
+  assert.ok(button(/Erklären, vormachen/));
 
 });

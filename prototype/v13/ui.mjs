@@ -10,7 +10,7 @@ import { compactMill, compactMillLease } from './machine-asset.mjs';
 import { assessFormationCapital } from './formation-capital.mjs';
 import { formationPrivateOpeningCents } from './formation-record.mjs';
 import { guidedCases, guidedRecommendation } from './guided-learning.mjs';
-import { canPlanWorkInstruction, canReportPlateInspectionOutage, planningWorkdays } from './operations.mjs';
+import { canPlanWorkInstruction, canReportPlateInspectionOutage, planningWorkdays, reusableWorkInstruction } from './operations.mjs';
 
 const swissFranc = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'CHF' });
 
@@ -120,6 +120,8 @@ const orderStatus = {
   invoice: 'Rechnung gestellt', paid: 'Vollständig bezahlt', expired: 'Angebot abgelaufen', defaulted: 'Forderung endgültig ausgefallen', cancelled: 'Vertrag storniert',
 };
 const journalTitles = {
+  'license-grant-invoice': 'Lizenzverkauf in Rechnung gestellt',
+  'license-grant-payment': 'Lizenzvergütung erhalten',
   opening: 'Eröffnungsbuchung', 'purchase-receipt': 'Wareneingang', 'supplier-invoice': 'Lieferantenrechnung',
   'supplier-payment': 'Lieferantenzahlung', 'production-cost': 'Herstellkosten', 'manufacturing-adjustment': 'Herstellkostenumbuchung', 'customer-invoice': 'Kundenrechnung',
   'owner-draw': 'Privatentnahme', 'license-invoice': 'Lizenzrechnung', 'customer-payment': 'Kundenzahlung', 'customer-prepayment': 'Kundenvorauszahlung', 'supplier-prepayment': 'Lieferantenvorauszahlung', 'tax-payment': 'SimTAX-Abführung', 'vat-payment': 'Umsatzsteuerabführung', 'vat-refund-approval': 'Zustimmung zur Erstattung', 'vat-refund': 'Vorsteuererstattung', 'operating-cost': 'Betriebskosten', 'operating-payment': 'Betriebskosten bezahlt', 'taxable-performance': 'Ausgeführte Leistung', 'customer-final-default': 'Forderungsausfall', 'customer-write-off': 'Belegter Forderungsausfall', 'customer-recovery': 'Zahlung auf abgeschriebene Forderung', 'customer-part-payment': 'Zahlung auf Restforderung',
@@ -143,8 +145,12 @@ function renderOperations(route, ref) {
           Math.round(100 * site.demandMultiplier / FACILITIES[0].demandMultiplier) + ' %'));
       if (site.id === state.propertyPurchase?.terms.facilityId) detail.append(link('Werkstattkauf und Finanzierung', 'finance:standortkauf'));
       if (rental && site.name !== ops.premises.name && !ops.premises.pendingMove) {
-        detail.append(button('Mietwechsel zum nächsten Monatsbeginn vereinbaren',
-          () => apply('operations', 'machine-rent-' + site.id)));
+        if (state.propertyPurchase?.moveBlocked) {
+          detail.append(element('p', 'Standortwechsel erst nach Eigentumsumschreibung und vollständiger Tilgung möglich.'));
+        } else {
+          detail.append(button('Mietwechsel zum nächsten Monatsbeginn vereinbaren',
+            () => apply('operations', 'machine-rent-' + site.id)));
+        }
       }
     }
     const map = element('details');
@@ -164,13 +170,46 @@ function renderOperations(route, ref) {
   }
   if (route === 'workshop' && !ref && state.manufacturingLicense) {
     const licensing = panel('Fertigungslizenz');
-    const { contract, quote, payableId, remainingUnits } = state.manufacturingLicense;
+    const ownRight = state.ownRightOffer;
+    if (ownRight) {
+      const { terms, status, contract, invoice, payment } = ownRight;
+      const grant = panel('Eigenes Herstellungsrecht · V7-Fall');
+      appendSummary(grant, [terms.item + ' · ' + terms.area + ' · ' + terms.licensee,
+        'Einfaches Nutzungsrecht für höchstens ' + terms.maxUnits + ' Stück · ' + amount(terms.feeCents) + ' Modellvergütung netto',
+        terms.quality, 'Inländischer Modellvertrag. Die Vergütung wird nach Ablauf der Nutzungszeit in Rechnung gestellt.']);
+      if (status === 'available') grant.append(button('Modellangebot unterbreiten',
+        () => apply('manufacturing-license-grant', 'offer')));
+      if (status === 'offered') {
+        grant.append(element('p', 'Angebot befristet bis einschließlich ' + isoDay(ownRight.validThroughDay)));
+        grant.append(button('Annahme durch Wellenbau Süd erfassen',
+          () => apply('manufacturing-license-grant', 'accept')));
+      }
+      if (status === 'expired') grant.append(element('p', 'Angebot abgelaufen'));
+      if (contract) grant.append(element('p', contract.id + ' · Nutzung von ' + isoDay(contract.firstDay) +
+        ' bis ' + isoDay(contract.lastDay)));
+      if (invoice) {
+        grant.append(link('Lizenzrechnung ' + invoice.documentId, 'finance:' + contract.id),
+          element('p', amount(invoice.netCents) + ' netto, ' + amount(invoice.taxCents) + ' Umsatzsteuer, ' +
+            amount(invoice.grossCents) + ' brutto · fällig ' + isoDay(invoice.dueDay)));
+        if (payment) grant.append(element('p', 'Zahlungseingang ' + isoDay(payment.day)));
+        else grant.append(button('Vollständigen Lizenzeingang erfassen',
+          () => apply('manufacturing-license-grant', 'receive-payment')));
+      }
+    }
+    const { contract, quote, payableId, remainingUnits, completedUnits, licenseExpenseCents } = state.manufacturingLicense;
     if (contract) {
       appendSummary(licensing, [contract.item + ' · ' + contract.area + ' · bis ' + isoDay(contract.lastDay),
         state.day > contract.lastDay ? 'Fertigungsrecht abgelaufen · ' + remainingUnits + ' Stück ungenutzt' :
           remainingUnits + ' von ' + contract.maxUnits + ' Stück verbleiben im Lizenzumfang']);
       licensing.append(link('Zur Lizenzrechnung', 'finance:' + payableId));
-      controls(licensing, 'operations', state.actions.operations.filter(row => row.id === 'manufacturer-license-lot'));
+      if (completedUnits > 0) licensing.append(element('p', amount(licenseExpenseCents) +
+        ' gebuchter Lizenzaufwand für ' + completedUnits + ' gefertigte Stück · rechnerisch ' +
+        amount(Math.round(licenseExpenseCents / completedUnits)) + ' je Stück in der Auswertung.'));
+      const quantities = state.actions.operations.filter(row => row.id.startsWith('manufacturer-license-lot:'));
+      if (quantities.length) {
+        const choice = select('Losgröße', quantities.map(row => [row.id, row.label]));
+        licensing.append(choice.tag, button('Lizenzlos einplanen', () => apply('operations', choice.field.value)));
+      }
     } else if (quote) {
       appendSummary(licensing, [quote.item + ' · ' + quote.area + ' · bis zu ' + quote.maxUnits + ' Stück',
         isoDay(quote.firstDay) + ' bis ' + isoDay(quote.lastDay) + ' · ' + amount(quote.feeCents) +
@@ -271,6 +310,9 @@ function renderOperations(route, ref) {
 
         if (canPlanWorkInstruction(order)) row.append(button('Arbeitsanweisung vorbereiten',
           () => apply('operations', 'order-' + order.id + '-plan-instruction')));
+        const template = reusableWorkInstruction(ops.orders, order);
+        if (template) row.append(button('Freigegebene Vorlage ' + template.id + ' übernehmen',
+          () => apply('operations', 'order-' + order.id + '-reuse-instruction')));
         const instruction = order.workInstruction;
         if (instruction) {
           const note = element('p', instruction.id + ' · ' + instruction.units + ' Stück · Soll ' +
@@ -279,6 +321,7 @@ function renderOperations(route, ref) {
               ' · freigegeben für ' + (ops.employees.find(person => person.id === instruction.employeeId)?.name ?? instruction.employeeId) +
               ' am ' + isoDay(instruction.releasedDay)));
           note.id = 'proof-' + instruction.id;
+          if (instruction.sourceInstructionId) row.append(element('p', 'Vorlage ' + instruction.sourceInstructionId));
           row.append(note);
         }
         if (order.planReview) row.append(element('p', 'Soll/Ist-Entscheidung ' + order.planReview.id +
@@ -287,6 +330,17 @@ function renderOperations(route, ref) {
       }
       if (order.returnAgreement) row.append(element('p', 'Prüfrücknahme vereinbart · ' + order.returnAgreement.id +
         ' · ' + order.returnAgreement.customer + ' · ' + order.returnAgreement.units + ' Stück'));
+        const remedyDeadline = order.customerReturn?.remedyDeadline;
+        if (remedyDeadline) row.append(element('p', remedyDeadline.id + ' · Modellnachfrist bis einschließlich ' +
+          isoDay(remedyDeadline.throughDay) + ' · Im Modell ist das gesamte Los erheblich mangelhaft.'));
+        const remedyExpiry = order.customerReturn?.remedyExpiry;
+        if (remedyExpiry) row.append(element('p', remedyExpiry.id + ' · Frist erfolglos abgelaufen'));
+        const withdrawal = order.customerReturn?.withdrawal;
+        if (withdrawal) row.append(element('p', withdrawal.id + ' · Zugang am ' + isoDay(withdrawal.accessDay) +
+          (withdrawal.restitution === 'settled' ? ' · Rückzahlung ausgeführt, Ware in Quarantäne' :
+            ' · Rückgewähr offen · Freiwillige Vorab-Rückgabe im Modell')));
+        if (order.customerDunning) row.append(element('p', order.customerDunning.id + ' · Modellmahnung zur Rechnung ' +
+          order.customerDunning.invoiceId + ' zugegangen am ' + isoDay(order.customerDunning.accessDay)));
       if (order.customerReturn) row.append(link('Zur Rücknahme ' + order.customerReturn.id,
         'inventory:' + order.customerReturn.id));
       if (order.replacementOf) {
@@ -510,6 +564,33 @@ function renderOperations(route, ref) {
     coverage.append(element('p', ops.returnCoverage.open + ' offene · ' +
       ops.returnCoverage.completed + ' nach Wiederversand abgeschlossene Reklamationen'));
   }
+  if (route === 'personnel' && !ref && state.trainingCase) {
+    const training = panel(state.trainingCase.title + ' · Übung');
+    appendSummary(training, state.trainingCase.summary);
+    appendEvidence(training, state.trainingCase.evidence);
+    controls(training, 'training-case', state.trainingCase.actions);
+    const trainer = ops.employees.find(person => person.aevoCourse);
+    if (trainer) {
+      const eligibility = panel('Ausbildung im Betrieb vorbereiten');
+      eligibility.append(element('p', trainer.name + ' · AEVO-Modelllehrgang bis ' + isoDay(trainer.aevoCourse.lastDay)));
+      if (trainer.aevoProof) eligibility.append(element('p', 'Prüfungsnachweis ' + trainer.aevoProof.id));
+      const review = ops.trainingSiteReview;
+      if (review) eligibility.append(element('p', review.premises + ' · ' +
+        (review.ready ? 'Ausbildungsplatz im Modell geprüft' : 'Ausbildungsplatz derzeit nicht verfügbar')));
+      const contract = ops.apprenticeship;
+      if (contract) appendSummary(eligibility, [
+        contract.name + ' · ' + contract.occupation + ' · Vertrag ' + contract.id,
+        'Beginn ' + isoDay(contract.startDay) + ' · ' + contract.termMonths + ' Monate · Probezeit ' + contract.probationMonths + ' Monate',
+        'Modell-Bruttovergütung ' + amount(contract.firstYearGrossCents) + ' im ersten Jahr, ' +
+          amount(contract.secondYearGrossCents) + ' im zweiten Jahr · Berufsschule mittwochs',
+        contract.schoolDays + ' Schultage · ' + contract.practiceDays + ' betreute Praxistage · ' +
+          contract.blockedDays + ' ausgefallene Praxistage',
+        contract.examProof ? 'Abschlussnachweis ' + contract.examProof.id :
+          contract.endedDay != null ? 'Vertrag beendet am ' + isoDay(contract.endedDay) + ' · Abschlussnachweis offen' :
+            'Abschlussnachweis offen',
+      ]);
+    }
+  }
   if (route === 'personnel') for (const person of ops.employees.filter(row => !row.agency ||
       (row.agency.returnedDay === undefined && state.day <= row.agency.lastDay))) {
     const card = panel(person.name);
@@ -691,17 +772,43 @@ function renderFinance(ref) {
   const p = panel('Konten und Belege');
   bankLabel(p);
   if (state.propertyPurchase) {
-    const { terms, status } = state.propertyPurchase;
+    const { terms, status, fundingPlan, availableEquityCents, installmentDue, ownership, recordedCharges, canRecordTitle } = state.propertyPurchase;
     const property = panel('Werkstatt Garching kaufen');
     property.id = 'proof-standortkauf';
     appendSummary(property, ['Kaufpreis ' + amount(terms.purchasePriceCents),
       'Vorgesehenes Darlehen ' + amount(terms.loanPrincipalCents) + ' · ' +
       (terms.annualRateBps / 100).toLocaleString('de-DE') + ' % p. a. · ' + terms.termMonths + ' Monate',
-      'Sicherheit: Grundschuld im Spielmodell']);
+      'Sicherheit: Grundschuld im Spielmodell',
+      'Modellnebenkosten gesamt ' + amount(fundingPlan.grossFundingCents - terms.purchasePriceCents),
+      'Erforderliches Eigenkapital einschließlich aller Modellnebenkosten ' + amount(fundingPlan.minimumEquityCents),
+      'Derzeit verfügbares eigenes Bankguthaben ' + amount(availableEquityCents)]);
     if (status === 'available') property.append(button('Darlehen anfragen', () => apply('property-purchase', 'request-loan')));
     if (status === 'loan-requested') property.append(button('Bankangebot abrufen', () => apply('property-purchase', 'issue-loan-offer')));
     if (status === 'loan-offered') property.append(button('Darlehensangebot annehmen', () => apply('property-purchase', 'accept-loan-offer')));
-    if (status === 'loan-accepted') property.append(element('p', 'Darlehensangebot angenommen. Die Bank verändert sich erst beim Kreditabruf zur Übergabe.'));
+    if (status === 'loan-accepted') {
+      property.append(element('p', 'Übergabe am ersten Kalendertag eines Monats bei ausreichendem Eigenkapital.'));
+      if (state.date.endsWith('-01') && availableEquityCents >= fundingPlan.minimumEquityCents) {
+        property.append(button('Modellbelege bestätigen und Werkstatt übernehmen',
+          () => apply('property-purchase', 'complete-purchase')));
+      }
+    }
+    if (status === 'acquired') {
+      property.append(element('p', ownership ? 'Eigentumsumschreibung am ' + isoDay(ownership.day)
+        : 'Werkstatt übernommen. Eigentumsumschreibung ausstehend.'));
+      for (const charge of fundingPlan.charges) {
+        if (recordedCharges.includes(charge.id)) {
+          property.append(link(charge.label + ' · Beleg gebucht', 'finance:' + charge.modelReference));
+        } else if (charge.id !== 'purchase-registry' || ownership) {
+          property.append(button(charge.label + (charge.id === 'transfer-tax' ? ' · Modellbescheid erfassen · ' :
+            ' · Modellrechnung und Leistung bestätigen · ') + amount(charge.grossCents),
+          () => apply('property-purchase', 'record-charge:' + charge.id)));
+        }
+      }
+      if (canRecordTitle) property.append(button('Modellumschreibung erfassen',
+        () => apply('property-purchase', 'record-title')));
+      if (installmentDue) property.append(button('Fällige Werkstattrate zahlen · ' + amount(installmentDue.amount),
+        () => apply('property-purchase', 'pay-installment')));
+    }
   }
   if (state.ownerWithdrawal) {
     const row = state.ownerWithdrawal;
@@ -826,6 +933,7 @@ function renderFinance(ref) {
       card.id = 'proof-' + row.id;
       card.append(element('p', row.title + ' · ' + isoDay(row.day) + ' · ' + amount(row.amount)
         + (row.paidDay === null ? ' · offen' : ' · bezahlt am ' + isoDay(row.paidDay))));
+      if (row.dueDate) card.append(element('p', 'Modellfälligkeit ' + row.dueDate));
       if (row.paidDay === null) {
         const pay = button('Vollständig bezahlen', () => apply('finance', 'pay-cost:' + row.id));
         pay.disabled = state.balances.bank < row.amount;
@@ -1300,6 +1408,8 @@ function renderMail(limit) {
       else if (message.bookedDay !== undefined) row.append(element('p', 'Ausfall gebucht am ' + isoDay(message.bookedDay)));
       else row.append(button('Geprüften Ausfall buchen', () => apply('confirm-receivable-case', message.id)));
       row.append(link('Zur Rechnung ' + message.invoiceId, 'finance:' + message.orderId));
+    } else if (message.supplierNotice) {
+      row.append(link('Zum Lieferantenbeleg ' + message.invoiceId, 'finance:' + message.orderId));
     } else if (message.orderId) row.append(link('Zur Anfrage ' + message.orderId, 'orders:' + message.orderId));
     if (message.rows) appendSummary(row, message.rows.map(entry => entry.size + ' · '
       + (entry.averageCents === null ? 'zu wenige Vergleichsangebote' : amount(entry.averageCents) + ' Ø netto')));
@@ -1368,6 +1478,23 @@ function render() {
       'Kundenware zur Prüfung · gesperrt ' + metrics.heldCustomerUnits + ' Stück · zurückgegeben ' + metrics.returnedCustomerUnits + ' Stück']);
     controls(p, 'management', state.management.actions);
     appendEvidence(p, state.management.evidence);
+    if (state.projectCase) {
+      const project = panel(state.projectCase.title);
+      project.append(link('Verknüpfter Auftrag ' + state.projectCase.orderId, 'orders:' + state.projectCase.orderId));
+      appendSummary(project, state.projectCase.summary);
+      appendEvidence(project, state.projectCase.evidence);
+      controls(project, 'project-case', state.projectCase.actions);
+    } else if (state.projectCandidates?.length) {
+      const project = panel('Projektmoderation');
+      const choice = select('Fertigungsauftrag', state.projectCandidates.map(id => [id, id]));
+      project.append(choice.tag, button('Projektmoderation starten', () => apply('project-case-start', choice.field.value)));
+    }
+    if (state.management.weeks?.length) {
+      const weeks = panel('Letzte abgeschlossene Betriebswochen');
+      appendSummary(weeks, state.management.weeks.map(week => isoDay(week.startDay) + ' bis ' + isoDay(week.endDay) +
+        ' · ' + week.manufacturingMinutes + ' min Fertigung · ' + week.trainingMinutes + ' min Unterweisung · ' +
+        week.finishedOrders + ' fertiggestellte Aufträge'));
+    }
     for (const plan of state.measures?.pending ?? []) {
       const card = panel('Engpassentscheidung · ' + plan.orderId);
       card.append(element('p', 'Konkurrierender Auftrag ' + plan.competingOrderId));

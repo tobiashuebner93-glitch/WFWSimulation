@@ -1,62 +1,21 @@
-import { qualityQuestions } from './catalog-quality.mjs';
 import { organizationEvents } from './organization-events.mjs';
 import { leadershipEvents } from './leadership-events.mjs';
 import { financeEvents } from './finance-events.mjs';
 import { legalEvents } from './legal-events.mjs';
 import { marketingEvents } from './marketing-events.mjs';
 import { marketAdaptations, leadershipAdaptations } from './catalog-adaptations.mjs';
-import { WBQ_AREAS, WBQ_ITEMS, WBQ_SOURCES } from '../learning-wbq.js';
-import { areas as HSQ_AREAS, hsqQuestions } from '../learning-hsq.js';
-import { SUPPLEMENTAL_ITEMS } from '../learning-supplemental.js';
 import { V3_EVENT_CATALOG } from '../v3-event-catalog.js';
-import { coreDifficultyById } from './catalog-difficulty.mjs';
 import { accountingEvents } from './catalog-accounting.mjs';
 import { logisticsEvents } from './logistics-events.mjs';
 import { managementEvents } from './catalog-management.mjs';
 import { featuredEvents } from './catalog-featured.mjs';
-
-const areaIds = Object.freeze({
-  'wbq-volks-und-betriebswirtschaft': 'vwl-bwl',
-  'wbq-rechnungswesen': 'rechnungswesen',
-  'wbq-recht-und-steuern': 'recht-steuern',
-  'wbq-unternehmensfuehrung': 'unternehmensfuehrung',
-  'hsq-betriebliches-management': 'betriebliches-management',
-  'hsq-investition-finanzierung-rechnungswesen-controlling': 'investition-finanzierung-controlling',
-  'hsq-logistik': 'logistik',
-  'hsq-marketing-vertrieb': 'marketing-vertrieb',
-  'hsq-fuehrung-zusammenarbeit': 'fuehrung-zusammenarbeit',
-});
-
-export const catalogAreas = Object.freeze([...WBQ_AREAS, ...HSQ_AREAS].map(area => Object.freeze({
-  id: areaIds[area.id],
-  label: area.name || area.title,
-})));
+import { catalogAreas, completeQuestions, regularQuestions } from './catalog-questions.mjs';
+export { catalogAreas, completeQuestions, regularQuestions };
 
 const tiers = Object.freeze(['basic', 'applied', 'transfer']);
 const letters = 'ABCD';
-const wbqSources = new Map(WBQ_SOURCES.map(source => [source.id, source.url]));
 const selectedExistingId = 'EVT-001';
 const v3Difficulties = { 'Grundwissen.': 'basic', 'Aufbauwissen.': 'applied', 'Transferwissen.': 'transfer' };
-
-function questionRecord(item) {
-  const links = item.sourceRef.split(';').map(id => wbqSources.get(id.trim())).filter(Boolean);
-  return Object.freeze({
-    id: item.id,
-    areaId: areaIds[item.areaId],
-    difficulty: item.difficulty ?? coreDifficultyById.get(item.id),
-    competenceId: item.competenceId,
-    context: item.scenario,
-    question: item.question,
-    options: Object.freeze([...item.options]),
-    correct: letters.indexOf(item.correctOption),
-    correctOption: item.correctOption,
-    explanation: item.explanation,
-    companyEffect: item.companyEffect,
-    source: links.length ? links.join(' · ') : item.sourceRef,
-    sourceRef: item.sourceRef,
-    contentReview: 'accepted-v2',
-  });
-}
 
 function eventRecord(item) {
   const correct = letters.indexOf(item.correctOption);
@@ -108,10 +67,8 @@ function logisticsEvent(item) {
     effectMetric: 'reputation',
   });
 }
-export const regularQuestions = Object.freeze([...WBQ_ITEMS, ...hsqQuestions, ...SUPPLEMENTAL_ITEMS].map(questionRecord));
 export const events = Object.freeze([...V3_EVENT_CATALOG.map(existingEvent), ...[...featuredEvents, ...accountingEvents, ...managementEvents, ...marketingEvents, ...marketAdaptations, ...leadershipAdaptations, ...organizationEvents, ...leadershipEvents, ...financeEvents].map(eventRecord), ...logisticsEvents.map(logisticsEvent), ...legalEvents.map(item => eventRecord({ ...item, difficulty: 'transfer', contentReview: 'pending-v12', effectMetric: 'reputation' }))]);
 export const selectedEventIds = Object.freeze([selectedExistingId, ...featuredEvents.map(item => item.id)]);
-export const completeQuestions = Object.freeze([...regularQuestions, ...qualityQuestions]);
 export const catalog = Object.freeze({ regular: completeQuestions, events });
 
 export const catalogCoverage = Object.freeze(catalogAreas.map(({ id }) => {

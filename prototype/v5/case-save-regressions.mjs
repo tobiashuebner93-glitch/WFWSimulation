@@ -61,5 +61,11 @@ await assert.rejects(decodeV5CaseSave(saved, { ...options, project: steps => ({
 await assert.rejects(encodeV5CaseSave({ ...input, events: [null] }, options), /Ereignisobjekten/i);
 await assert.rejects(encodeV5CaseSave({ ...input, events: [{ ...events[0], unsafe: Number.MAX_SAFE_INTEGER + 1 }] }, options),
   /Ganzzahl-Lexem/i);
+let reads = 0;
+const changingEvent = { ...events[0], get sequence() {
+  return ++reads === 1 ? 1 : Number.MAX_SAFE_INTEGER + 1;
+} };
+assert.equal(await encodeV5CaseSave({ ...input, events: [changingEvent, events[1]] }, options), saved);
+assert.equal(reads, 1, 'Der kodierte Wert muss aus derselben Lesung wie der geprüfte Wert stammen.');
 assert.deepEqual(events, [{ type: 'offer', sequence: 1 }, { type: 'accept', sequence: 2 }]);
 console.log('V5 case save PASS: deterministic JSON, strict versions, replay, mutation guards and isolated candidate');

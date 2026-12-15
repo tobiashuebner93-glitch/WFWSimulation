@@ -21,6 +21,70 @@ function to(events, ready, actions = []) {
   assert.fail('Laufziel nach 80 Vorgängen nicht erreicht.');
 }
 
+test('V13-I11: dokumentierte Nachfrist und Käufererklärung eröffnen nur die Rückgewähr', async () => {
+  const action = suffix => orderAction('O001', suffix);
+  const history = [garageStart, clock, clock, clock, action('offer-value')];
+  to(history, state => get(state).status === 'paid',
+    ['buy-local', 'inspect', 'ship', 'pay-supplier', 'invoice'].map(action));
+  assert.throws(() => projectRun([...history, action('set-remedy-deadline')]), /Auftragsstatus/);
+  history.push(...['agree-return', 'receive-return', 'inspect-return', 'set-remedy-deadline'].map(action));
+  const deadline = get(projectRun(history)).customerReturn.remedyDeadline;
+  const withdraw = action('record-buyer-withdrawal');
+  to(history, state => state.day === deadline.throughDay);
+  assert.throws(() => projectRun([...history, withdraw]), /Auftragsstatus/);
+  const before = to(history, state => state.day === deadline.throughDay + 1);
+  assert.throws(() => projectRun([...history, withdraw]), /Auftragsstatus/);
+  history.push(action('record-remedy-expiry'), withdraw);
+  const after = projectRun(history);
+  assert.equal(get(after).customerReturn.withdrawal.deadlineId, deadline.id);
+  assert.equal(get(after).customerReturn.withdrawal.restitution, 'pending');
+  assert.deepEqual(after.balances, before.balances);
+  assert.deepEqual(after.effects, before.effects);
+  assert.throws(() => projectRun([...history, withdraw]), /Auftragsstatus/);
+  assert.throws(() => projectRun([...history, action('return-to-customer')]), /Rückgewähr/);
+  assert.deepEqual((await importRun(await exportRun(history))).projection, after);
+});
+
+test('V13-I11: vollständige Rückgewähr verbindet Sperrlager, Rückzahlung und Steuerkorrektur', async () => {
+  const action = suffix => orderAction('O001', suffix);
+  const history = [garageStart, clock, clock, clock, action('offer-value')];
+  const paid = to(history, state => get(state).status === 'paid',
+    ['buy-local', 'inspect', 'ship', 'pay-supplier', 'invoice'].map(action));
+  const { invoice, offer } = get(paid);
+  history.push(...['agree-return', 'receive-return', 'inspect-return', 'set-remedy-deadline'].map(action));
+  const deadline = get(projectRun(history)).customerReturn.remedyDeadline;
+  to(history, state => state.day === deadline.throughDay + 1);
+  history.push(action('record-remedy-expiry'), action('record-buyer-withdrawal'));
+  const refund = action('settle-withdrawal');
+  const receipt = action('receive-withdrawal-remainder');
+  const pending = projectRun(history);
+  assert.throws(() => projectRun([...history, refund]), /vollständigen Warenrückgabe/);
+  history.push(receipt);
+  const received = projectRun(history);
+  const returned = get(received).customerReturn;
+  assert.equal(returned.restitutionReceipt.withdrawalId, returned.withdrawal.id);
+  assert.equal(returned.remedyDeadline.assumedDefectScope, 'substantial-entire-lot');
+  assert.equal(returned.restitutionReceipt.voluntaryEarlyReturn, true);
+  assert.equal(returned.restitutionReceipt.units, offer.units);
+  assert.equal(received.operations.inventory.occupied - pending.operations.inventory.occupied, offer.units - 1);
+  assert.deepEqual(received.balances, pending.balances);
+  assert.throws(() => projectRun([...history, receipt]), /offenen Rückgewährfall/);
+  history.push(refund);
+  const settled = projectRun(history);
+  assert.equal(settled.balances.bank - received.balances.bank, -invoice.gross);
+  assert.equal(settled.balances.revenue - received.balances.revenue, invoice.net);
+  assert.equal(settled.balances.outputVat - received.balances.outputVat, invoice.tax);
+  assert.equal(settled.balances.finished, received.balances.finished);
+  assert.equal(settled.operations.inventory.occupied, received.operations.inventory.occupied);
+  assert.equal(get(settled).customerReturn.status, 'restituted-defective-held');
+  assert.equal(get(settled).customerReturn.withdrawal.restitution, 'settled');
+  assert.equal(settled.effects.at(-1).receiptId, returned.restitutionReceipt.id);
+  assert.throws(() => projectRun([...history, refund]), /vollständigen Warenrückgabe/);
+  assert.deepEqual((await importRun(await exportRun(history))).projection, settled);
+  const nextMonth = to(history, state => state.closes.some(row => row.period === settled.date.slice(0, 7)));
+  assert.equal(nextMonth.closes.at(-1).reconciliation, 'PASS');
+});
+
 test('V13-I11: Käuferwahl führt zur gefertigten Ersatzlieferung ohne zweite Kundenrechnung', async () => {
   const originalId = 'O001';
   const original = suffix => orderAction(originalId, suffix);

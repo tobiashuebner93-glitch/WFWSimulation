@@ -14,5 +14,6 @@ export function allocatedTaxCents(grossCents, taxCents, previousGrossCents, amou
 }
 
 export function isCustomerReceipt(kind) {
-  return kind === 'customer-payment' || kind === 'export-payment' || kind === 'customer-prepayment' || kind === 'customer-part-payment' || kind === 'customer-recovery';
+  return kind === 'customer-payment' || kind === 'export-payment' || kind === 'customer-prepayment' ||
+    kind === 'customer-part-payment' || kind === 'customer-recovery' || kind === 'license-grant-payment';
 }

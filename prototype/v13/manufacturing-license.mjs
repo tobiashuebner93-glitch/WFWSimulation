@@ -1,10 +1,32 @@
 import { manufacturingPermission, projectLicenses } from '../v7/product.mjs';
 
 const original = projectLicenses(['acquire-license']).acquisition;
+export const ownRightTerms = Object.freeze(projectLicenses(['offer-own-rights', 'accept-own-rights-offer']).grant);
+export const grantOrderId = 'V13-LIZ-EINRAEUMUNG-01';
 const licenseId = 'V13-LIZ-ERWERB-01';
 const key = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,80}$/i.test(value);
 const validDay = day => Number.isSafeInteger(day) && day >= 0;
 const reject = message => { throw new RangeError(message); };
+
+export function projectOwnRightOffer(current, day) {
+  if (!current) return { terms: ownRightTerms, status: 'available' };
+  return { ...current, status: current.contract ? 'accepted' :
+    day <= current.validThroughDay ? 'offered' : 'expired' };
+}
+
+export function changeOwnRightOffer(current, action, day) {
+  if (!validDay(day)) reject('Der Beleg benötigt ein gültiges Betriebsdatum.');
+  if (action === 'offer' && !current) {
+    return { terms: ownRightTerms, id: 'V13-LIZ-EINRAEUMUNG-ANGEBOT', offeredDay: day,
+      validThroughDay: day + 6, contract: null };
+  }
+  if (action !== 'accept' || projectOwnRightOffer(current, day).status !== 'offered' || day < current.offeredDay) {
+    reject('Für die Annahme durch den Lizenznehmer braucht es ein gültiges, offenes Angebot.');
+  }
+  return { ...current, contract: { ...ownRightTerms, id: grantOrderId,
+    sourceId: ownRightTerms.id, offerId: current.id, acceptedDay: day,
+    firstDay: day, lastDay: day + 13, modelOnly: true } };
+}
 
 export function manufacturingLicenseQuote(day) {
   if (!validDay(day) || !validDay(day + 6)) reject('Der Beginn der Lizenzwoche fehlt.');

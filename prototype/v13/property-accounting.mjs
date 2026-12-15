@@ -1,5 +1,19 @@
+import { nextMunichTaxBusinessDate } from './profile.mjs';
+
 const periodPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
 const bookLifeMonths = 30 * 12;
+
+export function propertyTransferTaxDueDate(noticeDate) {
+  const date = new Date(noticeDate + 'T00:00:00Z');
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== noticeDate) {
+    throw new RangeError('Ungültiges Datum des Modellsteuerbescheids.');
+  }
+  const wantedDay = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + 2, 0);
+  date.setUTCDate(Math.min(wantedDay, date.getUTCDate()));
+  return nextMunichTaxBusinessDate(date.toISOString().slice(0, 10));
+}
 export const garchingProperty = Object.freeze({
   modelId: 'V13-D0267-GARCHING-20261206',
   decisionId: 'D-0267',
@@ -87,8 +101,9 @@ function totals(rows, field) {
 
 const acquisition = charges.filter(row => row.category === 'acquisition');
 const financing = charges.filter(row => row.category === 'financing');
-const acquisitionCostsCents = purchasePriceCents + totals(acquisition, 'netCents');
-const allocation = Object.freeze(partitionAcquisitionCost(acquisitionCostsCents));
+const acquisitionCostsCents = totals(acquisition, 'netCents');
+const capitalizedTotalCents = purchasePriceCents + acquisitionCostsCents;
+const allocation = Object.freeze(partitionAcquisitionCost(capitalizedTotalCents));
 const purchaseAllocation = Object.freeze(partitionAcquisitionCost(purchasePriceCents));
 const grossFundingCents = purchasePriceCents + totals(charges, 'grossCents');
 
@@ -109,7 +124,7 @@ export function propertyPurchaseAccounting(payableChargeIds = []) {
     cashRequiredCents: purchasePriceCents + chargesDueNowCents - loanPrincipalCents,
     futureChargesCents: totals(laterCharges, 'grossCents'),
     grossFundingCents, minimumEquityCents: grossFundingCents - loanPrincipalCents,
-    acquisitionCostsCents, purchaseAllocation,
+    acquisitionCostsCents, capitalizedTotalCents, purchaseAllocation,
     acquisitionFeesNetCents: totals(acquisition, 'netCents'),
     financingCostsNetCents: totals(financing, 'netCents'),
     potentialInputVatCents: totals(charges, 'vatCents'),
@@ -125,11 +140,15 @@ function monthIndex(month) {
 
 // Purchase month counts when the building is in service. The basis is the documented,
 // in-service capitalized building value; only the full, evidenced model file uses the default.
-export function propertyDepreciationCents(inServiceMonth, month, capitalizedBuildingCents = allocation.buildingCents) {
+export function propertyDepreciationCents(inServiceMonth, month, capitalizedBuildingCents = allocation.buildingCents,
+    recognitionMonth = inServiceMonth) {
   if (!Number.isSafeInteger(capitalizedBuildingCents) || capitalizedBuildingCents < 0 ||
       capitalizedBuildingCents > allocation.buildingCents) throw new RangeError('Ungültige AfA-Basis.');
-  const elapsedMonths = monthIndex(month) - monthIndex(inServiceMonth) + 1;
-  if (elapsedMonths < 1 || elapsedMonths > bookLifeMonths) return 0;
-  const cumulative = months => Math.round(capitalizedBuildingCents * months / bookLifeMonths);
+  const serviceStart = monthIndex(inServiceMonth);
+  const recognition = Math.max(serviceStart, monthIndex(recognitionMonth));
+  const remaining = serviceStart + bookLifeMonths - recognition;
+  const elapsedMonths = monthIndex(month) - recognition + 1;
+  if (elapsedMonths < 1 || elapsedMonths > remaining) return 0;
+  const cumulative = months => Math.round(capitalizedBuildingCents * months / remaining);
   return cumulative(elapsedMonths) - cumulative(elapsedMonths - 1);
 }

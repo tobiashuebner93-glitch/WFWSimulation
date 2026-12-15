@@ -1,5 +1,8 @@
-import { applyPropertyPurchase, createPropertyPurchaseState, garchingPurchaseTerms } from './property-purchase.mjs';
-import { acceptManufacturingLicense, manufacturingLicenseQuote, remainingManufacturingLicenseUnits } from './manufacturing-license.mjs';
+import { applyPropertyPurchase, createPropertyPurchaseState, garchingPurchaseTerms, propertyInstallmentDue, propertySaleBlock } from './property-purchase.mjs';
+import { propertyPurchaseAccounting } from './property-accounting.mjs';
+import { acceptManufacturingLicense, manufacturingLicenseQuote, remainingManufacturingLicenseUnits,
+  projectOwnRightOffer, changeOwnRightOffer, grantOrderId } from './manufacturing-license.mjs';
+import { grantInvoiceEffect, grantPaymentEffect } from './license-grant-finance.mjs';
 import { availableTaxPreparations, recordTaxPreparation } from './tax-preparation.mjs';
 import { measureSelectionPlans, releaseMeasure } from './measure-selection.mjs';
 import { toolDepreciation } from './workplace-tools.mjs';
@@ -13,16 +16,19 @@ import { decodeV5CaseSave, encodeV5CaseSave } from '../v5/case-save.mjs';
 import { LEGAL_FORM_QUALITY_CASES, evaluateLegalFormChoice, projectLegalForms } from '../v6/legal-forms.mjs';
 import { projectExam } from '../v12/exam.mjs';
 import { projectStudy } from '../v12/study.mjs';
+import { apprenticeshipWage } from './apprenticeship.mjs';
+import { projectQualityTraining } from '../v11/quality-training.mjs';
+import { projectTeam } from '../v11/team.mjs';
 import { compareFinancingPayments } from '../v8/finance-quality.mjs';
 
-import { createOperations, operationActions, applyOperation, advanceOperations, operationViews, resaleSource, availableOn } from './operations.mjs';
-import { ownerDrawEffect, OWNER_DRAW_TARGET_CENTS, createLedger, applyFinancialEffects, closeLedgerMonth, ledgerView, receivableStatus, vatReturns } from './ledger.mjs';
+import { createOperations, operationActions, applyOperation, advanceOperations, operationViews, resaleSource, availableOn, propertyTarget, recordProjectWork } from './operations.mjs';
+import { ownerDrawEffect, OWNER_DRAW_TARGET_CENTS, createLedger, applyFinancialEffects, closeLedgerMonth, ledgerView, receivableStatus, vatReturns, propertyDepreciationEffect, formatEuroCents } from './ledger.mjs';
 import { initialEnvironment, marketActions, changeMarket, createMarketing, campaignActions, startCampaign, inviteBoost, linkCampaign, nextInquiry, reportMarket, inquiryKind } from './environment.mjs';
 import { advanceEconomy, effectiveMarket } from './economy.mjs';
 import { projectCostReport } from './cost-report.mjs';
 import { isoDay, isWorkday, taxCents, vatDueDate } from './profile.mjs';
 import { createCredit, drawCredit, repayCredit, accrueCreditDay, closeCreditMonth, refreshCreditLimit, creditView, addCreditRate } from './credit.mjs';
-import { createManagement, managementActions, changeManagement, applyPurchaseControl, managementMetrics } from './management.mjs';
+import { createManagement, managementActions, changeManagement, applyPurchaseControl, managementMetrics, managementWeeks } from './management.mjs';
 
 const learningItem = {
   id: 'V13-LERN-RECHNUNG', question: 'Welche Aussage passt zur eben gestellten Rechnung?',
@@ -46,7 +52,12 @@ const liveProof = {
   'customer-payment': ['Kundeneingang', 'Was gleicht der Eingang aus?', 'Den zugehörigen offenen Kundenposten', 'Den Fertigungsplan', 'Eine Lieferantenrechnung'],
   'tax-payment': ['SimTAX-Abführung', 'Welchen Saldo mindert die modellierte Abführung?', 'Die SimTAX-Zahllast', 'Den Nettoverkaufspreis', 'Die physische Lagermenge'],
 };
-const asCurrency = (cents, currency = 'EUR') => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency });
+const swissFranc = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'CHF' });
+function asCurrency(cents, currency = 'EUR') {
+  if (currency === 'EUR') return formatEuroCents(cents);
+  if (currency === 'CHF') return swissFranc.format(cents / 100);
+  return (cents / 100).toLocaleString('de-DE', { style: 'currency', currency });
+}
 function orderProofs(orders) {
   return orders.flatMap(order => [
     ...(order.contractId ? [{ id: order.contractId, kind: 'contract', orderId: order.id, day: order.acceptedDay, amount: order.offer.netCents,
@@ -56,7 +67,7 @@ function orderProofs(orders) {
   ]);
 }
 const caseId = 'V13-WERKSTATT-BETRIEB';
-const rulesVersion = 'V13-BETRIEB-17';
+const rulesVersion = 'V13-BETRIEB-18';
 export const garageStart = Object.freeze({ domain: 'start', action: 'garage' });
 export const garageFixture = Object.freeze({ domain: 'start', action: 'garage-fixture' });
 
@@ -101,6 +112,37 @@ export function projectRun(events = []) {
   return replayRun(events);
 }
 
+function projectTeamCase(decisions) {
+  return projectTeam(['team-standard', 'handover-structured', ...decisions]);
+}
+
+function projectCaseView(caseState) {
+  const view = projectTeamCase(caseState.decisions).views.project;
+  return { ...view, orderId: caseState.orderId, workId: caseState.workId,
+    evidence: view.evidence.map((entry, index) => {
+      if (index === 0) return entry;
+      const detail = entry.id === 'V11-PROJ-FOLGE' && caseState.workId
+        ? caseState.decisions.includes('present-board')
+          ? 'Pilotzeit für den verknüpften Auftrag erfasst. Fertigung und Prüfung folgen dem Auftrag.'
+          : 'Nacharbeit der Unterlagen für den verknüpften Auftrag erfasst. Die Freigabe bleibt offen.'
+        : entry.detail.replace(/^\d{4}-\d{2}-\d{2} · /, '');
+      return { ...entry, detail: isoDay(caseState.actionDays[index - 1]) + ' · ' + detail };
+    }) };
+}
+
+function supplierNotices(orders, day) {
+  return orders.flatMap(({ id: orderId, procurement }) => {
+    if (!procurement?.invoiceId || !Number.isSafeInteger(procurement.due)) return [];
+    return [[10, 'Zahlungserinnerung'], [24, 'Mahnung']].flatMap(([offset, title]) => {
+      const noticeDay = procurement.due + offset;
+      if (day < noticeDay || (procurement.paidDay != null && procurement.paidDay < noticeDay)) return [];
+      const invoiceId = procurement.invoiceId;
+      return [{ id: 'LIEFERANT-' + offset + '-' + invoiceId, orderId, invoiceId, day: noticeDay,
+        title: title + ' · ' + invoiceId, supplierNotice: true }];
+    });
+  });
+}
+
 function replayRun(events, purchaseReview) {
   if (!Array.isArray(events)) throw new TypeError('Spielvorgänge müssen als Liste vorliegen.');
   let day = 0;
@@ -138,6 +180,13 @@ function replayRun(events, purchaseReview) {
   const measureDecisions = [];
   const monthlyPlans = new Map();
   let propertyPurchase = createPropertyPurchaseState();
+  let ownRightOffer = null;
+  const trainingDecisions = [];
+  let projectCase = null;
+  const projectOrders = () => ops.orders.filter(order => order.status === 'contract' &&
+    !order.internalLicenseLot && !order.replacementOf && !order.workMinutes);
+  const propertyFunding = liveMarket ? propertyPurchaseAccounting() : null;
+  const ownBankCents = () => Math.max(0, ledger.balances.bank - credit.principalCents);
   const taxPreparations = [];
   const closedPeriod = period => closes.some(row => row.period === period);
 
@@ -171,8 +220,8 @@ function replayRun(events, purchaseReview) {
         if (updated.effect) postings.push(updated.effect);
       }
     }
-    const candidate = applyFinancialEffects(ledger, postings);
-    ledger = candidate;
+    // The ledger belongs to this replay. A rejected event aborts the entire projection.
+    applyFinancialEffects(ledger, postings, { replayOwnedLedger: true });
     effectHistory.push(...postings);
     const invoice = effects.find(row => row.kind === 'customer-invoice' || row.kind === 'export-invoice');
     if (invoice && !pending && !answered.some(row => row.kind === 'stop')) {
@@ -207,6 +256,8 @@ function replayRun(events, purchaseReview) {
     const { domain, action } = event;
     if (domain === 'clock' && action === 'next-day') {
       if (pending) throw new RangeError('Beantworte zuerst das offene Lernereignis.');
+      const licenseInvoice = grantInvoiceEffect(ownRightOffer?.contract, day);
+      if (licenseInvoice) post([licenseInvoice]);
       const currentMonth = isoDay(day).slice(0, 7);
       const nextMonth = isoDay(day + 1).slice(0, 7);
       const exportAwaitingInvoice = currentMonth !== nextMonth &&
@@ -237,13 +288,14 @@ function replayRun(events, purchaseReview) {
           }
         }
       }
-      credit = accrueCreditDay(credit, day);
+      credit = accrueCreditDay(credit, day, { replayOwnedCredit: true });
       if (currentMonth !== nextMonth) {
         if (garage) {
           const monthDays = Number(isoDay(day).slice(-2));
           const leasedDays = ops.millRentStart === undefined ? 0 : Math.min(monthDays, day - ops.millRentStart + 1);
           const machineRent = Math.round(ops.millRentCents * leasedDays / monthDays);
           const depreciation = machineDepreciation(ops.millPurchase, day);
+          const buildingDepreciation = propertyPurchase.purchase && propertyDepreciationEffect(ledger, day);
           const personnel = ops.people.filter(person => person.monthlyCostCents && person.hiredDay <= day).map(person => ({
             id: 'PERSONAL:' + person.id + ':' + currentMonth, day, kind: 'operating-cost', category: 'personnel',
             amount: Math.round(person.monthlyCostCents * Math.min(monthDays, day - person.hiredDay + 1) / monthDays),
@@ -252,9 +304,10 @@ function replayRun(events, purchaseReview) {
             ...personnel,
             ...agencyMonthlyCosts(ops.people, day),
             ...(depreciation ? [depreciation] : []),
+            ...(buildingDepreciation ? [buildingDepreciation] : []),
             ...(ops.workplaceTools ?? []).map(tool => toolDepreciation(tool, day)).filter(Boolean),
-            { id: 'MIETE:' + currentMonth, day, kind: 'operating-cost', category: 'premises',
-              amount: ops.premises.monthlyRentCents, layoutId: ops.premises.layout.id },
+            ...(ops.premises.monthlyRentCents ? [{ id: 'MIETE:' + currentMonth, day, kind: 'operating-cost',
+              category: 'premises', amount: ops.premises.monthlyRentCents, layoutId: ops.premises.layout.id }] : []),
             ...(machineRent ? [{ id: 'CNC-MIETE:' + currentMonth, day, kind: 'operating-cost', category: 'machine', amount: machineRent }] : []),
           ]);
         }
@@ -291,6 +344,8 @@ function replayRun(events, purchaseReview) {
         return { ...effect, id: effect.orderId + ':customer-final-default', kind: 'customer-final-default' };
       });
       post(effects);
+      const trainingWage = garage && apprenticeshipWage(ops.apprentice, day);
+      if (trainingWage) post([trainingWage]);
       for (const order of ops.orders.filter(row => row.replacementOf && row.deliveredDay === day)) {
         const job = ledger.orders[order.id];
         post([{ id: 'WARRANTY:' + order.deliveryId, kind: 'warranty-replacement-delivered', orderId: order.id,
@@ -343,6 +398,85 @@ function replayRun(events, purchaseReview) {
       const result = applyPropertyPurchase(propertyPurchase, action, day);
       if (result.error) throw new RangeError('Kreditanfrage, Angebot und Annahme müssen in dieser Reihenfolge vorliegen.');
       propertyPurchase = result.state;
+    } else if (liveMarket && domain === 'property-purchase' && action === 'complete-purchase') {
+      const { facilityId, loanId, collateralCents, purchasePriceCents } = garchingPurchaseTerms;
+      const proof = kind => ({ id: 'MODELL-GARCHING:' + kind, facilityId, day });
+      const security = { loanId, amountCents: collateralCents };
+      const result = applyPropertyPurchase(propertyPurchase, action, day, {
+        bankCents: ownBankCents(), accounting: propertyFunding,
+        proofs: {
+          notarial: { ...proof('KAUFVERTRAG'), purchasePriceCents },
+          priorityNotice: proof('VORMERKUNG'),
+          collateralAuthorization: { ...proof('BEWILLIGUNG'), ...security },
+          collateral: { ...proof('GRUNDSCHULD'), ...security },
+          handover: proof('UEBERGABE'),
+        },
+      });
+      if (result.error) throw new RangeError({
+        property_loan_not_accepted: 'Für die Übergabe fehlt das angenommene Darlehensangebot.',
+        property_handover_period_invalid: 'Die Werkstattübergabe ist nur am ersten Kalendertag eines Monats möglich.',
+        property_funds_insufficient: 'Das eigene Bankguthaben deckt den Kauf und die reservierten Modellnebenkosten nicht.',
+      }[result.error] ?? 'Die Modellbelege für die Werkstattübergabe sind unvollständig.');
+      const target = propertyTarget(ops, facilityId, day);
+      post([{ ...result.effect, ...propertyFunding.purchaseAllocation, amount: purchasePriceCents, orderId: null }]);
+      ops.premises = target;
+      delete ops.trainingSiteReview;
+      propertyPurchase = result.state;
+    } else if (liveMarket && domain === 'property-purchase' && typeof action === 'string' && action.startsWith('record-charge:')) {
+      const charge = propertyFunding.charges.find(row => row.id === action.slice('record-charge:'.length));
+      if (!charge || !propertyPurchase.purchase ||
+          (charge.id === 'purchase-registry' && !propertyPurchase.ownership)) {
+        throw new RangeError('Der Modellnebenkostenbeleg ist noch nicht verfügbar.');
+      }
+      post([{ id: charge.modelReference, kind: 'property-charge-invoice', orderId: garchingPurchaseTerms.id,
+        chargeId: charge.id, amount: charge.grossCents, day }]);
+    } else if (liveMarket && domain === 'property-purchase' && action === 'record-title') {
+      const paidDay = ledger.overhead['V13-MODELL-GARCHING-TRANSFER-TAX']?.paidDay;
+      if (paidDay == null || paidDay >= day) throw new RangeError('Die Modellumschreibung ist frühestens am Tag nach der Steuerzahlung möglich.');
+      const proof = kind => ({ id: 'MODELL-GARCHING:' + kind, facilityId: garchingPurchaseTerms.facilityId, day });
+      const result = applyPropertyPurchase(propertyPurchase, action, day, {
+        proofs: { conveyance: proof('AUFLASSUNG'), taxClearance: proof('UNBEDENKLICH'), title: proof('GRUNDBUCH') },
+      });
+      if (result.error) throw new RangeError('Die Modellumschreibung benötigt einen übernommenen und noch nicht umgeschriebenen Standort.');
+      propertyPurchase = result.state;
+    } else if (liveMarket && domain === 'property-purchase' && action === 'pay-installment') {
+      const result = applyPropertyPurchase(propertyPurchase, action, day, { bankCents: ledger.balances.bank });
+      if (result.error) throw new RangeError('Für die Werkstattrate muss eine fällige Rate vollständig gedeckt sein.');
+      post([{ ...result.effect, orderId: null }]);
+      propertyPurchase = result.state;
+    } else if (liveMarket && domain === 'training-case') {
+      projectQualityTraining([...trainingDecisions, action]);
+      trainingDecisions.push(action);
+    } else if (liveMarket && domain === 'project-case-start') {
+      if (projectCase || !projectOrders().some(order => order.id === action)) {
+        throw new RangeError('Das Projekt benötigt einen offenen Fertigungsauftrag ohne ausgelöste Arbeit.');
+      }
+      projectCase = { orderId: action, startedDay: day, decisions: [], actionDays: [], workId: null };
+    } else if (liveMarket && domain === 'project-case') {
+      if (!projectCase) throw new RangeError('Wähle zuerst einen Fertigungsauftrag für die Projektmoderation.');
+      const current = projectTeamCase(projectCase.decisions);
+      if (!current.views.project.actions.some(row => row.id === action)) {
+        throw new RangeError('Dieser Projektschritt ist im aktuellen Stand nicht verfügbar.');
+      }
+      const next = projectTeamCase([...projectCase.decisions, action]);
+      const minutes = next.metrics.minutesCommitted - current.metrics.minutesCommitted;
+      if (minutes) {
+        if (!projectOrders().some(order => order.id === projectCase.orderId)) {
+          throw new RangeError('Für die Projektarbeit muss der verknüpfte Fertigungsauftrag noch offen und unbegonnen sein.');
+        }
+        projectCase.workId = recordProjectWork(ops, projectCase.orderId, day, minutes);
+      }
+      projectCase.decisions.push(action);
+      projectCase.actionDays.push(day);
+    } else if (liveMarket && domain === 'manufacturing-license-grant') {
+      if (action === 'receive-payment') {
+        const grantAccount = ledger.orders[grantOrderId];
+        const receipt = grantPaymentEffect(grantAccount?.customerInvoice, day);
+        if (!receipt || grantAccount.customerPayment) throw new RangeError('Es gibt keine offene Lizenzrechnung.');
+        post([receipt]);
+      } else {
+        ownRightOffer = changeOwnRightOffer(ownRightOffer, action, day);
+      }
     } else if (liveMarket && domain === 'manufacturing-license' && action === 'accept') {
       const quote = licenseOffer();
       if (!quote) throw new RangeError('Die einmalige Fertigungslizenz benötigt sieben Tage innerhalb einer offenen Monatsperiode.');
@@ -353,6 +487,10 @@ function replayRun(events, purchaseReview) {
         id: invoice.invoiceId, licenseId: invoice.licenseId, day: invoice.day, amount: invoice.amount,
       });
     } else if (domain === 'operations' && typeof action === 'string') {
+      if (action.startsWith('machine-rent-site-') &&
+          propertySaleBlock(propertyPurchase, ops.premises?.id)) {
+        throw new RangeError('Der Standortwechsel ist erst nach Eigentumsumschreibung und vollständiger Tilgung möglich.');
+      }
       if (millLease?.status === 'option' && ['machine-buy-mill', 'machine-rent-mill'].includes(action)) {
         throw new RangeError('Entscheide zuerst über Kaufoption oder Rückgabe der CNC.');
       }
@@ -362,6 +500,10 @@ function replayRun(events, purchaseReview) {
       ops.market = { ...currentMarket, demandIndex: currentMarket.demandIndex + reputation - 50, campaignUplift: campaign };
       const orderId = /^order-(O\d+)-/.exec(action)?.[1];
       const order = orderId ? ops.orders.find(row => row.id === orderId) : null;
+      if (liveMarket && order && action === 'order-' + order.id + '-record-customer-dunning' &&
+          receivableStatus(ledger, order.id, day)?.outstandingCents !== order.invoice?.gross) {
+        throw new RangeError('Der Modellmahnfall benötigt die vollständig offene Kundenrechnung.');
+      }
       const previousPurchase = order?.procurement;
       const previousShipment = order?.shipment;
       const effects = applyOperation(ops, action, day);
@@ -380,7 +522,7 @@ function replayRun(events, purchaseReview) {
     } else if (liveMarket && domain === 'customer-follow-up' && typeof action === 'string') {
       const order = ops.orders.find(row => row.id === action);
       const customer = order?.inquiry?.customer;
-      if (!customer || order.status !== 'paid' && order.customerReturn?.status !== 'handed-back' ||
+      if (!customer || order.customerReturn?.withdrawal || order.status !== 'paid' && order.customerReturn?.status !== 'handed-back' ||
           customerFollowUps.some(row => row.orderId === action)) {
         throw new RangeError('Kundenkontakt benötigt einen bezahlten Auftrag oder eine abgeschlossene Nacharbeit.');
       }
@@ -422,7 +564,8 @@ function replayRun(events, purchaseReview) {
     } else if (domain === 'mail' && liveMarket) {
       if (!reports.some(report => report.id === action) &&
           ![...receivableCases.values()].some(row => row.id === action && row.deliveryDay <= day) &&
-          !ops.orders.some(order => order.inquiry && 'ANFRAGE-' + order.id === action)) throw new RangeError('Nachricht fehlt.');
+          !ops.orders.some(order => order.inquiry && 'ANFRAGE-' + order.id === action) &&
+          !supplierNotices(ops.orders, day).some(row => row.id === action)) throw new RangeError('Nachricht fehlt.');
       readMail.add(action);
     } else if (liveMarket && domain === 'measure-selection' && action && typeof action === 'object') {
       const { orderId, profileId, measureId, sourcePeriod } = action;
@@ -669,17 +812,33 @@ function replayRun(events, purchaseReview) {
         paidCents: ownerEntry.lines.find(line => line.account === 'bank').creditCents } : {}) } } : {}),
     profile: garage ? 'garage' : 'test',
     daily,
-    mail: [...reports, ...[...receivableCases.values()].filter(row => row.deliveryDay <= day).map(receivableCaseMessage), ...ops.orders.filter(order => order.inquiry).map(order => ({
+    mail: [...reports, ...(liveMarket ? supplierNotices(ops.orders, day) : []),
+      ...[...receivableCases.values()].filter(row => row.deliveryDay <= day).map(receivableCaseMessage), ...ops.orders.filter(order => order.inquiry).map(order => ({
       id: 'ANFRAGE-' + order.id, day: order.requestedDay, title: order.customer + ' · ' + order.inquiry.size,
       orderId: order.id, deadline: isoDay(order.inquiry.endsOn),
     }))].sort((a, b) => b.day - a.day).map(message => ({ ...message, read: readMail.has(message.id) })),
     vat,
     operatingPayables: Object.values(ledger.overhead),
-    ...(liveMarket ? { propertyPurchase: { ...propertyPurchase, terms: garchingPurchaseTerms } } : {}),
-    ...(liveMarket ? { manufacturingLicense: ops.manufacturingLicense ? {
+    ...(liveMarket ? { propertyPurchase: { ...propertyPurchase, terms: garchingPurchaseTerms,
+      fundingPlan: propertyFunding, availableEquityCents: ownBankCents(),
+      moveBlocked: Boolean(propertySaleBlock(propertyPurchase, ops.premises?.id)),
+      recordedCharges: propertyFunding.charges.filter(row => ledger.overhead[row.modelReference]).map(row => row.id),
+      canRecordTitle: !propertyPurchase.ownership &&
+        ledger.overhead['V13-MODELL-GARCHING-TRANSFER-TAX']?.paidDay != null &&
+        ledger.overhead['V13-MODELL-GARCHING-TRANSFER-TAX'].paidDay < day,
+      installmentDue: propertyInstallmentDue(propertyPurchase, day) } } : {}),
+    ...(liveMarket ? { trainingCase: projectQualityTraining(trainingDecisions),
+      projectCase: projectCase ? projectCaseView(projectCase) : null,
+      projectCandidates: projectCase ? [] : projectOrders().map(order => order.id),
+      ownRightOffer: { ...projectOwnRightOffer(ownRightOffer, day),
+        invoice: ledger.orders[grantOrderId]?.customerInvoice ?? null,
+        payment: ledger.orders[grantOrderId]?.customerPayment ?? null }, manufacturingLicense: ops.manufacturingLicense ? {
       ...ops.manufacturingLicense,
       remainingUnits: remainingManufacturingLicenseUnits(ops.manufacturingLicense),
       payableId: 'LIZ-RE:' + ops.manufacturingLicense.contract.id,
+      completedUnits: ops.manufacturingLicense.lots.reduce((units, lot) =>
+        units + (lot.status === 'completed' ? lot.units : 0), 0),
+      licenseExpenseCents: ledger.balances.licenseExpense ?? 0,
     } : { quote: licenseOffer() } } : {}),
     machineFinancing,
     machineLoan: machineLoan?.principalCents ? machineLoan : null,
@@ -702,7 +861,8 @@ function replayRun(events, purchaseReview) {
     actions: { operations: operationOptions, market: marketActions(market), clock: !pending,
       finance: garage ? vat.filter(row => row.payableCents > 0 && !row.paidDate)
         .map(row => ({ id: 'pay-vat-' + row.period, label: 'Umsatzsteuer ' + row.period + ' simuliert abführen' })) : -ledger.balances.outputSimTax > ledger.balances.inputSimTax ? [{ id: 'pay-simtax', label: 'Offenen SimTAX-Saldo simuliert begleichen' }] : [] },
-    management: { ...management, metrics: managementMetrics(ops, ledger.balances), actions: managementActions(management, delegatedBuyerAvailable()) },
+    management: { ...management, metrics: managementMetrics(ops, ledger.balances),
+      ...(liveMarket ? { weeks: managementWeeks(ops, day) } : {}), actions: managementActions(management, delegatedBuyerAvailable()) },
     ...(formation?.transfer ? formationFundingView(formation) : {}),
     ...(formation ? { formation } : {}),
     ...(receivableCases.size ? { receivableCases: [...receivableCases.keys()] } : {}),

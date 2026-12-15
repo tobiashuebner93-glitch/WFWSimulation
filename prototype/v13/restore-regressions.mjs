@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { exportRun, importRun, projectRun } from './run.mjs';
+import { encodeV5CaseSave } from '../v5/case-save.mjs';
 
 const { events } = JSON.parse(readFileSync(new URL('./benchmark-regular-workload.json', import.meta.url), 'utf8'));
 const checkpoints = [
@@ -29,6 +30,14 @@ const examStart = [
   exam({ type: 'tick', minutes: 1 }),
 ];
 const examFinish = exam({ type: 'submit' });
+
+test('Spielstand der vorigen Regelversion wird beim Import eindeutig erkannt', async () => {
+  const history = events.slice(0, 1);
+  const { caseId } = JSON.parse(await exportRun(history));
+  const old = await encodeV5CaseSave({ caseId, rulesVersion: 'V13-BETRIEB-17', events: history },
+    { project: projectRun });
+  await assert.rejects(importRun(old), /anderen Regelversion/);
+});
 
 test('V13-O7: zehn Wiederherstellungspunkte setzen denselben Betriebsverlauf fort', async t => {
   const cases = checkpoints.map(({ id, length, check, after, resumeCount = 1 }) => ({

@@ -87,6 +87,22 @@ test('V13-I16 operativ: Rechte aus Annahme und Rechnung, realer Bestand, Mengenl
 
   assert.ok(!ten.actions.operations.some(row => row.id === queue.action));
   assert.throws(() => projectRun([...history, queue]), /Stückgrenze/);
+  assert.deepEqual(ten.actions.operations.filter(row => row.id.startsWith(queue.action + ':')).map(row => row.id),
+    [queue.action + ':1', queue.action + ':2']);
+  assert.throws(() => projectRun([...history, op(queue.action + ':3')]), /Stückgrenze/);
+  assert.throws(() => projectRun([...history, op(queue.action + ':1.5')]), /ganze Stückzahl/);
+  const lastLot = [...history, op(queue.action + ':2')];
+  const planned = projectRun(lastLot);
+  const third = lots(planned).at(-1);
+  assert.equal(third.offer.units, 2);
+  lastLot.push(op('order-' + third.id + '-buy-local'));
+  const finalProduction = advance(lastLot, state => lots(state).at(-1).status === 'manufactured');
+  assert.equal(lots(finalProduction).at(-1).workMinutes, 18);
+  assert.equal(finalProduction.manufacturingLicense.remainingUnits, 0);
+  assert.equal(finalProduction.manufacturingLicense.completedUnits, 12);
+  assert.equal(finalProduction.manufacturingLicense.licenseExpenseCents, 16000);
+  assert.equal(finalProduction.operations.inventory.finishedLots.find(lot => lot.orderId === third.id).units, 2);
+  assert.deepEqual((await importRun(await exportRun(lastLot))).projection, finalProduction);
   const paidBefore = projectRun(history).balances.bank;
   history.push({ domain: 'finance', action: 'pay-cost:' + licensed.manufacturingLicense.payableId });
   const paid = projectRun(history);

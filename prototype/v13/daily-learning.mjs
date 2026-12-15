@@ -1,9 +1,9 @@
-import { catalog, catalogAreas } from '../v12/catalog.mjs';
+import { completeQuestions, catalogAreas } from '../v12/catalog-questions.mjs';
 
 export const dailyQuestionLimit = 5;
 const tiers = ['basic', 'applied', 'transfer'];
-const byId = new Map(catalog.regular.map(question => [question.id, question]));
-const pools = catalogAreas.map(area => tiers.map(tier => catalog.regular
+const byId = new Map(completeQuestions.map(question => [question.id, question]));
+const pools = catalogAreas.map(area => tiers.map(tier => completeQuestions
   .filter(question => question.areaId === area.id && question.difficulty === tier)));
 const reviewDelay = correct => correct ? 7 : 1;
 
@@ -29,5 +29,5 @@ export function nextDailyQuestion(day, history) {
       if (!last.has(item.id)) return item;
     }
   }
-  return catalog.regular.find(question => !answeredToday.has(question.id) && !triedAreas.has(question.areaId)) ?? null;
+  return completeQuestions.find(question => !answeredToday.has(question.id) && !triedAreas.has(question.areaId)) ?? null;
 }

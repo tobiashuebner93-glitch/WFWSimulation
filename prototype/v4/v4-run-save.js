@@ -23,7 +23,10 @@ function assertIJson(value, depth = 0) {
   if (depth > 256) fail('JSON-Struktur ist zu tief.');
   if (value === null || typeof value === 'boolean') return;
   if (typeof value === 'string') return assertUnicode(value);
-  if (typeof value === 'number') { if (!Number.isFinite(value)) fail('Save enthält keine endliche JSON-Zahl.'); return; }
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) fail('Save enthält keine endliche JSON-Zahl.');
+    return;
+  }
   if (Array.isArray(value)) { for (const item of value) assertIJson(item, depth + 1); return; }
   if (typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
     for (const [key, item] of Object.entries(value)) { assertUnicode(key); assertIJson(item, depth + 1); }
@@ -34,21 +37,43 @@ function assertIJson(value, depth = 0) {
 
 // RFC 8785 property ordering follows UTF-16 code units; ECMAScript's default
 // string sort and JSON number/string serialization provide those primitives.
-export function canonicalizeV4Json(value) {
-  assertIJson(value);
-  const encode = item => {
-    if (item === null || typeof item === 'boolean' || typeof item === 'number' || typeof item === 'string') return JSON.stringify(item);
-    if (Array.isArray(item)) return `[${item.map(encode).join(',')}]`;
-    return `{${Object.keys(item).sort().map(key => `${JSON.stringify(key)}:${encode(item[key])}`).join(',')}}`;
+export function canonicalizeV4Json(value, { safeIntegers = false } = {}) {
+  const encode = (item, depth) => {
+    if (depth > 256) fail('JSON-Struktur ist zu tief.');
+    if (item === null || typeof item === 'boolean') return JSON.stringify(item);
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item)) fail('Save enthält keine endliche JSON-Zahl.');
+      if (safeIntegers && Number.isInteger(item) && !Number.isSafeInteger(item)) {
+        fail('Ganzzahl-Lexem außerhalb des sicheren IEEE-754-Bereichs; als Zeichenfolge speichern.');
+      }
+      return JSON.stringify(item);
+    }
+    if (typeof item === 'string') {
+      assertUnicode(item);
+      return JSON.stringify(item);
+    }
+    if (Array.isArray(item)) {
+      const entries = [];
+      for (const element of item) entries.push(encode(element, depth + 1));
+      return `[${entries.join(',')}]`;
+    }
+    if (typeof item === 'object' && (Object.getPrototypeOf(item) === Object.prototype || Object.getPrototypeOf(item) === null)) {
+      return `{${Object.keys(item).sort().map(key => {
+        assertUnicode(key);
+        return `${JSON.stringify(key)}:${encode(item[key], depth + 1)}`;
+      }).join(',')}}`;
+    }
+    fail('Save enthält einen nicht unterstützten JSON-Wert.');
   };
-  return encode(value);
+  return encode(value, 0);
 }
-async function sha256(value) {
-  const bytes = new TextEncoder().encode(canonicalizeV4Json(value));
+export async function fingerprintCanonicalV4Json(canonicalJson) {
+  const bytes = new TextEncoder().encode(canonicalJson);
   if (!globalThis.crypto?.subtle) fail('SHA-256 ist in dieser Browserumgebung nicht verfügbar.');
   const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
   return `sha256:${Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')}`;
 }
+const sha256 = value => fingerprintCanonicalV4Json(canonicalizeV4Json(value));
 export const fingerprintV4Json = value => sha256(value);
 export async function fingerprintV4MacroInput(row) {
   return sha256({ period: row.period, inputPeriod: row.inputPeriod, inflationYoyPct: row.inflationYoyPct,

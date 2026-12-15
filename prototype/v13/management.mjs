@@ -47,3 +47,25 @@ export function managementMetrics(ops, balances) {
     returnedCustomerUnits: orders.reduce((total, row) => total + (row.customerReturn?.handoff ? row.customerReturn.units : 0), 0),
     contributionCents: (-balances.revenue - (balances.exportRevenue ?? 0) - balances.cogs) || 0 };
 }
+
+export function managementWeeks(ops, day) {
+  const firstMonday = (8 - new Date(isoDay(0) + 'T00:00:00Z').getUTCDay()) % 7;
+  const currentMonday = day - ((day - firstMonday) % 7);
+  if (day < firstMonday + 7) return [];
+  const weeks = new Map();
+  for (let start = Math.max(firstMonday, currentMonday - 21); start < currentMonday; start += 7) {
+    weeks.set(start, { startDay: start, endDay: start + 6, manufacturingMinutes: 0, trainingMinutes: 0, finishedOrders: 0 });
+  }
+  const weekFor = eventDay => Number.isSafeInteger(eventDay) && eventDay >= firstMonday
+    ? weeks.get(eventDay - ((eventDay - firstMonday) % 7)) : undefined;
+  for (const work of ops.work) {
+    const week = weekFor(work.day);
+    if (week && work.kind === 'manufacturing') week.manufacturingMinutes += work.minutes;
+    if (week && work.kind === 'training') week.trainingMinutes += work.minutes;
+  }
+  for (const order of ops.orders) {
+    const week = weekFor(order.manufacturedDay);
+    if (week) week.finishedOrders++;
+  }
+  return [...weeks.values()];
+}

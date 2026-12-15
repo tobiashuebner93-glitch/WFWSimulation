@@ -13,7 +13,8 @@ const input = {
     acquisitionCostsCents: 400_000, acquisitionDueNowCents: 120_000 },
   proofs: {
     notarial: { ...proof('TEST-NOTAR'), purchasePriceCents },
-    conveyance: proof('TEST-AUFLASSUNG'), title: proof('TEST-EIGENTUM'),
+    priorityNotice: proof('TEST-VORMERKUNG'),
+    collateralAuthorization: { ...proof('TEST-BEWILLIGUNG'), loanId, amountCents: loanPrincipalCents },
     collateral: { ...proof('TEST-GRUNDSCHULD'), loanId, amountCents: loanPrincipalCents },
     handover: proof('TEST-UEBERGABE'),
   },
@@ -52,10 +53,10 @@ reject(accepted, 'complete-purchase', day, { ...input, accounting: { ...input.ac
   'property_acquisition_snapshot_invalid');
 const { proofs } = input;
 for (const wrong of [
-  { title: null },
-  { title: { ...proofs.title, day: day - 1 } },
-  { conveyance: { ...proofs.conveyance, day: day + 1 } },
-  { handover: { ...proofs.handover, id: proofs.title.id } },
+  { priorityNotice: null },
+  { priorityNotice: { ...proofs.priorityNotice, day: day - 3 } },
+  { collateralAuthorization: { ...proofs.collateralAuthorization, day: day + 1 } },
+  { handover: { ...proofs.handover, id: proofs.priorityNotice.id } },
   { collateral: { ...proofs.collateral, facilityId: 'site-11' } },
   { collateral: { ...proofs.collateral, loanId: 'OTHER-LOAN' } },
   { collateral: { ...proofs.collateral, amountCents: loanPrincipalCents - 1 } },
@@ -76,7 +77,13 @@ assert.equal(effect.cashRequiredCents, 3_120_000);
 assert.equal(effect.acquisitionCostsCents - effect.acquisitionDueNowCents, 280_000);
 assert.deepEqual(effect.proofs, input.proofs);
 assert.notEqual(effect.proofs.collateral, input.proofs.collateral);
-assert.equal(propertySaleBlock(acquired, facilityId), 'property_loan_outstanding');
+assert.equal(propertySaleBlock(acquired, facilityId), 'property_title_pending');
+const titleProofs = { conveyance: proof('TEST-AUFLASSUNG', day + 2),
+  taxClearance: proof('TEST-UNBEDENKLICH', day + 3), title: proof('TEST-EIGENTUM', day + 4) };
+reject(acquired, 'record-title', day + 2, { proofs: titleProofs }, 'property_title_proof_invalid');
+const titled = step(acquired, 'record-title', day + 4, { proofs: titleProofs }).state;
+assert.equal(propertySaleBlock(titled, facilityId), 'property_loan_outstanding');
+reject(titled, 'record-title', day + 4, { proofs: titleProofs }, 'property_acquisition_missing');
 assert.equal(propertySaleBlock(acquired, 'site-08'), null);
 reject(acquired, 'complete-purchase', day, input, 'property_loan_not_accepted');
 
@@ -95,7 +102,7 @@ assert.equal(firstPaid.effect.day, firstDue + 3);
 assert.equal(isoDay(firstPaid.state.loan.nextDueDay), '2027-08-31');
 reject(firstPaid.state, 'pay-installment', firstDue + 3, { bankCents: first.amount }, 'property_installment_not_due');
 
-let state = acquired;
+let state = titled;
 let principalTotal = 0;
 const ids = new Set();
 for (let month = 1; month <= 180; month++) {

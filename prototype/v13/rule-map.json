@@ -5,6 +5,26 @@
       "file": "run-regressions.mjs",
       "name": "V13-I15: Arbeitsanweisung sperrt die Fertigung und Soll-Ist-Entscheidung ändert den Fertigstellungstag"
     },
+    "management-weeks": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I15: drei abgeschlossene Betriebswochen grenzen Istminuten und Fertigstellungen ab"
+    },
+    "training-and-evidence-case": {
+      "file": "training-project-regressions.mjs",
+      "name": "V13-I20: beide Ausbildungsphasen bleiben mit ihrem Lernnachweis im gemeinsamen Spielstand"
+    },
+    "training-site-and-trainer": {
+      "file": "training-project-regressions.mjs",
+      "name": "V13-I20: AEVO-Lehrgang und Standortnachweis benötigen Zeit, Eignung und einen Platz"
+    },
+    "project-case-work": {
+      "file": "training-project-regressions.mjs",
+      "name": "V13-I20: Projektfreigabe beansprucht echte Betriebszeit und bewahrt den Auftragsbezug"
+    },
+    "supplier-notices": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I03: Lieferantenmahnstufen sind einmalige Postfachbelege ohne Geldwirkung"
+    },
     "opening": {
       "file": "run-regressions.mjs",
       "name": "Das reguläre Eröffnungsprofil startet allein in der Mietgarage mit leerem Lager"
@@ -393,6 +413,18 @@
       "file": "replacement-delivery-regressions.mjs",
       "name": "V13-I11: Käuferwahl führt zur gefertigten Ersatzlieferung ohne zweite Kundenrechnung"
     },
+    "remedy-deadline-and-withdrawal": {
+      "file": "replacement-delivery-regressions.mjs",
+      "name": "V13-I11: dokumentierte Nachfrist und Käufererklärung eröffnen nur die Rückgewähr"
+    },
+    "withdrawal-full-settlement": {
+      "file": "replacement-delivery-regressions.mjs",
+      "name": "V13-I11: vollständige Rückgewähr verbindet Sperrlager, Rückzahlung und Steuerkorrektur"
+    },
+    "customer-dunning-access": {
+      "file": "run-regressions.mjs",
+      "name": "V13-I11: Zugang der Kundenmahnung bindet den noch offenen Rechnungsbeleg"
+    },
     "monthly-plan-follow-up": {
       "file": "measure-selection-regressions.mjs",
       "name": "V13-I17: Januarabweichung löst im Februar eine beleggebundene Betriebsmaßnahme aus"
@@ -405,9 +437,29 @@
       "file": "licensed-workshop-regressions.mjs",
       "name": "V13-I16 operativ: Rechte aus Annahme und Rechnung, realer Bestand, Mengenlimit und Ablauf"
     },
+    "own-right-offer": {
+      "file": "manufacturing-license-run-regressions.mjs",
+      "name": "V13-I16: eigenes V7-Herstellungsrecht bindet Angebot, Annahme und Laufzeit"
+    },
+    "own-right-finance": {
+      "file": "manufacturing-license-run-regressions.mjs",
+      "name": "V13-I16: eigenes Herstellungsrecht bucht Modellvergütung und Zahlung in getrennten Perioden"
+    },
     "owner-draw-click": {
       "file": "owner-draw-run-regressions.mjs",
       "name": "V13-I02: Monatsbedarf bleibt ohne Klick und die Entnahme bucht einmal am gewählten Tag"
+    },
+    "property-purchase-ledger": {
+      "file": "property-ledger-regressions.mjs",
+      "name": "property settlement books the price and loan once and balances the purchase month"
+    },
+    "property-funds-guard": {
+      "file": "property-ledger-regressions.mjs",
+      "name": "regular garage run declines an underfunded handover without moving or drawing the loan"
+    },
+    "old-rule-version": {
+      "file": "restore-regressions.mjs",
+      "name": "Spielstand der vorigen Regelversion wird beim Import eindeutig erkannt"
     }
   },
   "rules": [
@@ -925,10 +977,11 @@
       "tests": [
         "plan-absence",
         "manual-blocks",
-        "work-instruction-plan"
+        "work-instruction-plan",
+        "management-weeks"
       ],
       "coverage": "partial",
-      "statement": "Zugewiesene Arbeitsblöcke und verfügbare Restkapazität bestimmen den tatsächlichen Fertigungsplan.",
+      "statement": "Arbeitsblöcke und Restkapazität bestimmen den Fertigungsplan. Eine passende freigegebene Vorlage benötigt eine eigene Freigabe. Drei abgeschlossene Wochen zeigen Istzeiten und Fertigstellungen.",
       "effective": "documented"
     },
     {
@@ -1085,14 +1138,16 @@
       "scope": "shared",
       "authority": [
         "CP-0873",
-        "CP-0886"
+        "CP-0886",
+        "CP-0921"
       ],
       "views": [
         "storage"
       ],
       "tests": [
         "restore-save",
-        "foreign-save"
+        "foreign-save",
+        "old-rule-version"
       ],
       "coverage": "observed",
       "statement": "Der Gesamtexport prüft Version, Integrität und vollständige Projektionsgleichheit bei Wiederherstellung.",
@@ -1454,7 +1509,7 @@
         "licensed-workshop-lots"
       ],
       "coverage": "partial",
-      "statement": "Eine inländische Fertigungslizenz bindet Rechnung, Vollzahlung, Laufzeit und geprüfte Lizenzlose.",
+      "statement": "Eine inländische Fertigungslizenz bindet Rechnung, Vollzahlung, Laufzeit und geprüfte Lose einschließlich frei gewählter Restmenge.",
       "effective": "documented"
     },
     {
@@ -1477,6 +1532,66 @@
       "coverage": "observed",
       "statement": "Private Lebenshaltung erscheint monatlich. Eine Entnahme bucht nur auf Klick aus eigenem Geschäftsguthaben.",
       "effective": "documented"
+    },
+    {
+      "id": "V13-R-PROPERTY",
+      "inventory": ["I02", "I03", "I17"],
+      "topic": "funded-property-purchase",
+      "scope": "regular",
+      "authority": ["D-0148", "D-0267", "CP-0921"],
+      "views": ["workshop", "finance"],
+      "tests": ["property-purchase-ledger", "property-funds-guard"],
+      "coverage": "observed",
+      "statement": "Der Garchinger Modellkauf bindet Deckung, Übergabe, Hauptbuch und getrennte Nebenkostenbelege; die Darlehensrate folgt dem Vertragsplan.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-SUPPLIER-NOTICES",
+      "inventory": ["I03", "I06"],
+      "topic": "supplier-notices",
+      "scope": "regular",
+      "authority": ["D-0255"],
+      "views": ["purchasing", "mail", "finance"],
+      "tests": ["supplier-notices"],
+      "coverage": "observed",
+      "statement": "Ein offener Lieferantenbeleg erzeugt nach zehn und vierundzwanzig Tagen jeweils eine einmalige Postfachnachricht. Die Mahnstufen verändern keine Buchung.",
+      "effective": "documented"
+    },
+    {
+      "id": "V13-R-CONTRACT-REMEDY-PROOFS",
+      "inventory": ["I11"],
+      "topic": "contract-remedy-proofs",
+      "scope": "regular",
+      "authority": ["CP-0922", "CP-0926"],
+      "views": ["orders", "finance", "inventory"],
+      "tests": ["remedy-deadline-and-withdrawal", "customer-dunning-access", "withdrawal-full-settlement"],
+      "coverage": "partial",
+      "statement": "Der Modellfall führt Nachfrist, erfolglosen Ablauf und Zugang der Käufererklärung als getrennte Belege. Ein gesonderter Pfad erfasst den Mahnungszugang bei vollständig offenem Kundenposten.",
+      "effective": "unconfirmed"
+    },
+    {
+      "id": "V13-R-OWN-RIGHT-OFFER",
+      "inventory": ["I16"],
+      "topic": "own-right-offer",
+      "scope": "regular",
+      "authority": ["CP-0923", "CP-0926"],
+      "views": ["workshop", "finance"],
+      "tests": ["own-right-offer", "own-right-finance"],
+      "coverage": "partial",
+      "statement": "Das eigene Nutzungsrecht bindet Angebot, Frist, Annahme und Laufzeit im gemeinsamen Export. Die Modellvergütung wird angezeigt.",
+      "effective": "unconfirmed"
+    },
+    {
+      "id": "V13-R-TRAINING-PROJECT",
+      "inventory": ["I20"],
+      "topic": "training-project-case",
+      "scope": "regular",
+      "authority": ["D-0132", "CP-0924", "CP-0925", "CP-0926"],
+      "views": ["personnel", "management", "orders", "finance"],
+      "tests": ["training-and-evidence-case", "project-case-work", "training-site-and-trainer"],
+      "coverage": "partial",
+      "statement": "Ausbildungsentscheidungen und auftragsgebundene Projektmoderation bleiben im Gesamtexport. Projektarbeit erzeugt einen Zeitbeleg. Der Ausbildungsfall ist eine Übung.",
+      "effective": "unconfirmed"
     }
   ],
   "conflicts": [
@@ -1707,10 +1822,11 @@
       ],
       "tests": [
         "restore-save",
-        "foreign-save"
+        "foreign-save",
+        "old-rule-version"
       ],
-      "status": "mapped",
-      "note": "V13-Gesamtexport und Fremdformatprüfung sind dokumentiert, historische Migration bleibt außerhalb des Nachweises."
+      "status": "reproduced",
+      "note": "Der V13-Gesamtexport rekonstruiert den Verlauf. Historische und abweichende Regelversionen werden getrennt erkannt."
     },
     {
       "id": "C10",

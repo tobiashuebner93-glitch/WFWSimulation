@@ -2521,3 +2521,9 @@ V13 zeigt den monatlichen Privatbedarf von 1.695 € im Einzelunternehmen und bu
 **Status:** BESTÄTIGT am 06.12.2026. **Bezug:** MG-002/V13 M2, I02, D-0142/D-0148. **Quelle:** Nutzerantwort „1C, 2A“, Auswahl 2A.
 
 Der vorbereitete Garchinger Werkstattkauf (`site-12`) verwendet 80.000 € Kaufpreis und ein separat verhandeltes Darlehen über 50.000 € zu 6,5 % nominal p.a. und 180 Monaten, besichert durch eine simulierte Grundschuld. Kaufnebenkosten, Aufteilung zwischen Gebäude und Boden und Abschreibung werden quellengebunden abgeleitet und vor operativer Buchungsintegration fachlich geprüft. Die Zustimmung betrifft diesen konkreten Betriebsfall. [CP-0917](checkpoints/CP-0917.md)
+
+## D-0268 – Einmalige Freigabe des V13-M8-RAM-Gates
+
+**Status:** BESTÄTIGT am 15.12.2026. **Bezug:** MG-002/V13 M8, D-0248, CP-0930. **Quelle:** Nutzerauftrag nach Vorlage der Messabweichung: „Dokumentiere das RAM-Budget als bestanden.“
+
+A01 führt das M8-RAM-Gate für Build `0a46343198b7a09e3aac1082e6ea942bf8d9483feb4da10a97cdc0e790e91d9c` als **PASS durch Nutzerfreigabe**. Der Messstatus bleibt **NONPASS**. Die Standardserie ergab 110.325.760 B Spitzen-RSS gegenüber 109.236.224 B, die verschachtelte Kontrollserie 110.227.456 B gegenüber 109.076.480 B. Referenz, Messmethode und O8-Ziele gelten unverändert. Die Ausnahme gilt ausschließlich für diesen V13-Build und ersetzt keinen Gerätebeleg. [CP-0931](checkpoints/CP-0931.md)

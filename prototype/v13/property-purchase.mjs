@@ -12,7 +12,7 @@ const opening = Date.parse(isoDay(0) + 'T00:00:00Z');
 const monthlyRate = terms.annualRateBps / 120_000;
 const monthlyCents = Math.round(terms.loanPrincipalCents * monthlyRate /
   (1 - (1 + monthlyRate) ** -terms.termMonths));
-const proofNames = ['notarial', 'conveyance', 'title', 'collateral', 'handover'];
+const proofNames = ['notarial', 'priorityNotice', 'collateralAuthorization', 'collateral', 'handover'];
 
 function validDay(day) {
   return Number.isSafeInteger(day) && day >= 0 && day <= 365_000;
@@ -32,7 +32,7 @@ function monthEndInstallmentDay(day, monthsAhead) {
 
 export function createPropertyPurchaseState() {
   return { status: 'available', lastDay: null, requestDay: null, offerDay: null,
-    acceptanceDay: null, purchase: null, loan: null };
+    acceptanceDay: null, purchase: null, loan: null, ownership: null };
 }
 
 function acquisitionSnapshot(accounting) {
@@ -54,13 +54,17 @@ function acquisitionProofs(proofs, acceptedDay, day) {
   if (documents.some(doc => !doc || typeof doc.id !== 'string' || !doc.id.trim() ||
       doc.facilityId !== terms.facilityId || !validDay(doc.day) || doc.day < acceptedDay || doc.day > day) ||
       new Set(documents.map(doc => doc.id)).size !== documents.length) return null;
-  const { notarial, conveyance, title, collateral, handover } = proofs;
-  if (notarial.purchasePriceCents !== terms.purchasePriceCents || conveyance.day < notarial.day ||
-      title.day < conveyance.day || collateral.day < notarial.day || handover.day < notarial.day ||
+  const { notarial, priorityNotice, collateralAuthorization, collateral, handover } = proofs;
+  if (notarial.purchasePriceCents !== terms.purchasePriceCents || priorityNotice.day < notarial.day ||
+      collateralAuthorization.day < notarial.day || collateral.day < collateralAuthorization.day ||
+      handover.day < priorityNotice.day || handover.day < collateral.day ||
+      collateralAuthorization.loanId !== terms.loanId || collateralAuthorization.amountCents !== terms.collateralCents ||
       collateral.loanId !== terms.loanId || collateral.amountCents !== terms.collateralCents) return null;
   const result = Object.fromEntries(proofNames.map(name => [name, { id: proofs[name].id,
     facilityId: proofs[name].facilityId, day: proofs[name].day }]));
   result.notarial.purchasePriceCents = notarial.purchasePriceCents;
+  result.collateralAuthorization.loanId = collateralAuthorization.loanId;
+  result.collateralAuthorization.amountCents = collateralAuthorization.amountCents;
   result.collateral.loanId = collateral.loanId;
   result.collateral.amountCents = collateral.amountCents;
   return result;
@@ -77,8 +81,28 @@ export function propertyInstallmentDue(state, day) {
     principalCents, interestCents, amount: principalCents + interestCents };
 }
 
+export function propertyInstallmentFromJournal(purchaseDay, priorInstallments, day) {
+  if (!validDay(purchaseDay) || !Array.isArray(priorInstallments) ||
+      priorInstallments.length >= terms.termMonths) return null;
+  let state = { loan: { principalCents: terms.loanPrincipalCents,
+    monthsRemaining: terms.termMonths, monthlyCents,
+    nextDueDay: monthEndInstallmentDay(purchaseDay, 0) } };
+  for (const entry of priorInstallments) {
+    const expected = propertyInstallmentDue(state, entry.day);
+    if (!expected || entry.id !== expected.id || entry.principalCents !== expected.principalCents ||
+        entry.interestCents !== expected.interestCents || entry.amount !== expected.amount) return null;
+    const principalCents = state.loan.principalCents - expected.principalCents;
+    state = { loan: { ...state.loan, principalCents,
+      monthsRemaining: state.loan.monthsRemaining - 1,
+      nextDueDay: principalCents ? monthEndInstallmentDay(expected.dueDay, 1) : null } };
+  }
+  return propertyInstallmentDue(state, day);
+}
+
 export function propertySaleBlock(state, facilityId) {
-  return facilityId === terms.facilityId && state.loan?.principalCents > 0 ? 'property_loan_outstanding' : null;
+  if (facilityId !== terms.facilityId) return null;
+  if (state.purchase && !state.ownership) return 'property_title_pending';
+  return state.loan?.principalCents > 0 ? 'property_loan_outstanding' : null;
 }
 
 export function applyPropertyPurchase(state, action, day, input = {}) {
@@ -111,6 +135,21 @@ export function applyPropertyPurchase(state, action, day, input = {}) {
       const loan = { id: terms.loanId, principalCents: terms.loanPrincipalCents, monthlyCents,
         annualRateBps: terms.annualRateBps, monthsRemaining: terms.termMonths, nextDueDay };
       return accept({ status: 'acquired', purchase, loan }, { ...purchase, kind: 'property-acquisition' });
+    }
+    case 'record-title': {
+      if (state.status !== 'acquired' || state.ownership) return fail('property_acquisition_missing');
+      const { conveyance, taxClearance, title } = input.proofs ?? {};
+      const docs = [conveyance, taxClearance, title];
+      if (docs.some(doc => !doc || typeof doc.id !== 'string' || !doc.id.trim() ||
+          doc.facilityId !== terms.facilityId || !validDay(doc.day) || doc.day > day) ||
+          new Set(docs.map(doc => doc.id)).size !== docs.length ||
+          conveyance.day < state.purchase.proofs.notarial.day ||
+          taxClearance.day < state.purchase.day || title.day < Math.max(conveyance.day, taxClearance.day)) {
+        return fail('property_title_proof_invalid');
+      }
+      const ownership = { day, proofs: Object.fromEntries(['conveyance', 'taxClearance', 'title']
+        .map(name => [name, { id: input.proofs[name].id, facilityId: terms.facilityId, day: input.proofs[name].day }])) };
+      return accept({ ownership }, { kind: 'property-title', id: terms.id + ':title', day, facilityId: terms.facilityId });
     }
     case 'pay-installment': {
       const effect = propertyInstallmentDue(state, day);

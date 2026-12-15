@@ -1,5 +1,9 @@
 import { toolDepreciation, toolRentalCatalog, workplaceEquipment } from './workplace-tools.mjs';
 import { allocatedTaxCents, isCustomerReceipt } from './receivables.mjs';
+import { grantPosting, validateGrantJournalEntry } from './license-grant-finance.mjs';
+import { isApprenticePayday } from './apprenticeship.mjs';
+import { garchingPurchaseTerms, propertyInstallmentFromJournal } from './property-purchase.mjs';
+import { propertyPurchaseAccounting, propertyCharge, propertyDepreciationCents, propertyTransferTaxDueDate } from './property-accounting.mjs';
 import { compactMill, compactMillLease, leasePeriods, machineDepreciation } from './machine-asset.mjs';
 import { dueDay, isoDay, openingBankCents as defaultBank, taxCents } from './profile.mjs';
 
@@ -15,13 +19,18 @@ const labels = {
 Object.assign(labels, { premisesRent: 'Werkstattmiete', machineRent: 'Maschinenmiete', trainingExpense: 'Weiterbildung', personnelExpense: 'Personalaufwand', agencyExpense: 'Zeitarbeitsagentur',
   overheadPayable: 'Offene Betriebskosten', inputVat: 'Vorsteuer', outputVat: 'Umsatzsteuer', unbilledVat: 'Umsatzsteuer aus noch nicht berechneten Leistungen' });
 const operatingAccounts = { premises: 'premisesRent', machine: 'machineRent', training: 'trainingExpense', personnel: 'personnelExpense', agency: 'agencyExpense' };
-const accounts = Object.keys(labels);
 Object.assign(labels, { leaseSetup: 'Leasinginstallation', exportRevenue: 'Steuerfreie Ausfuhrerlöse',
   fxGain: 'Kursgewinne', fxLoss: 'Kursverluste', warrantyExpense: 'Aufwand für Ersatzlieferung', licenseExpense: 'Lizenzaufwand', ownerDrawings: 'Privatentnahme' });
 Object.assign(operatingAccounts, { 'lease-installation': 'leaseSetup', 'lease-rate': 'machineRent' });
+Object.assign(operatingAccounts, { 'apprentice-wage': 'apprenticeWage' });
 Object.assign(labels, { supplierAdvance: 'Geleistete Vorauszahlungen', customerAdvance: 'Erhaltene Vorauszahlungen',
   workplaceAssets: 'Werkstattausstattung im Anlagevermögen', workplaceExpense: 'Werkstattausstattung als Aufwand',
   workplaceDepreciation: 'Abschreibung auf Werkstattausstattung', toolRentalExpense: 'Werkzeugmiete' });
+Object.assign(labels, { propertyLand: 'Grund und Boden', propertyBuilding: 'Werkstattgebäude',
+  propertyDebt: 'Darlehen Werkstattkauf', propertyInterest: 'Zinsaufwand Werkstattdarlehen',
+  propertyFinanceFees: 'Nebenkosten Werkstattfinanzierung', propertyDepreciation: 'Abschreibung Werkstattgebäude' });
+labels.apprenticeWage = 'Modell-Ausbildungsvergütung';
+const accounts = Object.keys(labels);
 const zeroBalances = () => Object.fromEntries(accounts.map(account => [account, 0]));
 const key = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.:/-]{0,159}$/i.test(value);
 const positive = value => Number.isSafeInteger(value) && value > 0;
@@ -377,12 +386,27 @@ function orderPosting(ledger, event, order) {
       return [dr('receivableLoss', invoice.grossCents), cr('receivable', invoice.grossCents),
         dr('outputSimTax', invoice.taxCents), cr('receivableLoss', invoice.taxCents)];
     }
+    case 'customer-withdrawal-refund': {
+      const invoice = order.customerInvoice;
+      const originalReturn = 'RT-' + event.orderId;
+      requireStep(ledger.regularVat && invoice && invoice.currency === undefined && invoice.documentId === invoiceId &&
+        order.customerPayment?.grossCents === amount && amount === invoice.grossCents &&
+        !invoice.advanceId && !order.receivableAdjustments && !order.customerWithdrawal &&
+        id === 'RUECKGEWAEHR:' + invoiceId && event.returnId === originalReturn &&
+        event.withdrawalId === originalReturn + '-RUECKTRITT' &&
+        event.receiptId === originalReturn + '-VOLLSTAENDIG' && positive(event.units) && event.units === order.production?.units,
+      'Rückgewähr benötigt die vollständig bezahlte ursprüngliche Inlandsrechnung und eindeutige Rücknahmebelege.');
+      requireFunds(ledger, amount);
+      order.customerWithdrawal = { id, day, invoiceId, returnId: event.returnId,
+        withdrawalId: event.withdrawalId, receiptId: event.receiptId, units: event.units, grossCents: amount };
+      return [dr('revenue', invoice.netCents), dr('outputVat', invoice.taxCents), cr('bank', amount)];
+    }
     default:
       return fail('Unbekannter Finanzvorgang.');
   }
 }
 
-const invoiceKinds = new Set(['supplier-invoice', 'customer-invoice', 'export-invoice', 'license-invoice']);
+const invoiceKinds = new Set(['supplier-invoice', 'customer-invoice', 'export-invoice', 'license-invoice', 'license-grant-invoice']);
 const manufacturingLicenseId = 'V13-LIZ-ERWERB-01';
 const manufacturingLicenseSource = 'V7-LIZ-ERWERB-01';
 const manufacturingLicenseNetCents = 16000;
@@ -411,7 +435,7 @@ function licenseInvoiceLines(amount) {
   const tax = taxCents(amount);
   return [dr('licenseExpense', amount), dr('inputVat', tax), cr('overheadPayable', checkedAdd(amount, tax))];
 }
-const paymentKinds = new Set(['supplier-payment', 'customer-payment', 'export-payment']);
+const paymentKinds = new Set(['supplier-payment', 'customer-payment', 'export-payment', 'license-grant-payment']);
 const interestKinds = new Set(['credit-interest-charge', 'credit-interest-credit']);
 function creditPosting(ledger, event, previous, following) {
   const { amount, day, id, kind, orderId, invoiceId } = event;
@@ -445,21 +469,35 @@ function creditPosting(ledger, event, previous, following) {
   return [dr('bank', amount), cr('creditInterestIncome', amount)];
 }
 
-export function applyFinancialEffects(ledger, effects) {
+export function propertyDepreciationEffect(ledger, day) {
+  if (!isoDay(day + 1).endsWith('-01')) return null;
+  const acquisition = ledger.journal.find(entry => entry.kind === 'property-acquisition' && entry.day <= day);
+  if (!acquisition) return null;
+  const month = isoDay(day).slice(0, 7);
+  const amount = sum(ledger.journal.filter(entry => entry.day <= day &&
+    ['property-acquisition', 'property-charge-invoice'].includes(entry.kind)).map(entry => {
+    const basis = entry.lines.find(line => line.account === 'propertyBuilding')?.debitCents;
+    return basis ? propertyDepreciationCents(acquisition.date.slice(0, 7), month, basis, entry.date.slice(0, 7)) : 0;
+  }));
+  return amount ? { id: 'AFA:GARCHING:' + month, kind: 'property-depreciation',
+    orderId: garchingPurchaseTerms.id, amount, day } : null;
+}
+
+export function applyFinancialEffects(ledger, effects, { replayOwnedLedger = false } = {}) {
   if (!Array.isArray(effects)) fail('Finanzwirkungen müssen als Liste vorliegen.');
   if (!effects.length) return ledger;
-  const next = { ...ledger, balances: { ...ledger.balances }, journal: [...ledger.journal],
+  const next = replayOwnedLedger ? ledger : { ...ledger, balances: { ...ledger.balances }, journal: [...ledger.journal],
     overhead: { ...ledger.overhead }, orders: { ...ledger.orders }, invoiceDocumentIds: { ...ledger.invoiceDocumentIds }, receiptMovementIds: { ...ledger.receiptMovementIds }, sourceIds: { ...ledger.sourceIds } };
   for (const [index, event] of effects.entries()) {
     if (!key(event?.id) || !positive(event.amount) || !unsigned(event.day) ||
-        (event.kind !== 'operating-cost' && event.kind !== 'owner-draw' && event.kind !== 'license-invoice' && event.kind !== 'operating-payment' && event.kind !== 'vat-payment' && event.kind !== 'vat-refund' && event.kind !== 'vat-refund-approval' && event.kind !== 'tax-payment' && event.kind !== 'marketing-expense' && event.kind !== 'machine-purchase' && event.kind !== 'company-private-machine-purchase' && event.kind !== 'machine-depreciation' && event.kind !== 'machine-installment' && event.kind !== 'machine-early-payoff' && event.kind !== 'machine-option-credit-draw' && !interestKinds.has(event.kind) && !workplaceToolKinds.has(event.kind) && !key(event.orderId)) || (event.invoiceId !== undefined && !key(event.invoiceId))) fail('Finanzwirkung benötigt eindeutigen Beleg, Auftrag, Tag und positive Cent.');
+        (event.kind !== 'operating-cost' && event.kind !== 'owner-draw' && event.kind !== 'license-invoice' && event.kind !== 'operating-payment' && event.kind !== 'vat-payment' && event.kind !== 'vat-refund' && event.kind !== 'vat-refund-approval' && event.kind !== 'tax-payment' && event.kind !== 'marketing-expense' && event.kind !== 'machine-purchase' && event.kind !== 'company-private-machine-purchase' && event.kind !== 'machine-depreciation' && event.kind !== 'machine-installment' && event.kind !== 'machine-early-payoff' && event.kind !== 'machine-option-credit-draw' && event.kind !== 'property-acquisition' && event.kind !== 'property-installment' && !interestKinds.has(event.kind) && !workplaceToolKinds.has(event.kind) && !key(event.orderId)) || (event.invoiceId !== undefined && !key(event.invoiceId))) fail('Finanzwirkung benötigt eindeutigen Beleg, Auftrag, Tag und positive Cent.');
     if (Object.hasOwn(next.sourceIds, event.id)) fail('Finanzbeleg ist bereits gebucht.');
     const invoice = invoiceKinds.has(event.kind);
     const payment = paymentKinds.has(event.kind);
     if ((invoice || payment || event.kind === 'customer-final-default' || receivableAdjustments.has(event.kind)) && !key(event.invoiceId)) {
       fail('Rechnung, Vollzahlung oder Forderungsausfall benötigt eine ausdrückliche Rechnungskennung.');
     }
-    const invoiceKind = event.kind === 'export-invoice' ? 'customer-invoice' :
+    const invoiceKind = ['export-invoice', 'license-grant-invoice'].includes(event.kind) ? 'customer-invoice' :
       event.kind === 'license-invoice' ? 'supplier-invoice' : event.kind;
     const invoiceKey = invoice ? invoiceKind + ':' + event.invoiceId : null;
     if (invoiceKey && Object.hasOwn(next.invoiceDocumentIds, invoiceKey)) fail('Die Rechnungskennung ist für diese Rechnungsart bereits verwendet.');
@@ -480,7 +518,63 @@ export function applyFinancialEffects(ledger, effects) {
     if (next.months.at(-1)?.period >= date.slice(0, 7)) fail('Der Buchungsmonat ist bereits abgeschlossen.');
     let lines;
     let documentId = movementId;
-    if (event.kind === 'owner-draw') {
+    if (event.kind === 'property-acquisition') {
+      const { purchasePriceCents, loanPrincipalCents, facilityId } = garchingPurchaseTerms;
+      const allocation = propertyPurchaseAccounting().purchaseAllocation;
+      requireStep(next.regularVat && !next.entityId && event.orderId == null && event.id === 'SITE-12-BUY' &&
+        event.facilityId === facilityId && event.amount === purchasePriceCents &&
+        event.loanPrincipalCents === loanPrincipalCents &&
+        event.landCents === allocation.landCents && event.buildingCents === allocation.buildingCents &&
+        event.proofs?.notarial?.facilityId === facilityId && event.proofs.notarial.day <= event.day &&
+        event.proofs.notarial.purchasePriceCents === purchasePriceCents &&
+        event.proofs?.collateral?.facilityId === facilityId && event.proofs.collateral.day <= event.day &&
+        event.proofs.collateral.loanId === garchingPurchaseTerms.loanId &&
+        event.proofs.collateral.amountCents === loanPrincipalCents &&
+        event.proofs?.handover?.facilityId === facilityId && event.proofs.handover.day === event.day,
+      'Werkstattkauf benötigt Übergabe, Sicherheit und belegte Kaufpreisaufteilung.');
+      requireFunds(next, purchasePriceCents - loanPrincipalCents);
+      documentId = event.id;
+      lines = [dr('propertyLand', event.landCents), dr('propertyBuilding', event.buildingCents),
+        cr('propertyDebt', loanPrincipalCents), cr('bank', purchasePriceCents - loanPrincipalCents)];
+    } else if (event.kind === 'property-charge-invoice') {
+      const charge = propertyCharge(event.chargeId);
+      requireStep(next.regularVat && event.orderId === garchingPurchaseTerms.id &&
+        next.sourceIds[garchingPurchaseTerms.id] && charge && event.id === charge.modelReference &&
+        event.amount === charge.grossCents,
+      'Nebenkosten benötigen einen passenden Modellbeleg und einen gebuchten Werkstattkauf.');
+      documentId = charge.modelReference;
+      next.overhead[event.id] = { id: event.id, title: charge.label, amount: event.amount, day: event.day, paidDay: null,
+        ...(charge.id === 'transfer-tax' ? { dueDate: propertyTransferTaxDueDate(date) } : {}) };
+      lines = [
+        ...(charge.category === 'acquisition' ? [dr('propertyLand', charge.landCents), dr('propertyBuilding', charge.buildingCents)]
+          : [dr('propertyFinanceFees', charge.netCents)]),
+        dr('inputVat', charge.vatCents), cr('overheadPayable', charge.grossCents),
+      ];
+    } else if (event.kind === 'property-depreciation') {
+      const expected = propertyDepreciationEffect(next, event.day);
+      requireStep(next.regularVat && event.orderId === garchingPurchaseTerms.id &&
+        expected?.id === event.id && expected.amount === event.amount && next.balances.propertyBuilding >= event.amount,
+      'Gebäudeabschreibung benötigt belegte Gebäudekosten und den offenen Monatsabschluss.');
+      documentId = garchingPurchaseTerms.id;
+      lines = [dr('propertyDepreciation', event.amount), cr('propertyBuilding', event.amount)];
+    } else if (event.kind === 'property-installment') {
+      const purchase = next.journal.find(entry => entry.kind === 'property-acquisition');
+      const previous = next.journal.filter(entry => entry.kind === 'property-installment').map(entry => ({
+        id: entry.id, day: entry.day,
+        principalCents: entry.lines.find(line => line.account === 'propertyDebt')?.debitCents,
+        interestCents: entry.lines.find(line => line.account === 'propertyInterest')?.debitCents ?? 0,
+        amount: entry.lines.find(line => line.account === 'bank')?.creditCents,
+      }));
+      const expected = purchase && propertyInstallmentFromJournal(purchase.day, previous, event.day);
+      requireStep(next.regularVat && event.orderId == null && event.loanId === garchingPurchaseTerms.loanId &&
+        expected && event.id === expected.id && event.principalCents === expected.principalCents &&
+        event.interestCents === expected.interestCents && event.amount === expected.amount &&
+        event.principalCents <= -next.balances.propertyDebt,
+      'Werkstattrate benötigt offenes Darlehen und Tilgungsbeleg.');
+      requireFunds(next, event.amount);
+      documentId = event.id;
+      lines = [dr('propertyDebt', event.principalCents), dr('propertyInterest', event.interestCents), cr('bank', event.amount)];
+    } else if (event.kind === 'owner-draw') {
       const expected = ownerDrawEffect(next, event.day);
       requireStep(expected && event.orderId == null && event.invoiceId === undefined &&
         event.id === expected.id && event.amount === expected.amount,
@@ -613,6 +707,12 @@ export function applyFinancialEffects(ledger, effects) {
         }
       }
       if (event.category === 'training') requireFunds(next, event.amount);
+      if (event.category === 'apprentice-wage') {
+        requireStep(event.contractId === 'AZ-V13-01' && event.id === 'AZ-VERGUETUNG:' + date.slice(0, 7) &&
+          isApprenticePayday(event.day) && [120_000, 130_000].includes(event.amount),
+        'Ausbildungsvergütung benötigt den passenden Modellvertrag und Monatsbeleg.');
+        documentId = event.contractId;
+      }
       if (event.layoutId !== undefined) {
         requireStep(event.category === 'premises' && key(event.layoutId), 'Flächenbezug gehört zu einem gültigen Mietbeleg.');
         documentId = event.layoutId;
@@ -680,11 +780,17 @@ export function applyFinancialEffects(ledger, effects) {
     } else if (event.kind === 'credit-draw' || event.kind === 'credit-repayment' || interestKinds.has(event.kind)) {
       lines = creditPosting(next, event, effects[index - 1], effects[index + 1]);
       documentId = event.invoiceId ?? null;
+    } else if (event.kind === 'license-grant-invoice' || event.kind === 'license-grant-payment') {
+      const order = { ...next.orders[event.orderId] };
+      lines = grantPosting(next, event, order);
+      documentId = event.invoiceId;
+      next.orders[event.orderId] = order;
     } else {
       const order = Object.hasOwn(next.orders, event.orderId) ? { ...next.orders[event.orderId] } : {};
       lines = orderPosting(next, event, order);
       if (event.kind === 'taxable-performance') documentId = event.performanceId;
       if (event.kind === 'warranty-replacement-delivered') documentId = event.proofId;
+      if (event.kind === 'customer-withdrawal-refund') documentId = order.customerWithdrawal.invoiceId;
       if (advances.has(event.kind)) documentId = event.invoiceId;
       if (event.kind === 'supplier-payment' || event.kind === 'supplier-invoice') documentId = order.supplierInvoice.documentId;
       if (event.kind === 'customer-payment' || event.kind === 'customer-invoice' || event.kind === 'export-payment' ||
@@ -869,7 +975,7 @@ function closingTotals(ledger, period) {
       }
       invoiceKeys.add(invoiceKey);
       overheadOpen.set(entry.id, original.amount);
-    } else if (entry.kind === 'operating-cost') {
+    } else if (entry.kind === 'operating-cost' || entry.kind === 'property-charge-invoice') {
       const line = entry.lines.find(row => row.account === 'overheadPayable');
       if (line) {
         const original = ledger.overhead[entry.id];
@@ -889,8 +995,26 @@ function closingTotals(ledger, period) {
     }
 
     // Reconcile open items independently from the account totals using the source journal and exact invoice links.
-    const bookKind = entry.kind === 'export-invoice' ? 'customer-invoice' :
-      entry.kind === 'export-payment' ? 'customer-payment' : entry.kind;
+    if (entry.kind === 'customer-withdrawal-refund') {
+      const order = ledger.orders[entry.orderId];
+      const refund = order?.customerWithdrawal;
+      const invoice = order?.customerInvoice;
+      if (!ledger.regularVat || !refund || !invoice || refund.id !== entry.id ||
+          refund.day !== entry.day || refund.invoiceId !== entry.documentId ||
+          invoice.documentId !== entry.documentId || order.customerPayment?.grossCents !== refund.grossCents ||
+          refund.grossCents !== invoice.grossCents || refund.units !== order.production?.units ||
+          JSON.stringify(entry.lines) !== JSON.stringify([
+            dr('revenue', invoice.netCents), dr('outputVat', invoice.taxCents), cr('bank', invoice.grossCents),
+          ].filter(line => line.debitCents || line.creditCents))) {
+        fail('Rückgewähr stimmt nicht mit Rechnungsbeleg, vollständiger Zahlung und Rücknahmemenge ab.');
+      }
+    }
+    const bookKind = ['export-invoice', 'license-grant-invoice'].includes(entry.kind) ? 'customer-invoice' :
+      ['export-payment', 'license-grant-payment'].includes(entry.kind) ? 'customer-payment' : entry.kind;
+    if (['license-grant-invoice', 'license-grant-payment'].includes(entry.kind) &&
+        !validateGrantJournalEntry(entry, ledger.orders[entry.orderId])) {
+      fail('Lizenzbeleg stimmt nicht mit Modelllaufzeit, Rechnung und Zahlung ab.');
+    }
     if (entry.kind === 'export-invoice' || entry.kind === 'export-payment') {
       const order = ledger.orders[entry.orderId];
       const invoice = order?.customerInvoice;
@@ -984,6 +1108,7 @@ function closingTotals(ledger, period) {
     ...(Object.hasOwn(balances, 'warrantyExpense') ? { warrantyExpenseCents: monthMovements.warrantyExpense ?? 0 } : {}),
     ...(Object.hasOwn(balances, 'licenseExpense') ? { licenseExpenseCents: monthMovements.licenseExpense ?? 0 } : {}),
     ...(Object.hasOwn(balances, 'ownerDrawings') ? { ownerDrawingsCents: monthMovements.ownerDrawings ?? 0 } : {}),
+    ...(monthMovements.apprenticeWage ? { apprenticeWageCents: monthMovements.apprenticeWage } : {}),
     marketingExpenseCents: monthMovements.marketingExpense,
     ...(ledger.regularVat ? { premisesRentCents: monthMovements.premisesRent, machineRentCents: monthMovements.machineRent,
       trainingExpenseCents: monthMovements.trainingExpense, personnelExpenseCents: monthMovements.personnelExpense,
@@ -992,7 +1117,7 @@ function closingTotals(ledger, period) {
     creditPrincipalCents: -balances.creditPrincipal || 0,
     creditInterestExpenseCents: monthMovements.creditInterestExpense,
     creditInterestIncomeCents: -monthMovements.creditInterestIncome || 0,
-    balanceSheetCents: sum([balances.bank, balances.receivable, balances.material, balances.wip, balances.finished, balances.inputSimTax, Math.max(0, balances.outputSimTax), balances.inputVat, balances.unbilledVat, balances.machineAssets, balances.supplierAdvance ?? 0, balances.workplaceAssets ?? 0]),
+    balanceSheetCents: sum([balances.bank, balances.receivable, balances.material, balances.wip, balances.finished, balances.inputSimTax, Math.max(0, balances.outputSimTax), balances.inputVat, balances.unbilledVat, balances.machineAssets, balances.supplierAdvance ?? 0, balances.workplaceAssets ?? 0, balances.propertyLand, balances.propertyBuilding]),
     reconciliation: 'PASS' };
 }
 
@@ -1005,8 +1130,9 @@ export function closeLedgerMonth(ledger, period) {
   return { ...ledger, months: [...ledger.months, closingTotals(ledger, period)] };
 }
 
-const euro = amount => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount / 100);
-const money = amount => euro(amount || 0);
+const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+export const formatEuroCents = cents => euro.format(cents / 100);
+const money = amount => formatEuroCents(amount || 0);
 
 export function receivableStatus(ledger, orderId, day) {
   isoDay(day);

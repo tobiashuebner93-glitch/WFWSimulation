@@ -2346,6 +2346,32 @@ MG-002, Mindestziel je Ziel 100 %. [Roadmap](v7-goal-roadmap.md) · [CP-0817](ch
 
 | Ticket | Ziel | Federführung | Status |
 |---|---|---|---|
-| T-0180 | V13-M2-Abschluss der Integrationsmatrix I01–I23: je Zeile Herkunft, wirksame Regel, gemeinsame Ansicht, Eigentümer, Regression und offener Ersatz eindeutig nachweisen; die nachstehenden Restpakete schließen und A08/A09 unabhängig prüfen lassen. Technische Geräteabnahme folgt nach dem Mindestumfang. | A01 (Koordination), A02/A03/A05/A08 fachlich, A09 unabhängig | IN_PROGRESS · M2 60 % gemäß V13-Fortschritt; CP-0918 |
+| T-0180 | V13-M2-Abschluss der Integrationsmatrix I01–I23: je Zeile Herkunft, wirksame Regel, gemeinsame Ansicht, Eigentümer, Regression und offener Ersatz eindeutig nachweisen; die nachstehenden Restpakete schließen und A08/A09 unabhängig prüfen lassen. Technische Geräteabnahme folgt nach dem Mindestumfang. | A01 (Koordination), A02/A03/A05/A08 fachlich, A09 unabhängig | COMPLETED · M2 23/23, O2 unverändert 100 % · [CP-0927](checkpoints/CP-0927.md) |
 
 T-0180-Restpakete: (1) I02/I03/I17 Garching `site-12` vom separaten Kreditangebot über Grundschuld, Erwerbsbelege, wirtschaftlichen Standortwechsel, Monatsrate und AfA bis Replay integrieren; Privatentnahme D-0266 im Gesamtpfad gegenprüfen. (2) I15/I20 weitere Methoden, Delegationsrollen und Ausbildungs-/Projektformate anhand realer Betriebsbelege abgleichen oder begründet als bestätigten Ersatz kennzeichnen. (3) I16 freie Losgröße, erteilte Lizenzen und Bewertung in der aktiven Fertigung verifizieren; D-0265-Fall erhalten. (4) I01–I23 die verbleibenden Teilnachweise und historischen Konflikte einzeln schließen, doppelte oder widersprüchliche Datums-, Steuer-, Zahlungs- und Bewertungsregeln auflösen. (5) I23 vollständigen gemeinsamen Build mit Export/Import, unveränderten Ereignissen nach Replay und Fehlerimport prüfen. Akzeptanz: 23/23 Zeilen mit ausführbarem Nachweis oder ausdrücklich bestätigtem Ersatz, keine ungeklärte Konfliktzeile, A08-Fachreview und A09-unabhängige QA PASS. Keine historische CP-Abnahme wird stillschweigend auf V13 übertragen.
+
+### T-0180 · messbare Teilaufträge
+
+Jede genannte Matrixzeile ist ein binäres Gate. PASS erfordert Herkunft aus V1–V12, aktive V13-Regel, Ansicht, Eigentümer und überprüfbaren Nachweis oder ausdrücklich bestätigten Ersatz. Der Ticketwert ist bestätigte Gates geteilt durch alle Gates. Technische Geräteabnahme und Leistungsreferenz folgen unter M8. Die bisherige Meilensteinquote bleibt bis zur Gesamtprüfung separat.
+
+| Ticket | Ziel und binäre Gates | Federführung / Review | Status |
+|---|---|---|---|
+| T-0181 | M2 Vertrieb und Markt (5): I01 Zuschlag, Verlust, Ruf und Zahlung; I07 Makro- und Außenimpuls; I08 geführte Produktentwicklung und Bezugswahl; I11 Kauf/Werk, Mangel und Verzug; I19 Marketing, Bindung und CHF-Export. | A02 / A08, A09 | COMPLETED · 5/5 · A08/A09 PASS |
+| T-0182 | M2 Standort, Personal und Mittel (3): I02 Kauf/Miete, Privatentnahme, Raum und Agentur; I04 datierte Planung, Mehrarbeit und Abwesenheit; I05 Ausstattung, Verschleiß, Lager und zulässige Finanzierung. | A02 / A03, A08, A09 | COMPLETED · 3/3 · A08/A09 PASS im definierten Umfang |
+| T-0183 | M2 Finanzen (5): I03 Eröffnung, Dunning und OP; I09 BAB, Bestand und Umsatzkosten; I10 Ausfall, Dispo und Periodengrenzen; I12 Steuerprofil, Voranmeldung und Berichtigungsgrenze; I17 Kauf, Kredit, Leasing und durchgeführte Controllingmaßnahme. | A03 / A08, A09 | COMPLETED · 5/5 · A09 PASS |
+| T-0184 | M2 Unternehmensführung (4): I13 Gründung und Vertretung; I14 Delegation mit Sperre und Übernahme; I15 Methoden, Kennzahlenfolge und wiederverwendbare Anweisung; I20 Ausbildung, Förderung und projektbezogene Moderation. | A02 / A06, A08, A09 | COMPLETED · 4/4 · A08/A09 PASS |
+| T-0185 | M2 Herstellungsrechte und Logistik (2): I16 Kauf und Erteilung eines Nutzungsrechts, variable Losgröße, Bewertung und Versionsbindung; I18 Disposition, Wareneingang, Rücklauf und Versand. | A02 / A03, A08, A09 | COMPLETED · 2/2 · A08/A09 PASS |
+| T-0186 | M2 Lernen und Spielstand (4): I06 Nachricht, Belegsprung und Rückkehr; I21 Fragen, Schwächen und Pflichtstopp; I22 sechs betriebliche Prüfungsfälle; I23 aktueller Gesamtexport, Weiterlauf und sichere Ablehnung falscher Versionen. | A04 / A06, A07, A09 | COMPLETED · 4/4 · A08/A09 PASS |
+| T-0187 | O2 Regelregister (3): 23/23 Gruppen verknüpft; jede belegte Regel mit Quelle, Ansicht und eindeutig benanntem Test; Prüfprogramm weist fehlende sowie widersprüchliche Verweise ab. | A04 / A09 | COMPLETED · 3/3 · A09 PASS |
+| T-0188 | O2 Konfliktbelege (3): C01–C10 vollständig klassifiziert; mindestens sechs historische Konflikte ausführbar reproduziert; aktueller Testlauf und unabhängiger Review bestehen. Die Leistungsmessung C10 bleibt mit D-0248 unter M8. | A08 / A09 | COMPLETED · 3/3 · A09 PASS |
+| T-0189 | M2/O2 Gesamtprüfung (2): 23/23 Matrixgates fachlich bestätigt; O2-Register samt Konfliktbelegen unabhängig bestanden und Prozentbericht aktualisiert. Abhängig von T-0181–T-0188. | A01 / A08, A09 | COMPLETED · 2/2 · A08/A09 PASS |
+
+Nachweise und Abgrenzungen: [CP-0922](checkpoints/CP-0922.md). Die neue M2-Gate-Quote beträgt 14/23 (60,9 %).
+
+T-0185/I16: Der historische Fall zur Erteilung eines eigenen Herstellungsrechts ist im gemeinsamen Spielstand erreichbar. Angebot, Frist, Annahme und Replay sind unabhängig technisch geprüft. Eine Buchungsregel zur Lizenzvergütung und die abschließende Abnahme sind offen. [CP-0923](checkpoints/CP-0923.md)
+
+Nach dem Retest zu [CP-0923](checkpoints/CP-0923.md) sind 20/23 Matrixgates bestätigt (87,0 %). Offen sind I11, I16 und I20. Die neu gezählten Zeilen gelten für den jeweils definierten Ticketumfang.
+
+Abschluss nach [CP-0927](checkpoints/CP-0927.md): I11, I16 und I20 bestehen im definierten Modellumfang. Alle 23 M2-Matrixgates und beide T-0189-Gates sind erfüllt. Die frühere 20/23-Angabe ist ein Zwischenstand.
+
+T-0184/I20: Die V11-Ausbildungsübung und zwei auftragsgebundene Projektvarianten sind im gemeinsamen Lauf belegt. AEVO-Modelllehrgang und aktualisierter Standort-/Kapazitätsnachweis sind unabhängig geprüft. Aufnahme, Vertrag, Vergütung und laufende betriebliche Ausbildung bleiben offen. [CP-0924](checkpoints/CP-0924.md) · [CP-0925](checkpoints/CP-0925.md)
