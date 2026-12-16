@@ -204,7 +204,9 @@ const qualifies = (person, device, day) => availableOn(person, day) &&
   person.skills.includes(device) && person.motivation >= 40;
 
 function minutesUsed(ops, day, match) {
-  return ops.work.filter(entry => entry.day === day && match(entry)).reduce((sum, entry) => sum + entry.minutes, 0);
+  let total = 0;
+  for (const entry of ops.work) if (entry.day === day && match(entry)) total += entry.minutes;
+  return total;
 }
 
 function logisticsWorker(ops, skill, day, minutes) {
@@ -1955,7 +1957,7 @@ function finishOrder(ops, order, day, effects) {
     { materialAmount: order.materialCents, laborAmount: order.laborCents, units: order.offer.units, movementId }));
 }
 
-export function operationViews(ops, day = 0) {
+export function operationViews(ops, day = 0, { forSave = false } = {}) {
   const purchased = new Map();
   const paidPurchases = new Map();
   const materialByOrder = new Map();
@@ -1978,7 +1980,7 @@ export function operationViews(ops, day = 0) {
     totals.reserved += lot.units;
     if (lot.status === 'released') totals.available += lot.units;
   }
-  return structuredClone({
+  const views = {
     orders: ops.orders.map(row => {
       const { comparison, inquiry, ...order } = row;
       const resaleQuote = finishedGoodsQuote(ops, row, day);
@@ -2028,5 +2030,7 @@ export function operationViews(ops, day = 0) {
     work: ops.work,
     assignments: ops.assignments,
     notes: ops.notes,
-  });
+  };
+  // The save encoder consumes the replay-owned view synchronously and never returns it.
+  return forSave ? views : structuredClone(views);
 }

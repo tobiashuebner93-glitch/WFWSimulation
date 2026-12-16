@@ -62,10 +62,9 @@ export async function decodeV5CaseSave(text, { caseId, rulesVersion, project }) 
   if (integrityFingerprint !== await fingerprintV4Json(payload)) {
     throw new TypeError('Die Integritätsprüfung des V5-Spielstands ist fehlgeschlagen.');
   }
-  const events = structuredClone(envelope.events);
-  const projectionJson = await replayJson(events, project);
+  const projectionJson = await replayJson(envelope.events, project);
   if (envelope.resultFingerprint !== await fingerprintCanonicalV4Json(projectionJson)) {
     throw new TypeError('Das Replay-Ergebnis stimmt nicht mit dem gespeicherten V5-Nachweis überein.');
   }
-  return { caseId, rulesVersion, events, projection: JSON.parse(projectionJson) };
+  return { caseId, rulesVersion, events: structuredClone(envelope.events), projection: JSON.parse(projectionJson) };
 }

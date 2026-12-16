@@ -143,7 +143,7 @@ function supplierNotices(orders, day) {
   });
 }
 
-function replayRun(events, purchaseReview) {
+function replayRun(events, purchaseReview, { forSave = false } = {}) {
   if (!Array.isArray(events)) throw new TypeError('Spielvorgänge müssen als Liste vorliegen.');
   let day = 0;
   const garage = events[0]?.domain === 'start' && [garageStart.action, garageFixture.action].includes(events[0]?.action)
@@ -215,7 +215,7 @@ function replayRun(events, purchaseReview) {
     for (const effect of effects) {
       postings.push(effect);
       if (isCustomerReceipt(effect.kind)) {
-        const updated = repayCredit(credit, effect);
+        const updated = repayCredit(credit, effect, { replayOwnedCredit: true });
         credit = updated.credit;
         if (updated.effect) postings.push(updated.effect);
       }
@@ -857,7 +857,7 @@ function replayRun(events, purchaseReview) {
       taxPreparation: { actions: taxPreparationActions, records: taxPreparations },
     } : {}),
     ...(liveMarket && day >= 3 && !ops.orders.some(order => order.exportSwiss) ? { swissExportAvailable: true } : {}),
-    day, date: isoDay(day), market: { ...market, ...currentMarket }, economy, reputation, operations: operationViews(ops, day), finance: ledgerView(ledger), balances: { ...ledger.balances },
+    day, date: isoDay(day), market: { ...market, ...currentMarket }, economy, reputation, operations: operationViews(ops, day, { forSave }), finance: ledgerView(ledger), balances: { ...ledger.balances },
     actions: { operations: operationOptions, market: marketActions(market), clock: !pending,
       finance: garage ? vat.filter(row => row.payableCents > 0 && !row.paidDate)
         .map(row => ({ id: 'pay-vat-' + row.period, label: 'Umsatzsteuer ' + row.period + ' simuliert abführen' })) : -ledger.balances.outputSimTax > ledger.balances.inputSimTax ? [{ id: 'pay-simtax', label: 'Offenen SimTAX-Saldo simuliert begleichen' }] : [] },
@@ -943,6 +943,6 @@ export function compareMachineFinancing(events) {
   return { date, bankCents: balances.bank, openCostsCents, bankAfterOpenCostsCents, options };
 }
 
-const contract = { caseId, rulesVersion, project: projectRun };
+const contract = { caseId, rulesVersion, project: events => replayRun(events, undefined, { forSave: true }) };
 export const exportRun = events => encodeV5CaseSave({ ...contract, events }, contract);
 export const importRun = text => decodeV5CaseSave(text, contract);

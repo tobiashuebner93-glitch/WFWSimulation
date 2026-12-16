@@ -2527,3 +2527,9 @@ Der vorbereitete Garchinger Werkstattkauf (`site-12`) verwendet 80.000 € Kaufp
 **Status:** BESTÄTIGT am 15.12.2026. **Bezug:** MG-002/V13 M8, D-0248, CP-0930. **Quelle:** Nutzerauftrag nach Vorlage der Messabweichung: „Dokumentiere das RAM-Budget als bestanden.“
 
 A01 führt das M8-RAM-Gate für Build `0a46343198b7a09e3aac1082e6ea942bf8d9483feb4da10a97cdc0e790e91d9c` als **PASS durch Nutzerfreigabe**. Der Messstatus bleibt **NONPASS**. Die Standardserie ergab 110.325.760 B Spitzen-RSS gegenüber 109.236.224 B, die verschachtelte Kontrollserie 110.227.456 B gegenüber 109.076.480 B. Referenz, Messmethode und O8-Ziele gelten unverändert. Die Ausnahme gilt ausschließlich für diesen V13-Build und ersetzt keinen Gerätebeleg. [CP-0931](checkpoints/CP-0931.md)
+
+## D-0269 – Freigabe des V13-O8-Jahresbudgets für den geprüften Build
+
+16.12.2026 · BESTÄTIGT · MG-002/V13 O8. Nutzerantwort auf CP-0936 und die offengelegte Restabweichung: „Mir reichen die Ergebnisse für ein PASS“.
+
+A01 wertet die Antwort als Freigabe für O8 am geprüften Build `d64fd6268342f762478c572607235406cb52b73c1c2c8ef510b9647149c711e3`. Der 365-Tage-Lauf im Betrieb erreicht 30,10 % weniger Spitzen-RSS, der Betrieb mit Training 29,20 %. Das Trainingsbudget gilt für diesen Build als **PASS durch Nutzerfreigabe**. Seine Messabweichung von 1.369.293 Byte bleibt dokumentiert. Die Freigabe betrifft dieses Abnahmekriterium und diesen Build. Das zusätzliche 60-%-Stretch-Ziel bleibt offen. [CP-0935](checkpoints/CP-0935.md) · [CP-0936](checkpoints/CP-0936.md) · [CP-0937](checkpoints/CP-0937.md)

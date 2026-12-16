@@ -11,22 +11,22 @@ Bewertungsbasis [V13-2](v13-goal-roadmap.md), Vergleich mit [CP-0848](checkpoint
 | M5 Personal und Verbesserung | 100 % / 100 % / 0 pp | A09 bestätigt reale Priorisierung, Kapazitätswirkung der Qualifizierung, Feedbackwirkung und zwei Revisionskennzahlen bei unveränderter Altauftragsfassung ([CP-0873](checkpoints/CP-0873.md)). |
 | M6 Oberfläche und Lernen | 100 % / 100 % / 0 pp | Unabhängiger Edge-Retest des unveränderten Pakets CP-0891 bestätigt Navigation, Belegsprung, Pflichtstopp nach Export/Import sowie Lernkatalog und Prüfungseinstieg. Nutzer-PASS auf iPhone und iPad gilt demselben Paket. Weitere Funktionsbelege in [CP-0876](checkpoints/CP-0876.md), Schlussprüfung in [CP-0896](checkpoints/CP-0896.md). |
 | M7 Spielstand | 100 % / 100 % / 0 pp | A09 bestätigt Gesamtexport, vollständigen Replay und bytegleichen aktiven Stand nach Fremd- oder Schadimport. Gerätebelege werden für M6/M8 geführt ([CP-0873](checkpoints/CP-0873.md)). |
-| M8 Leistung und Abnahme | 100 % / 80 % / +20 pp | Nutzer-PASS auf iPhone und iPad für das finale CP-0931-Paket. A09-Schlussabnahme PASS. CPU, Replay, Browser und D-0161 belegt. RAM-Gate PASS durch D-0268. [CP-0932](checkpoints/CP-0932.md). |
+| M8 Leistung und Abnahme | 100 % / 100 % / 0 pp | Nutzer-PASS auf iPhone und iPad für das finale CP-0931-Paket. A09-Schlussabnahme PASS. CPU, Replay, Browser und D-0161 belegt. RAM-Gate PASS durch D-0268. [CP-0932](checkpoints/CP-0932.md). |
 
-Mindestfortschritt **100 %** (+2,5 pp gegenüber CP-0931), abgenommene Mindestziele **8/8**.
+Mindestfortschritt **100 %** (0 pp gegenüber CP-0936), abgenommene Mindestziele **8/8**.
 
 | Optimalziel | Aktuell / zuvor / Delta | Nachweis oder nächster Schritt |
 |---|---|---|
-| O1 Gemeinsamer Betrieb | 80 % / 80 % / 0 pp | Zwei identische 365-Tage-Replays und sechs geprüfte Grenzfälle. Unabhängige vollständige Endabnahme offen. [CP-0891](checkpoints/CP-0891.md). |
+| O1 Gemeinsamer Betrieb | 100 % / 100 % / 0 pp | A09 bestätigt zwei identische 365-Tage-Replays und sechs Grenzfälle. [CP-0934](checkpoints/CP-0934.md). |
 | O2 Fachumfang | 100 % / 100 % / 0 pp | A09 bestätigt 23/23 Gruppen, 115/115 registrierte Tests, sechs Struktur-/Negativtests und acht reproduzierte Konflikte. [CP-0927](checkpoints/CP-0927.md). |
-| O3 Auftrag und Produktion | 80 % / 80 % / 0 pp | Zwei eigene Produkte, sechs Aufträge, zwei Kostenprofile sowie Verzug, Sperre, Teilfertigung und Nacharbeit nachgewiesen. Dieselbe begrenzte Lieferantenmenge und interne Lagerplätze. [CP-0894](checkpoints/CP-0894.md). |
-| O4 Finanzen und Wirtschaft | 80 % / 80 % / 0 pp | Vier 365-Tage-Konstellationen mit je zwölf abgeglichenen Monaten und separaten Dispo-/SimTAX-Ausfallnachweisen. [CP-0894](checkpoints/CP-0894.md). |
-| O5 Personal und Verbesserung | 80 % / 80 % / 0 pp | Zwei sechsmonatige Pfade mit Soll/Ist für Zeit, Qualifikation, Qualität und Kosten sowie geprüftem Zielkonflikt. [CP-0895](checkpoints/CP-0895.md). |
-| O6 Oberfläche und Lernen | 60 % / 60 % / 0 pp | Vier Belegfälle, 16 Aufgaben, neun Prüfungsbereiche, adaptive Empfehlung und Belegsprung am Desktop bestanden. Geräte CP-0894 noch offen. [CP-0894](checkpoints/CP-0894.md). |
+| O3 Auftrag und Produktion | 100 % / 100 % / 0 pp | A09 bestätigt zwei Produkte, sechs parallele Aufträge, zwei Kostenprofile und die Engpass-/Nacharbeitspfade. [CP-0934](checkpoints/CP-0934.md). |
+| O4 Finanzen und Wirtschaft | 100 % / 100 % / 0 pp | A09 bestätigt vier Jahrespfade mit Monatsabgleichen sowie Dispo und regulären Forderungsausfall. [CP-0934](checkpoints/CP-0934.md). |
+| O5 Personal und Verbesserung | 100 % / 100 % / 0 pp | A09 bestätigt beide Sechsmonatspfade und den Plan-Ist-Abgleich aus Ursprungsbelegen. [CP-0934](checkpoints/CP-0934.md). |
+| O6 Oberfläche und Lernen | 100 % / 100 % / 0 pp | A09 bestätigt vier Belegfälle, 16 Aufgaben, neun Prüfungsbereiche, adaptive Empfehlung, Tastatur und Rücksprung. Desktop breit/schmal und Nutzer-Kurzpfad auf iPhone/iPad hoch/quer am CP-0931-Build. [CP-0934](checkpoints/CP-0934.md). |
 | O7 Wiederherstellung | 100 % / 100 % / 0 pp | A09 bestätigt zehn Wiederherstellungspunkte, Fortsetzungsidentität und gemessene Export-/Importzeiten ([CP-0886](checkpoints/CP-0886.md)). |
-| O8 Leistung und Abnahme | 40 % / 40 % / 0 pp | Zwei 365-Tage-Lasten je drei Prozesse. D-0248-Referenz eingefroren. Vergleich beider Jahreslasten und 30-Prozent-RAM-Ziel ausstehend. [CP-0894](checkpoints/CP-0894.md) · [CP-0895](checkpoints/CP-0895.md) · [CP-0928](checkpoints/CP-0928.md). |
+| O8 Leistung und Abnahme | 100 % / 40 % / +60 pp | Jahres- und Save-Parität, CPU-Budget und Browserbeleg PASS. Spitzen-RAM −30,10 % im Betrieb und −29,20 % mit Training. Trainingsbudget PASS durch D-0269. A09-Schlussabnahme PASS. [CP-0937](checkpoints/CP-0937.md). |
 
-Optimalfortschritt **77,5 %** (0 pp gegenüber CP-0931), abgenommene Optimalziele **2/8**.
+Optimalfortschritt **100 %** (+7,5 pp gegenüber CP-0936), abgenommene Optimalziele **8/8**.
 
 ## Nächste Integrationspakete
 

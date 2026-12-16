@@ -108,14 +108,15 @@ export function drawCredit(credit, { id, day, bankCents, invoiceId, orderId, inv
   };
 }
 
-export function repayCredit(credit, receipt) {
+export function repayCredit(credit, receipt, { replayOwnedCredit = false } = {}) {
   if (!isCustomerReceipt(receipt?.kind) || !isId(receipt.id) || !isId(receipt.orderId) ||
       !isId(receipt.invoiceId) || !isPositive(receipt.amount)) fail('Automatische Rückführung benötigt einen belegten Kundeneingang.');
   requireOpenDay(credit, receipt.day);
   if (Object.hasOwn(credit.receipts, receipt.id)) fail('Kundeneingang wurde für die Rückführung bereits verarbeitet.');
   const amount = Math.min(credit.principalCents, receipt.amount);
-  const next = { ...credit, principalCents: credit.principalCents - amount,
-    receipts: { ...credit.receipts, [receipt.id]: amount } };
+  const next = replayOwnedCredit ? credit : { ...credit, receipts: { ...credit.receipts } };
+  next.principalCents -= amount;
+  next.receipts[receipt.id] = amount;
   const effect = amount ? { id: 'credit-repay:' + receipt.id, kind: 'credit-repayment', amount,
     orderId: receipt.orderId, invoiceId: receipt.invoiceId, receiptId: receipt.id, day: receipt.day } : null;
   return { credit: next, effect };

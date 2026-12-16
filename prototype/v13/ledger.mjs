@@ -31,7 +31,8 @@ Object.assign(labels, { propertyLand: 'Grund und Boden', propertyBuilding: 'Werk
   propertyFinanceFees: 'Nebenkosten Werkstattfinanzierung', propertyDepreciation: 'Abschreibung Werkstattgebäude' });
 labels.apprenticeWage = 'Modell-Ausbildungsvergütung';
 const accounts = Object.keys(labels);
-const zeroBalances = () => Object.fromEntries(accounts.map(account => [account, 0]));
+const emptyBalances = Object.fromEntries(accounts.map(account => [account, 0]));
+const zeroBalances = () => ({ ...emptyBalances });
 const key = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.:/-]{0,159}$/i.test(value);
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const unsigned = value => Number.isSafeInteger(value) && value >= 0;
@@ -48,9 +49,16 @@ const cr = (account, cents) => ({ account, debitCents: 0, creditCents: cents });
 const fail = message => { throw new RangeError(message); };
 
 function posting(id, kind, day, orderId, lines, documentId = null) {
-  const items = lines.filter(line => line.debitCents || line.creditCents);
-  const debit = sum(items.map(line => line.debitCents));
-  if (debit !== sum(items.map(line => line.creditCents))) fail('Soll und Haben stimmen für den Beleg nicht überein.');
+  const items = [];
+  let debit = 0;
+  let credit = 0;
+  for (const line of lines) {
+    if (!line.debitCents && !line.creditCents) continue;
+    items.push(line);
+    debit = checkedAdd(debit, line.debitCents);
+    credit = checkedAdd(credit, line.creditCents);
+  }
+  if (debit !== credit) fail('Soll und Haben stimmen für den Beleg nicht überein.');
   return { id, kind, orderId, documentId, day, date: isoDay(day), lines: items };
 }
 function addPosting(balances, entry) {
@@ -831,12 +839,21 @@ function closingTotals(ledger, period) {
     addPosting(balances, entry);
     if (month === period && entry.kind !== 'opening') {
       addPosting(monthMovements, entry);
-      totalDebit = checkedAdd(totalDebit, sum(entry.lines.map(line => line.debitCents)));
-      totalCredit = checkedAdd(totalCredit, sum(entry.lines.map(line => line.creditCents)));
+      let debit = 0;
+      let credit = 0;
+      for (const line of entry.lines) {
+        debit = checkedAdd(debit, line.debitCents);
+        credit = checkedAdd(credit, line.creditCents);
+      }
+      totalDebit = checkedAdd(totalDebit, debit);
+      totalCredit = checkedAdd(totalCredit, credit);
     }
     if (month < period || entry.kind === 'opening') {
-      bankOpening = checkedAdd(bankOpening, sum(entry.lines.filter(line => line.account === 'bank')
-        .map(line => line.debitCents - line.creditCents)));
+      let bankMovement = 0;
+      for (const line of entry.lines) {
+        if (line.account === 'bank') bankMovement = checkedAdd(bankMovement, line.debitCents - line.creditCents);
+      }
+      bankOpening = checkedAdd(bankOpening, bankMovement);
     }
 
     if (entry.kind === 'purchase-receipt' && entry.documentId !== null) {

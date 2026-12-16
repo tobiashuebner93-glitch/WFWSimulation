@@ -53,7 +53,21 @@ export function projectCostReport(ops, close, endDay, journal = []) {
   const layout = ops.premises?.layout ?? null;
   let nonProductionSpaceCents = 0;
   let spaceShares = [];
-  const operatingCosts = journal.filter(entry => ['operating-cost', 'machine-depreciation'].includes(entry.kind) && entry.date.startsWith(close.period));
+  const operatingCosts = [];
+  const periodProduction = [];
+  const priorCredits = new Map();
+  for (const entry of journal) {
+    if (!entry.date.startsWith(close.period)) continue;
+    if (entry.kind === 'operating-cost' || entry.kind === 'machine-depreciation') {
+      operatingCosts.push(entry);
+    } else if (entry.kind === 'manufacturing-adjustment') {
+      for (const line of entry.lines) {
+        priorCredits.set(line.account, (priorCredits.get(line.account) ?? 0) + line.creditCents);
+      }
+    } else if (entry.kind === 'production-cost') {
+      periodProduction.push(entry);
+    }
+  }
   const staffMinutes = [...staffCapacity.values()].reduce((sum, minutes) => sum + minutes, 0);
   const allMinutes = rows => rows.reduce((sum, row) => sum + row.minutes, 0);
   const centers = [
@@ -74,10 +88,7 @@ export function projectCostReport(ops, close, endDay, journal = []) {
     const sources = operatingCosts.flatMap(entry => entry.lines.filter(line => line.account === center.account && line.debitCents > 0)
       .map(line => ({ id: entry.id, date: entry.date, cents: line.debitCents,
         ...(entry.documentId ? { documentId: entry.documentId } : {}) })));
-    const priorCostCredits = journal.filter(entry => entry.kind === 'manufacturing-adjustment' && entry.date.startsWith(close.period))
-      .flatMap(entry => entry.lines).filter(line => line.account === center.account)
-      .reduce((sum, line) => sum + line.creditCents, 0);
-    center.cents += priorCostCredits;
+    center.cents += priorCredits.get(center.account) ?? 0;
     if (new Set(sources.map(row => row.id)).size !== sources.length ||
         sources.reduce((sum, row) => sum + row.cents, 0) !== center.cents) {
       throw new RangeError('BAB-Kostenpool stimmt nicht mit eindeutigen Kostenbelegen ab.');
@@ -131,7 +142,7 @@ export function projectCostReport(ops, close, endDay, journal = []) {
   });
   const fixedCents = reports.reduce((sum, center) => sum + center.cents, 0);
   const productionEntries = new Map();
-  for (const entry of journal.filter(row => row.kind === 'production-cost' && row.date.startsWith(close.period))) {
+  for (const entry of periodProduction) {
     if (!entry.documentId || productionEntries.has(entry.documentId)) {
       throw new RangeError('Herstellkosten benötigen eine eindeutige Materialentnahme.');
     }

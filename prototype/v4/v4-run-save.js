@@ -19,22 +19,6 @@ function assertUnicode(value) {
     } else if (code >= 0xdc00 && code <= 0xdfff) fail('Ungültige Unicode-Zeichenfolge im Save.');
   }
 }
-function assertIJson(value, depth = 0) {
-  if (depth > 256) fail('JSON-Struktur ist zu tief.');
-  if (value === null || typeof value === 'boolean') return;
-  if (typeof value === 'string') return assertUnicode(value);
-  if (typeof value === 'number') {
-    if (!Number.isFinite(value)) fail('Save enthält keine endliche JSON-Zahl.');
-    return;
-  }
-  if (Array.isArray(value)) { for (const item of value) assertIJson(item, depth + 1); return; }
-  if (typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
-    for (const [key, item] of Object.entries(value)) { assertUnicode(key); assertIJson(item, depth + 1); }
-    return;
-  }
-  fail('Save enthält einen nicht unterstützten JSON-Wert.');
-}
-
 // RFC 8785 property ordering follows UTF-16 code units; ECMAScript's default
 // string sort and JSON number/string serialization provide those primitives.
 export function canonicalizeV4Json(value, { safeIntegers = false } = {}) {
@@ -110,7 +94,9 @@ const expectedSpi = (baseIndex, monthlyFactor, period, basePeriod) => baseIndex 
 export function parseStrictV4Json(text) {
   if (typeof text !== 'string') fail('Die Sicherung muss UTF-8-JSON-Text sein.');
   let at = 0;
-  const ws = () => { while (/[\u0020\u0009\u000a\u000d]/.test(text[at] ?? '\0') && at < text.length) at++; };
+  const numberToken = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  const literals = [['true', true], ['false', false], ['null', null]];
+  const ws = () => { while (text[at] === ' ' || text[at] === '\t' || text[at] === '\n' || text[at] === '\r') at++; };
   const string = () => {
     const start = at++;
     while (at < text.length) {
@@ -131,11 +117,11 @@ export function parseStrictV4Json(text) {
     ws(); const ch = text[at];
     if (ch === '"') return string();
     if (ch === '{') {
-      at++; ws(); const object = Object.create(null); const names = new Set();
+      at++; ws(); const object = Object.create(null);
       if (text[at] === '}') { at++; return object; }
       while (at < text.length) {
         ws(); if (text[at] !== '"') fail('JSON-Objektschlüssel muss eine Zeichenfolge sein.');
-        const key = string(); if (names.has(key)) fail(`Doppelter JSON-Objektschlüssel: ${key}`); names.add(key);
+        const key = string(); if (Object.hasOwn(object, key)) fail(`Doppelter JSON-Objektschlüssel: ${key}`);
         ws(); if (text[at++] !== ':') fail('Doppelpunkt im JSON-Objekt fehlt.');
         object[key] = value(depth + 1); ws(); const delim = text[at++];
         if (delim === '}') return object;
@@ -149,12 +135,14 @@ export function parseStrictV4Json(text) {
       while (at < text.length) { array.push(value(depth + 1)); ws(); const delim = text[at++]; if (delim === ']') return array; if (delim !== ',') fail('Ungültiger Trenner im JSON-Array.'); }
       fail('Nicht abgeschlossenes JSON-Array.');
     }
-    for (const [literal, parsed] of [['true', true], ['false', false], ['null', null]]) if (text.startsWith(literal, at)) { at += literal.length; return parsed; }
-    const match = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(at));
+    for (const [literal, parsed] of literals) if (text.startsWith(literal, at)) { at += literal.length; return parsed; }
+    numberToken.lastIndex = at;
+    const match = numberToken.exec(text);
     if (match) { at += match[0].length; const number = Number(match[0]); if (!Number.isFinite(number)) fail('JSON-Zahl liegt außerhalb des endlichen IEEE-754-Bereichs.'); if (Number.isInteger(number) && !Number.isSafeInteger(number)) fail('Ganzzahl-Lexem außerhalb des sicheren IEEE-754-Bereichs; als Zeichenfolge speichern.'); return number; }
     fail(`Ungültiger JSON-Wert bei Zeichen ${at}.`);
   };
-  const parsed = value(0); ws(); if (at !== text.length) fail(`Unerwarteter Inhalt nach JSON-Ende bei Zeichen ${at}.`); assertIJson(parsed); return parsed;
+  // Every token is validated as it is parsed, including keys and nesting depth.
+  const parsed = value(0); ws(); if (at !== text.length) fail(`Unerwarteter Inhalt nach JSON-Ende bei Zeichen ${at}.`); return parsed;
 }
 function assertProfile(profileRef, versions) {
   if (!profileRef || profileRef.profileId !== V4_MRO_PROFILE_VERSION || profileRef.dataVintage !== '2026-11-14'
