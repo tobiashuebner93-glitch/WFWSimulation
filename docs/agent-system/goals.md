@@ -110,3 +110,7 @@ Alle acht V11-Mindestziele und alle acht Optimalziele stehen nach Nutzer-PASS un
 Die [V12-Roadmap](v12-goal-roadmap.md) definiert acht Mindest- und acht Optimalziele mit je fünf Abnahmestufen. V12 verbindet Fachinhalte in integrierten WBQ-/HQ-Fällen, prüfungsnahen Übungen und Lernereignissen mit Unternehmenswirkung. Die dauerhafte Verknüpfung der Module im gemeinsamen Betrieb wird in V13 abgenommen. [CP-0843](checkpoints/CP-0843.md)
 
 Alle acht Mindest- und alle acht Optimalziele stehen nach der gemeinsamen Geräteprüfung und A09-Schlussabnahme bei 100 %. [CP-0846](checkpoints/CP-0846.md)
+
+## 0.14 – Interner Qualitätsbuild für Gründerkurs
+
+Nach Abschluss von V13 erweitert 0.14 den Einstieg und das lokale Speichern des gemeinsamen Betriebs. Fünf Mindestziele prüfen Speicher, Integrität, Menü, Paket und den behobenen Windows-Icon-Buildfehler. Das Optimalziel prüft den vollständigen Browser-Neustart automatisiert. [Kriterien und Abnahmestand](0.14-quality.md)

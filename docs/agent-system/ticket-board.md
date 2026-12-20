@@ -2375,3 +2375,22 @@ Nach dem Retest zu [CP-0923](checkpoints/CP-0923.md) sind 20/23 Matrixgates best
 Abschluss nach [CP-0927](checkpoints/CP-0927.md): I11, I16 und I20 bestehen im definierten Modellumfang. Alle 23 M2-Matrixgates und beide T-0189-Gates sind erfüllt. Die frühere 20/23-Angabe ist ein Zwischenstand.
 
 T-0184/I20: Die V11-Ausbildungsübung und zwei auftragsgebundene Projektvarianten sind im gemeinsamen Lauf belegt. AEVO-Modelllehrgang und aktualisierter Standort-/Kapazitätsnachweis sind unabhängig geprüft. Aufnahme, Vertrag, Vergütung und laufende betriebliche Ausbildung bleiben offen. [CP-0924](checkpoints/CP-0924.md) · [CP-0925](checkpoints/CP-0925.md)
+
+## 0.14 – Interner Qualitätsbuild
+
+| Ticket | Abnahmeumfang | Zuständig | Status |
+|---|---|---|---|
+| T-0190 | Sechs lokale Plätze, Replay, Fortsetzen, Schutz und V13-Sicherung | A04 / A09 | COMPLETED · A09 PASS |
+| T-0191 | Hauptmenü, Namen, Fokus, Version und Tab-Icon | A01 / A05, A09 | COMPLETED · A09 PASS am Web-Einstieg |
+| T-0192 | Startweg, Feedback-Triage und reproduzierbares Minimalpaket | A10 / A01, A09 | COMPLETED · Rückmeldungen laufend erfassen |
+| T-0193 | Unabhängige Prüfung und automatisierter Neustart | A09 | COMPLETED · Web und Nutzer-Gerätebeleg PASS |
+| T-0194 | Windows-ICO, x64-CI-Build, Upload und A09-Sichtprüfung | A01 / A09 | IN_PROGRESS · ICO PASS, Build und Artefaktprüfung ausstehend |
+| T-0195 | 0.14-Nutzertest · Bedienung, Ansichten, Ziele, Entnahme und Speichern | A05 / A02, A03, A09 | COMPLETED · A09 Web-PASS, Erweiterungen in T-0197 bis T-0200 |
+| T-0196 | Wiederkehrende Windows- und Mobilpakete mit identischem Spielcode | A10 / A09 | COMPLETED · Paketgleichheit und physische Tests PASS |
+| T-0197 | Lagerbeschaffung ohne Auftrag und betriebliche Standortwirkung | A02 / A03, A09 | IN_PROGRESS · Preisvorschau spielbar, isolierter Vorratskern getestet |
+| T-0198 | Zielabhängige Ereignisse und delegierte Arbeitslast | A02 / A06, A09 | IN_PROGRESS · Ziele mit Replay, isolierter Planungskern getestet |
+| T-0199 | Marketingbudget, Personaleinsatz und Lerntransfer | A05 / A06, A03, A09 | IN_PROGRESS · vorhandene Kampagnen spielbar, isolierter Budget- und Arbeitskern getestet |
+| T-0200 | Gesellschaftsformwechsel mit nachvollziehbarer Betriebsüberleitung | A02 / A03, A08, A09 | IN_PROGRESS · Gründungsakte nach Auswahl erreichbar, Rechtsweg für Übertragung im Entwurf |
+| T-0201 | Neues Spiel auf belegtem Platz und Standortfilter nach Fläche und Preis | A01 / A09 | COMPLETED · [CP-0941](checkpoints/CP-0941.md) |
+
+[Akzeptanzkriterien und Prüfbefunde](0.14-quality.md).

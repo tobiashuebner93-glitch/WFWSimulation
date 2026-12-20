@@ -10,7 +10,8 @@ import { isCustomerReceipt } from './receivables.mjs';
 import { agencyMonthlyCosts } from './agency.mjs';
 import { dailyQuestionLimit, nextDailyQuestion } from './daily-learning.mjs';
 import { guidedCases } from './guided-learning.mjs';
-import { formationFundingView, recordFormation } from './formation-record.mjs';
+import { formationFundingView, formationPrivateOpeningCents, recordFormation } from './formation-record.mjs';
+import { applyOperatingGoal } from '../build-0.14/operating-goals.mjs';
 import { compactMill, compactMillLease, leasePeriods, machineDepreciation, machineInstallmentDue, machineInstallmentQuote } from './machine-asset.mjs';
 import { decodeV5CaseSave, encodeV5CaseSave } from '../v5/case-save.mjs';
 import { LEGAL_FORM_QUALITY_CASES, evaluateLegalFormChoice, projectLegalForms } from '../v6/legal-forms.mjs';
@@ -70,6 +71,10 @@ const caseId = 'V13-WERKSTATT-BETRIEB';
 const rulesVersion = 'V13-BETRIEB-18';
 export const garageStart = Object.freeze({ domain: 'start', action: 'garage' });
 export const garageFixture = Object.freeze({ domain: 'start', action: 'garage-fixture' });
+
+export function ownerPrivateBalanceCents(state) {
+  return (state.privateAccount?.balanceCents ?? formationPrivateOpeningCents) + state.balances.ownerDrawings;
+}
 
 function taxablePerformance(order, day) {
   const source = resaleSource(order);
@@ -167,6 +172,7 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
   const exam = [];
   const legalChoices = [];
   let formation = null;
+  let operatingGoals = {};
   const study = [];
   const effectHistory = [];
   const closes = [];
@@ -686,10 +692,18 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
       const payment = applyOperation(ops, 'order-' + order.id + '-pay-supplier', day);
       credit = draw.credit;
       post([draw.effect, ...payment]);
-    } else if (liveMarket && domain === 'finance' && action === 'withdraw-owner-funds') {
-      const withdrawal = ownerDrawEffect(ledger, day);
-      if (!withdrawal) throw new RangeError('Für diesen Monat ist keine weitere Privatentnahme verfügbar.');
-      post([withdrawal]);
+    } else if (liveMarket && domain === 'finance' &&
+        (action === 'withdraw-owner-funds' || action?.type === 'withdraw-owner-funds')) {
+      const legacy = typeof action === 'string';
+      const selectionCents = legacy ? undefined : action.amountCents;
+      if (!legacy && (!Number.isSafeInteger(selectionCents) || selectionCents < 0)) {
+        throw new RangeError('Die Privatentnahme benötigt einen gültigen Centbetrag.');
+      }
+      if (selectionCents !== 0) {
+        const withdrawal = ownerDrawEffect(ledger, day, selectionCents);
+        if (!withdrawal) throw new RangeError('Für diesen Monat ist keine weitere Privatentnahme in dieser Höhe verfügbar.');
+        post([withdrawal]);
+      }
     } else if (garage && domain === 'finance' && typeof action === 'string' && action.startsWith('allocate-cost:')) {
       const close = closes.find(row => row.period === action.slice('allocate-cost:'.length));
       const corrections = costCorrections(close, ledger, day);
@@ -720,6 +734,8 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
       market = changeMarket(market, action, day);
     } else if (liveMarket && domain === 'formation-record') {
       formation = recordFormation(formation, action, day);
+    } else if (liveMarket && domain === 'operating-goals') {
+      operatingGoals = applyOperatingGoal(operatingGoals, action, isoDay(day));
     } else if (domain === 'legal-form') {
       legalChoices.push(action);
     } else if (domain === 'exam') {
@@ -806,6 +822,7 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
   const ownerEntry = liveMarket && Object.hasOwn(ledger.sourceIds, ownerDocument) ?
     ledger.journal.find(entry => entry.id === ownerDocument) : null;
   const result = {
+    ...(Object.keys(operatingGoals).length ? { operatingGoals } : {}),
     ...(liveMarket ? { ownerWithdrawal: { period: ownerPeriod, targetCents: OWNER_DRAW_TARGET_CENTS,
       availableCents: ownerDrawEffect(ledger, day)?.amount ?? 0,
       ...(ownerEntry ? { id: ownerDocument, day: ownerEntry.day,

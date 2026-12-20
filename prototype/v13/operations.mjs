@@ -521,14 +521,49 @@ function baseMaterialIndex(market, material) {
   return market.materialIndex * (material === 'steel' ? (market.steelCostFactor ?? 100) / 100 : 1);
 }
 
+function priceMaterial(supplier, market, material, units, relation) {
+  const volumeDiscount = supplier.materials && units >= 36 ? 5 : 0;
+  const relationshipDiscount = supplier.materials && relation >= 72 ? 3 : 0;
+  const unitCost = Math.round(1600 * baseMaterialIndex(market, material) *
+    (supplier.factor - volumeDiscount - relationshipDiscount) / 10000);
+  return { unitCost, volumeDiscount, relationshipDiscount };
+}
+
+export const stockMaterialChoices = Object.freeze(Object.entries(materials).map(([id, label]) => Object.freeze({ id, label })));
+
+// Separate non-binding stock scenario. Confirmed orders retain their existing unit prices.
+export function previewStockQuotes(state, material, units) {
+  if (!Object.hasOwn(materials, material) || !Number.isSafeInteger(units) || units < 1 || units > 10000 ||
+      !Number.isSafeInteger(state.day) || state.day < 0) {
+    throw new RangeError('Wähle einen Werkstoff und eine Menge von 1 bis 10.000.');
+  }
+  const localUsed = state.operations.orders.reduce((count, row) => count +
+    (row.procurement?.supplier === 'local' && row.procurement.day === state.day &&
+      row.spec.material === material ? row.procurement.units : 0), 0);
+  return Object.entries({ local: suppliers.local, online: suppliers.online, ...tradeSuppliers })
+    .filter(([, supplier]) => !supplier.materials || supplier.materials.includes(material))
+    .map(([id, supplier], index) => {
+      const relation = state.operations.suppliers.find(row => row.id === id)?.relation;
+      const { unitCost, volumeDiscount, relationshipDiscount } = priceMaterial(supplier, state.market, material, units, relation);
+      const offset = (state.day + 3 * index + Object.keys(materials).indexOf(material)) % 9 - 4;
+      const unitCents = Math.round(unitCost * (100 + offset) / 100);
+      const minUnits = supplier.minimum ?? 1;
+      return { id, supplierLabel: supplier.label, minUnits, unitCents,
+        minUnitCents: Math.round(unitCost * .96), maxUnitCents: Math.round(unitCost * 1.04),
+        volumeDiscount, relationshipDiscount, freightCents: supplier.freight,
+        totalCents: unitCents * units + supplier.freight,
+        unavailable: units < minUnits ? 'Mindestmenge nicht erreicht' :
+          id === 'local' && localUsed + units > localLimit ? 'lokaler Tagesbestand reicht nicht' : null,
+      };
+    });
+}
+
 function procurementQuote(ops, order, day, id) {
   const supplier = Object.hasOwn(suppliers, id) ? suppliers[id] : tradeSuppliers[id];
   const units = order.offer.units * order.spec.materialPerUnit;
   const material = order.spec.material;
   const relation = ops.supplierRelations[id] ?? supplier.relation;
-  const volumeDiscount = supplier.materials && units >= 36 ? 5 : 0;
-  const relationshipDiscount = supplier.materials && relation >= 72 ? 3 : 0;
-  const unitCost = Math.round(1600 * baseMaterialIndex(ops.market, material) * (supplier.factor - volumeDiscount - relationshipDiscount) / 10000);
+  const { unitCost, volumeDiscount, relationshipDiscount } = priceMaterial(supplier, ops.market, material, units, relation);
   const localUsed = id === 'local' && (order.inquiry || order.internalLicenseLot) ? ops.orders.reduce((count, row) =>
     count + (row.procurement?.supplier === 'local' && row.procurement.day === day && row.spec.material === material ? row.procurement.units : 0), 0) : 0;
   const unavailable = supplier.materials && !supplier.materials.includes(material) ? 'führt diesen Werkstoff nicht'

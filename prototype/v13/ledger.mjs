@@ -429,14 +429,17 @@ function ownerDrawLines(amount) {
   return [dr('ownerDrawings', amount), cr('bank', amount)];
 }
 
-export function ownerDrawEffect(ledger, day) {
+export function ownerDrawEffect(ledger, day, selectionCents) {
   const date = isoDay(day);
   const period = date.slice(0, 7);
   const id = 'PRIVATENTNAHME:' + period;
   if (!ledger.regularVat || ledger.entityId || day < ledger.lastDay ||
       ledger.months.at(-1)?.period >= period || Object.hasOwn(ledger.sourceIds, id)) return null;
-  const amount = availableForOwnerDraw(ledger.balances);
-  return amount > 0 ? { id, kind: 'owner-draw', day, orderId: null, amount } : null;
+  const maximum = availableForOwnerDraw(ledger.balances);
+  const amount = selectionCents === undefined ? maximum : selectionCents;
+  if (!positive(amount) || amount > maximum) return null;
+  return { id, kind: 'owner-draw', day, orderId: null, amount,
+    ...(selectionCents === undefined ? {} : { selectionCents }) };
 }
 
 function licenseInvoiceLines(amount) {
@@ -583,7 +586,7 @@ export function applyFinancialEffects(ledger, effects, { replayOwnedLedger = fal
       documentId = event.id;
       lines = [dr('propertyDebt', event.principalCents), dr('propertyInterest', event.interestCents), cr('bank', event.amount)];
     } else if (event.kind === 'owner-draw') {
-      const expected = ownerDrawEffect(next, event.day);
+      const expected = ownerDrawEffect(next, event.day, event.selectionCents);
       requireStep(expected && event.orderId == null && event.invoiceId === undefined &&
         event.id === expected.id && event.amount === expected.amount,
       'Privatentnahme benötigt das gedeckte Guthaben des Einzelunternehmens und einen offenen Monat.');
@@ -806,6 +809,7 @@ export function applyFinancialEffects(ledger, effects, { replayOwnedLedger = fal
       Object.defineProperty(next.orders, event.orderId, { value: order, enumerable: true, writable: true, configurable: true });
     }
     const entry = posting(event.id, event.kind, event.day, event.orderId ?? null, lines, documentId);
+    if (event.kind === 'owner-draw' && event.selectionCents !== undefined) entry.selectionCents = event.selectionCents;
     addPosting(next.balances, entry);
     next.journal.push(entry);
     if (invoiceKey) next.invoiceDocumentIds[invoiceKey] = event.orderId ?? null;
@@ -969,9 +973,10 @@ function closingTotals(ledger, period) {
     if (entry.kind === 'owner-draw') {
       const amount = entry.lines.find(line => line.account === 'bank')?.creditCents;
       const reconstructBank = unsigned(amount) ? checkedAdd(balances.bank, amount) : 0;
+      const maximum = availableForOwnerDraw({ ...balances, bank: reconstructBank });
       if (!ledger.regularVat || ledger.entityId || entry.orderId !== null || !positive(amount) ||
           entry.id !== 'PRIVATENTNAHME:' + month || entry.documentId !== entry.id ||
-          amount !== availableForOwnerDraw({ ...balances, bank: reconstructBank }) ||
+          amount > maximum || amount !== (entry.selectionCents === undefined ? maximum : entry.selectionCents) ||
           JSON.stringify(entry.lines) !== JSON.stringify(ownerDrawLines(amount))) {
         fail('Privatentnahme stimmt nicht mit Geschäftsguthaben, Monatsbeleg und Eigenkapital ab.');
       }

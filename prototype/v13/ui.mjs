@@ -3,20 +3,29 @@ import { measureProfiles, weighMeasures } from './measure-selection.mjs';
 import { EQUIPMENT_GROUPS } from '../equipment.js';
 import { toolBookValue, workplaceEquipment } from './workplace-tools.mjs';
 import { LEGAL_FORM_CASES, LEGAL_FORM_QUALITY_CASES } from '../v6/legal-forms.mjs';
-import { compareMachineFinancing, compareMachineRent, comparePurchaseRepresentation, projectRun, exportRun, importRun, garageStart } from './run.mjs';
+import { compareMachineFinancing, compareMachineRent, comparePurchaseRepresentation, projectRun, exportRun, importRun,
+  garageStart, ownerPrivateBalanceCents } from './run.mjs';
+import { renderEconomicHistory } from '../build-0.14/economic-history.mjs';
+import { estimatePurchase } from '../build-0.14/investment-plan.mjs';
+import { renderOperatingGoals } from '../build-0.14/operating-goals.mjs';
+import { campaignCostCents } from './environment.mjs';
 import { catalog, catalogAreas } from '../v12/catalog.mjs';
 import { extendedPaymentTermDays, paymentTermDays, taxCents, isoDay } from './profile.mjs';
 import { compactMill, compactMillLease } from './machine-asset.mjs';
 import { assessFormationCapital } from './formation-capital.mjs';
 import { formationPrivateOpeningCents } from './formation-record.mjs';
 import { guidedCases, guidedRecommendation } from './guided-learning.mjs';
-import { canPlanWorkInstruction, canReportPlateInspectionOutage, planningWorkdays, reusableWorkInstruction } from './operations.mjs';
+import { canPlanWorkInstruction, canReportPlateInspectionOutage, planningWorkdays, reusableWorkInstruction,
+  previewStockQuotes, stockMaterialChoices } from './operations.mjs';
 
 const swissFranc = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'CHF' });
 
 const sections = { dashboard: 'Übersicht', mail: 'Postfach', purchasing: 'Beschaffung', orders: 'Aufträge', workshop: 'Werkstatt', inventory: 'Lager',
   personnel: 'Personal', management: 'Betriebsführung', products: 'Produkte', finance: 'Finanzen', market: 'Unternehmensumfeld',
   learning: 'Lernen', examination: 'Prüfungsübung', storage: 'Spielstand' };
+const internalSections = { ...sections, location: 'Standorte', learning: 'Lernen und Prüfung' };
+delete internalSections.examination;
+delete internalSections.storage;
 const nav = document.getElementById('workshopNav');
 const body = document.getElementById('viewBody');
 const status = document.getElementById('workshopStatus');
@@ -26,10 +35,30 @@ let history = [garageStart];
 let state = projectRun(history);
 let drafts = new Map();
 let busy = false;
+let internalSession;
+let visibleMarkets = 'all';
+
+export function connectWorkshop(session, events, projection) {
+  internalSession = session;
+  history = events;
+  state = projection;
+  drafts.clear();
+  renderNavigation();
+  status.textContent = '';
+  render();
+}
+
+export function workshopIsBusy() {
+  return busy;
+}
+
+export function workshopSaveEvents() {
+  return [...history, ...examDraftEvents()];
+}
 
 function element(tag, label) {
   const result = document.createElement(tag);
-  if (label !== undefined) result.textContent = label;
+  if (label !== undefined) result.textContent = internalSession?.displayText(label) ?? label;
   return result;
 }
 function link(label, route) {
@@ -62,18 +91,34 @@ function examDraftEvents() {
   });
 }
 function apply(domain, action) {
-  if (busy) return;
+  if (busy) return false;
   try {
     const examClose = domain === 'exam' && (action.type === 'submit' || action.type === 'tick' && action.minutes === state.exam.remainingMinutes);
     const next = [...history, ...(examClose ? examDraftEvents() : []), { domain, action }];
     const candidate = projectRun(next);
-    history = next;
-    state = candidate;
-    if (examClose || domain === 'exam' && action.type === 'restart-attempt') drafts.clear();
-    status.textContent = 'Vorgang erfasst.';
-    render();
+    const complete = () => {
+      history = next;
+      state = candidate;
+      if (examClose || domain === 'exam' && action.type === 'restart-attempt') drafts.clear();
+      status.textContent = internalSession ? 'Vorgang gespeichert.' : 'Vorgang erfasst.';
+      render();
+    };
+    if (!internalSession) {
+      complete();
+      return true;
+    }
+    busy = true;
+    status.textContent = 'Spielstand wird gespeichert …';
+    return internalSession.persist(next, candidate).then(() => {
+      complete();
+      return true;
+    }).catch(error => {
+      status.textContent = 'Vorgang nicht übernommen. ' + error.message;
+      return false;
+    }).finally(() => { busy = false; });
   } catch (error) {
     status.textContent = error.message;
+    return false;
   }
 }
 function controls(p, domain, actions, resolve = action => action.event ?? action.id) {
@@ -132,18 +177,42 @@ const journalTitles = {
 };
 function renderOperations(route, ref) {
   const ops = state.operations;
-  if (route === 'workshop' && !ref && ops.premises && history[0]?.action === garageStart.action) {
+  if ((internalSession ? route === 'location' : route === 'workshop' && !ref) &&
+      ops.premises && history[0]?.action === garageStart.action) {
     const sites = panel('Standorte in München und Umland');
-    const chosen = select('Standort wählen', FACILITIES.map(site => [site.id, site.name + ' · ' + site.area]));
+    const filter = select('Angebotsart', [['all', 'Alle Standorte'], ['rent', 'Mieten'], ['purchase', 'Kaufen']]);
+    filter.field.value = visibleMarkets;
+    const chosen = select('Standort wählen', []);
+    chosen.field.id = 'siteChoice';
+    const sort = select('Sortieren nach', [['default', 'Kartenreihenfolge'],
+      ['area-asc', 'Werkstattfläche · kleinste zuerst'], ['area-desc', 'Werkstattfläche · größte zuerst'],
+      ['price-asc', 'Preis · günstigste zuerst'], ['price-desc', 'Preis · teuerste zuerst']]);
+    sort.field.id = 'siteSort';
+    function threshold(id, title) {
+      const label = element('label', title);
+      const field = Object.assign(element('input'), { id, type: 'number', min: '0', placeholder: 'Beliebig' });
+      label.append(field);
+      return { label, field };
+    }
+    const area = threshold('siteMinArea', 'Werkstattfläche ab (m²)');
+    const price = threshold('siteMaxPrice', 'Preis bis (€)');
+    const hits = element('p');
+    hits.setAttribute('role', 'status');
+    const isRental = site => site.tenureOptions.includes('rent');
+    const sitePrice = site => isRental(site) ? site.rent : site.purchasePrice;
     const detail = element('section');
     function showSite() {
-      const site = FACILITIES.find(item => item.id === chosen.field.value) ?? FACILITIES[0];
+      const site = FACILITIES.find(item => item.id === chosen.field.value) ?? filteredSites()[0];
       const rental = site.tenureOptions.includes('rent');
       detail.replaceChildren(element('p', site.name + ' · Werkstatt ' + site.workshop + ' m² · Lager ' + site.warehouse + ' m²'),
         element('p', (rental ? 'Monatsmiete ' + amount(site.rent * 100) : 'Kaufpreis im Standortvergleich ' + amount(site.purchasePrice * 100)) +
           ' · Nachfragefaktor relativ zur Altstadt ' +
           Math.round(100 * site.demandMultiplier / FACILITIES[0].demandMultiplier) + ' %'));
-      if (site.id === state.propertyPurchase?.terms.facilityId) detail.append(link('Werkstattkauf und Finanzierung', 'finance:standortkauf'));
+      if (internalSession) detail.append(element('p', 'Lager und Logistik · ' + site.warehouse +
+        ' m² Lagerfläche · ' + site.machineCapacity + ' Maschinenplätze.'));
+      if (site.id === state.propertyPurchase?.terms.facilityId) detail.append(link('Werkstattkauf und Finanzierung',
+        internalSession ? 'location:standortkauf' : 'finance:standortkauf'));
+      else if (internalSession && !rental) detail.append(element('p', 'Kaufpreis im Vergleich verfügbar. Für diesen Standort gibt es noch keinen Kaufvertrag.'));
       if (rental && site.name !== ops.premises.name && !ops.premises.pendingMove) {
         if (state.propertyPurchase?.moveBlocked) {
           detail.append(element('p', 'Standortwechsel erst nach Eigentumsumschreibung und vollständiger Tilgung möglich.'));
@@ -155,25 +224,81 @@ function renderOperations(route, ref) {
     }
     const map = element('details');
     map.append(element('summary', 'Schematische Standortkarte'));
+    map.open = Boolean(internalSession);
     const mapView = element('div');
     mapView.setAttribute('aria-label', 'Schematische Lage in München und Umland');
     Object.assign(mapView.style ?? {}, { display: 'block', position: 'relative', height: '16rem', background: 'var(--surface, #edf2e8)' });
-    for (const site of FACILITIES) {
-      const point = button(site.place, () => { chosen.field.value = site.id; showSite(); });
-      Object.assign(point.style ?? {}, { position: 'absolute', top: site.y + '%', left: Math.min(78, site.x) + '%', fontSize: '0.65rem', padding: '0.12rem' });
-      mapView.append(point);
+    function filteredSites() {
+      if (!internalSession) return FACILITIES;
+      const minArea = area.field.valueAsNumber;
+      const maxPrice = price.field.valueAsNumber;
+      const points = FACILITIES.filter(site =>
+        (visibleMarkets === 'all' || site.tenureOptions.includes(visibleMarkets)) &&
+        (!Number.isFinite(minArea) || site.workshop >= minArea) &&
+        (!Number.isFinite(maxPrice) || sitePrice(site) <= maxPrice));
+      const [criterion, direction] = sort.field.value.split('-');
+      if (criterion === 'default') return points;
+      const value = criterion === 'area' ? site => site.workshop : sitePrice;
+      return points.sort((a, b) => {
+        if (criterion === 'price' && isRental(a) !== isRental(b)) return isRental(a) ? -1 : 1;
+        return (value(a) - value(b)) * (direction === 'desc' ? -1 : 1);
+      });
+    }
+    function renderSites(preselected) {
+      const points = filteredSites();
+      chosen.field.replaceChildren(...points.map(site => {
+        const info = internalSession ? ' · ' + site.workshop + ' m² · ' + amount(sitePrice(site) * 100) +
+          (isRental(site) ? '/Monat' : ' Kaufpreis') : '';
+        const option = Object.assign(element('option', site.name + ' · ' + site.area + info), { value: site.id });
+        option.setAttribute('data-area', site.workshop);
+        option.setAttribute('data-price', sitePrice(site));
+        return option;
+      }));
+      mapView.replaceChildren();
+      chosen.field.disabled = !points.length;
+      hits.textContent = points.length ? points.length + ' Treffer' +
+        (visibleMarkets === 'all' && sort.field.value.startsWith('price') ? ' · Monatsmieten und Kaufpreise getrennt sortiert' : '') :
+        'Keine passenden Standorte. Passe die Filter an.';
+      if (!points.length) {
+        detail.replaceChildren();
+        return;
+      }
+      chosen.field.value = points.find(site => site.id === preselected)?.id ?? points[0].id;
+      for (const site of points) {
+        const point = button(internalSession ? site.id.split('-')[1] : site.place,
+          () => { chosen.field.value = site.id; showSite(); });
+        point.setAttribute('aria-label', site.name);
+        point.title = site.name;
+        Object.assign(point.style ?? {}, { position: 'absolute', top: site.y + '%',
+          left: Math.min(91, site.x) + '%', fontSize: '0.72rem', padding: '0.12rem' });
+        mapView.append(point);
+      }
+      showSite();
     }
     map.append(mapView);
     chosen.field.addEventListener('change', showSite);
+    filter.field.addEventListener('change', () => { visibleMarkets = filter.field.value; renderSites(); });
+    if (internalSession) {
+      sort.field.addEventListener('change', () => renderSites());
+      for (const limit of [area.field, price.field]) limit.addEventListener('input', () => renderSites());
+      const reset = button('Filter zurücksetzen', () => {
+        visibleMarkets = filter.field.value = 'all';
+        sort.field.value = 'default';
+        area.field.value = price.field.value = '';
+        renderSites();
+      });
+      sites.append(filter.tag, area.label, price.label, sort.tag, reset, hits);
+    }
     sites.append(chosen.tag, map, detail);
-    showSite();
+    renderSites(ref === 'standortkauf' ? state.propertyPurchase?.terms.facilityId : undefined);
+    if (internalSession && ref === 'standortkauf') renderPropertyPurchase();
   }
-  if (route === 'workshop' && !ref && state.manufacturingLicense) {
+  if ((internalSession ? route === 'products' : route === 'workshop') && !ref && state.manufacturingLicense) {
     const licensing = panel('Fertigungslizenz');
     const ownRight = state.ownRightOffer;
     if (ownRight) {
       const { terms, status, contract, invoice, payment } = ownRight;
-      const grant = panel('Eigenes Herstellungsrecht · V7-Fall');
+      const grant = panel(internalSession ? 'Eigenes Herstellungsrecht vergeben' : 'Eigenes Herstellungsrecht · V7-Fall');
       appendSummary(grant, [terms.item + ' · ' + terms.area + ' · ' + terms.licensee,
         'Einfaches Nutzungsrecht für höchstens ' + terms.maxUnits + ' Stück · ' + amount(terms.feeCents) + ' Modellvergütung netto',
         terms.quality, 'Inländischer Modellvertrag. Die Vergütung wird nach Ablauf der Nutzungszeit in Rechnung gestellt.']);
@@ -489,10 +614,11 @@ function renderOperations(route, ref) {
     appendSummary(suppliers, ops.suppliers.map(row => row.label + ' · Beziehung ' + row.relation
       + '/100 · Anteil am Einkaufswert ' + row.purchaseShare + ' % · bezahlte Bestellungen ' + row.paidPurchases));
   }
-  if (route === 'inventory') {
-    const p = panel('Material und Betriebsmittel');
-    if (history[0]?.action === garageStart.action) {
+  if ((internalSession ? route === 'purchasing' && !ref : route === 'inventory') &&
+      history[0]?.action === garageStart.action) {
+      if (internalSession) renderStockPreview();
       const equipment = panel('Arbeitsplatzausstattung');
+      if (internalSession) equipment.append(link('Anschaffung durchrechnen', 'finance:investition'));
       for (const { id, label: title, workplace } of EQUIPMENT_GROUPS) {
         const label = id === 'workbench' ? 'Werkbank und Spannmittel' : title;
         const choices = workplaceEquipment.filter(item => item.groupId === id);
@@ -510,7 +636,9 @@ function renderOperations(route, ref) {
           minimumFractionDigits: 2, maximumFractionDigits: 2,
         }) + ' % · Buchwert ' + amount(book) + (tool.replacedDay === undefined ? ' · im Einsatz' : ' · außer Einsatz')));
       }
-    }
+  }
+  if (route === 'inventory') {
+    const p = panel('Material und Betriebsmittel');
     const companyAsset = state.formation?.purchase;
     if (companyAsset) {
       const companyStock = panel('Inventar · ' + state.formation.firm);
@@ -569,6 +697,16 @@ function renderOperations(route, ref) {
     appendSummary(training, state.trainingCase.summary);
     appendEvidence(training, state.trainingCase.evidence);
     controls(training, 'training-case', state.trainingCase.actions);
+    if (internalSession && ops.premises) {
+      const eligibility = panel('Betriebliche Ausbildung');
+      const review = ops.trainingSiteReview;
+      const proof = ops.employees.some(person => person.aevoProof);
+      if (ops.premises.area < 70) eligibility.append(element('p',
+        'In dieser Werkstatt ist eine Ausbildung gesperrt. Der Betrieb benötigt einen geeigneten Standort mit freiem Ausbildungsplatz.'));
+      else if (!proof) eligibility.append(element('p', 'Für die Ausbildung fehlt der AEVO-Prüfungsnachweis.'));
+      else if (!review?.ready) eligibility.append(element('p', 'Der AEVO-Nachweis liegt vor. Standort und freie Kapazität müssen geprüft werden.'));
+      else eligibility.append(element('p', 'Der Standort wurde im Modell geprüft. Die Betreuung hängt von der verfügbaren Ausbilderzeit ab.'));
+    }
     const trainer = ops.employees.find(person => person.aevoCourse);
     if (trainer) {
       const eligibility = panel('Ausbildung im Betrieb vorbereiten');
@@ -652,7 +790,9 @@ function renderOperations(route, ref) {
     if (route === 'personnel') return action.id.startsWith('employee-');
     if (route === 'products') return action.id.startsWith('product-') &&
       (action.id !== 'product-revise-plate' || history[0]?.action !== garageStart.action);
-    if (route === 'workshop') return action.id.startsWith('machine-') && state.millLease?.status !== 'option';
+    if (route === 'workshop') return action.id.startsWith('machine-') && state.millLease?.status !== 'option' &&
+      (!internalSession || action.id !== 'machine-move-sendling' && !action.id.startsWith('machine-rent-site-'));
+    if (route === 'location') return false;
     return /-buy(?:-local|-online)?$/.test(action.id);
   });
   if (route !== 'purchasing' && actionSet.length) {
@@ -686,14 +826,19 @@ function renderOperations(route, ref) {
       order.procurement.inventoryKind !== 'resale-goods' && (!ref || order.id === ref));
     const people = ops.employees.filter(person => !person.agency || person.agency.returnedDay === undefined);
     const weekdays = planningWorkdays(state.day);
-    panel('Arbeitszeit bei manueller Planung').append(element('p',
-      'Automatik höchstens 8 Stunden pro Person. Manuell bis 10 Stunden für Beschäftigte, bis 12 Stunden für den Inhaber. Ab mehr als 10 Stunden sinkt die Motivation des Inhabers. Die CNC bleibt bei höchstens 8 Stunden.'));
+    const worktime = 'Automatik höchstens 8 Stunden pro Person. Manuell bis 10 Stunden für Beschäftigte, bis 12 Stunden für die Inhaberin. Ab mehr als 10 Stunden sinkt ihre Motivation. Die CNC bleibt bei höchstens 8 Stunden.';
+    if (!internalSession) panel('Arbeitszeit bei manueller Planung').append(element('p', worktime));
     if (orders.length && people.length && weekdays.length) {
       const timeline = panel('Arbeitsplanung · nächste sieben Kalendertage');
       const order = select('Auftrag', orders.map(row => [row.id, row.id + ' · ' + row.customer]));
       const employee = select('Mitarbeiter', people.map(person => [person.id, person.name]));
       const date = select('Arbeitstag', weekdays.map(day => [String(day), isoDay(day)]));
       const duration = select('Dauer des Arbeitsblocks', [['60', '60 Minuten'], ['120', '120 Minuten']]);
+      if (internalSession) {
+        const info = element('details');
+        info.append(element('summary', 'Arbeitszeitgrenzen'), element('p', worktime));
+        timeline.append(info);
+      }
       timeline.append(order.tag, employee.tag, date.tag, duration.tag, button('Arbeitsblock zum Termin einplanen', () => {
         const action = 'order-' + (order.field.value || orders[0].id) + '-assign-' +
           (employee.field.value || people[0].id) + '-' + (duration.field.value || '60') +
@@ -768,9 +913,38 @@ function renderCncLease() {
   }
 }
 
-function renderFinance(ref) {
-  const p = panel('Konten und Belege');
-  bankLabel(p);
+function renderStockPreview() {
+  const preview = panel('Vorratsbedarf und Lieferantenpreise');
+  preview.append(element('p', 'Unverbindliche Netto-Vorschau. Vergleiche Preise und Rabatte für eine geplante Menge. Bestellungen sind weiterhin auftragsgebunden.'));
+  const material = select('Werkstoff', stockMaterialChoices.map(({ id, label }) => [id, label]));
+  const quantity = element('label', 'Menge');
+  const input = element('input');
+  Object.assign(input, { type: 'number', min: '1', max: '10000', step: '1', value: '12' });
+  quantity.append(input);
+  const offers = element('div');
+  function update() {
+    offers.replaceChildren();
+    try {
+      for (const quote of previewStockQuotes(state, material.field.value, input.valueAsNumber)) {
+        offers.append(element('h4', quote.supplierLabel));
+        appendSummary(offers, ['Netto je Einheit ' + amount(quote.unitCents) + ' · Korridor ' +
+          amount(quote.minUnitCents) + ' bis ' + amount(quote.maxUnitCents),
+        'Mindestmenge ' + quote.minUnits + ' · Mengenrabatt ' + quote.volumeDiscount +
+          ' Prozentpunkte · Beziehungsrabatt ' + quote.relationshipDiscount + ' Prozentpunkte',
+        quote.unavailable || 'Netto gesamt ' + amount(quote.totalCents) + ' einschließlich ' +
+          amount(quote.freightCents) + ' Versand']);
+      }
+    } catch (error) {
+      offers.append(element('p', error.message));
+    }
+  }
+  input.addEventListener('input', update);
+  material.field.addEventListener('change', update);
+  preview.append(material.tag, quantity, offers);
+  update();
+}
+
+function renderPropertyPurchase() {
   if (state.propertyPurchase) {
     const { terms, status, fundingPlan, availableEquityCents, installmentDue, ownership, recordedCharges, canRecordTitle } = state.propertyPurchase;
     const property = panel('Werkstatt Garching kaufen');
@@ -810,16 +984,67 @@ function renderFinance(ref) {
         () => apply('property-purchase', 'pay-installment')));
     }
   }
+}
+
+function renderFinance(ref) {
+  if (internalSession && ref === 'investition') {
+    renderInvestmentPlanner();
+    return;
+  }
+  if (internalSession && ref === 'belege') {
+    const records = panel('Belege und Buchungen');
+    records.append(link('Zur Finanzübersicht', 'finance'));
+    appendEvidence(records, state.finance.evidence.map(row => ({
+      ...row, title: [journalTitles[row.kind] ?? row.title, row.orderId, row.documentId].filter(Boolean).join(' · '),
+    })));
+    return;
+  }
+  const p = panel(internalSession ? 'Bank und Disporahmen' : 'Konten und Belege');
+  bankLabel(p);
+  if (!internalSession) renderPropertyPurchase();
+  if (internalSession && !ref) {
+    p.append(link('Alle Belege und Buchungen öffnen', 'finance:belege'));
+    appendSummary(panel('Forderungen und Verbindlichkeiten'), [
+      'Offene Forderungen ' + amount(state.balances.receivable),
+      'Offene Lieferantenverbindlichkeiten ' + amount(-state.balances.payable),
+      'Offene Betriebskosten ' + amount(-state.balances.overheadPayable),
+    ]);
+    appendSummary(panel('Material und Erzeugnisse'), [state.finance.summary[1]]);
+  }
   if (state.ownerWithdrawal) {
     const row = state.ownerWithdrawal;
     const draw = panel('Private Lebenshaltung · ' + row.period);
     draw.append(element('p', 'Monatsbedarf ' + amount(row.targetCents)));
+    if (internalSession) {
+      draw.append(element('p', 'Privates Guthaben vor Lebenshaltung ' + amount(ownerPrivateBalanceCents(state))),
+        element('p', 'Der Monatsbedarf ist ein Richtwert für deine Entnahmeplanung.'));
+    }
     if (row.id) {
       draw.append(element('p', amount(row.paidCents) + ' entnommen am ' + isoDay(row.day) +
         (row.paidCents < row.targetCents ? ' · ungedeckter Bedarf ' + amount(row.targetCents - row.paidCents) : '')));
       draw.append(link('Zum Entnahmebeleg', 'finance:' + row.id));
     } else if (row.availableCents) {
-      draw.append(button(amount(row.availableCents) + ' privat entnehmen', () => apply('finance', 'withdraw-owner-funds')));
+      if (internalSession) {
+        const label = element('label', 'Entnahmebetrag');
+        const range = element('input');
+        Object.assign(range, { type: 'range', min: '0', max: String(row.availableCents), step: '1',
+          value: String(row.availableCents) });
+        const value = element('output');
+        const submit = button('Privat entnehmen', () => apply('finance', {
+          type: 'withdraw-owner-funds', amountCents: range.valueAsNumber,
+        }));
+        function showAmount() {
+          value.textContent = amount(range.valueAsNumber);
+          range.setAttribute('aria-valuetext', value.textContent);
+          submit.disabled = range.valueAsNumber <= 0;
+        }
+        range.addEventListener('input', showAmount);
+        showAmount();
+        label.append(range);
+        draw.append(label, value, submit);
+      } else {
+        draw.append(button(amount(row.availableCents) + ' privat entnehmen', () => apply('finance', 'withdraw-owner-funds')));
+      }
     } else {
       draw.append(element('p', 'Für eine Entnahme stehen aktuell keine eigenen Bankmittel zur Verfügung.'));
     }
@@ -841,7 +1066,7 @@ function renderFinance(ref) {
       company.append(row);
       if (purchase) company.append(link('Zur Maschine im Gesellschaftsinventar', 'inventory:' + entry.documentId));
     }
-    company.append(link('Zur Gründungsakte', 'management'));
+    company.append(link('Zur Gründungsakte', internalSession ? 'management:rechtsform' : 'management'));
   }
   if (state.machineLoan) {
     const loan = state.machineLoan;
@@ -858,6 +1083,7 @@ function renderFinance(ref) {
   if (!ref) {
     if (state.millLease) renderCncLease();
     const investment = panel('Kompaktmaschine finanzieren lernen');
+    if (internalSession) investment.append(link('Ausstattung und Werkstatt durchrechnen', 'finance:investition'));
     investment.append(element('p', 'Rechenangebote für Barkauf, Darlehen und Leasing auf Nettobasis. Die Deckungsprüfung verwendet dein heutiges Bankguthaben. Beim Barkauf in der Werkstatt ist der Bruttobetrag fällig.'));
     const result = element('section');
     result.setAttribute('aria-live', 'polite');
@@ -912,9 +1138,13 @@ function renderFinance(ref) {
       }
     }), result);
   }
-  appendSummary(p, ['Offene Forderungen ' + amount(state.balances.receivable) + ' · offene Verbindlichkeiten ' + amount(-state.balances.payable), ...state.finance.summary.slice(1).filter(line => !line.startsWith('Gezogener Dispo'))]);
+  if (!internalSession || ref) {
+    appendSummary(p, ['Offene Forderungen ' + amount(state.balances.receivable) + ' · offene Verbindlichkeiten ' + amount(-state.balances.payable), ...state.finance.summary.slice(1).filter(line => !line.startsWith('Gezogener Dispo'))]);
+  } else {
+    appendSummary(panel('Ergebnis und Steuern'), state.finance.summary.slice(2).filter(line => !line.startsWith('Gezogener Dispo')));
+  }
   controls(p, 'credit', state.credit.actions);
-  appendEvidence(p, state.finance.evidence.filter(row => !ref || ref === row.orderId || ref === row.id).map(row => ({
+  if (!internalSession || ref) appendEvidence(p, state.finance.evidence.filter(row => !ref || ref === row.orderId || ref === row.id).map(row => ({
     ...row, title: [journalTitles[row.kind] ?? row.title, row.orderId, row.documentId].filter(Boolean).join(' · '),
   })));
   appendSummary(p, state.vat.map(row => row.period + ' · Umsatzsteuer ' + amount(row.outputCents)
@@ -1028,6 +1258,57 @@ function renderFinance(ref) {
   }
   if (ref) p.append(navigationForOrder(ref));
 }
+
+function renderInvestmentPlanner() {
+  const investment = panel('Ausstattung und Werkstatt finanzieren');
+  investment.append(link('Zur Finanzübersicht', 'finance'), element('p', 'Unverbindliche Rechnung mit Monatsraten. Die Rechnung löst weder einen Kauf noch eine Finanzierung aus.'));
+  const property = state.propertyPurchase;
+  const equipment = workplaceEquipment.map(item => ({ label: item.name, cost: item.price * 100 + taxCents(item.price * 100) }));
+  const cases = property ? [{
+    label: 'Werkstatt Garching', cost: property.fundingPlan.grossFundingCents, equity: property.fundingPlan.minimumEquityCents,
+    annualBps: property.terms.annualRateBps, months: property.terms.termMonths,
+  }, ...equipment] : equipment;
+  const asset = select('Anschaffung', cases.map((row, id) => [String(id), row.label]));
+  const makeNumber = (label, step) => {
+    const tag = element('label', label);
+    const field = element('input');
+    Object.assign(field, { type: 'number', min: '0', step });
+    tag.append(field);
+    return { tag, field };
+  };
+  const equity = makeNumber('Eigenmittel in Euro', '0.01');
+  const interest = makeNumber('Nominalzins pro Jahr in Prozent', '0.01');
+  const term = makeNumber('Laufzeit in Monaten', '1');
+  const result = element('p');
+  result.setAttribute('role', 'status');
+  function showResult() {
+    try {
+      const { cost } = cases[Number(asset.field.value)];
+      const own = Math.round(equity.field.valueAsNumber * 100);
+      const scenario = estimatePurchase({ cost, equity: own,
+        annualBps: Math.round(interest.field.valueAsNumber * 100), months: term.field.valueAsNumber });
+      const freeBank = Math.max(0, state.balances.bank + state.balances.creditPrincipal);
+      result.textContent = ['Anschaffung ' + amount(cost), 'Kredit ' + amount(scenario.principal),
+        'Monatsrate ' + amount(scenario.monthly), 'Letzte Rate ' + amount(scenario.last),
+        'Zinsen ' + amount(scenario.interest), 'Gesamtzahlungen ' + amount(scenario.total),
+        'Fehlende Eigenmittel ' + amount(Math.max(0, own - freeBank))].join(' · ');
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  }
+  function chooseAsset() {
+    const { cost, equity: initial = Math.min(cost, Math.max(0, state.balances.bank + state.balances.creditPrincipal)),
+      annualBps = 650, months = 24 } = cases[Number(asset.field.value)];
+    equity.field.value = String(initial / 100);
+    interest.field.value = String(annualBps / 100);
+    term.field.value = String(months);
+    showResult();
+  }
+  asset.field.addEventListener('change', chooseAsset);
+  for (const { field } of [equity, interest, term]) field.addEventListener('input', showResult);
+  investment.append(asset.tag, equity.tag, interest.tag, term.tag, result);
+  chooseAsset();
+}
 function amount(cents) {
   return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 }
@@ -1035,6 +1316,7 @@ function select(label, entries) {
   const tag = element('label', label + ' ');
   const field = element('select');
   for (const [value, text] of entries) field.append(Object.assign(element('option', text), { value }));
+  if (entries.length) field.value = entries[0][0];
   tag.append(field);
   return { tag, field };
 }
@@ -1419,13 +1701,50 @@ function renderMail(limit) {
   if (limit) box.append(link('Zum Postfach', 'mail'));
 }
 
+function renderMarketing() {
+  const campaign = panel('Marketing und Kundenansprache');
+  if (internalSession && state.marketing.actions.length) {
+    for (const action of state.marketing.actions) {
+      const cost = campaignCostCents(action.id);
+      const card = element('section');
+      const budgetCap = element('label', 'Budgetobergrenze');
+      const budget = element('input');
+      Object.assign(budget, { type: 'range', min: '0', max: String(cost), step: '100', value: '0' });
+      const release = button('Kampagne freigeben', () => apply('marketing', action.id));
+      const selected = element('output');
+      function showBudget() {
+        selected.textContent = amount(budget.valueAsNumber);
+        budget.setAttribute('aria-valuetext', selected.textContent);
+        release.disabled = budget.valueAsNumber < cost;
+      }
+      budget.addEventListener('input', showBudget);
+      showBudget();
+      budgetCap.append(budget);
+      card.append(element('h4', action.label), budgetCap, selected, release);
+      campaign.append(card);
+    }
+    campaign.append(link('Lernen und Prüfung öffnen', 'learning'));
+  } else {
+    controls(campaign, 'marketing', state.marketing.actions);
+  }
+  appendSummary(campaign, state.marketing.history.map(row => row.title + ' · ' + amount(row.amount) + ' · ' +
+    (row.appliedOrderId ? 'Anfrage ' + row.appliedOrderId : 'Passende Anfrage steht aus')));
+}
+
+function renderNavigation() {
+  const labels = internalSession ? internalSections : sections;
+  nav.replaceChildren(...Object.entries(labels).map(([route, label]) => link(label, route)));
+}
+
 function render() {
   const [route, target, returnTo] = location.hash.slice(1).split(':');
   const shortReturn = route !== 'learning' && target?.startsWith('lernfall-');
   const ref = shortReturn ? undefined : target;
   const learningReturn = shortReturn ? target : returnTo;
-  const current = Object.hasOwn(sections, route) ? route : 'dashboard';
-  heading.textContent = sections[current];
+  const labels = internalSession ? internalSections : sections;
+  const current = internalSession && route === 'finance' && ref === 'standortkauf' ? 'location' :
+    internalSession && route === 'examination' ? 'learning' : Object.hasOwn(labels, route) ? route : 'dashboard';
+  heading.textContent = labels[current];
   dayLabel.textContent = 'Betriebsdatum · ' + state.date;
   for (const tab of nav.querySelectorAll('a')) {
     if (tab.hash === '#' + current) tab.setAttribute('aria-current', 'page');
@@ -1469,7 +1788,17 @@ function render() {
       daily.append(element('p', 'Die nächsten Tagesfragen stehen am nächsten Spieltag bereit.'));
     }
   } else if (current === 'mail') renderMail();
+  else if (current === 'management' && internalSession && ref === 'rechtsform') {
+    panel('Gesellschaftsform vorbereiten').append(link('Zurück zur Betriebsführung', 'management'),
+      element('p', 'Hier planst du eine Gesellschaft neben dem Einzelunternehmen.'));
+    renderFormationCapital();
+    if (history[0]?.action === garageStart.action) renderFormationRecord();
+  }
   else if (current === 'management') {
+    if (internalSession) {
+      renderOperatingGoals(panel('Unternehmensziele'), { goals: state.operatingGoals ?? {},
+        projection: state, onDecision: action => apply('operating-goals', action) });
+    }
     const p = panel('Einkaufsfreigaben und Betriebskennzahlen');
     const { metrics } = state.management;
     appendSummary(p, ['Aufträge ' + metrics.orders + ' · offen ' + metrics.open + ' · bezahlt ' + metrics.finished,
@@ -1528,8 +1857,13 @@ function render() {
       if (decision.source) card.append(link('Zum Monatsvergleich ' + decision.source.period, 'finance:' + decision.source.id));
     }
 
-    renderFormationCapital();
-    if (history[0]?.domain === garageStart.domain && history[0].action === garageStart.action) renderFormationRecord();
+    if (internalSession) {
+      panel('Gesellschaftsform').append(button('Gesellschaftsformwechsel vorbereiten',
+        () => { location.hash = 'management:rechtsform'; }));
+    } else {
+      renderFormationCapital();
+      if (history[0]?.domain === garageStart.domain && history[0].action === garageStart.action) renderFormationRecord();
+    }
     const legal = panel('Rechtsformen und Vertretung üben');
     legal.append(element('p', 'Die Übung wird im Spielstand gespeichert. Dein Betrieb behält seine Rechtsform.'));
     for (const scenario of [...LEGAL_FORM_CASES, ...LEGAL_FORM_QUALITY_CASES]) {
@@ -1546,7 +1880,15 @@ function render() {
       legal.append(exercise);
     }
   } else if (current === 'finance') renderFinance(ref);
-  else if (current === 'learning') renderLearning(ref);
+  else if (current === 'learning') {
+    if (internalSession) {
+      const modes = panel('Lernbereich');
+      modes.append(link('Lernkarten und betriebliche Lernfälle', 'learning'),
+        link('WBQ-/HQ-Prüfungsübung', 'examination'));
+    }
+    if (route === 'examination') renderExam();
+    else renderLearning(ref);
+  }
   else if (current === 'examination') renderExam();
   else if (current === 'storage') renderSave();
   else if (current === 'market') {
@@ -1565,17 +1907,21 @@ function render() {
         'Inflation zum Vormonat ' + (spi.monthOverMonthInflation === null ? 'noch keine Vergleichsdaten' : spi.monthOverMonthInflation.toFixed(2) + ' %'),
         'Inflation zum Vorjahr ' + (spi.yearOverYearInflation === null ? 'noch keine Vergleichsdaten' : spi.yearOverYearInflation.toFixed(2) + ' %')]);
     }
-    controls(p, 'market', state.actions.market);
-    const campaign = panel('Marketing und Kundenansprache');
-    controls(campaign, 'marketing', state.marketing.actions);
-    appendSummary(campaign, state.marketing.history.map(row => row.title + ' · ' + amount(row.amount) + ' · ' +
-      (row.appliedOrderId ? 'Anfrage ' + row.appliedOrderId : 'Passende Anfrage steht aus')));
+    if (internalSession) {
+      renderEconomicHistory(panel, element);
+    } else {
+      controls(p, 'market', state.actions.market);
+      renderMarketing();
+    }
     if (state.economy?.policies.length) {
       const policy = panel('Wirtschaftspolitik');
       appendSummary(policy, state.economy.policies.map(row => row.label + ' · ' +
         (row.active ? 'wirksam in diesem Monat' : 'angekündigt für den Folgemonat') + ' · ' + row.detail));
     }
-  } else renderOperations(current, ref);
+  } else {
+    renderOperations(current, ref);
+    if (internalSession && current === 'products' && !ref) renderMarketing();
+  }
   if (ref) {
     const focusRef = current === 'learning' && ref.startsWith('lernfall-') && returnTo ? 'lernfrage-' + returnTo : ref;
     const target = document.getElementById('proof-' + focusRef);
@@ -1586,6 +1932,6 @@ function render() {
     }
   }
 }
-for (const [route, label] of Object.entries(sections)) nav.append(link(label, route));
+renderNavigation();
 window.addEventListener('hashchange', render);
 render();

@@ -22,6 +22,7 @@ const campaignPlans = {
 };
 
 export const createMarketing = () => ({ active: null, history: [] });
+export const campaignCostCents = id => Object.hasOwn(campaignPlans, id) ? campaignPlans[id].amount : null;
 export function campaignActions(state) {
   return state.active ? [] : Object.entries(campaignPlans).map(([id, plan]) => ({
     id, label: plan.title + ' · ' + (plan.amount / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }),

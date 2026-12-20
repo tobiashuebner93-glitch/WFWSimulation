@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gründerkurs – Die Wirtschaftssimulation</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="../v4/run.css">
+  <link rel="stylesheet" href="./menu.css">
+</head>
+<body>
+  <header class="course-header">
+    <button type="button" class="course-logo" id="homeButton" aria-label="Zum Hauptmenü">
+      <img src="./icon.svg" width="38" height="38" alt="">
+    </button>
+    <p id="buildLabel"></p>
+    <p id="releaseNotice"></p>
+  </header>
+  <main class="shell course-screen" id="menuShell">
+    <section class="course-menu" aria-labelledby="menuHeading">
+      <div class="course-intro">
+        <img src="./icon.svg" width="105" height="105" alt="">
+        <h1 id="menuHeading" tabindex="-1">Gründerkurs</h1>
+        <p>Die Wirtschaftssimulation</p>
+      </div>
+      <div id="menuActions" class="menu-actions"></div>
+      <div id="submenu" hidden></div>
+      <p id="menuStatus" role="status" aria-live="polite"></p>
+      <noscript>Aktiviere JavaScript, um Gründerkurs zu starten.</noscript>
+    </section>
+  </main>
+  <main class="shell course-workshop" id="gameShell" hidden>
+    <header class="workshop-header">
+      <div><h1 id="companyHeading"></h1><p id="workday"></p></div>
+      <div class="confirm-actions">
+        <button type="button" class="secondary" id="saveAsButton">Speichern unter</button>
+        <button type="button" class="secondary" id="leaveButton">Zum Hauptmenü</button>
+      </div>
+    </header>
+    <nav id="workshopNav" class="v7-nav" aria-label="Betriebsbereiche"></nav>
+    <p id="workshopStatus" role="status"></p>
+    <section id="workshopView" aria-labelledby="viewTitle"><h2 id="viewTitle" tabindex="-1">Übersicht</h2><div id="viewBody"></div></section>
+  </main>
+  <dialog id="slotConfirmation" aria-labelledby="confirmTitle">
+    <form method="dialog">
+      <h2 id="confirmTitle">Spielstand bestätigen</h2>
+      <p id="confirmText"></p>
+      <div class="confirm-actions">
+        <button class="secondary" value="cancel" autofocus>Abbrechen</button>
+        <button class="primary" value="confirm" id="confirmAction">Bestätigen</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

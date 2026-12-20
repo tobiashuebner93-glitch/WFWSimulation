@@ -2614,3 +2614,15 @@ Konten- und Monatslogik D-0142 für das Einzelunternehmen geprüft. Automatische
 ## CP-0917 – Nutzerentscheidungen zu Privatentnahme und Werkstattkauf
 
 D-0266 aktiviert die einmalige Privatentnahme je Monat durch Klick im laufenden Einzelunternehmen. D-0267 bestätigt den getrennt finanzierten Garchinger Werkstattkauf; A02 bearbeitet den Vertragsablauf, A03 die Quellen- und Bewertungsprüfung. Ein gemeinsamer Erwerbspfad steht aus. [CP-0917](checkpoints/CP-0917.md)
+
+## CP-0938 – Gründerkurs 0.14
+
+T-0190 bis T-0193 verbinden das neue Menü mit sechs browserlokalen Spielständen und dem bestehenden V13-Betrieb. A09 bestätigte den Web-Neustart. T-0194 behebt das fehlende Windows-Icon im Tauri-Pilot. Die statische Prüfung besteht. Windows-Build, Upload, Sichtprüfung und physische iPhone-/iPad-Tests bleiben offen. [Abnahmestand](0.14-quality.md) · [CP-0938](checkpoints/CP-0938.md)
+
+## CP-0941 – Überschreiben und Standortvergleich
+
+T-0201 ist mit A09-PASS abgeschlossen. Beide Pakete verwenden die Build-ID d29b16b7. [CP-0941](checkpoints/CP-0941.md)
+
+## CP-0939 – Folgepaket aus dem Nutzertest
+
+A09 bestätigte den Web-Neustart und den erweiterten Speicherablauf am neuen Paket. Windows und Mobil enthalten 82 identische Webdateien. Windows startet aus dem entpackten ZIP mit portabler Laufzeit. Der mobile Gerätebeleg braucht einen erreichbaren privaten HTTPS-Ursprung. T-0197 bis T-0200 führen die offenen Mechaniken. [Befundmatrix](0.14-quality.md#nutzertest-16-punkte) · [CP-0939](checkpoints/CP-0939.md)
