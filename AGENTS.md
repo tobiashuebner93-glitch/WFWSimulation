@@ -1,5 +1,9 @@
 # WFWSimulation – Agent Control Plane
 
+[Preflight](agents/preflight.md) · [Rollen und Übergaben](agents/agent-structure.md) · [Rechtematrix](agents/agent-rights-matrix.md) · [Browserprüfung](agents/a12-browser-playtest.md)
+
+Spielcode liegt in `simulation/`. Für interne Testpakete gilt der [Build- und Freigabeablauf](docs/build-0.141.md). Öffentliche Testdownloads benötigen die ausdrückliche Nutzerabnahme des jeweiligen Pakets.
+
 ## Verbindlicher Preflight
 
 Zu Beginn jedes Nutzerauftrags fragt A01, ob vor dem regulären Bearbeitungsstopp ein Mindestfortschritt erreicht sein soll. A01 nennt einen messbaren Vorschlag und hält die bestätigte Schwelle samt Nachweis im Auftrag oder Preflight fest. Bereits ausdrücklich genannte Schwellen werden direkt übernommen. Während eine Antwort aussteht, läuft davon unabhängige Arbeit weiter. Eine vereinbarte Schwelle wird vor dem regulären Stopp geprüft; bei ausdrücklichem Stopp oder einem konkret nicht auflösbaren Blocker dokumentiert A01 den belegten Stand und den Grund.

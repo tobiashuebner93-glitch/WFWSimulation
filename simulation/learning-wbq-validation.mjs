@@ -37,4 +37,4 @@ console.log('PASS: 200 WBQ items, 50 per area; German fields; mapped competence 
 const usedSources=new Set(WBQ_ITEMS.flatMap(item=>item.sourceRef.split(';')));assert.equal(WBQ_SOURCES.filter(source=>!usedSources.has(source.id)).length,0,'no unused source entries');
 const obvious=/logo|geburtstag|newsletter|firmenfarbe|kfz-steuer|firmenname/i;assert.equal(WBQ_ITEMS.filter(item=>item.options.some((option,index)=>index!=='ABCD'.indexOf(item.correctOption)&&obvious.test(option))).length,0,'no obvious strawman distractors');
 
-console.log('Semantic distractor plausibility is not proven by automation; consult prototype/learning-wbq-review-checklist.md and independent A09 review.');
+console.log('Semantic distractor plausibility is not proven by automation; consult simulation/learning-wbq-review-checklist.md and independent A09 review.');

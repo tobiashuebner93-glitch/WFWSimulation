@@ -19,7 +19,7 @@ const START = '2027-01-04';
 const END = '2027-12-31';
 const CHECKPOINT = '2027-06-30';
 const SEED = 'T-0078-recovery-seed-1';
-const BASELINES = resolve('prototype/v3-t0078-recovery-baselines.json');
+const BASELINES = resolve('simulation/v3-t0078-recovery-baselines.json');
 const hash = value => createHash('sha256').update(stable(value)).digest('hex');
 function stable(value) {
   if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;

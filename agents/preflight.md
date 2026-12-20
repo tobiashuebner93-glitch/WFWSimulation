@@ -4,13 +4,13 @@ Vor jeder Bearbeitung:
 
 1. AGENTS.md lesen.
 2. agent-structure.md lesen.
-3. goals.md lesen.
+3. [Ziele](../docs/agent-system/goals.md) lesen.
 4. aktuelles Master Goal feststellen.
 5. aktuelles Second-Level Goal feststellen.
-6. ticket-board.md lesen.
+6. [Ticket-Board](../docs/agent-system/ticket-board.md) lesen.
 7. Tickets auf aktuelles Master-/Second-Level Goal filtern.
 8. abgeschlossene Second-Level Goals und deren Tickets aus dem aktiven Kontext ausschließen.
-9. collaboration-state.md lesen.
+9. [Kollaborationsstand](../docs/agent-system/collaboration-state.md) lesen.
 10. relevante Architektur-/Fachdokumente lesen.
 11. decision-log.md auf relevante Entscheidungen prüfen.
 12. Repository-Stand prüfen.

@@ -409,5 +409,5 @@ console.log(JSON.stringify({
   ownProductDispatches: run.modules.product.finishedGoodsMovements.filter(row => row.kind === 'product_goods_shipped').length,
   resourceConflict: resourceConflictChecked,
   pendingFinance: true, bab: 'deferred / no BAB calculation',
-  replayRestoreTampering: 'PASS', stateSha256: restoredHash, monthSnapshots: monthSummary, snapshotArtifact: 'prototype/v3-t0076-month-end-snapshots.json',
+  replayRestoreTampering: 'PASS', stateSha256: restoredHash, monthSnapshots: monthSummary, snapshotArtifact: 'simulation/v3-t0076-month-end-snapshots.json',
 }, null, 2));

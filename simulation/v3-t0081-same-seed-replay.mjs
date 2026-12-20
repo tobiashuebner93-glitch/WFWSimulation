@@ -14,7 +14,7 @@ const outputPath = new URL('./v3-t0081-same-seed-results.json', import.meta.url)
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const results = {
   ticket: 'T-0081 / T-0063 G2',
-  runner: 'prototype/v3-year-smoke.mjs',
+  runner: 'simulation/v3-year-smoke.mjs',
   seed,
   startDate: '2027-01-04',
   endDate: '2027-12-31',

@@ -114,3 +114,7 @@ Alle acht Mindest- und alle acht Optimalziele stehen nach der gemeinsamen Gerät
 ## 0.14 – Interner Qualitätsbuild für Gründerkurs
 
 Nach Abschluss von V13 erweitert 0.14 den Einstieg und das lokale Speichern des gemeinsamen Betriebs. Fünf Mindestziele prüfen Speicher, Integrität, Menü, Paket und den behobenen Windows-Icon-Buildfehler. Das Optimalziel prüft den vollständigen Browser-Neustart automatisiert. [Kriterien und Abnahmestand](0.14-quality.md)
+
+## 0.141 – Repository und Downloadwege
+
+T-0202 prüft zwei Builds aus einer Quelle mit unveränderten Speicherplätzen. Acht binäre Mindestkriterien sind je Plattform gleich gewichtet. Die Abnahme erfordert acht bestandene Kriterien. Das ergänzende Qualitätsziel prüft identische Webdateien und das eingebettete App-Icon automatisiert. [Kriterien und Status](../build-0.141.md)

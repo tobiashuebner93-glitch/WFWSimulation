@@ -37,7 +37,7 @@ function visit(name) {
       throw new Error('Ungültige Abhängigkeit in ' + name + ': ' + specifier);
     }
     const target = resolve(dirname(source), specifier);
-    if (!within(sourceRoot, target)) throw new Error('Abhängigkeit außerhalb von prototype: ' + specifier);
+    if (!within(sourceRoot, target)) throw new Error('Abhängigkeit außerhalb von simulation: ' + specifier);
     visit(relative(sourceRoot, target).split(sep).join('/'));
   }
 
@@ -64,12 +64,12 @@ function visit(name) {
 
 const [, , output, ...extras] = process.argv;
 if (!output || extras.length) {
-  throw new Error('Aufruf: node prototype/build-0.14/build.mjs <neues Ausgabeverzeichnis>');
+  throw new Error('Aufruf: node simulation/build-0.14/build.mjs <neues Ausgabeverzeichnis>');
 }
 const destination = resolve(output);
 const realParent = realpathSync(dirname(destination));
 if (realParent === sourceRoot || within(sourceRoot, realParent)) {
-  throw new Error('Das Ausgabeverzeichnis muss außerhalb von prototype liegen.');
+  throw new Error('Das Ausgabeverzeichnis muss außerhalb von simulation liegen.');
 }
 
 visit(entry);

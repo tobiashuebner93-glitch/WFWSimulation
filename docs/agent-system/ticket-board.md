@@ -677,7 +677,7 @@ Status: COMPLETED (A01; CP-0222; 2026-10-29)
 Master Goal: MG-002
 Second-Level Goal: SLG-002.5
 
-Abschluss: [Agenten-Rechtekarte](agent-rights-matrix.md) dokumentiert Rollenverantwortung und READ/PROPOSE/VALIDATE/WRITE-/Freigabegrenzen. A05 beschreibt den aktuellen HTML/CSS-/ES-Module-Stack; der bekannte A10-Workflow-Sicherheitsfix ist abgeschlossen. AGENTS.md verankert die Rechtekarte im Pflicht-Preflight. Kein Agent erhält Produkt-, Rechts-, Schema- oder Architekturfreigabe.
+Abschluss: [Agenten-Rechtekarte](../../agents/agent-rights-matrix.md) dokumentiert Rollenverantwortung und READ/PROPOSE/VALIDATE/WRITE-/Freigabegrenzen. A05 beschreibt den aktuellen HTML/CSS-/ES-Module-Stack; der bekannte A10-Workflow-Sicherheitsfix ist abgeschlossen. AGENTS.md verankert die Rechtekarte im Pflicht-Preflight. Kein Agent erhält Produkt-, Rechts-, Schema- oder Architekturfreigabe.
 
 ### T-0041 – Lernfragen: Schwierigkeitsstufen, Qualitätsmix und Wiederholung
 
@@ -702,7 +702,7 @@ Status: COMPLETED (A01; CP-0222; 2026-10-29)
 Master Goal: MG-002
 Second-Level Goal: SLG-002.5
 
-Abschluss: [Agenten-Rechtekarte](agent-rights-matrix.md) dokumentiert Rollenverantwortung und READ/PROPOSE/VALIDATE/WRITE-/Freigabegrenzen. A05 beschreibt den aktuellen HTML/CSS-/ES-Module-Stack; der bekannte A10-Workflow-Sicherheitsfix ist abgeschlossen. AGENTS.md verankert die Rechtekarte im Pflicht-Preflight. Kein Agent erhält Produkt-, Rechts-, Schema- oder Architekturfreigabe.
+Abschluss: [Agenten-Rechtekarte](../../agents/agent-rights-matrix.md) dokumentiert Rollenverantwortung und READ/PROPOSE/VALIDATE/WRITE-/Freigabegrenzen. A05 beschreibt den aktuellen HTML/CSS-/ES-Module-Stack; der bekannte A10-Workflow-Sicherheitsfix ist abgeschlossen. AGENTS.md verankert die Rechtekarte im Pflicht-Preflight. Kein Agent erhält Produkt-, Rechts-, Schema- oder Architekturfreigabe.
 
 ### T-0042 – Browser-Playtest-Agent A12 definieren
 
@@ -2394,3 +2394,7 @@ T-0184/I20: Die V11-Ausbildungsübung und zwei auftragsgebundene Projektvariante
 | T-0201 | Neues Spiel auf belegtem Platz und Standortfilter nach Fläche und Preis | A01 / A09 | COMPLETED · [CP-0941](checkpoints/CP-0941.md) |
 
 [Akzeptanzkriterien und Prüfbefunde](0.14-quality.md).
+
+## 0.141 – Projektstruktur und Testdownloads
+
+T-0202 · A01/A10, unabhängige Prüfung A09 · IN_PROGRESS. Gemeinsame Quelle, neue Verzeichnisse, beide Builds und Startpfade, Übernahme von sechs Speicherplätzen. Nutzer-PASS liegt vor. Die zwei öffentlichen, commitgebundenen Testdownloads sind auf dem separaten Zweig `test-downloads-0.141` gesichert und wurden von A09 vollständig ohne Anmeldung abgerufen und mit SHA-256 bestätigt. Unabhängiger Start der heruntergeladenen Pakete auf Windows und Mobilgeräten sowie Spielstandprüfung über diese Pakete bleiben offen. [Abnahme je Plattform](../build-0.141.md)

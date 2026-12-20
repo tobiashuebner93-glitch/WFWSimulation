@@ -3,7 +3,7 @@
 **Stand:** 26.09.2026 · **Rolle:** A02 – SIMULATION · **Repository:** WFWSimulation, `main`\
 **Arbeitsumfang dieser Revision:** Fachliche Spezifikation; diese Revision übernimmt bestätigte Nutzerregeln und konkretisiert ein A02-Startprofil. Keine Code-, Datenbank- oder Architekturänderung.
 
-**V1-Prototyp-Fortschreibung (CP-0178/0179):** Nach dieser Spezifikationsrevision hat der Nutzer ausdrücklich die spielbare V1 mit Abwesenheiten, Feiertagsbehandlung, Markt-/Partnernetzwerk, Aus- und Weiterbildung sowie Raumkapazitäten beauftragt. Diese Erweiterungen sind im lokalen Browser-Prototyp und in [V1-MODELL.md](../../prototype/V1-MODELL.md) dokumentiert. Wo die Erweiterung vom ursprünglichen D-0011-Kernumfang (insbesondere Feiertage unberücksichtigt) abweicht, ist dies als späterer, ausdrücklicher V1-Auftrag kenntlich gemacht und keine stillschweigende Änderung des Decision Logs.
+**V1-Prototyp-Fortschreibung (CP-0178/0179):** Nach dieser Spezifikationsrevision hat der Nutzer ausdrücklich die spielbare V1 mit Abwesenheiten, Feiertagsbehandlung, Markt-/Partnernetzwerk, Aus- und Weiterbildung sowie Raumkapazitäten beauftragt. Diese Erweiterungen sind im lokalen Browser-Prototyp und in [V1-MODELL.md](../../simulation/V1-MODELL.md) dokumentiert. Wo die Erweiterung vom ursprünglichen D-0011-Kernumfang (insbesondere Feiertage unberücksichtigt) abweicht, ist dies als späterer, ausdrücklicher V1-Auftrag kenntlich gemacht und keine stillschweigende Änderung des Decision Logs.
 
 ## Aktueller Startprofil-Nachtrag (D-0152 / T-0049 / CP-0230; 2026-10-30)
 

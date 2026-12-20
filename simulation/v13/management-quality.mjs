@@ -205,7 +205,7 @@ export function buildManagementQualityComparison() {
     scope: 'Zwei echte projectRun-Replays aus demselben regulären Garagenbetrieb; je 181 Simulationstage, sechs Monatsabschlüsse. Kein Mock und keine Runtimeänderung.',
     fixedInput: { startProfile: 'garageStart', startDate: '2027-01-01', endDay: 181,
       commonEventCount: commonHistory.length,
-      annualWorkloadSource: 'prototype/v13/annual-workload.json, unverändert bis einschließlich Tick 181',
+      annualWorkloadSource: 'simulation/v13/annual-workload.json, unverändert bis einschließlich Tick 181',
       commonWorkloadSha256: createHash('sha256').update(JSON.stringify(commonHistory)).digest('hex'),
       sharedBaseDemand: true },
     paths: [baselineSummary, managedSummary],

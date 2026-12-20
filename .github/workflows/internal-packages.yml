@@ -1,0 +1,31 @@
+name: Verify internal mobile and Windows packages
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'simulation/**'
+      - '.github/workflows/internal-packages.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Run simulation regressions
+        shell: pwsh
+        run: |
+          $tests = Get-ChildItem simulation/v13/*regressions.mjs,simulation/build-0.14/*regressions.mjs | Where-Object Name -ne 'browser-regressions.mjs'
+          node --test @($tests.FullName)
+      - name: Build and verify both ZIPs locally
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'node.zip'
+          Invoke-WebRequest https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $env:RUNNER_TEMP
+          $out = Join-Path $env:RUNNER_TEMP 'packages'
+          ./simulation/build-0.14/package-test-builds.ps1 -Output $out -NodeDistribution (Join-Path $env:RUNNER_TEMP 'node-v24.24.0-win-x64')
+          ./simulation/build-0.14/verify-packages.ps1 -Output $out

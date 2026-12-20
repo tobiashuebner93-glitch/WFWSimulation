@@ -188,11 +188,11 @@ Der nachstehende Text friert den damaligen Zwischenstand CP-0220/0221 ein: seitd
 
 ## MG-002 / SLG-002.5 – Browser-Playtest-Rolle A12 (T-0042; CP-0219)
 
-A12 – BROWSER_PLAYTEST ist als explorative Browser-Testrolle in [agent-structure.md](agent-structure.md) aufgenommen und in [a12-browser-playtest.md](a12-browser-playtest.md) definiert. Der Auftrag umfasst visuelle und funktionale Prüfung im Browser sowie reproduzierbare Szenario-Spielstände/Startpunkte, Screenshots und einen konkreten Nutzer-Handoff. A09 behält automatisierte Testabdeckung, Regressionen und Release-Gates. A12 darf nur isolierte Testzustände und QA-Artefakte bearbeiten; Produktcode, autoritativer Simulations-/Finanzzustand, dauerhafte Nutzerspielstände und Releases sind ausgeschlossen. Definitions-Ticket T-0042 ist mit CP-0219 abgeschlossen. Es wurde noch kein A12-Playtest ausgeführt und kein Testfixture-System implementiert.
+A12 – BROWSER_PLAYTEST ist als explorative Browser-Testrolle in [agent-structure.md](../../agents/agent-structure.md) aufgenommen und in [a12-browser-playtest.md](../../agents/a12-browser-playtest.md) definiert. Der Auftrag umfasst visuelle und funktionale Prüfung im Browser sowie reproduzierbare Szenario-Spielstände/Startpunkte, Screenshots und einen konkreten Nutzer-Handoff. A09 behält automatisierte Testabdeckung, Regressionen und Release-Gates. A12 darf nur isolierte Testzustände und QA-Artefakte bearbeiten; Produktcode, autoritativer Simulations-/Finanzzustand, dauerhafte Nutzerspielstände und Releases sind ausgeschlossen. Definitions-Ticket T-0042 ist mit CP-0219 abgeschlossen. Es wurde noch kein A12-Playtest ausgeführt und kein Testfixture-System implementiert.
 
 ## Governance-Rechtekarte A01–A11 (T-0044; CP-0222)
 
-Die Rechtekarte [agent-rights-matrix.md](agent-rights-matrix.md) dokumentiert je Rolle Verantwortung, READ/PROPOSE/VALIDATE/WRITE-Rechte und Sperrgrenzen. `AGENTS.md` nimmt sie in den Pflicht-Preflight auf. A05s Stackangabe entspricht dem aktuellen statischen HTML/CSS-/ES-Module-Prototyp; A10s mit T-0033/CP-0216 abgeschlossener Workflow-Sicherheitsfix ist nicht länger als Rückstand geführt. Kein Agent erhält Produkt-, Rechts-, Architektur-, Schema-, Release- oder Nutzerfreigabe. T-0044 ist mit CP-0222 abgeschlossen.
+Die Rechtekarte [agent-rights-matrix.md](../../agents/agent-rights-matrix.md) dokumentiert je Rolle Verantwortung, READ/PROPOSE/VALIDATE/WRITE-Rechte und Sperrgrenzen. `AGENTS.md` nimmt sie in den Pflicht-Preflight auf. A05s Stackangabe entspricht dem aktuellen statischen HTML/CSS-/ES-Module-Prototyp; A10s mit T-0033/CP-0216 abgeschlossener Workflow-Sicherheitsfix ist nicht länger als Rückstand geführt. Kein Agent erhält Produkt-, Rechts-, Architektur-, Schema-, Release- oder Nutzerfreigabe. T-0044 ist mit CP-0222 abgeschlossen.
 
 ## MG-002 / SLG-002.3 – Lernfragenstufen und abwechslungsreiche Wiederholung (CP-0221)
 
@@ -276,7 +276,7 @@ Ticketstatus zum historischen Abschlussstand CP-0182:
 - T-0008 – COMPLETED (CP-0182; V1-Koordination einschließlich D-0129 konsolidiert).
 - T-0001 – COMPLETED (CP-0182).
 
-Damals war CP-0182 der neueste A01-Checkpoint. T-0001, T-0008, T-0010 und T-0011 waren abgeschlossen. D-0120 bis D-0129 waren in den aktiven Fachunterlagen konsolidiert. Der Dispozins im Prototyp folgte D-0023 als 8 % relativer Aufschlag auf den individuellen FKQ-Unternehmenszins; D-0127 wurde nach D-0129 mit Actual/365 und Monatsend-Rundung als ausgewiesene V1-Annahme konkretisiert. Die V1 verwendete normalisierte Partnerabhängigkeiten. D-0042/43 waren mit Wochenretry, Dispoabruf und Verwertung nach drei offenen Monatsraten umgesetzt und gestresst. D-0128 legte den V1-Szenariostartwert fest; historische Einkaufsbelege blieben ausdrücklich außerhalb der Prototypbilanz. Details stehen in [CP-0180](checkpoints/MCP-2026103001.md#cp-0180), [CP-0179](checkpoints/MCP-2026103001.md#cp-0179) und [V1-Modellblatt](../../prototype/V1-MODELL.md). Der spätere Stand ist CP-0187/CP-0188.
+Damals war CP-0182 der neueste A01-Checkpoint. T-0001, T-0008, T-0010 und T-0011 waren abgeschlossen. D-0120 bis D-0129 waren in den aktiven Fachunterlagen konsolidiert. Der Dispozins im Prototyp folgte D-0023 als 8 % relativer Aufschlag auf den individuellen FKQ-Unternehmenszins; D-0127 wurde nach D-0129 mit Actual/365 und Monatsend-Rundung als ausgewiesene V1-Annahme konkretisiert. Die V1 verwendete normalisierte Partnerabhängigkeiten. D-0042/43 waren mit Wochenretry, Dispoabruf und Verwertung nach drei offenen Monatsraten umgesetzt und gestresst. D-0128 legte den V1-Szenariostartwert fest; historische Einkaufsbelege blieben ausdrücklich außerhalb der Prototypbilanz. Details stehen in [CP-0180](checkpoints/MCP-2026103001.md#cp-0180), [CP-0179](checkpoints/MCP-2026103001.md#cp-0179) und [V1-Modellblatt](../../simulation/V1-MODELL.md). Der spätere Stand ist CP-0187/CP-0188.
 
 ### Historische Fortschreibung – Nutzerentscheidungen D-0120 bis D-0127 (CP-0160 bis CP-0177)
 
@@ -2626,3 +2626,7 @@ T-0201 ist mit A09-PASS abgeschlossen. Beide Pakete verwenden die Build-ID d29b1
 ## CP-0939 – Folgepaket aus dem Nutzertest
 
 A09 bestätigte den Web-Neustart und den erweiterten Speicherablauf am neuen Paket. Windows und Mobil enthalten 82 identische Webdateien. Windows startet aus dem entpackten ZIP mit portabler Laufzeit. Der mobile Gerätebeleg braucht einen erreichbaren privaten HTTPS-Ursprung. T-0197 bis T-0200 führen die offenen Mechaniken. [Befundmatrix](0.14-quality.md#nutzertest-16-punkte) · [CP-0939](checkpoints/CP-0939.md)
+
+## CP-0944 – 0.141-Testdownloads
+
+Nutzer-PASS und Freigabe für öffentliche Testdownloads liegen vor. Der separate Zweig `test-downloads-0.141` enthält nur die zwei unveränderten ZIPs und ihre Prüfsummen. A09 bestätigte beide anonymen Voll-Downloads mit SHA-256. Der Quellzweig enthält nur die Spielquellen und versionsgebundene Links. T-0202 bleibt für den unabhängigen Start und Spielstandnachweis aus den heruntergeladenen Paketen auf Windows sowie Mobilgeräten offen. [CP-0944](checkpoints/CP-0944.md) · [Plattformmatrix](../build-0.141.md)

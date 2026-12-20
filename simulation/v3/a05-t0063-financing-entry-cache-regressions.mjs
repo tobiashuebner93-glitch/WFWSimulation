@@ -29,8 +29,8 @@ for (const expression of ["import('./late.js')", 'import(variable)']) {
 
 const modules = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g)];
 assert.equal(modules.length, 1, 'the V3 run page has one module entry');
-const moduleUrl = new URL(modules[0][1], 'https://example.invalid/prototype/v3/run.html');
-assert.equal(moduleUrl.pathname, '/prototype/v3/run.js', 'the entry points at the V3 shared-run module');
+const moduleUrl = new URL(modules[0][1], 'https://example.invalid/simulation/v3/run.html');
+assert.equal(moduleUrl.pathname, '/simulation/v3/run.js', 'the entry points at the V3 shared-run module');
 assert.equal(moduleUrl.searchParams.get('v'), expectedJsToken, 'the entry token is the SHA-256 of exact run.js bytes');
 assert.equal(moduleUrl.searchParams.get('graph'), graph.graphToken, 'entry URL names the current full static-module graph');
 assert.doesNotMatch(moduleUrl.search, /refresh=/, 'cache busting is tied to shipped code, not an ad-hoc browser refresh parameter');
@@ -42,17 +42,17 @@ assert.deepEqual(importMap.imports, graph.imports, 'all current graph URLs are g
 assert.equal(graph.modules.length, Object.keys(importMap.imports).length, 'direct and transitive modules all have a map entry');
 assert.ok(graph.modules.length > 15, 'the binding covers a nontrivial transitive module graph');
 for (const [key, value] of Object.entries(importMap.imports)) {
-  const sourceUrl = new URL(key, 'https://example.invalid/prototype/v3/run.html');
-  const versionedUrl = new URL(value, 'https://example.invalid/prototype/v3/run.html');
+  const sourceUrl = new URL(key, 'https://example.invalid/simulation/v3/run.html');
+  const versionedUrl = new URL(value, 'https://example.invalid/simulation/v3/run.html');
   assert.equal(versionedUrl.pathname, sourceUrl.pathname, `${key} keeps its source path`);
   assert.equal(versionedUrl.searchParams.get('graph'), graph.graphToken, `${key} is bound to the graph hash`);
 }
 for (const module of graph.modules) {
-  const moduleUrl = new URL(`/prototype/${path.relative(path.resolve(htmlDirectory, '..'), module.path).split(path.sep).join('/')}`, 'https://example.invalid');
+  const moduleUrl = new URL(`/simulation/${path.relative(path.resolve(htmlDirectory, '..'), module.path).split(path.sep).join('/')}`, 'https://example.invalid');
   for (const dependency of module.dependencies) {
     const dependencyRelativeToHtml = path.relative(htmlDirectory, dependency).split(path.sep).join('/');
     const key = dependencyRelativeToHtml.startsWith('.') ? dependencyRelativeToHtml : `./${dependencyRelativeToHtml}`;
-    const mappedUrl = new URL(importMap.imports[key], 'https://example.invalid/prototype/v3/run.html');
+    const mappedUrl = new URL(importMap.imports[key], 'https://example.invalid/simulation/v3/run.html');
     const unversionedDependency = new URL(`./${path.relative(path.dirname(module.path), dependency).split(path.sep).join('/')}`, moduleUrl);
     assert.equal(mappedUrl.pathname, unversionedDependency.pathname, 'the browser import-map target resolves to the requested dependency');
     assert.equal(mappedUrl.searchParams.get('graph'), graph.graphToken, 'the dependency gets a fresh graph-versioned module URL');
@@ -69,14 +69,14 @@ assert.notEqual(changedGraph.graphToken, graph.graphToken, 'changing only a tran
 
 const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)];
 assert.equal(stylesheets.length, 1, 'the V3 run page has one stylesheet entry');
-const stylesheetUrl = new URL(stylesheets[0][1], 'https://example.invalid/prototype/v3/run.html');
-assert.equal(stylesheetUrl.pathname, '/prototype/v3/run.css', 'the entry points at the V3 run stylesheet');
+const stylesheetUrl = new URL(stylesheets[0][1], 'https://example.invalid/simulation/v3/run.html');
+assert.equal(stylesheetUrl.pathname, '/simulation/v3/run.css', 'the entry points at the V3 run stylesheet');
 assert.equal(stylesheetUrl.searchParams.get('v'), expectedCssToken, 'the stylesheet token is the SHA-256 of exact run.css bytes');
 
 const logo = html.match(/<a\b[^>]*class="brand"[^>]*href="([^"]+)"/);
 assert.ok(logo, 'the run page has its expected self-navigation logo');
-const logoUrl = new URL(logo[1], 'https://example.invalid/prototype/v3/run.html');
-assert.equal(logoUrl.pathname, '/prototype/v3/run.html', 'the logo returns to the V3 run page');
+const logoUrl = new URL(logo[1], 'https://example.invalid/simulation/v3/run.html');
+assert.equal(logoUrl.pathname, '/simulation/v3/run.html', 'the logo returns to the V3 run page');
 assert.equal(logoUrl.searchParams.get('v'), `build-${runJsSha256}-${runCssSha256}-${graph.graphHash}`, 'logo navigation is bound to entry, style, and full graph bytes');
 
 console.log(`A05 T-0063 full run-module graph cache regressions PASS (${graph.modules.length} modules; transitive byte mutation changes graph token)`);

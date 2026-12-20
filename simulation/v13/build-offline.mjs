@@ -5,7 +5,7 @@ import { resolve, join } from 'node:path';
 import { benchmarkBuild } from './benchmark-build.mjs';
 
 const output = process.argv[2];
-assert.ok(output, 'Aufruf: node prototype/v13/build-offline.mjs <Ausgabeverzeichnis>');
+assert.ok(output, 'Aufruf: node simulation/v13/build-offline.mjs <Ausgabeverzeichnis>');
 const artifactRoot = resolve(output);
 const root = new URL('../', import.meta.url);
 const build = benchmarkBuild();

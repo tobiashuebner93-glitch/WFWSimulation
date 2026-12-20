@@ -1,8 +1,12 @@
-# Werkstatt V1 – browserfähige Jahres-Simulation
+# Gründerkurs – aktuelle Simulation
 
-## Starten
+Der aktuelle Einstieg liegt in [build-0.14](build-0.14/). Dieses Verzeichnis enthält Menü, Speicherung und Paketbau. Die gemeinsame Betriebslogik liegt in [v13](v13/) und nutzt Fachmodule der früheren Versionen. Das Buildmanifest führt die tatsächlich benötigten Dateien auf. [Bauanleitung und Abnahme](../docs/build-0.141.md)
 
-Im Repository-Root: `python -m http.server 8001` und dann [http://localhost:8001/prototype/](http://localhost:8001/prototype/) öffnen. Alternativ `python -m http.server 8001 --directory <Repository-Pfad>`. ES-Module laufen über HTTP; es gibt keine externen Laufzeitabhängigkeiten. Der Spielstand bleibt lokal im Browser gespeichert.
+## Historische Referenz · Werkstatt V1
+
+### V1 starten
+
+Im Repository-Root: `python -m http.server 8001` und dann [http://localhost:8001/simulation/](http://localhost:8001/simulation/) öffnen. Alternativ `python -m http.server 8001 --directory <Repository-Pfad>`. ES-Module laufen über HTTP; es gibt keine externen Laufzeitabhängigkeiten. Der Spielstand bleibt lokal im Browser gespeichert.
 
 ## Spielumfang
 

@@ -5,16 +5,16 @@ on:
   pull_request:
     paths:
       - '.github/workflows/tauri-windows-pilot.yml'
-      - 'prototype/desktop/**'
-      - 'prototype/v3/**'
-      - 'prototype/*.js'
+      - 'simulation/desktop/**'
+      - 'simulation/v3/**'
+      - 'simulation/*.js'
   push:
     branches: [main]
     paths:
       - '.github/workflows/tauri-windows-pilot.yml'
-      - 'prototype/desktop/**'
-      - 'prototype/v3/**'
-      - 'prototype/*.js'
+      - 'simulation/desktop/**'
+      - 'simulation/v3/**'
+      - 'simulation/*.js'
 
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
     runs-on: windows-2022
     defaults:
       run:
-        working-directory: prototype/desktop
+        working-directory: simulation/desktop
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,7 +73,7 @@ jobs:
       - name: Cache Cargo artifacts
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: prototype/desktop/src-tauri -> target
+          workspaces: simulation/desktop/src-tauri -> target
 
       - name: Install pinned Tauri CLI
         run: npm install --global @tauri-apps/cli@2.12.4
@@ -89,8 +89,8 @@ jobs:
         with:
           name: werkstatt-v3-tauri-windows-x64-${{ github.sha }}
           path: |
-            prototype/desktop/src-tauri/target/release/werkstatt-desktop-pilot.exe
-            prototype/desktop/src-tauri/Cargo.lock
+            simulation/desktop/src-tauri/target/release/werkstatt-desktop-pilot.exe
+            simulation/desktop/src-tauri/Cargo.lock
           if-no-files-found: error
           retention-days: 14
 

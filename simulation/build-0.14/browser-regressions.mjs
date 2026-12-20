@@ -20,7 +20,7 @@ const sha256 = value => createHash('sha256').update(value).digest('hex');
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 const { buildSha256, ...unsignedManifest } = manifest;
 assert.equal(sha256(JSON.stringify(unsignedManifest)), buildSha256);
-assert.equal(manifest.version, '0.14');
+assert.equal(manifest.version, '0.141');
 assert.equal(sha256(await readFile(join(root, manifest.launcher.name))), manifest.launcher.sha256);
 for (const [file, hash] of Object.entries(manifest.files)) {
   assert.equal(sha256(await readFile(join(root, manifest.webRoot, file))), hash, file);
@@ -341,8 +341,8 @@ try {
   const history = JSON.parse(await readFile(fixtureSource, 'utf8'));
   browser = await startEdge();
   await browser.open();
-  assert.equal(await read(() => document.title), 'Gründerkurs – Die Wirtschaftssimulation · 0.14');
-  assert.equal(await text('#buildLabel'), 'Build 0.14');
+  assert.equal(await read(() => document.title), 'Gründerkurs – Die Wirtschaftssimulation · ' + manifest.version);
+  assert.equal(await text('#buildLabel'), 'Build ' + manifest.version);
   assert.match(await text('#releaseNotice'), /Interner Testbuild.*nicht zur Veröffentlichung freigegeben/);
   assert.deepEqual(await read(() => [...document.querySelectorAll('#menuActions button')].map(item => item.textContent)),
     ['Fortsetzen', 'Neues Spiel', 'Spielstand laden', 'Einstellungen']);

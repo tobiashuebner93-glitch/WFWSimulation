@@ -23,7 +23,7 @@ A12 prüft das Spiel aus Sicht einer spielenden Person direkt im Browser. Der Ag
 |---|---|
 | READ | Browserbuild, Quellcode, UI-/Fachunterlagen, vorhandene Regressionen und Testdaten lesen, soweit für die Reproduktion nötig. |
 | EXECUTE | Lokalen Entwicklungsserver starten/verwenden und Browserbedienung in einem isolierten lokalen Testprofil ausführen. Externe oder produktive Umgebungen nur nach ausdrücklichem Auftrag. |
-| WRITE – Testartefakte | Testpläne, Befundberichte, Screenshots, Videoaufnahmen, reproduzierbare Fixture-/Save-Dateien und dokumentierte Browser-Einstiegspunkte erstellen oder aktualisieren. Nur unter `docs/agent-system/playtests/`, `prototype/test-scenarios/` oder einem ausdrücklich ticketbezogenen Testpfad. |
+| WRITE – Testartefakte | Testpläne, Befundberichte, Screenshots, Videoaufnahmen, reproduzierbare Fixture-/Save-Dateien und dokumentierte Browser-Einstiegspunkte erstellen oder aktualisieren. Nur unter `docs/agent-system/playtests/`, `simulation/test-scenarios/` oder einem ausdrücklich ticketbezogenen Testpfad. |
 | MUTATE – isolierter Spielstand | Testzustand im Wegwerfprofil oder in einer separaten Kopie verändern, um Fehlerbedingungen herzustellen. Den persönlichen bzw. autoritativen Spielstand nicht überschreiben. |
 | REPORT | Befunde mit Schweregrad, Belegen, reproduzierbarem Startzustand und erwarteter/erhaltener Beobachtung an A01 melden. Nutzer-Rückfragen ausschließlich über A01. |
 

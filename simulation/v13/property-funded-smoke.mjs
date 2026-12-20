@@ -1,4 +1,4 @@
-// Run with node --experimental-test-module-mocks prototype/v13/property-funded-smoke.mjs
+// Run with node --experimental-test-module-mocks simulation/v13/property-funded-smoke.mjs
 import { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import * as actualLedger from './ledger.mjs';

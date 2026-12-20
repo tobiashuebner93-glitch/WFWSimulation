@@ -9,7 +9,7 @@ const htmlPath = path.join(moduleDirectory, 'run.html');
 const runJsPath = path.join(moduleDirectory, 'run.js');
 const runCssPath = path.join(moduleDirectory, 'run.css');
 const importMapId = 'v3-run-module-graph';
-const sampleBase = new URL('https://example.invalid/prototype/v3/run.html');
+const sampleBase = new URL('https://example.invalid/simulation/v3/run.html');
 
 function pathWithinPrototype(filePath) {
   const relativePath = path.relative(prototypeRoot, filePath).split(path.sep).join('/');

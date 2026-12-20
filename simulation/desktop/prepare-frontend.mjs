@@ -13,7 +13,7 @@ function collect(relativeFile) {
   if (sources.has(relativeFile)) return;
   const absoluteFile = path.resolve(prototypeRoot, relativeFile);
   if (!absoluteFile.startsWith(`${prototypeRoot}${path.sep}`) || !fs.existsSync(absoluteFile)) {
-    throw new Error(`V3 runtime dependency missing or outside prototype/: ${relativeFile}`);
+    throw new Error(`V3 runtime dependency missing or outside simulation/: ${relativeFile}`);
   }
   const source = fs.readFileSync(absoluteFile, 'utf8');
   sources.set(relativeFile, source);

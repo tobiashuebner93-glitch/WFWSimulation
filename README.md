@@ -1,2 +1,14 @@
-# WFWSimulation
-Wirtschaftssimulation mit Lerncoach
+# Gründerkurs – Die Wirtschaftssimulation
+
+**0.141 · Interner Testbuild**
+
+**[Aktuelle Mobilversion](builds/mobile/README.md)** · **[Aktuelle Windows-Version](builds/windows/README.md)**
+
+Der Quellstand und die zum Download freigegebenen Pakete werden getrennt geführt. Die Plattformseiten nennen die verfügbare Version und den passenden Startweg.
+
+## Projekt
+
+- [Simulation](simulation/build-0.14/) mit gemeinsamem Spielcode für beide Plattformen. Der Verzeichnisname erhält die bestehende Startadresse.
+- [Build und Abnahme](docs/build-0.141.md) mit Paketprüfung und Freigabeablauf.
+- [Projektdokumentation](docs/) einschließlich [Zielen](docs/agent-system/goals.md) und [Tickets](docs/agent-system/ticket-board.md).
+- [Agentenanweisungen](AGENTS.md) und [Rollen](agents/agent-structure.md).

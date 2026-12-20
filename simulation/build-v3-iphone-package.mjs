@@ -16,7 +16,7 @@ const importPattern = /\b(?:from\s*|import\s*)(['"])([^'"]+)\1/g;
 function collect(file) {
   if (sources.has(file)) return;
   const absolute = path.resolve(prototypeRoot, file);
-  if (!absolute.startsWith(`${prototypeRoot}${path.sep}`) || !fs.existsSync(absolute)) throw new Error(`Laufzeitmodul fehlt oder liegt außerhalb von prototype/: ${file}`);
+  if (!absolute.startsWith(`${prototypeRoot}${path.sep}`) || !fs.existsSync(absolute)) throw new Error(`Laufzeitmodul fehlt oder liegt außerhalb von simulation/: ${file}`);
   const source = fs.readFileSync(absolute, 'utf8');
   sources.set(file, source);
   for (const match of source.matchAll(importPattern)) {

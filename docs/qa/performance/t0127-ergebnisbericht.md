@@ -53,8 +53,8 @@ DataClone-, History-, Save-/Restore-, Run-, Markt-, Produkt-, Kosten-, Finance-/
 
 Echter In-App-Browser: Live-Tageslauf und Endpaket gestartet, Save/JSON-Datei/Load, Datum zurückgesetzt und danach weitergespielt; Logo wechselt ohne Neustart zum Büro. Smartphone390×844 und Tablet768×1024, feste Reiter bedienbar, kein horizontaler Dokumentüberlauf, keine Konsolenfehler. Kein physisches iOS-/Safari- oder Geräte-RAMtesting. Der letzte Artefaktneubau entfernt nur eine zusätzliche EOF-Leerzeile der bereits visuell geprüften CSS.
 
-- [Aktuelles iPhone-/iPad-ZIP](../../../prototype/v3-mobile-package/werkstatt-v3-iphone-ipad.zip)
-- [Paketmanifest](../../../prototype/v3-mobile-package/werkstatt-v3-mobile-manifest.json): 33 Quellhashes, 31 Module, vier ZIP-Mitglieder; A10 unabhängig PASS. Working-Tree-Build auf Basis63c4550, kein Commit-/Pushbeleg.
+- [Aktuelles iPhone-/iPad-ZIP](../../../simulation/v3-mobile-package/werkstatt-v3-iphone-ipad.zip)
+- [Paketmanifest](../../../simulation/v3-mobile-package/werkstatt-v3-mobile-manifest.json): 33 Quellhashes, 31 Module, vier ZIP-Mitglieder; A10 unabhängig PASS. Working-Tree-Build auf Basis63c4550, kein Commit-/Pushbeleg.
 - [Smartphonebeleg](browser/t0127-final-package-phone.jpg) und [Tabletbeleg](browser/t0127-final-package-tablet.jpg).
 
 ## Reproduktion und Provenienz
