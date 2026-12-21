@@ -2533,3 +2533,11 @@ A01 führt das M8-RAM-Gate für Build `0a46343198b7a09e3aac1082e6ea942bf8d9483fe
 16.12.2026 · BESTÄTIGT · MG-002/V13 O8. Nutzerantwort auf CP-0936 und die offengelegte Restabweichung: „Mir reichen die Ergebnisse für ein PASS“.
 
 A01 wertet die Antwort als Freigabe für O8 am geprüften Build `d64fd6268342f762478c572607235406cb52b73c1c2c8ef510b9647149c711e3`. Der 365-Tage-Lauf im Betrieb erreicht 30,10 % weniger Spitzen-RSS, der Betrieb mit Training 29,20 %. Das Trainingsbudget gilt für diesen Build als **PASS durch Nutzerfreigabe**. Seine Messabweichung von 1.369.293 Byte bleibt dokumentiert. Die Freigabe betrifft dieses Abnahmekriterium und diesen Build. Das zusätzliche 60-%-Stretch-Ziel bleibt offen. [CP-0935](checkpoints/CP-0935.md) · [CP-0936](checkpoints/CP-0936.md) · [CP-0937](checkpoints/CP-0937.md)
+
+## D-0270 – A09-Testplan als Skill und regelmäßige Retro-Prüfung
+
+**BESTÄTIGT · Nutzerauftrag vom 20.12.2026 · MG-002/0.141/T-0207.** Der Muss-/Soll-/Kann-Testplan wird als Repository-Skill für A09 verankert. A09 prüft ihn bei den bereits festgelegten Retro-Auslösern: nach jedem 250. CP umfassend, nach erfolgreichen Commits und Pushes als Delta-Check. A09 meldet A01 begründete Änderungen oder `keine Änderung`. Änderungen an Testpflichten, Prioritäten oder Release-Gates werden dem Nutzer als Ja/Nein/Gegenvorschlag vorgelegt und erst nach Bestätigung eingetragen. A09s unabhängige QA und die bestehenden Freigabegrenzen bleiben erhalten. [CP-0949](checkpoints/CP-0949.md)
+
+## D-0271 – Arbeitsweise und Zielgröße des Master Agent
+
+**BESTÄTIGT · Nutzerantworten zur Zusammenarbeit · versionsübergreifend.** A01 plant je neuem oder neu zugeschnittenem Ziel genau einen durchgehend spielbaren Kernablauf mit höchstens zehn binären, einzeln prüfbaren Kriterien. Bei Überschreitung wird vor der Umsetzung in kleinere Teilziele geteilt. Je Ziel werden Umsetzungsstand und unabhängiger A09-Prüfstand getrennt ausgewiesen. Ein Ticket hat einen verantwortlichen Agenten; zusammenhängende Ergebnisse werden gebündelt reviewt. Die erste Spielebene zeigt wirtschaftliche Entscheidungen, Details sind optional einsehbar. Nutzer-PASS wird über eine kurze Checkliste an konkrete Pakete, Geräte und Abläufe gebunden. Die bisherigen Freigabe- und Berichtspflichten bleiben bestehen. [Master Agent](../../agents/Master%20Agent.md) · [CP-0950](checkpoints/CP-0950.md)

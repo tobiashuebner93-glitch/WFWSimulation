@@ -88,6 +88,8 @@ Nach jeder abgeschlossenen A09-Prüfung endet der Durchgang mit dem [Versionsfor
 
 Gebündelte CP-Review, Retro und Analyse erfolgen nach jedem 250. CP (CP-0250, CP-0500, CP-0750 usw.), nicht nach jedem einzelnen CP oder Arbeitsauftrag. Zusätzlich wird nach jedem erfolgreichen Commit und jedem erfolgreichen Push geprüft. CP-Nummern werden nie zurückgesetzt. Spätere Nutzeranweisungen haben Vorrang vor älteren CP-/MCP-Texten; bestätigte CPs/MCPs werden nicht rückwirkend geändert.
 
+A09 verwendet für die Testauswahl und die Planprüfung in jeder regulär ausgelösten Retro den [A09-Testplan-Skill](../.agents/skills/wfw-a09-test-plan/SKILL.md). Nach Commit/Push prüft A09 nur Änderungen und neue Befunde; bei jedem 250. CP bewertet A09 die Entwicklung seit der letzten Planprüfung umfassend. A01 koordiniert die Übernahme und holt für Regel-/Prioritätsänderungen die Nutzerbestätigung ein; A09 pflegt danach den dynamischen [Testplan](../docs/agent-system/test-plan.md) oder dokumentiert, dass keine Änderung nötig ist.
+
 ## Versionsübergreifendes Rechtsaktualitäts-Gate
 
 Für rechtlich relevante Entscheidungen gilt D-0161 und das [Rechtsrahmenregister](../docs/legal/legal-framework-register.md): aktuelle Rechtslage unabhängig vom Simulationsjahr; Registerprüfung vor Abschluss jedes V; Auswirkungen vor Release in allen betroffenen Stellen beheben. Zuständigkeiten: A08 Quellen/Änderungsimpact, A01 Register und Koordination, fachliche Rollen Änderungen, A09 Vollständigkeits-/Regressiongate.

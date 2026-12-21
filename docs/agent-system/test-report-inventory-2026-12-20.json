@@ -1,0 +1,1099 @@
+{
+  "date": "2026-12-20",
+  "scope": [
+    "docs/test-reports",
+    "docs/agent-system/test-reports"
+  ],
+  "note": "References exclude the historical CP-0500 candidate inventory and the file itself; classification is a heuristic on the header, not a test-run success rate.",
+  "files": [
+    {
+      "path": "docs/test-reports/a09-a05-macro-restore-rereview.md",
+      "sha256": "206fe0986f05b51b420c56a706de4c131e79e411844f07a53cbfa5d8655a8152",
+      "bytes": 4125,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-cp0324-0325-v3-market-macro-package-review.md",
+      "sha256": "df2ac66c19984357b7ce6ca8bc27fbf8152a61b02f024febc3d817fe30723677",
+      "bytes": 6161,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-cp0328-macro-restore-hardening-rereview.md",
+      "sha256": "901def468277766374408e84fa2e09731414bdf92d50fd8ca2ab00da36ab47f4",
+      "bytes": 4780,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0331.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-cp0329-cp0333-macro-ui-rereview.md",
+      "sha256": "4c50f60a0e31924df93cd30745dbec050062e0b23f95bcd25033acc4d3863daf",
+      "bytes": 4275,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0335.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0063-f01-f03-runtime-rereview.md",
+      "sha256": "210eec57d883f74b93fadd08b77098adf43014e06af31b5838f969431b1befbf",
+      "bytes": 4346,
+      "classification": "scoped_pass",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0063-macro-final-rereview.md",
+      "sha256": "16bcd8232bad94cec70987b3f9eae28860b542760d1d7e2c5805bb762c6663f2",
+      "bytes": 9540,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0063-macro-final-rereview2.md",
+      "sha256": "688aeb618009ac8817e6a6ba7ca700144b316c255c64b842b3351b33c2beeb01",
+      "bytes": 8175,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/accounting/a03-t0063-final-finance-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0063-macro-runtime-qa.md",
+      "sha256": "fa835d3ef18e9785dcef38175ea16ccea8207f49104b98c7041d62e631cb95e0",
+      "bytes": 7941,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/research/a08-t0063-observation-provenance-review.md",
+        "docs/simulation/a02-t0063-arbeitsbericht.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0063-macro-ui-review.md",
+      "sha256": "723e906b8154f1880ca2ae1f7c5eeddbdaeeb931424850e5b7f8be9935be885e",
+      "bytes": 9233,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/architecture/a11-t0069-v3-integration-assessment.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0063-spi-unabhaengige-qa.md",
+      "sha256": "449dd20fe5098b4c72ff93362ae1585402d5dbc704b36a6291eb3c0f872f3a6b",
+      "bytes": 1582,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0064-runtime-final-rereview.md",
+      "sha256": "4cdfcc83cad5e0a1a12ce9248e600963f5ebd9a8eb0b2fdab6b8db93ff0d6ab7",
+      "bytes": 3667,
+      "classification": "scoped_pass",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0064-runtime-rereview.md",
+      "sha256": "154429b058143f26b2df1f6adc249cb6e5a646be0f0bc64959273950cd0ee77c",
+      "bytes": 4362,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/simulation/a02-t0064-v3-runtime-arbeitsbericht.md",
+        "docs/test-reports/a09-t0064-runtime-final-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0064-t0068-erstreview.md",
+      "sha256": "8b716dcc204d699ebf3dcbb921d56a56022722103a050e8090a4e3ca72fe2260",
+      "bytes": 2419,
+      "classification": "partial_or_open",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0064-ui-status-rereview.md",
+      "sha256": "645638475a7b60d291065bb871dcb4e5225cf6788a14822f368b3807e2606352",
+      "bytes": 2356,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/test-reports/a09-t0064-runtime-final-rereview.md",
+        "docs/test-reports/a09-t0064-runtime-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0064-v3-contract-review.md",
+      "sha256": "56996b1c06b40b5d62a22f3e2280007d68e54aa94a3f7228a4aef0d6305f02ac",
+      "bytes": 1471,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0064-v3-runtime-qa.md",
+      "sha256": "8f152184fd16278d92dda8ae61b3b520cadc93f0b1fc6b3654d71a662c4c8b40",
+      "bytes": 5100,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/test-reports/a09-t0064-ui-status-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0065-market-final-rereview.md",
+      "sha256": "c5bea7d01b0b5623f30dec9e956c69bedd8cbaf6655fd25cd26992be0f749f43",
+      "bytes": 6694,
+      "classification": "partial_or_open",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0065-market-final-rereview2.md",
+      "sha256": "0edcf62ece6c3c53b50a443c9b4f8f951fbc677e6e0a630b4c18a7ada289c658",
+      "bytes": 5555,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/a11-t0110-v3-daten-und-aenderungsgrenzen.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0065-market-runtime-review.md",
+      "sha256": "844a0cd20308389a5a891be51d9f4c328621cd3851500efb40563c70abe42e7a",
+      "bytes": 8525,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/research/a08-t0065-market-provenance-review.md",
+        "docs/simulation/a05-t0064-ui-arbeitsbericht.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0065-market-sample-threshold-review.md",
+      "sha256": "e13a53963e8ce6984b0103bcdf22b50db7d1eb3cd70bb910bc900f0f5cf70bca",
+      "bytes": 5009,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/research/a08-t0065-public-market-data-suitability.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0065-market-ui-final-review.md",
+      "sha256": "011201eba1e66a4ad7eaed70acf72e3f07dae89c6d1ad66f587cd2a06ef8dd57",
+      "bytes": 5187,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/a11-t0110-v3-daten-und-aenderungsgrenzen.md",
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/research/a08-t0065-public-market-data-suitability.md",
+        "docs/simulation/a05-t0064-ui-arbeitsbericht.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0065-v3-price-score-adversarial-review.md",
+      "sha256": "cc8a56604687796c3f0aeb9297e4a4bf629161d1401f3265ee1c4bdeb444c4c0",
+      "bytes": 5908,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0322.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0066-gate-matrix-review-2026-11-05.md",
+      "sha256": "63a42c55643edc85e2591d6812331ab9a14ac5b742303f3db665cae33e167193",
+      "bytes": 7153,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/ticket-board.md",
+        "docs/agent-system/checkpoints/CP-0501.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0066-runtime-rereview.md",
+      "sha256": "553eb94f09c240e60bd1520c470134b7a0c7d14f1aee0509adbd76749f315795",
+      "bytes": 4134,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/architecture/a11-t0069-v3-integration-assessment.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0066-runtime-review.md",
+      "sha256": "f3c96f613bd946235fdeb1f301ee0a7a2aec69b5d156d439037737a9f7a50d64",
+      "bytes": 6564,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/simulation/a02-t0066-runtime-arbeitsbericht.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0067-bab-ui-adversarial-rereview-CP0296.md",
+      "sha256": "6b5c7d998051db304a821d81c487eda4886c7f6827cdc0370cb0087134dfdff8",
+      "bytes": 6139,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0297.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0067-finance-final-rereview.md",
+      "sha256": "0c6d301618acb3a82d182ff6c23d8c182243e0b60754413ccefa022e32c41414",
+      "bytes": 5809,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/test-reports/a09-t0067-independent-focused-review-2026-11-05.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0067-finance-ui-qa.md",
+      "sha256": "9a2e5ff10cff2f09ff51622c84a164fd11d3b8661d8efadd4158c36b7cb20458",
+      "bytes": 8731,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/accounting/a03-t0067-v3-reconciliation-vectors.md",
+        "docs/test-reports/a09-t0067-finance-final-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0067-independent-focused-review-2026-11-05.md",
+      "sha256": "ecdb7014b235ff5a334d74613bbe34d63d7844324356e14669208de8c268b335",
+      "bytes": 4799,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/collaboration-state.md",
+        "docs/agent-system/ticket-board.md",
+        "docs/agent-system/checkpoints/CP-0501.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0068-completeness-nonmutation-final.md",
+      "sha256": "613dfdd73c9961253435cb76713dc9af7e3f7fc531f7608df544d300a494c8cf",
+      "bytes": 8673,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/learning/a06-t0068-arbeitsbericht.md",
+        "docs/research/a08-t0068-final-sources-rereview3.md",
+        "docs/test-reports/a09-t0068-learning-route-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0068-learning-route-rereview.md",
+      "sha256": "dc7f73938ccc2af10624a82b2de137a3df73daeee14741080954aa6c658ed8a4",
+      "bytes": 9422,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/accounting/a03-t0068-learning-finance-review.md",
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/architecture/a11-t0069-v3-integration-assessment.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0068-learning-route-review.md",
+      "sha256": "c1373593f33638636c6a9a009ec2d54d8e808c661387b67202df9bbcd6b67b8d",
+      "bytes": 4653,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-authorized-recipient-rereview.md",
+      "sha256": "854b8fcf43e857c352a58240d81388d3962c4adcd544010567e04061db357895",
+      "bytes": 3284,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0308.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-contract-review.md",
+      "sha256": "ae03d328dd3d14e3cf57d7bc738e0cd30e131c8f6993807816caca39511ed048",
+      "bytes": 8999,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-d0165-finance-preview-review.md",
+      "sha256": "fc99a25f0020f00ded50bb3eb88d90497fa4a14c97da308de43b53f8977d9800",
+      "bytes": 3843,
+      "classification": "scoped_pass",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-d0168-run-day-payment-review.md",
+      "sha256": "ee13727e3a4d30cd49114f52c5df37809778093400ebb5f877bd47005eee3541",
+      "bytes": 3905,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0320.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-delivery-ui-review.md",
+      "sha256": "f85a51a026684a39d498e58b8607acdbba59d97b700aeffabfab7a73ac1a3be0",
+      "bytes": 5078,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-f3-rereview.md",
+      "sha256": "15ea40038ea106e7fc138b3aa57bd604b363448ad33b3d8b46c82e8b14533718",
+      "bytes": 3789,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0315.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-finance-runtime-rereview.md",
+      "sha256": "050213339aa537a1ba7f52f87a8ea5637d189abddbfc770f67b4f668e13dad8d",
+      "bytes": 3213,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0283.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-finance-runtime-review.md",
+      "sha256": "a54ee61361420db43271551dd73c45f009827e6032fd0e7b44be775de3cea204",
+      "bytes": 5123,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/accounting/a03-t0069-finance-runtime-arbeitsbericht.md",
+        "docs/test-reports/a09-t0069-finance-runtime-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-json-save-restore-rereview.md",
+      "sha256": "383ae1a9fa7234aacdf9392ecd0bb8ab58a6de594c658cdf2cea6f2cecf238e4",
+      "bytes": 3320,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0337.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-order-renderer-rereview.md",
+      "sha256": "40c236faaa67fbaf333e89fa9367e50d9ba3258b147684f2b71fbe5eb569bac9",
+      "bytes": 3079,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0311.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-order-smoke-restore-rereview.md",
+      "sha256": "be0885e504feaf009fee172c155b06f040cefead899e9978218dbb3647392a20",
+      "bytes": 4726,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0336.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-order-year-smoke-review.md",
+      "sha256": "87a040771e19975c8f11b50a6ed554b3887b155d5b83dd744da57773277e0ffe",
+      "bytes": 5720,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0334.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-run-orchestrator-rereview.md",
+      "sha256": "66364d505e4d1b8d1e3b2f3b53416579c2321eb056ed62954f81f053469586d0",
+      "bytes": 4692,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0284.md",
+        "docs/agent-system/checkpoints/CP-0285.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-run-orchestrator-review.md",
+      "sha256": "569a0217bc944f7506f821ef4eb35aa62fac0b3819b1942d64291fabd43d50f5",
+      "bytes": 6469,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0283.md",
+        "docs/simulation/a02-t0069-run-orchestrator-arbeitsbericht.md",
+        "docs/test-reports/a09-t0069-finance-runtime-rereview.md",
+        "docs/test-reports/a09-t0069-run-orchestrator-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a09-t0069-year-smoke-review.md",
+      "sha256": "1078e9b90dc7a9fe62af194e1d84344defb013a5df168c0e8a7db196871c32fa",
+      "bytes": 4284,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0295.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a12-t0064-browser-playtest.md",
+      "sha256": "60060e79a79620234f62c82745e8dd91632f06a9e41ae105d4312bdbaa72b878",
+      "bytes": 7614,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0280.md",
+        "docs/test-reports/a09-t0064-ui-status-rereview.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/test-reports/a12-t0069-run-ui-followup.md",
+      "sha256": "df4e8e7e709d05df6ebc7b13ef93e39d70f0cd3a0675c29c47e5bd7d5c7bc8a4",
+      "bytes": 4960,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0290.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a01-t0069-t0080-followup-cp0644.md",
+      "sha256": "abe219dcdc000546497bdab7bc2d3b726e472f36e0e195f89ceda3b195f6bc7f",
+      "bytes": 3218,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/collaboration-state.md",
+        "docs/agent-system/checkpoints/CP-0644.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a01-t0080-browser-followup-cp0643.md",
+      "sha256": "f7437fc54356260f1944021406e2d17908dd7c3a2f21185e50c2cd93e854f065",
+      "bytes": 1836,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/collaboration-state.md",
+        "docs/agent-system/ticket-board.md",
+        "docs/agent-system/checkpoints/CP-0643.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a01-v3-release-validation-cp0566.md",
+      "sha256": "36ca347c4e9bc33e6530d88af7415c2714fcca26d8a90f4ca2615ac73c3fa8e0",
+      "bytes": 5300,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/collaboration-state.md",
+        "docs/agent-system/goals.md",
+        "docs/agent-system/ticket-board.md",
+        "docs/agent-system/v13-integration-inventory.md",
+        "docs/agent-system/checkpoints/CP-0566.md",
+        "docs/legal/legal-framework-register.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a02-t0148-short-replay.md",
+      "sha256": "baedbf83450d5925ff61171f1766741de4ff78e21b7f8c3cbc1dfcdd8723e32f",
+      "bytes": 3629,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/ticket-board.md",
+        "docs/agent-system/checkpoints/CP-0645.md",
+        "docs/agent-system/checkpoints/CP-0646.md",
+        "docs/agent-system/checkpoints/CP-0647.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a09-t0069-current-gate-map-d0186.md",
+      "sha256": "914b1e3e4240623fc5074421d95c21a9596a6103e9f0ebff70c7ce888d2e4c34",
+      "bytes": 6765,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0557.md",
+        "docs/agent-system/checkpoints/CP-0558.md",
+        "docs/agent-system/checkpoints/CP-0559.md",
+        "docs/agent-system/checkpoints/CP-0560.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a09-t0069-qa-vorbereitung.md",
+      "sha256": "399fe4f42ab4512f30244f9bb863e495093a11dad6ce0225e6fc1a9665e8b151",
+      "bytes": 10554,
+      "classification": "unclassified",
+      "references": [
+        "docs/accounting/a03-t0069-v3-finance-handoff-matrix.md",
+        "docs/agent-system/test-reports/a09-t0069-current-gate-map-d0186.md",
+        "docs/architecture/a11-t0069-v3-integration-assessment.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a10-v3-release-package-cp0566.md",
+      "sha256": "9cf182da9d35b324fb3873eab9c6ff65410e4b6f8b8ddf0158d2deb408cb11a4",
+      "bytes": 4042,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/a11-v3-final-review-cp0566.md",
+      "sha256": "ce6084efd20d0e6a5c0c7ad75539dd1ff54f946559478570fb50c22c54b9c7a7",
+      "bytes": 2921,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/test-reports/a01-v3-release-validation-cp0566.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0061-v2-annual-smoke.json",
+      "sha256": "e17a5f122e6f83dceb626fa5f34e69dce7657971b32f8dcd65789e511ed605e5",
+      "bytes": 14295,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0265.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0061-v2-verifikation-194fbaa.json",
+      "sha256": "98fe3d30673082aa775471937f6bfe494d26002c09c92c3eb94c982a2586ec57",
+      "bytes": 2120,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0265.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A01-blocker-closeout.md",
+      "sha256": "953755b97261e7b9f17739823b1626511f7f8c9dedef317bc208b3ca6f55a46f",
+      "bytes": 4797,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0269.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A01-committed-source-regression-recheck.md",
+      "sha256": "34a5d97f70ffa84c8992d584a6ec212f596858b5ad9daa51c0674d798fb24159",
+      "bytes": 1856,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0273.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json",
+      "sha256": "734d4557274c2900d453a9b4ca013afcd24d9e9c4cb9bbe1cd082a65269a74c4",
+      "bytes": 5344,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.md",
+      "sha256": "741b5a14d632dd2bfd2c8415c0af68b5f9ef640eb18cfeefd8c6ed7193dc5ce4",
+      "bytes": 4194,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0271.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A01-touch-gate-followup.md",
+      "sha256": "63fc209db406ddea9695c1342e5cb998babf497c2e14a62990aa4af096918bac",
+      "bytes": 3041,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0271.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A02-financial-convention-review.md",
+      "sha256": "3190dbfe816aee027f9d2ba3d2a7eff724f60e60c9e3f871fd2f271a8b928ac5",
+      "bytes": 8921,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A02-phase8-implementation.md",
+      "sha256": "9d5d2fb8afdaa81db8f9ae152285918e6d4ba2bc6912ff62699d276b01a8430d",
+      "bytes": 5026,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A03-implementation-review.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A02-review.md",
+      "sha256": "ee359c0e8bc79a8a3c3063b2b481294c0b2f9db49ce8e3c376dcd05aaa3b652b",
+      "bytes": 4391,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A03-implementation-review.md",
+      "sha256": "d6c53c4d546de815b848a9feffee987e5d5fad817d4daeb6431bb4af2565051b",
+      "bytes": 5233,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A03-review.md",
+      "sha256": "10b6731f4e87aa400da3441073ffd3b14e19fae8bf35c4e4d0163043a3d2192a",
+      "bytes": 20611,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md",
+        "docs/agent-system/test-reports/T-0062-A02-financial-convention-review.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A04-review.md",
+      "sha256": "b425086442e8161091cb012c224fc16bb4afb110af58adbb2fae43eb251b0813",
+      "bytes": 3971,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A05-review.md",
+      "sha256": "40e47228ae504921b9dda0e5245de28ed2ace3ea3c7bd598ddd26b3f985b4bd3",
+      "bytes": 5195,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md",
+        "docs/agent-system/test-reports/T-0062-A09-g08-core-action-review.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A08-source-review.md",
+      "sha256": "d1e472b962f82560ba021e9ce9f82496caf1fae869d76f6d59aec8d2ba0b1fe5",
+      "bytes": 8857,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A09-final-commit-bound-review.md",
+      "sha256": "99ba12b0aef13fad90117df49ccb7fe254f07325928201d60847986a82b2d9be",
+      "bytes": 7723,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A09-final-release-committee-pass.md",
+      "sha256": "5c7b9dc18bcdfd22bb09a23e65b646a9b1dd048742b2408766bc4041886b1d21",
+      "bytes": 7462,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/v2-v12-goal-map.md",
+        "docs/agent-system/checkpoints/CP-0273.md",
+        "docs/agent-system/test-reports/a09-t0069-qa-vorbereitung.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A09-g08-core-action-review.md",
+      "sha256": "3859464d5761fa2c45e36c69c701137853a6b54da15864515113cd92a39114d6",
+      "bytes": 5859,
+      "classification": "negative_or_blocked",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A09-release-committee-followup.md",
+      "sha256": "250e2f4c27050d330dd51fe5d242345bf186c807705ee9412945cb5960bbcaa5",
+      "bytes": 8910,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0269.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A09-review.md",
+      "sha256": "1b87ea8237ab3028e61d51074abf95d6e64c2bd11ff0c59b35b97ebb10571749",
+      "bytes": 12854,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A09-touch-gates-followup.md",
+      "sha256": "68daab20396474bb42bdcf5147f855a6a8bab2390dea7857d24c1e7abb65cab6",
+      "bytes": 5728,
+      "classification": "partial_or_open",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A10-final-package-after-A05.md",
+      "sha256": "823f69f4c9d3c73411c3cf24c98c54a764145486f38cc64d4d0e2da663575afe",
+      "bytes": 4040,
+      "classification": "partial_or_open",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A10-final-package-commit-bound.md",
+      "sha256": "a2deddcfeabb80881e9fb535f86f1a5802d07744e969b714225e7ad48e3108e0",
+      "bytes": 3399,
+      "classification": "scoped_pass",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0273.md",
+        "docs/agent-system/test-reports/T-0062-A09-final-release-committee-pass.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A10-release-review.md",
+      "sha256": "0a0718e100e0a15c4d8ae060d3bc0d93fd41b71da8c065ff2519c367683ab4e4",
+      "bytes": 4543,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A11-integration-review.md",
+      "sha256": "f20db3e04f4a6a44c7514e22cc81c618018887b355b6afe7b6ff3dd02aeec10a",
+      "bytes": 6157,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-A12-browser-review.md",
+      "sha256": "e1e1c91ebfcf2bd8bd5a94dc8f30fa4597b4bf64f3d9b62c81e26688ed2e45d6",
+      "bytes": 3132,
+      "classification": "negative_or_blocked",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0267.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-finance.png",
+      "sha256": "c0f5cebc5bceef5a73ea075b4e7dd5b998f9e59309617f419a5dd03acbe8f6da",
+      "bytes": 48265,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-learning.png",
+      "sha256": "2cb98d7b6b5b99388df340c31bf2526aeaa265a814608690586e62052c905c08",
+      "bytes": 45177,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-mailbox.png",
+      "sha256": "99e3f18e6ae576342b111ae55f9187eb189e39c8b8b3bb76b0b0729adb0a16b9",
+      "bytes": 34398,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-marketing.png",
+      "sha256": "294555593cf967907fbae493cb5eadb329a3f17b7d5eaefcdb7f2c4d038dbc8c",
+      "bytes": 59221,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-offer.png",
+      "sha256": "4793bfa0db59b4be2d03c81dbffbe66fccdc19574ae1118e92d571687d2e78d2",
+      "bytes": 46426,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-procurement.png",
+      "sha256": "5a02f71052280e947067ab848ecae11c206d1776487755e43c250f31bd70e84c",
+      "bytes": 49148,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-keyboard-site.png",
+      "sha256": "d9db0df47cb5b933f8d2e2a17feba1fc08bbf9d89bbb74b9daf4993e1fa4ae4f",
+      "bytes": 44625,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-dashboard-message.png",
+      "sha256": "d4c1f4d08c21c64ccabc16cfb4788af7934abaa41a8378640bf4ee5da2dfcb26",
+      "bytes": 30170,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-finance-loan-early-repay.png",
+      "sha256": "218c0d12b4e54d50337c526ea767c79c4dc129568dde62f3ae14ceb6b81fcc51",
+      "bytes": 44167,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-finance.png",
+      "sha256": "9411a52770a4474bb7210035c926e87651b3889830ef6a907bed510ea7c5c497",
+      "bytes": 48947,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-learning.png",
+      "sha256": "e632b224d8ba4d8b58a619a1b4fa90b9ef62935a4388f857fe755afa9c6c6967",
+      "bytes": 47115,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-mailbox.png",
+      "sha256": "99e3f18e6ae576342b111ae55f9187eb189e39c8b8b3bb76b0b0729adb0a16b9",
+      "bytes": 34398,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-marketing.png",
+      "sha256": "6dcc4eec5ff8b174636a710adc03164dcfe2a8c009f26cd0af2f039a8a543eeb",
+      "bytes": 51696,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-offer.png",
+      "sha256": "4793bfa0db59b4be2d03c81dbffbe66fccdc19574ae1118e92d571687d2e78d2",
+      "bytes": 46426,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-orders-filter.png",
+      "sha256": "27694744cdc8f482e804f3a3cfa4acba5064498a4fa2d2d80a5f0d2fca53898d",
+      "bytes": 49846,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-planning-assignment.png",
+      "sha256": "23a45c190cb2000ad699f0dc6ee3f1a6fe78ddcd00d8bf66971130e53e167f6b",
+      "bytes": 48060,
+      "classification": "unclassified",
+      "references": [],
+      "disposition": "DELETE_SUPERSEDED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-procurement.png",
+      "sha256": "a684463a7c8ec90ef9fa9238831f00c3d3fd5e983d89837195378d5248a8b8ce",
+      "bytes": 47998,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-g08-touch-site.png",
+      "sha256": "614d833906b67a6d56d7e11ddf423e60b7dd55d8e9091625dccb4337a93eb293",
+      "bytes": 41325,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/test-reports/T-0062-A01-g08-core-action-matrix.json"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-touch-1280x800.png",
+      "sha256": "05c0fbaff6fc936bbb279b119db45e0c26e026e0c67a2861122e658f8007ed02",
+      "bytes": 44357,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0271.md",
+        "docs/agent-system/test-reports/T-0062-A01-touch-gate-followup.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-touch-390x844.png",
+      "sha256": "38b4a37c412c960f7016f7ba9f827c477f4e53a7d69d168f7ce2ffcb2e954c44",
+      "bytes": 47995,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0271.md",
+        "docs/agent-system/test-reports/T-0062-A01-touch-gate-followup.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/T-0062-touch-768x1024.png",
+      "sha256": "a78a767ae209c6145f99a0d3de5a9de74cd0fc79a6c595014e5a74917c69ef32",
+      "bytes": 86441,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0271.md",
+        "docs/agent-system/test-reports/T-0062-A01-touch-gate-followup.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/v5-desktop-abnahme-cp0800.md",
+      "sha256": "f6434d89920edf795e1ecec5ba592d960517d4fec766d4aedb0c9f8cee3ca5f5",
+      "bytes": 6453,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0800.md",
+        "docs/agent-system/checkpoints/CP-0801.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/v5-m8-baseline.md",
+      "sha256": "a6da180e4e1e5c071c0b60b9bdcc0cc563a9838e3a39d8613a6909975532a68c",
+      "bytes": 8278,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/v5-goal-progress.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/v5-optimal-desktop-cp0807.md",
+      "sha256": "81f75b22ffe7bbd8f5e2b8b5433559ab5d86a7d0135f3c4be05f9348d039093b",
+      "bytes": 8348,
+      "classification": "partial_or_open",
+      "references": [
+        "docs/agent-system/checkpoints/CP-0807.md",
+        "docs/agent-system/checkpoints/CP-0808.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    },
+    {
+      "path": "docs/agent-system/test-reports/v6-minimum-desktop-cp0810.md",
+      "sha256": "fa4632857a709880a70d09ab8d3977207dfbc3400feedd753bc1116e3a3895e3",
+      "bytes": 5144,
+      "classification": "unclassified",
+      "references": [
+        "docs/agent-system/ticket-board.md",
+        "docs/agent-system/checkpoints/CP-0810.md",
+        "docs/agent-system/checkpoints/CP-0813.md"
+      ],
+      "disposition": "KEEP_REFERENCED"
+    }
+  ]
+}

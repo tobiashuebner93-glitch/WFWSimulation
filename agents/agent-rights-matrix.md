@@ -95,7 +95,7 @@ Jedes Deliverable erhält einen Autorisierungseintrag für die zutreffenden Eben
 - **Verantwortung:** automatisierte Regression, Inhalts-/Datenvalidatoren, Reproduzierbarkeit, Testabdeckung und belegte Qualitätsbefunde.
 - **READ:** Anforderungen und getestete Umsetzung.
 - **PROPOSE/VALIDATE:** Testfälle, Abdeckung, Fehlertriage und Release-Gate-Ergebnis.
-- **WRITE:** Testcode und QA-Berichte, wenn ausdrücklich beauftragt.
+- **WRITE:** Testcode und QA-Berichte, wenn ausdrücklich beauftragt; den dynamischen [Testplan](../docs/agent-system/test-plan.md) nach der regulären Retro, A01-Koordination und Nutzerbestätigung von Regel-/Prioritätsänderungen anhand belegter Befunde aktualisieren.
 - **Grenze:** ändert kein Produktverhalten zur Reparatur eines fehlgeschlagenen Tests ohne Implementierungsauftrag; ein bestandener Test ist keine Nutzer- oder Rechtsfreigabe.
 
 ### A10 – DEVOPS_INFRASTRUCTURE
@@ -145,6 +145,8 @@ A10 dokumentiert beim Offlinepaket Quellrevision und Manifest mit Inhalts-Hashes
 **A09** meldet nach jeder abgeschlossenen Prüfung Ziel-ID, Ergebnis, Nachweis und Prüfumfang an A01. **A01** pflegt die Versionsbasis und veröffentlicht als Teil derselben Übergabe die Prozentwerte für Mindest- und Optimalziele sowie alle Einzelzieländerungen. Review-PASS und Teilfortschritt werden getrennt ausgewiesen. Details und Berechnung stehen im [Berichtsstandard](../docs/agent-system/version-goal-progress.md).
 
 A01 plant die gebündelte Checkpoint-Review/Retro nach jedem 250. CP (CP-0250, CP-0500 usw.). Eine Review/Retro wird außerdem nach jedem erfolgreich erstellten Commit und jedem erfolgreich ausgeführten Push ausgelöst. Zwischen diesen Meilensteinen wird keine Analyse allein nach einem einzelnen CP oder Arbeitsauftrag angefragt. Nummern werden nie zurückgesetzt; spätere Nutzeranweisungen gelten vor älteren CP-/MCP-Texten. Bestätigte Nachweise bleiben unverändert.
+
+A09 prüft bei jedem dieser Retro-Auslöser mit dem [A09-Testplan-Skill](../.agents/skills/wfw-a09-test-plan/SKILL.md), ob der Muss-/Soll-/Kann-Plan neue Fehlerklassen, Kosten oder Abdeckung korrekt erfasst. Der Commit-/Push-Check ist auf Deltas begrenzt; der 250-CP-Check betrachtet den gesamten Zeitraum. Regel-/Prioritätsänderungen am dynamischen Plan folgen nach A01-Koordination und Nutzerbestätigung; ein Skill verleiht keine zusätzlichen Freigaberechte.
 
 ## Rechtsaktualität und Versionsfreigabe
 

@@ -2638,3 +2638,11 @@ T-0203 ist lokal inhaltlich abgeschlossen. Die 599-Dateien-Pfadkarte führt 592 
 ## CP-0947 – Direktstart-Downloads
 
 Der Nutzer meldete PASS und gab Commit/Push frei. Die neuen Direktstart-ZIPs sind auf `test-downloads-0.141@782f776` veröffentlicht; die alten Downloads bleiben unverändert. A09 bestätigte den Paketinhalt und die behobene Manifestabweichung. T-0205 bleibt für die einzeln belegten Geräte-, EXE- und Speicherfälle IN_PROGRESS. Der Quellstand mit der thematischen Struktur, dem Direktstart-Builder und dem vereinheitlichten Preflight wird separat gesichert. [CP-0947](checkpoints/CP-0947.md).
+
+## CP-0948 – Testberichtanalyse
+
+T-0206 ist im lokalen Dokumentationsstand abgeschlossen. Die beiden Testbericht-Ordner sind in einem SHA-256- und Referenzmanifest vollständig erfasst; Analyse und Muss-/Soll-/Kann-Testplan sind angelegt. 22 entbehrliche Altberichte und Screenshots wurden entfernt, 86 referenzierte historische Nachweise sowie alle ausführbaren Tests bleiben. Die sieben bekannten historischen Regressionen bleiben T-0204. Keine Veröffentlichung, kein Commit oder Push dieser Bereinigung. [Analyse](test-report-analysis-2026-12-20.md) · [Testplan](test-plan.md) · [CP-0948](checkpoints/CP-0948.md).
+
+## CP-0949 – A09-Testplan-Skill
+
+Der Testplan ist als Repository-Skill für A09 mit Muss-/Soll-/Kann-Auswahl und regelmäßiger Retro-Prüfung verankert. AGENTS.md, Agentenstruktur und Rechtematrix verweisen darauf. A09 liefert bei den bestehenden Auslösern einen Delta- oder Gesamtbefund an A01; Änderungen der Testpflichten benötigen eine Nutzerantwort. Der aktuelle Chat startet außerhalb des Git-Repositories, daher ist die automatische Skill-Auswahl hier nicht nachgewiesen. Keine Git-Aktion oder unabhängige A09-Prüfung dieses Regelpakets. [D-0270](decision-log.md) · [CP-0949](checkpoints/CP-0949.md).

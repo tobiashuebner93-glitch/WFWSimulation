@@ -1,6 +1,6 @@
 # WFWSimulation – Agent Control Plane
 
-[Preflight](agents/preflight.md) · [Rollen und Übergaben](agents/agent-structure.md) · [Rechtematrix](agents/agent-rights-matrix.md) · [Browserprüfung](agents/a12-browser-playtest.md)
+[Preflight](agents/preflight.md) · [Master Agent](agents/Master%20Agent.md) · [Rollen und Übergaben](agents/agent-structure.md) · [Rechtematrix](agents/agent-rights-matrix.md) · [Browserprüfung](agents/a12-browser-playtest.md)
 
 Spielcode liegt in `simulation/`. Für interne Testpakete gilt der [Build- und Freigabeablauf](docs/build-0.141.md). Öffentliche Testdownloads benötigen die ausdrückliche Nutzerabnahme des jeweiligen Pakets.
 
@@ -55,6 +55,8 @@ Danach ist ein dauerhafter Checkpoint verpflichtend.
 Bei Entscheidungen, Architekturänderungen, wesentlichen Erkenntnissen, Blockern, neuen Abhängigkeiten oder Änderungen an Goals/Tickets ist sofort zu dokumentieren.
 
 Review-, Retro- und Analysefrequenz: Eine gebündelte Checkpoint-Review/Retro wird nur bei jedem 250. CP durchgeführt (CP-0250, CP-0500, CP-0750 usw.), nicht nach jedem einzelnen CP oder Arbeitsauftrag. Zusätzlich wird nach jedem erfolgreich erstellten Commit und nach jedem erfolgreich ausgeführten Push eine Review/Retro ausgelöst. Die CP-Nummern werden nie zurückgesetzt. Nutzeranweisungen mit späterem Datum/Stand haben Vorrang vor älteren CP-/MCP-Texten; bestätigte CPs/MCPs bleiben dennoch unverändert. Außerhalb dieser Auslöser wird keine Analyseabfrage allein wegen eines neuen CP gestellt.
+
+Bei jeder so ausgelösten Retro prüft A09 den [Muss-/Soll-/Kann-Testplan](docs/agent-system/test-plan.md) mit dem [A09-Testplan-Skill](.agents/skills/wfw-a09-test-plan/SKILL.md). Nach Commit/Push genügt ein belegter Delta-Check; beim 250-CP-Lauf werden die Testergebnisse seit der letzten Planprüfung insgesamt ausgewertet. A09 meldet an A01 eine begründete Änderung oder `keine Änderung`. A01 legt Regel-/Prioritätsänderungen mit Ja/Nein/Gegenvorschlag dem Nutzer vor; nach Bestätigung aktualisiert A09 den dynamischen Testplan. Diese Prüfung erzeugt keine zusätzlichen Retro-Termine und ändert weder A09s Unabhängigkeit noch Freigaberechte.
 
 Der Master Orchestrator unterliegt denselben Regeln wie alle anderen Agenten.
 Abgeschlossene Checkpoints (CP) und Mastercheckpoints (MCP) sind unveränderliche Historie, sobald die zugehörige Analyse abgeschlossen und vom Nutzer bestätigt ist. Danach dürfen sie weder inhaltlich noch redaktionell verändert, ergänzt, umsortiert oder gelöscht werden; das gilt auch für Tippfehler, Links und nachträgliche Registereinträge. Entwürfe bleiben bis zu diesem Zeitpunkt ausdrücklich als ENTWURF gekennzeichnet. Korrekturen, Ergänzungen oder spätere Erkenntnisse werden in einem neuen, fortlaufend nummerierten CP dokumentiert und auf den betroffenen Vorgänger zurückgeführt. Eine spätere Gesamtsynthese erhält eine neue MCP-ID und verweist auf ältere MCPs, ohne sie zu ändern oder zu ersetzen.
