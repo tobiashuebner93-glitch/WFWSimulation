@@ -11,7 +11,7 @@
     "windows": [
       {
         "title": "Werkstattbetrieb",
-        "url": "v3/run.html",
+        "url": "economy/run.html",
         "width": 1280,
         "height": 850,
         "minWidth": 900,

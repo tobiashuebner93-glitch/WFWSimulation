@@ -8,7 +8,7 @@ Der Quellstand und die zum Download freigegebenen Pakete werden getrennt geführ
 
 ## Projekt
 
-- [Simulation](simulation/build-0.14/) mit gemeinsamem Spielcode für beide Plattformen. Der Verzeichnisname erhält die bestehende Startadresse.
+- [Simulation](simulation/) mit thematisch gegliedertem Quellcode für beide Plattformen. Der Paketbau erhält die bisherige Startadresse `/build-0.14/` für vorhandene lokale Spielstände.
 - [Build und Abnahme](docs/build-0.141.md) mit Paketprüfung und Freigabeablauf.
 - [Projektdokumentation](docs/) einschließlich [Zielen](docs/agent-system/goals.md) und [Tickets](docs/agent-system/ticket-board.md).
 - [Agentenanweisungen](AGENTS.md) und [Rollen](agents/agent-structure.md).

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const desktopRoot = path.dirname(fileURLToPath(import.meta.url));
 const prototypeRoot = path.dirname(desktopRoot);
 const outputRoot = path.join(desktopRoot, 'dist');
-const entry = 'v3/run.js';
+const entry = 'economy/run.js';
 const sources = new Map();
 const importPattern = /\b(?:from\s*|import\s*)(['"])([^'"]+)\1/g;
 
@@ -27,13 +27,13 @@ function collect(relativeFile) {
 
 collect(entry);
 fs.rmSync(outputRoot, { recursive: true, force: true });
-fs.mkdirSync(path.join(outputRoot, 'v3'), { recursive: true });
+fs.mkdirSync(path.join(outputRoot, 'economy'), { recursive: true });
 for (const [relativeFile, source] of sources) {
   const destination = path.join(outputRoot, relativeFile);
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, source);
 }
-for (const relativeFile of ['v3/run.html', 'v3/run.css']) {
+for (const relativeFile of ['economy/run.html', 'economy/run.css']) {
   const sourceFile = path.join(prototypeRoot, relativeFile);
   if (!fs.existsSync(sourceFile)) throw new Error(`V3 entry asset missing: ${relativeFile}`);
   const destination = path.join(outputRoot, relativeFile);

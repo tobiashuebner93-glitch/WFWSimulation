@@ -1,32 +1,35 @@
-# Gründerkurs – aktuelle Simulation
+# Gründerkurs – Simulationsquellen
 
-Der aktuelle Einstieg liegt in [build-0.14](build-0.14/). Dieses Verzeichnis enthält Menü, Speicherung und Paketbau. Die gemeinsame Betriebslogik liegt in [v13](v13/) und nutzt Fachmodule der früheren Versionen. Das Buildmanifest führt die tatsächlich benötigten Dateien auf. [Bauanleitung und Abnahme](../docs/build-0.141.md)
+Der aktuelle Spieleinstieg liegt unter [app/](app/). [game/](game/) verbindet die Fachmodule zu einem gemeinsamen Betrieb. Der Paketbau kopiert die App-Dateien in das bisherige Ausgabeverzeichnis `web/build-0.14/`. Diese URL und Port 8414 bleiben für bestehende lokale Spielstände stabil. Die Quelldateien liegen nicht mehr in Versionsordnern.
 
-## Historische Referenz · Werkstatt V1
+| Bereich | Inhalt |
+|---|---|
+| [app/](app/) | Hauptmenü, lokale Speicherplätze, Web- und Windows-Paketbau |
+| [game/](game/) | Gemeinsamer Spielzustand, Tageslauf und Oberfläche |
+| [economy/](economy/) | Makroökonomie, Markt und Preisindizes |
+| [accounting/](accounting/) | Buchungen, Kostenstellen und Monatsabschluss |
+| [finance/](finance/) | Finanzierung und Investitionsrechnung |
+| [legal-tax/](legal-tax/) | Verträge, Recht und Steuerfälle |
+| [management/](management/) | Unternehmensführung und Rechtsformen |
+| [operations/](operations/) | Produktion, Werkzeuge, Ausstattung und Produkte |
+| [logistics/](logistics/) | Beschaffung, Lager und Versand |
+| [marketing/](marketing/) | Marktansprache und Vertrieb |
+| [leadership/](leadership/) | Führung, Team und Ausbildung |
+| [learning/](learning/) | Fragen, Lernereignisse und Prüfung |
+| [workshop/](workshop/) | Frühere Werkstattoberfläche als historische Referenz |
+| [tests/](tests/) | Fachregressionen, Fixtures und frühere Smoke-Protokolle |
+| [desktop/](desktop/) | Getrennter Tauri-Windows-Pilot |
 
-### V1 starten
+Die [Pfadkarte](../docs/agent-system/simulation-path-migration.json) ordnet jede der 599 vorgefundenen Git-Dateien zu und benennt die sieben entfernten, generierten Altpakete. Historische Nachweise beziehen sich auf die damaligen Git-Commits. Die aktuell veröffentlichten 0.141-Testpakete werden durch diese reine Quellordneränderung nicht ersetzt.
 
-Im Repository-Root: `python -m http.server 8001` und dann [http://localhost:8001/simulation/](http://localhost:8001/simulation/) öffnen. Alternativ `python -m http.server 8001 --directory <Repository-Pfad>`. ES-Module laufen über HTTP; es gibt keine externen Laufzeitabhängigkeiten. Der Spielstand bleibt lokal im Browser gespeichert.
+## Prüfen
 
-## Spielumfang
+Im Repository-Stamm:
 
-- Tages- und Wochenfortschritt sowie ein schneller Jahreslauf
-- zwei neue Kundenaufträge pro Monat (mit transparenter Szenariopreisannahme), Arbeitsgänge, Lieferung, Abnahme, automatische Rechnung und Zahlung
-- Arbeitsplanung für drei Beschäftigte mit Qualifikationen, Tageszuweisung und maximal acht Stunden
-- Netzwerk aus drei Konkurrenten, fünf Lieferanten und fünf Kunden mit dynamischen Zuschlägen, Verbindungswerten, Lieferverzug und Kundenzahlungsmoral
-- Weiterbildungskurse mit Kosten, Qualifikations-/Produktivitätsgewinn und temporär gebundener Arbeitszeit; duale Metalltechnik-Ausbildung mit Berufsschule, Betreuung und zweijährigem Fortschritt
-- Krankheit, geplante 20 Urlaubstage und Moraleffekt auf Produktivität
-- Zeitarbeitsbuchung für einen konkreten Auftrag und Tag, bis zu acht Stunden
-- Lager-, Büro-, Personal- und Werkstattfläche mit aktiven Kapazitätsgrenzen; Monatsmiete
-- volkswirtschaftliche Szenariowerte für Nachfrage, Inflation und Leitzins
-- monatliche Lohn-, Miet-, Energie-, Wartungs- und Zeitarbeitskosten; SimTAX-Fälligkeit; Maschinenrate und Dispozins
-- manuelle Dispoziehung nur für den exakten Fehlbetrag, automatische Rückführung zuerst aus Kundeneingängen und tägliche Zinsberechnung mit monatlichem Sammelposten
-- responsive Touch-Navigation für Mobilgeräte
+```powershell
+$tests = Get-ChildItem simulation/game/*regressions.mjs,simulation/app/*regressions.mjs | Where-Object Name -ne 'browser-regressions.mjs'
+node --test @($tests.FullName)
+node simulation/app/build.mjs ../gruenderkurs-web-test
+```
 
-Die Anwendung ist ein Lern-/Spielszenario und keine Personal-, Steuer-, Rechts-, Arbeitsschutz- oder Bilanzsoftware. Alle nicht übergebenen Preis- und Mietwerte sind im [V1-Modellblatt](V1-MODELL.md) ausgewiesen. Sie sind änderbare Spielannahmen, keine Marktdaten oder Nutzerentscheidungen. Der Spielstand bleibt lokal im Browser gespeichert.
-
-## Jahres-Smoke-Test
-
-`node year-simulation-smoke.mjs` simuliert 365 Tage und prüft Marktchancen, Lieferantenverzug, Lieferung, Kundenzahlung, Monatsabschluss, Krankheit, Urlaub, Zeitarbeit, Weiterbildung, Ausbildung, Kapazität und Feiertage.
-
-`node t0020-regressions.mjs` prüft zusätzlich Same-Day-Arbeitsgangsketten, qualifizierte Vorsteuer und Guthabenübertrag, Dunning-Fristen samt Zahlungsvorrang sowie die Migration älterer Finanzspielstände.
+Der Webbuild schreibt `manifest.json` und `web/` in ein neues Verzeichnis außerhalb von `simulation/`. Der Paketbau und die Freigabe stehen in der [Bauanleitung](../docs/build-0.141.md). Der frühere Werkstattfall bleibt unter [workshop/](workshop/) als Referenz erreichbar.

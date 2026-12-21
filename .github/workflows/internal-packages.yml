@@ -18,7 +18,7 @@ jobs:
       - name: Run simulation regressions
         shell: pwsh
         run: |
-          $tests = Get-ChildItem simulation/v13/*regressions.mjs,simulation/build-0.14/*regressions.mjs | Where-Object Name -ne 'browser-regressions.mjs'
+          $tests = Get-ChildItem simulation/game/*regressions.mjs,simulation/app/*regressions.mjs | Where-Object Name -ne 'browser-regressions.mjs'
           node --test @($tests.FullName)
       - name: Build and verify both ZIPs locally
         shell: pwsh
@@ -27,5 +27,5 @@ jobs:
           Invoke-WebRequest https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip -OutFile $zip
           Expand-Archive -LiteralPath $zip -DestinationPath $env:RUNNER_TEMP
           $out = Join-Path $env:RUNNER_TEMP 'packages'
-          ./simulation/build-0.14/package-test-builds.ps1 -Output $out -NodeDistribution (Join-Path $env:RUNNER_TEMP 'node-v24.24.0-win-x64')
-          ./simulation/build-0.14/verify-packages.ps1 -Output $out
+          ./simulation/app/package-test-builds.ps1 -Output $out -NodeDistribution (Join-Path $env:RUNNER_TEMP 'node-v24.24.0-win-x64')
+          ./simulation/app/verify-packages.ps1 -Output $out

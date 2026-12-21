@@ -1,22 +1,28 @@
 # Gründerkurs 0.141 · Build und Freigabe
 
-Der Ordner `simulation/` enthält die frühere Spielstruktur. Der aktuelle Einstieg liegt in [build-0.14](../simulation/build-0.14/index.html). Der URL-Pfad und der Port 8414 bleiben zur Spielstandfortführung stabil. Die angezeigte Versionsnummer stammt aus [version.mjs](../simulation/build-0.14/version.mjs). Historische Pfade in bestätigten Checkpoints beziehen sich auf ihren jeweiligen Commit. Ab 0.141 entspricht `prototype/` dem Verzeichnis `simulation/`. Die Agentenprofile liegen unter [agents](../agents/).
+Der Ordner `simulation/` enthält den thematisch gegliederten Quellstand. Der aktuelle Einstieg liegt in [app](../simulation/app/index.html), die zentrale Versionsnummer in [version.mjs](../simulation/app/version.mjs). Der Paketbau erzeugt weiterhin den URL-Pfad `/build-0.14/` auf Port 8414, damit vorhandene lokale Spielstände im gleichen Browserprofil erreichbar bleiben. Historische Pfade in bestätigten Checkpoints beziehen sich auf ihren jeweiligen Commit. Die Agentenprofile liegen unter [agents](../agents/). Die neuen öffentlichen Testdownloads mit Direktstart liegen auf einem fest benannten Commit; die früheren Pakete bleiben unter ihren alten URLs erreichbar.
 
 ## Beide Pakete lokal erzeugen
 
 Unter Windows x64 mit PowerShell 7 und dem .NET-Framework-Compiler das [offizielle Node.js-Archiv](https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip) außerhalb des Quellbaums entpacken. Im Repository ausführen
 
 ```powershell
-./simulation/build-0.14/package-test-builds.ps1 -Output ../test-0.141 -NodeDistribution ../node-v24.24.0-win-x64
+./simulation/app/package-test-builds.ps1 -Output ../test-0.141 -NodeDistribution ../node-v24.24.0-win-x64
 ```
 
-Der Paketbau prüft die fest hinterlegten Hashes von Laufzeit und Lizenz. Er baut die Webdateien einmal und übernimmt sie in beide Pakete. Das Windows-Paket startet per GUI-EXE mit dem eingebetteten Kompass-Icon. Das Mobilpaket benötigt einen HTTPS-Server mit dem entpackten Verzeichnis `web/` als Stamm. Der frühere Tauri-Pilot ist ein gesonderter technischer Test.
+Der Paketbau prüft die fest hinterlegten Hashes von Laufzeit und Lizenz. Er baut die Webdateien einmal und übernimmt sie in beide Pakete. Das Windows-Paket startet per GUI-EXE mit dem eingebetteten Kompass-Icon. Das Mobilpaket enthält einen direkt im Browser öffnenden HTML-Einstieg; der getrennte HTTPS-Startweg über `web/` bleibt möglich. Der frühere Tauri-Pilot ist ein gesonderter technischer Test.
 
 ## Freigabe
 
-Die beiden Plattformseiten erhalten erst nach Nutzerabnahme und Prüfung der hochgeladenen Dateien fest an die geprüfte Version gebundene Downloadlinks. Vorherigen Link und Versionsangabe bei Fehlern beibehalten. Kein automatischer Wechsel auf den neuesten Commit. Eine URL zum Spielen ist separat zu prüfen. Die Nutzerabnahme für 0.141 liegt als PASS vor. Die ZIP-Dateien liegen ausschließlich im getrennten Git-Zweig `test-downloads-0.141` auf Commit `7c946307c3f3d0587cb9f16256836ec3fab69473`. Die öffentlichen, commitgebundenen URLs antworteten ohne Anmeldung mit HTTP 200 und den erwarteten Dateigrößen. Dies ist ein Testdownload, kein finales Spielrelease.
+Die beiden Plattformseiten verlinken feste, abgenommene Pakete; kein automatischer Wechsel auf den neuesten Commit. Eine URL zum Spielen ist separat zu prüfen. Die alten ZIPs liegen auf Commit `7c946307c3f3d0587cb9f16256836ec3fab69473`, die neuen Direktstart-ZIPs auf `782f776cbb0ec4e758b47d9d82816da9a9063a80` im getrennten Zweig `test-downloads-0.141`. Der Nutzer meldete PASS und gab Commit und Push frei. Dies ist ein öffentlicher Testdownload, kein finales Spielrelease.
 
 Beim Abnahmetest jede Plattform einzeln mit Testerrechten prüfen. Von der Projektübersicht zur Plattform navigieren, Download starten, Prüfsumme abgleichen, öffnen, Betrieb anlegen, Entscheidung speichern, Browser vollständig schließen und fortsetzen. Zusätzlich einen bestehenden Platz aus 0.14 im selben Profil laden.
+
+## Direktstart nach der thematischen Umsortierung
+
+Das neue Mobilpaket enthält im ZIP-Stamm `00-GRUENDERKURS-STARTEN.html`: einen einzelnen eingebetteten Spieleinstieg ohne lokale Laufzeit oder Webserver. Das Windowspaket enthält `00-START-HIER.txt`, die weiterhin enthaltene `Gründerkurs starten.exe` und die eingebettete Laufzeit. Beide stammen aus demselben Webbuild. Die Mobildatei wurde unter Edge lokal auf den Hauptmenüstart geprüft. Der Nutzer meldete PASS für das Paket, ohne im letzten Bericht die Geräte- und Speicherfälle einzeln auszuweisen; diese unabhängigen Nachweise bleiben offen. Ein lokaler Dateistart verwendet einen anderen Speicherursprung als die HTTPS-Fassung. Alte Spielstände werden nicht automatisch übernommen und bleiben unverändert.
+
+A09 prüfte den korrigierten Paketinhalt unabhängig. Die zunächst fehlende, aber im gemeinsamen Manifest genannte `serve.mjs` liegt nun auch im Mobilpaket; ihr Hash stimmt in beiden ZIPs mit dem Manifest überein. Neue Download-Hashes: Mobil `1fd9cf49c0f33aab1db71989eb71663e4ecb387a82c1a706567ebe8953c14ab9`, Windows `3c74bb7ed80ae1f78243a5a874354c62cc9561c712694d41234ff64643d27299` (SHA-256).
 
 ## A09 · Kandidat 6e69ca6d
 

@@ -1,0 +1,2410 @@
+{
+  "revision": "30f506c5b8917524eda4ae48a1319544f206b39a",
+  "paths": [
+    {
+      "from": "README.md",
+      "to": "README.md"
+    },
+    {
+      "from": "V1-MODELL.md",
+      "to": "tests/V1-MODELL.md"
+    },
+    {
+      "from": "a02-t0063-offer-sensitivity-integrity-regressions.mjs",
+      "to": "tests/a02-t0063-offer-sensitivity-integrity-regressions.mjs"
+    },
+    {
+      "from": "a02-t0064-legal-regressions.mjs",
+      "to": "tests/a02-t0064-legal-regressions.mjs"
+    },
+    {
+      "from": "a05-t0069-run-ui-regressions.mjs",
+      "to": "tests/a05-t0069-run-ui-regressions.mjs"
+    },
+    {
+      "from": "a09-t0069-authorized-recipient-rereview.mjs",
+      "to": "tests/a09-t0069-authorized-recipient-rereview.mjs"
+    },
+    {
+      "from": "a09-t0069-order-renderer-rereview.mjs",
+      "to": "tests/a09-t0069-order-renderer-rereview.mjs"
+    },
+    {
+      "from": "a09-t0069-run-ui-adversarial-regressions.mjs",
+      "to": "tests/a09-t0069-run-ui-adversarial-regressions.mjs"
+    },
+    {
+      "from": "app.js",
+      "to": "workshop/app.js"
+    },
+    {
+      "from": "build-0.14/Gründerkurs starten.cmd",
+      "to": "app/Gründerkurs starten.cmd"
+    },
+    {
+      "from": "build-0.14/START-MOBIL.md",
+      "to": "app/START-MOBIL.md"
+    },
+    {
+      "from": "build-0.14/START.md",
+      "to": "app/START.md"
+    },
+    {
+      "from": "build-0.14/WindowsLauncher.cs",
+      "to": "app/WindowsLauncher.cs"
+    },
+    {
+      "from": "build-0.14/browser-regressions.mjs",
+      "to": "app/browser-regressions.mjs"
+    },
+    {
+      "from": "build-0.14/build.mjs",
+      "to": "app/build.mjs"
+    },
+    {
+      "from": "build-0.14/economic-history.mjs",
+      "to": "app/economic-history.mjs"
+    },
+    {
+      "from": "build-0.14/icon.svg",
+      "to": "app/icon.svg"
+    },
+    {
+      "from": "build-0.14/index.html",
+      "to": "app/index.html"
+    },
+    {
+      "from": "build-0.14/investment-plan.mjs",
+      "to": "app/investment-plan.mjs"
+    },
+    {
+      "from": "build-0.14/main.mjs",
+      "to": "app/main.mjs"
+    },
+    {
+      "from": "build-0.14/menu.css",
+      "to": "app/menu.css"
+    },
+    {
+      "from": "build-0.14/operating-goals-regressions.mjs",
+      "to": "app/operating-goals-regressions.mjs"
+    },
+    {
+      "from": "build-0.14/operating-goals.mjs",
+      "to": "app/operating-goals.mjs"
+    },
+    {
+      "from": "build-0.14/package-test-builds.ps1",
+      "to": "app/package-test-builds.ps1"
+    },
+    {
+      "from": "build-0.14/save-slots-regressions.mjs",
+      "to": "app/save-slots-regressions.mjs"
+    },
+    {
+      "from": "build-0.14/save-slots.mjs",
+      "to": "app/save-slots.mjs"
+    },
+    {
+      "from": "build-0.14/serve.mjs",
+      "to": "app/serve.mjs"
+    },
+    {
+      "from": "build-0.14/start-windows.mjs",
+      "to": "app/start-windows.mjs"
+    },
+    {
+      "from": "build-0.14/verify-packages.ps1",
+      "to": "app/verify-packages.ps1"
+    },
+    {
+      "from": "build-0.14/version.mjs",
+      "to": "app/version.mjs"
+    },
+    {
+      "from": "build-iphone-package.mjs",
+      "to": null
+    },
+    {
+      "from": "build-v3-iphone-package.mjs",
+      "to": null
+    },
+    {
+      "from": "desktop/package.json",
+      "to": "desktop/package.json"
+    },
+    {
+      "from": "desktop/prepare-frontend.mjs",
+      "to": "desktop/prepare-frontend.mjs"
+    },
+    {
+      "from": "desktop/rust-toolchain.toml",
+      "to": "desktop/rust-toolchain.toml"
+    },
+    {
+      "from": "desktop/src-tauri/Cargo.toml",
+      "to": "desktop/src-tauri/Cargo.toml"
+    },
+    {
+      "from": "desktop/src-tauri/build.rs",
+      "to": "desktop/src-tauri/build.rs"
+    },
+    {
+      "from": "desktop/src-tauri/icons/icon.ico",
+      "to": "desktop/src-tauri/icons/icon.ico"
+    },
+    {
+      "from": "desktop/src-tauri/src/main.rs",
+      "to": "desktop/src-tauri/src/main.rs"
+    },
+    {
+      "from": "desktop/src-tauri/tauri.conf.json",
+      "to": "desktop/src-tauri/tauri.conf.json"
+    },
+    {
+      "from": "economics.js",
+      "to": "workshop/economics.js"
+    },
+    {
+      "from": "engine.js",
+      "to": "workshop/engine.js"
+    },
+    {
+      "from": "equipment.js",
+      "to": "operations/equipment.js"
+    },
+    {
+      "from": "facility-catalog.js",
+      "to": "operations/facility-catalog.js"
+    },
+    {
+      "from": "finance.js",
+      "to": "finance/finance.js"
+    },
+    {
+      "from": "index.html",
+      "to": "workshop/index.html"
+    },
+    {
+      "from": "learning-daily.js",
+      "to": "learning/learning-daily.js"
+    },
+    {
+      "from": "learning-hsq-validation.mjs",
+      "to": "tests/learning-hsq-validation.mjs"
+    },
+    {
+      "from": "learning-hsq.js",
+      "to": "learning/learning-hsq.js"
+    },
+    {
+      "from": "learning-supplemental.js",
+      "to": "learning/learning-supplemental.js"
+    },
+    {
+      "from": "learning-ui-regressions.mjs",
+      "to": "tests/learning-ui-regressions.mjs"
+    },
+    {
+      "from": "learning-ui.js",
+      "to": "learning/learning-ui.js"
+    },
+    {
+      "from": "learning-wbq-review-checklist.md",
+      "to": "tests/learning-wbq-review-checklist.md"
+    },
+    {
+      "from": "learning-wbq-validation.mjs",
+      "to": "tests/learning-wbq-validation.mjs"
+    },
+    {
+      "from": "learning-wbq.js",
+      "to": "learning/learning-wbq.js"
+    },
+    {
+      "from": "manual-playtest-fixes-regressions.mjs",
+      "to": "tests/manual-playtest-fixes-regressions.mjs"
+    },
+    {
+      "from": "manual-year-smoke-test-log.md",
+      "to": "tests/manual-year-smoke-test-log.md"
+    },
+    {
+      "from": "market-competition-regressions.mjs",
+      "to": "tests/market-competition-regressions.mjs"
+    },
+    {
+      "from": "one-award-solvency-regressions.mjs",
+      "to": "tests/one-award-solvency-regressions.mjs"
+    },
+    {
+      "from": "package.json",
+      "to": "package.json"
+    },
+    {
+      "from": "planning-ui.js",
+      "to": "workshop/planning-ui.js"
+    },
+    {
+      "from": "playtest-fixes-regressions.mjs",
+      "to": "tests/playtest-fixes-regressions.mjs"
+    },
+    {
+      "from": "profile-equivalence-regressions.mjs",
+      "to": "tests/profile-equivalence-regressions.mjs"
+    },
+    {
+      "from": "styles.css",
+      "to": "workshop/styles.css"
+    },
+    {
+      "from": "t0020-regressions.mjs",
+      "to": "tests/t0020-regressions.mjs"
+    },
+    {
+      "from": "t0031-marketing-logistics-regressions.mjs",
+      "to": "tests/t0031-marketing-logistics-regressions.mjs"
+    },
+    {
+      "from": "t0045-regressions.mjs",
+      "to": "tests/t0045-regressions.mjs"
+    },
+    {
+      "from": "t0059-regressions.mjs",
+      "to": "tests/t0059-regressions.mjs"
+    },
+    {
+      "from": "temp-agencies.js",
+      "to": "management/temp-agencies.js"
+    },
+    {
+      "from": "test-fixtures/legacy-business.js",
+      "to": "test-fixtures/legacy-business.js"
+    },
+    {
+      "from": "v10/index.html",
+      "to": "marketing/index.html"
+    },
+    {
+      "from": "v10/international.mjs",
+      "to": "marketing/international.mjs"
+    },
+    {
+      "from": "v10/learning-regressions.mjs",
+      "to": "marketing/learning-regressions.mjs"
+    },
+    {
+      "from": "v10/learning.mjs",
+      "to": "marketing/learning.mjs"
+    },
+    {
+      "from": "v10/legal-regressions.mjs",
+      "to": "marketing/legal-regressions.mjs"
+    },
+    {
+      "from": "v10/legal.mjs",
+      "to": "marketing/legal.mjs"
+    },
+    {
+      "from": "v10/market-regressions.mjs",
+      "to": "marketing/market-regressions.mjs"
+    },
+    {
+      "from": "v10/market.mjs",
+      "to": "marketing/market.mjs"
+    },
+    {
+      "from": "v10/quality-integration-regressions.mjs",
+      "to": "marketing/quality-integration-regressions.mjs"
+    },
+    {
+      "from": "v10/quality-international.mjs",
+      "to": "marketing/quality-international.mjs"
+    },
+    {
+      "from": "v10/quality-learning-regressions.mjs",
+      "to": "marketing/quality-learning-regressions.mjs"
+    },
+    {
+      "from": "v10/quality-learning.mjs",
+      "to": "marketing/quality-learning.mjs"
+    },
+    {
+      "from": "v10/quality-legal-regressions.mjs",
+      "to": "marketing/quality-legal-regressions.mjs"
+    },
+    {
+      "from": "v10/quality-legal.mjs",
+      "to": "marketing/quality-legal.mjs"
+    },
+    {
+      "from": "v10/quality-market.mjs",
+      "to": "marketing/quality-market.mjs"
+    },
+    {
+      "from": "v10/run-regressions.mjs",
+      "to": "marketing/run-regressions.mjs"
+    },
+    {
+      "from": "v10/run.mjs",
+      "to": "marketing/run.mjs"
+    },
+    {
+      "from": "v10/ui.mjs",
+      "to": "marketing/ui.mjs"
+    },
+    {
+      "from": "v11/index.html",
+      "to": "leadership/index.html"
+    },
+    {
+      "from": "v11/learning-regressions.mjs",
+      "to": "leadership/learning-regressions.mjs"
+    },
+    {
+      "from": "v11/learning.mjs",
+      "to": "leadership/learning.mjs"
+    },
+    {
+      "from": "v11/quality-learning-regressions.mjs",
+      "to": "leadership/quality-learning-regressions.mjs"
+    },
+    {
+      "from": "v11/quality-learning.mjs",
+      "to": "leadership/quality-learning.mjs"
+    },
+    {
+      "from": "v11/quality-run-regressions.mjs",
+      "to": "leadership/quality-run-regressions.mjs"
+    },
+    {
+      "from": "v11/quality-team-regressions.mjs",
+      "to": "leadership/quality-team-regressions.mjs"
+    },
+    {
+      "from": "v11/quality-team.mjs",
+      "to": "leadership/quality-team.mjs"
+    },
+    {
+      "from": "v11/quality-training-regressions.mjs",
+      "to": "leadership/quality-training-regressions.mjs"
+    },
+    {
+      "from": "v11/quality-training.mjs",
+      "to": "leadership/quality-training.mjs"
+    },
+    {
+      "from": "v11/run-regressions.mjs",
+      "to": "leadership/run-regressions.mjs"
+    },
+    {
+      "from": "v11/run.mjs",
+      "to": "leadership/run.mjs"
+    },
+    {
+      "from": "v11/team-regressions.mjs",
+      "to": "leadership/team-regressions.mjs"
+    },
+    {
+      "from": "v11/team.mjs",
+      "to": "leadership/team.mjs"
+    },
+    {
+      "from": "v11/training-regressions.mjs",
+      "to": "leadership/training-regressions.mjs"
+    },
+    {
+      "from": "v11/training.mjs",
+      "to": "leadership/training.mjs"
+    },
+    {
+      "from": "v11/ui.mjs",
+      "to": "leadership/ui.mjs"
+    },
+    {
+      "from": "v12/cases-regressions.mjs",
+      "to": "learning/cases-regressions.mjs"
+    },
+    {
+      "from": "v12/cases.mjs",
+      "to": "learning/cases.mjs"
+    },
+    {
+      "from": "v12/catalog-accounting.mjs",
+      "to": "learning/catalog-accounting.mjs"
+    },
+    {
+      "from": "v12/catalog-adaptations.mjs",
+      "to": "learning/catalog-adaptations.mjs"
+    },
+    {
+      "from": "v12/catalog-difficulty.mjs",
+      "to": "learning/catalog-difficulty.mjs"
+    },
+    {
+      "from": "v12/catalog-featured.mjs",
+      "to": "learning/catalog-featured.mjs"
+    },
+    {
+      "from": "v12/catalog-management.mjs",
+      "to": "learning/catalog-management.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-finance.mjs",
+      "to": "learning/catalog-quality-finance.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-leadership.mjs",
+      "to": "learning/catalog-quality-leadership.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-legal.mjs",
+      "to": "learning/catalog-quality-legal.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-logistics.mjs",
+      "to": "learning/catalog-quality-logistics.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-management.mjs",
+      "to": "learning/catalog-quality-management.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-marketing.mjs",
+      "to": "learning/catalog-quality-marketing.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-organization.mjs",
+      "to": "learning/catalog-quality-organization.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-regressions.mjs",
+      "to": "learning/catalog-quality-regressions.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-support.mjs",
+      "to": "learning/catalog-quality-support.mjs"
+    },
+    {
+      "from": "v12/catalog-quality-vwl.mjs",
+      "to": "learning/catalog-quality-vwl.mjs"
+    },
+    {
+      "from": "v12/catalog-quality.mjs",
+      "to": "learning/catalog-quality.mjs"
+    },
+    {
+      "from": "v12/catalog-questions.mjs",
+      "to": "learning/catalog-questions.mjs"
+    },
+    {
+      "from": "v12/catalog-regressions.mjs",
+      "to": "learning/catalog-regressions.mjs"
+    },
+    {
+      "from": "v12/catalog.mjs",
+      "to": "learning/catalog.mjs"
+    },
+    {
+      "from": "v12/competency-links.mjs",
+      "to": "learning/competency-links.mjs"
+    },
+    {
+      "from": "v12/exam-regressions.mjs",
+      "to": "learning/exam-regressions.mjs"
+    },
+    {
+      "from": "v12/exam.mjs",
+      "to": "learning/exam.mjs"
+    },
+    {
+      "from": "v12/finance-events.mjs",
+      "to": "learning/finance-events.mjs"
+    },
+    {
+      "from": "v12/index.html",
+      "to": "learning/index.html"
+    },
+    {
+      "from": "v12/leadership-events.mjs",
+      "to": "learning/leadership-events.mjs"
+    },
+    {
+      "from": "v12/legal-events.mjs",
+      "to": "learning/legal-events.mjs"
+    },
+    {
+      "from": "v12/logistics-events.mjs",
+      "to": "learning/logistics-events.mjs"
+    },
+    {
+      "from": "v12/marketing-events.mjs",
+      "to": "learning/marketing-events.mjs"
+    },
+    {
+      "from": "v12/organization-events.mjs",
+      "to": "learning/organization-events.mjs"
+    },
+    {
+      "from": "v12/quality-case-data.mjs",
+      "to": "learning/quality-case-data.mjs"
+    },
+    {
+      "from": "v12/quality-cases-regressions.mjs",
+      "to": "learning/quality-cases-regressions.mjs"
+    },
+    {
+      "from": "v12/quality-run-regressions.mjs",
+      "to": "learning/quality-run-regressions.mjs"
+    },
+    {
+      "from": "v12/run-regressions.mjs",
+      "to": "learning/run-regressions.mjs"
+    },
+    {
+      "from": "v12/run.mjs",
+      "to": "learning/run.mjs"
+    },
+    {
+      "from": "v12/study.mjs",
+      "to": "learning/study.mjs"
+    },
+    {
+      "from": "v12/ui-regressions.mjs",
+      "to": "learning/ui-regressions.mjs"
+    },
+    {
+      "from": "v12/ui.mjs",
+      "to": "learning/ui.mjs"
+    },
+    {
+      "from": "v13/agency.mjs",
+      "to": "game/agency.mjs"
+    },
+    {
+      "from": "v13/annual-consistency.mjs",
+      "to": "game/annual-consistency.mjs"
+    },
+    {
+      "from": "v13/annual-workload.json",
+      "to": "game/annual-workload.json"
+    },
+    {
+      "from": "v13/apprenticeship.mjs",
+      "to": "game/apprenticeship.mjs"
+    },
+    {
+      "from": "v13/benchmark-build.mjs",
+      "to": "game/benchmark-build.mjs"
+    },
+    {
+      "from": "v13/benchmark-regular-workload.json",
+      "to": "game/benchmark-regular-workload.json"
+    },
+    {
+      "from": "v13/benchmark-regular.mjs",
+      "to": "game/benchmark-regular.mjs"
+    },
+    {
+      "from": "v13/benchmark-series.mjs",
+      "to": "game/benchmark-series.mjs"
+    },
+    {
+      "from": "v13/benchmark.mjs",
+      "to": "game/benchmark.mjs"
+    },
+    {
+      "from": "v13/build-offline.mjs",
+      "to": "game/build-offline.mjs"
+    },
+    {
+      "from": "v13/check-rule-map.mjs",
+      "to": "game/check-rule-map.mjs"
+    },
+    {
+      "from": "v13/cost-report.mjs",
+      "to": "game/cost-report.mjs"
+    },
+    {
+      "from": "v13/credit-regressions.mjs",
+      "to": "game/credit-regressions.mjs"
+    },
+    {
+      "from": "v13/credit.mjs",
+      "to": "game/credit.mjs"
+    },
+    {
+      "from": "v13/daily-learning.mjs",
+      "to": "game/daily-learning.mjs"
+    },
+    {
+      "from": "v13/delegation-planning-regressions.mjs",
+      "to": "game/delegation-planning-regressions.mjs"
+    },
+    {
+      "from": "v13/delegation-planning.mjs",
+      "to": "game/delegation-planning.mjs"
+    },
+    {
+      "from": "v13/economy.mjs",
+      "to": "game/economy.mjs"
+    },
+    {
+      "from": "v13/environment.mjs",
+      "to": "game/environment.mjs"
+    },
+    {
+      "from": "v13/export-ledger-regressions.mjs",
+      "to": "game/export-ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/export-run-regressions.mjs",
+      "to": "game/export-run-regressions.mjs"
+    },
+    {
+      "from": "v13/facility-move-regressions.mjs",
+      "to": "game/facility-move-regressions.mjs"
+    },
+    {
+      "from": "v13/finance-year-quality.mjs",
+      "to": "game/finance-year-quality.mjs"
+    },
+    {
+      "from": "v13/formation-capital-regressions.mjs",
+      "to": "game/formation-capital-regressions.mjs"
+    },
+    {
+      "from": "v13/formation-capital.mjs",
+      "to": "game/formation-capital.mjs"
+    },
+    {
+      "from": "v13/formation-record.mjs",
+      "to": "game/formation-record.mjs"
+    },
+    {
+      "from": "v13/guided-learning-regressions.mjs",
+      "to": "game/guided-learning-regressions.mjs"
+    },
+    {
+      "from": "v13/guided-learning.mjs",
+      "to": "game/guided-learning.mjs"
+    },
+    {
+      "from": "v13/historical-cases-regressions.mjs",
+      "to": "game/historical-cases-regressions.mjs"
+    },
+    {
+      "from": "v13/index.html",
+      "to": "game/index.html"
+    },
+    {
+      "from": "v13/inspection-route-regressions.mjs",
+      "to": "game/inspection-route-regressions.mjs"
+    },
+    {
+      "from": "v13/ledger-regressions.mjs",
+      "to": "game/ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/ledger.mjs",
+      "to": "game/ledger.mjs"
+    },
+    {
+      "from": "v13/license-grant-finance.mjs",
+      "to": "game/license-grant-finance.mjs"
+    },
+    {
+      "from": "v13/license-ledger-regressions.mjs",
+      "to": "game/license-ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/licensed-workshop-regressions.mjs",
+      "to": "game/licensed-workshop-regressions.mjs"
+    },
+    {
+      "from": "v13/machine-asset.mjs",
+      "to": "game/machine-asset.mjs"
+    },
+    {
+      "from": "v13/management-quality-regressions.mjs",
+      "to": "game/management-quality-regressions.mjs"
+    },
+    {
+      "from": "v13/management-quality.mjs",
+      "to": "game/management-quality.mjs"
+    },
+    {
+      "from": "v13/management.mjs",
+      "to": "game/management.mjs"
+    },
+    {
+      "from": "v13/manufacturing-license-regressions.mjs",
+      "to": "game/manufacturing-license-regressions.mjs"
+    },
+    {
+      "from": "v13/manufacturing-license-run-regressions.mjs",
+      "to": "game/manufacturing-license-run-regressions.mjs"
+    },
+    {
+      "from": "v13/manufacturing-license.mjs",
+      "to": "game/manufacturing-license.mjs"
+    },
+    {
+      "from": "v13/marketing-workflow-regressions.mjs",
+      "to": "game/marketing-workflow-regressions.mjs"
+    },
+    {
+      "from": "v13/marketing-workflow.mjs",
+      "to": "game/marketing-workflow.mjs"
+    },
+    {
+      "from": "v13/measure-selection-regressions.mjs",
+      "to": "game/measure-selection-regressions.mjs"
+    },
+    {
+      "from": "v13/measure-selection.mjs",
+      "to": "game/measure-selection.mjs"
+    },
+    {
+      "from": "v13/monthly-operating-plan-regressions.mjs",
+      "to": "game/monthly-operating-plan-regressions.mjs"
+    },
+    {
+      "from": "v13/operations-regressions.mjs",
+      "to": "game/operations-regressions.mjs"
+    },
+    {
+      "from": "v13/operations.mjs",
+      "to": "game/operations.mjs"
+    },
+    {
+      "from": "v13/owner-draw-ledger-regressions.mjs",
+      "to": "game/owner-draw-ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/owner-draw-run-regressions.mjs",
+      "to": "game/owner-draw-run-regressions.mjs"
+    },
+    {
+      "from": "v13/performance-year-quality.mjs",
+      "to": "game/performance-year-quality.mjs"
+    },
+    {
+      "from": "v13/product-pilot-regressions.mjs",
+      "to": "game/product-pilot-regressions.mjs"
+    },
+    {
+      "from": "v13/production-quality-regressions.mjs",
+      "to": "game/production-quality-regressions.mjs"
+    },
+    {
+      "from": "v13/profile.mjs",
+      "to": "game/profile.mjs"
+    },
+    {
+      "from": "v13/property-accounting-regressions.mjs",
+      "to": "game/property-accounting-regressions.mjs"
+    },
+    {
+      "from": "v13/property-accounting.mjs",
+      "to": "game/property-accounting.mjs"
+    },
+    {
+      "from": "v13/property-funded-smoke.mjs",
+      "to": "game/property-funded-smoke.mjs"
+    },
+    {
+      "from": "v13/property-ledger-regressions.mjs",
+      "to": "game/property-ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/property-purchase-regressions.mjs",
+      "to": "game/property-purchase-regressions.mjs"
+    },
+    {
+      "from": "v13/property-purchase.mjs",
+      "to": "game/property-purchase.mjs"
+    },
+    {
+      "from": "v13/receivables-regressions.mjs",
+      "to": "game/receivables-regressions.mjs"
+    },
+    {
+      "from": "v13/receivables.mjs",
+      "to": "game/receivables.mjs"
+    },
+    {
+      "from": "v13/regular-workload.mjs",
+      "to": "game/regular-workload.mjs"
+    },
+    {
+      "from": "v13/replacement-delivery-regressions.mjs",
+      "to": "game/replacement-delivery-regressions.mjs"
+    },
+    {
+      "from": "v13/resale-ledger-regressions.mjs",
+      "to": "game/resale-ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/restore-regressions.mjs",
+      "to": "game/restore-regressions.mjs"
+    },
+    {
+      "from": "v13/retention-case-regressions.mjs",
+      "to": "game/retention-case-regressions.mjs"
+    },
+    {
+      "from": "v13/rolling-plan-regressions.mjs",
+      "to": "game/rolling-plan-regressions.mjs"
+    },
+    {
+      "from": "v13/rule-map-regressions.mjs",
+      "to": "game/rule-map-regressions.mjs"
+    },
+    {
+      "from": "v13/rule-map.json",
+      "to": "game/rule-map.json"
+    },
+    {
+      "from": "v13/run-regressions.mjs",
+      "to": "game/run-regressions.mjs"
+    },
+    {
+      "from": "v13/run.mjs",
+      "to": "game/run.mjs"
+    },
+    {
+      "from": "v13/rush-order-regressions.mjs",
+      "to": "game/rush-order-regressions.mjs"
+    },
+    {
+      "from": "v13/stock-preview-regressions.mjs",
+      "to": "game/stock-preview-regressions.mjs"
+    },
+    {
+      "from": "v13/stock-purchasing-regressions.mjs",
+      "to": "game/stock-purchasing-regressions.mjs"
+    },
+    {
+      "from": "v13/stock-purchasing.mjs",
+      "to": "game/stock-purchasing.mjs"
+    },
+    {
+      "from": "v13/tax-preparation-regressions.mjs",
+      "to": "game/tax-preparation-regressions.mjs"
+    },
+    {
+      "from": "v13/tax-preparation.mjs",
+      "to": "game/tax-preparation.mjs"
+    },
+    {
+      "from": "v13/training-project-regressions.mjs",
+      "to": "game/training-project-regressions.mjs"
+    },
+    {
+      "from": "v13/ui-regressions.mjs",
+      "to": "game/ui-regressions.mjs"
+    },
+    {
+      "from": "v13/ui.mjs",
+      "to": "game/ui.mjs"
+    },
+    {
+      "from": "v13/warranty-ledger-regressions.mjs",
+      "to": "game/warranty-ledger-regressions.mjs"
+    },
+    {
+      "from": "v13/workplace-equipment-regressions.mjs",
+      "to": "game/workplace-equipment-regressions.mjs"
+    },
+    {
+      "from": "v13/workplace-tools.mjs",
+      "to": "game/workplace-tools.mjs"
+    },
+    {
+      "from": "v13/year-smoke.mjs",
+      "to": "game/year-smoke.mjs"
+    },
+    {
+      "from": "v2-orderflow-inventory-regressions.mjs",
+      "to": "tests/v2-orderflow-inventory-regressions.mjs"
+    },
+    {
+      "from": "v2-phase8-finance-regressions.mjs",
+      "to": "tests/v2-phase8-finance-regressions.mjs"
+    },
+    {
+      "from": "v2-reset-profile-regressions.mjs",
+      "to": "tests/v2-reset-profile-regressions.mjs"
+    },
+    {
+      "from": "v2-ui-context-timeline-regressions.mjs",
+      "to": "tests/v2-ui-context-timeline-regressions.mjs"
+    },
+    {
+      "from": "v2-workforce-learning-regressions.mjs",
+      "to": "tests/v2-workforce-learning-regressions.mjs"
+    },
+    {
+      "from": "v3-business-cost-plan-index-regressions.mjs",
+      "to": "tests/v3-business-cost-plan-index-regressions.mjs"
+    },
+    {
+      "from": "v3-business-cost-plan-index.js",
+      "to": "economy/v3-business-cost-plan-index.js"
+    },
+    {
+      "from": "v3-company-formation-regressions.mjs",
+      "to": "tests/v3-company-formation-regressions.mjs"
+    },
+    {
+      "from": "v3-company-formation.js",
+      "to": "economy/v3-company-formation.js"
+    },
+    {
+      "from": "v3-cost-plan-scenario-fixture.js",
+      "to": "economy/v3-cost-plan-scenario-fixture.js"
+    },
+    {
+      "from": "v3-data-clone-regressions.mjs",
+      "to": "tests/v3-data-clone-regressions.mjs"
+    },
+    {
+      "from": "v3-data-clone.js",
+      "to": "game/v3-data-clone.js"
+    },
+    {
+      "from": "v3-destatis-import-price-reference-regressions.mjs",
+      "to": "tests/v3-destatis-import-price-reference-regressions.mjs"
+    },
+    {
+      "from": "v3-destatis-import-price-reference.js",
+      "to": "economy/v3-destatis-import-price-reference.js"
+    },
+    {
+      "from": "v3-event-catalog.js",
+      "to": "game/v3-event-catalog.js"
+    },
+    {
+      "from": "v3-finance-ledger-projection-regressions.mjs",
+      "to": "tests/v3-finance-ledger-projection-regressions.mjs"
+    },
+    {
+      "from": "v3-finance-ledger-projection.js",
+      "to": "finance/v3-finance-ledger-projection.js"
+    },
+    {
+      "from": "v3-finance-runtime-regressions.mjs",
+      "to": "tests/v3-finance-runtime-regressions.mjs"
+    },
+    {
+      "from": "v3-finance-runtime.js",
+      "to": "finance/v3-finance-runtime.js"
+    },
+    {
+      "from": "v3-financial-calculation-regressions.mjs",
+      "to": "tests/v3-financial-calculation-regressions.mjs"
+    },
+    {
+      "from": "v3-financial-calculation.js",
+      "to": "finance/v3-financial-calculation.js"
+    },
+    {
+      "from": "v3-financing-reference.js",
+      "to": "finance/v3-financing-reference.js"
+    },
+    {
+      "from": "v3-foreign-demand-market-regressions.mjs",
+      "to": "tests/v3-foreign-demand-market-regressions.mjs"
+    },
+    {
+      "from": "v3-fx-offer-plan-preview-regressions.mjs",
+      "to": "tests/v3-fx-offer-plan-preview-regressions.mjs"
+    },
+    {
+      "from": "v3-learning-run-adapter-regressions.mjs",
+      "to": "tests/v3-learning-run-adapter-regressions.mjs"
+    },
+    {
+      "from": "v3-learning-run-adapter.js",
+      "to": "learning/v3-learning-run-adapter.js"
+    },
+    {
+      "from": "v3-learning-runtime-regressions.mjs",
+      "to": "tests/v3-learning-runtime-regressions.mjs"
+    },
+    {
+      "from": "v3-learning-runtime.js",
+      "to": "learning/v3-learning-runtime.js"
+    },
+    {
+      "from": "v3-macro-demand-channel-regressions.mjs",
+      "to": "tests/v3-macro-demand-channel-regressions.mjs"
+    },
+    {
+      "from": "v3-macro-demand-channel.js",
+      "to": "economy/v3-macro-demand-channel.js"
+    },
+    {
+      "from": "v3-macro-policy-impact-regressions.mjs",
+      "to": "tests/v3-macro-policy-impact-regressions.mjs"
+    },
+    {
+      "from": "v3-macro-policy-impact.js",
+      "to": "economy/v3-macro-policy-impact.js"
+    },
+    {
+      "from": "v3-macro-simulation-regressions.mjs",
+      "to": "tests/v3-macro-simulation-regressions.mjs"
+    },
+    {
+      "from": "v3-macro-simulation.js",
+      "to": "economy/v3-macro-simulation.js"
+    },
+    {
+      "from": "v3-macro-trade-impact-regressions.mjs",
+      "to": "tests/v3-macro-trade-impact-regressions.mjs"
+    },
+    {
+      "from": "v3-macro-trade-impact.js",
+      "to": "economy/v3-macro-trade-impact.js"
+    },
+    {
+      "from": "v3-management-order-planner.js",
+      "to": "management/v3-management-order-planner.js"
+    },
+    {
+      "from": "v3-management-strategy-regressions.mjs",
+      "to": "tests/v3-management-strategy-regressions.mjs"
+    },
+    {
+      "from": "v3-management-strategy.js",
+      "to": "management/v3-management-strategy.js"
+    },
+    {
+      "from": "v3-market-simulation-regressions.mjs",
+      "to": "tests/v3-market-simulation-regressions.mjs"
+    },
+    {
+      "from": "v3-market-simulation.js",
+      "to": "economy/v3-market-simulation.js"
+    },
+    {
+      "from": "v3-mobile-package/WERKSTATT-V3-MOBILE-README.txt",
+      "to": null
+    },
+    {
+      "from": "v3-mobile-package/t0084-lernanalyse.html",
+      "to": null
+    },
+    {
+      "from": "v3-mobile-package/werkstatt-v3-iphone-ipad.html",
+      "to": null
+    },
+    {
+      "from": "v3-mobile-package/werkstatt-v3-iphone-ipad.zip",
+      "to": null
+    },
+    {
+      "from": "v3-mobile-package/werkstatt-v3-mobile-manifest.json",
+      "to": null
+    },
+    {
+      "from": "v3-mro-operating-impact.js",
+      "to": "operations/v3-mro-operating-impact.js"
+    },
+    {
+      "from": "v3-occupational-competencies.js",
+      "to": "learning/v3-occupational-competencies.js"
+    },
+    {
+      "from": "v3-offer-plan-sensitivity-regressions.mjs",
+      "to": "tests/v3-offer-plan-sensitivity-regressions.mjs"
+    },
+    {
+      "from": "v3-offer-plan-sensitivity.js",
+      "to": "economy/v3-offer-plan-sensitivity.js"
+    },
+    {
+      "from": "v3-price-index-regressions.mjs",
+      "to": "tests/v3-price-index-regressions.mjs"
+    },
+    {
+      "from": "v3-price-index.js",
+      "to": "economy/v3-price-index.js"
+    },
+    {
+      "from": "v3-process-learning-regressions.mjs",
+      "to": "tests/v3-process-learning-regressions.mjs"
+    },
+    {
+      "from": "v3-product-costing-regressions.mjs",
+      "to": "tests/v3-product-costing-regressions.mjs"
+    },
+    {
+      "from": "v3-product-costing.js",
+      "to": "operations/v3-product-costing.js"
+    },
+    {
+      "from": "v3-product-lifecycle-regressions.mjs",
+      "to": "tests/v3-product-lifecycle-regressions.mjs"
+    },
+    {
+      "from": "v3-product-lifecycle.js",
+      "to": "operations/v3-product-lifecycle.js"
+    },
+    {
+      "from": "v3-production-method-comparison.js",
+      "to": "operations/v3-production-method-comparison.js"
+    },
+    {
+      "from": "v3-run-macro-fixture-regressions.mjs",
+      "to": "tests/v3-run-macro-fixture-regressions.mjs"
+    },
+    {
+      "from": "v3-run-macro-fixture.js",
+      "to": "game/v3-run-macro-fixture.js"
+    },
+    {
+      "from": "v3-run-memory-regressions.mjs",
+      "to": "tests/v3-run-memory-regressions.mjs"
+    },
+    {
+      "from": "v3-run-memory.js",
+      "to": "game/v3-run-memory.js"
+    },
+    {
+      "from": "v3-run-operating-impact-regressions.mjs",
+      "to": "tests/v3-run-operating-impact-regressions.mjs"
+    },
+    {
+      "from": "v3-run-orchestrator-regressions.mjs",
+      "to": "tests/v3-run-orchestrator-regressions.mjs"
+    },
+    {
+      "from": "v3-run-orchestrator.js",
+      "to": "game/v3-run-orchestrator.js"
+    },
+    {
+      "from": "v3-run-save-memory-regressions.mjs",
+      "to": "tests/v3-run-save-memory-regressions.mjs"
+    },
+    {
+      "from": "v3-run-validator-microbenchmark.mjs",
+      "to": "tests/v3-run-validator-microbenchmark.mjs"
+    },
+    {
+      "from": "v3-t0069-finance-scenario-regressions.mjs",
+      "to": "tests/v3-t0069-finance-scenario-regressions.mjs"
+    },
+    {
+      "from": "v3-t0069-finance-scenario.js",
+      "to": "game/v3-t0069-finance-scenario.js"
+    },
+    {
+      "from": "v3-t0069-monthly-order-product-flow-smoke.mjs",
+      "to": "tests/v3-t0069-monthly-order-product-flow-smoke.mjs"
+    },
+    {
+      "from": "v3-t0071-exogenous-mro-operating-impact-regressions.mjs",
+      "to": "tests/v3-t0071-exogenous-mro-operating-impact-regressions.mjs"
+    },
+    {
+      "from": "v3-t0074-economic-viability-scenario-regressions.mjs",
+      "to": "tests/v3-t0074-economic-viability-scenario-regressions.mjs"
+    },
+    {
+      "from": "v3-t0074-economic-viability-scenario.js",
+      "to": "game/v3-t0074-economic-viability-scenario.js"
+    },
+    {
+      "from": "v3-t0074-positive-annual-economic-flow-smoke.mjs",
+      "to": "tests/v3-t0074-positive-annual-economic-flow-smoke.mjs"
+    },
+    {
+      "from": "v3-t0075-annual-order-product-flow-smoke.mjs",
+      "to": "tests/v3-t0075-annual-order-product-flow-smoke.mjs"
+    },
+    {
+      "from": "v3-t0076-month-end-quantity-reconciliation-smoke.mjs",
+      "to": "tests/v3-t0076-month-end-quantity-reconciliation-smoke.mjs"
+    },
+    {
+      "from": "v3-t0076-month-end-snapshots.json",
+      "to": "tests/v3-t0076-month-end-snapshots.json"
+    },
+    {
+      "from": "v3-t0078-recovery-baselines.json",
+      "to": "tests/v3-t0078-recovery-baselines.json"
+    },
+    {
+      "from": "v3-t0078-recovery-smoke.mjs",
+      "to": "tests/v3-t0078-recovery-smoke.mjs"
+    },
+    {
+      "from": "v3-t0081-same-seed-replay.mjs",
+      "to": "tests/v3-t0081-same-seed-replay.mjs"
+    },
+    {
+      "from": "v3-t0081-same-seed-results.json",
+      "to": "tests/v3-t0081-same-seed-results.json"
+    },
+    {
+      "from": "v3-t0083-policy-lag-regressions.mjs",
+      "to": "tests/v3-t0083-policy-lag-regressions.mjs"
+    },
+    {
+      "from": "v3-t0123-opening-guard-regressions.mjs",
+      "to": "tests/v3-t0123-opening-guard-regressions.mjs"
+    },
+    {
+      "from": "v3-t0127-build-workload.mjs",
+      "to": "tests/v3-t0127-build-workload.mjs"
+    },
+    {
+      "from": "v3-t0127-canonical-hash-regressions.mjs",
+      "to": "tests/v3-t0127-canonical-hash-regressions.mjs"
+    },
+    {
+      "from": "v3-t0127-canonical-hash.mjs",
+      "to": "tests/v3-t0127-canonical-hash.mjs"
+    },
+    {
+      "from": "v3-t0127-compare-regressions.mjs",
+      "to": "tests/v3-t0127-compare-regressions.mjs"
+    },
+    {
+      "from": "v3-t0127-compare.mjs",
+      "to": "tests/v3-t0127-compare.mjs"
+    },
+    {
+      "from": "v3-t0127-heap-summary-regressions.mjs",
+      "to": "tests/v3-t0127-heap-summary-regressions.mjs"
+    },
+    {
+      "from": "v3-t0127-heap-summary.mjs",
+      "to": "tests/v3-t0127-heap-summary.mjs"
+    },
+    {
+      "from": "v3-t0127-memory-benchmark.ps1",
+      "to": "tests/v3-t0127-memory-benchmark.ps1"
+    },
+    {
+      "from": "v3-t0127-memory-workload-v3.mjs",
+      "to": "tests/v3-t0127-memory-workload-v3.mjs"
+    },
+    {
+      "from": "v3-t0127-memory-workload.mjs",
+      "to": "tests/v3-t0127-memory-workload.mjs"
+    },
+    {
+      "from": "v3-t0129-continuous-day-regressions.mjs",
+      "to": "tests/v3-t0129-continuous-day-regressions.mjs"
+    },
+    {
+      "from": "v3-t0130-training-regressions.mjs",
+      "to": "tests/v3-t0130-training-regressions.mjs"
+    },
+    {
+      "from": "v3-t0131-guided-product-regressions.mjs",
+      "to": "tests/v3-t0131-guided-product-regressions.mjs"
+    },
+    {
+      "from": "v3-t0132-personnel-absence-regressions.mjs",
+      "to": "tests/v3-t0132-personnel-absence-regressions.mjs"
+    },
+    {
+      "from": "v3-t0133-method-comparison-regressions.mjs",
+      "to": "tests/v3-t0133-method-comparison-regressions.mjs"
+    },
+    {
+      "from": "v3-t0135-run-save-regressions.mjs",
+      "to": "tests/v3-t0135-run-save-regressions.mjs"
+    },
+    {
+      "from": "v3-t0135-segmentation-regressions.mjs",
+      "to": "tests/v3-t0135-segmentation-regressions.mjs"
+    },
+    {
+      "from": "v3-t0148-short-replay-smoke.mjs",
+      "to": "tests/v3-t0148-short-replay-smoke.mjs"
+    },
+    {
+      "from": "v3-t0149-finance-event-ledger-smoke.mjs",
+      "to": "tests/v3-t0149-finance-event-ledger-smoke.mjs"
+    },
+    {
+      "from": "v3-year-order-smoke.mjs",
+      "to": "tests/v3-year-order-smoke.mjs"
+    },
+    {
+      "from": "v3-year-smoke.mjs",
+      "to": "tests/v3-year-smoke.mjs"
+    },
+    {
+      "from": "v3/a02-t0063-browser-run-learning-choreography-regressions.mjs",
+      "to": "economy/a02-t0063-browser-run-learning-choreography-regressions.mjs"
+    },
+    {
+      "from": "v3/a02-t0063-mro-financing-reference-regressions.mjs",
+      "to": "economy/a02-t0063-mro-financing-reference-regressions.mjs"
+    },
+    {
+      "from": "v3/a02-t0069-starter-manual-order-regressions.mjs",
+      "to": "economy/a02-t0069-starter-manual-order-regressions.mjs"
+    },
+    {
+      "from": "v3/a02-t0111-course-coverage-regressions.mjs",
+      "to": "economy/a02-t0111-course-coverage-regressions.mjs"
+    },
+    {
+      "from": "v3/a02-t0114-equipment-instruction-regressions.mjs",
+      "to": "economy/a02-t0114-equipment-instruction-regressions.mjs"
+    },
+    {
+      "from": "v3/a02-t0115-market-negotiation-regressions.mjs",
+      "to": "economy/a02-t0115-market-negotiation-regressions.mjs"
+    },
+    {
+      "from": "v3/a03-t0071-ecb-finance-regressions.mjs",
+      "to": "economy/a03-t0071-ecb-finance-regressions.mjs"
+    },
+    {
+      "from": "v3/a04-t0114-save-restore-regressions.mjs",
+      "to": "economy/a04-t0114-save-restore-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-start-proposal-regressions.mjs",
+      "to": "economy/a05-start-proposal-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-cost-plan-fixture-ui-regressions.mjs",
+      "to": "economy/a05-t0063-cost-plan-fixture-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-financing-entry-cache-regressions.mjs",
+      "to": "economy/a05-t0063-financing-entry-cache-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-financing-reference-ui-regressions.mjs",
+      "to": "economy/a05-t0063-financing-reference-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-foreign-demand-fixture-ui-regressions.mjs",
+      "to": "economy/a05-t0063-foreign-demand-fixture-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-live-status-flow-regressions.mjs",
+      "to": "economy/a05-t0063-live-status-flow-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-macro-impact-ui-regressions.mjs",
+      "to": "economy/a05-t0063-macro-impact-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-macro-regressions.mjs",
+      "to": "economy/a05-t0063-macro-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0063-offer-sensitivity-ui-regressions.mjs",
+      "to": "economy/a05-t0063-offer-sensitivity-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0064-regressions.mjs",
+      "to": "economy/a05-t0064-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0064-smoke.html",
+      "to": "economy/a05-t0064-smoke.html"
+    },
+    {
+      "from": "v3/a05-t0064-ui-regressions.mjs",
+      "to": "economy/a05-t0064-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0065-market-ui-regressions.mjs",
+      "to": "economy/a05-t0065-market-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0065-shared-run-invitation-profile-regressions.mjs",
+      "to": "economy/a05-t0065-shared-run-invitation-profile-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0066-product-ui-regressions.mjs",
+      "to": "economy/a05-t0066-product-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0067-regressions.mjs",
+      "to": "economy/a05-t0067-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0069-run-ui-regressions.mjs",
+      "to": "economy/a05-t0069-run-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0070-fx-offer-ui-regressions.mjs",
+      "to": "economy/a05-t0070-fx-offer-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0070-material-order-ui-regressions.mjs",
+      "to": "economy/a05-t0070-material-order-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0111-training-ui-regressions.mjs",
+      "to": "economy/a05-t0111-training-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0115-counteroffer-ui-regressions.mjs",
+      "to": "economy/a05-t0115-counteroffer-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0132-offer-cost-plan-regressions.mjs",
+      "to": "economy/a05-t0132-offer-cost-plan-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-t0151-ui-regressions.mjs",
+      "to": "economy/a05-t0151-ui-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-themed-workspace-regressions.mjs",
+      "to": "economy/a05-themed-workspace-regressions.mjs"
+    },
+    {
+      "from": "v3/a05-v3-run-module-graph-cache.mjs",
+      "to": "economy/a05-v3-run-module-graph-cache.mjs"
+    },
+    {
+      "from": "v3/a07-t0109-inquiry-practice-regressions.mjs",
+      "to": "economy/a07-t0109-inquiry-practice-regressions.mjs"
+    },
+    {
+      "from": "v3/a09-t0063-financing-reference-adversarial-review.mjs",
+      "to": "economy/a09-t0063-financing-reference-adversarial-review.mjs"
+    },
+    {
+      "from": "v3/finance.css",
+      "to": "economy/finance.css"
+    },
+    {
+      "from": "v3/finance.html",
+      "to": "economy/finance.html"
+    },
+    {
+      "from": "v3/finance.js",
+      "to": "economy/finance.js"
+    },
+    {
+      "from": "v3/formation.css",
+      "to": "economy/formation.css"
+    },
+    {
+      "from": "v3/formation.js",
+      "to": "economy/formation.js"
+    },
+    {
+      "from": "v3/index.html",
+      "to": "economy/index.html"
+    },
+    {
+      "from": "v3/inquiry-practice.js",
+      "to": "economy/inquiry-practice.js"
+    },
+    {
+      "from": "v3/macro.css",
+      "to": "economy/macro.css"
+    },
+    {
+      "from": "v3/macro.html",
+      "to": "economy/macro.html"
+    },
+    {
+      "from": "v3/macro.js",
+      "to": "economy/macro.js"
+    },
+    {
+      "from": "v3/market.css",
+      "to": "economy/market.css"
+    },
+    {
+      "from": "v3/market.html",
+      "to": "economy/market.html"
+    },
+    {
+      "from": "v3/market.js",
+      "to": "economy/market.js"
+    },
+    {
+      "from": "v3/run.css",
+      "to": "economy/run.css"
+    },
+    {
+      "from": "v3/run.html",
+      "to": "economy/run.html"
+    },
+    {
+      "from": "v3/run.js",
+      "to": "economy/run.js"
+    },
+    {
+      "from": "v3/t0112-commercial-terms-regressions.mjs",
+      "to": "economy/t0112-commercial-terms-regressions.mjs"
+    },
+    {
+      "from": "v4/accounting-case-ui.js",
+      "to": "accounting/accounting-case-ui.js"
+    },
+    {
+      "from": "v4/accounting-case.html",
+      "to": "accounting/accounting-case.html"
+    },
+    {
+      "from": "v4/accounting-case.js",
+      "to": "accounting/accounting-case.js"
+    },
+    {
+      "from": "v4/run.css",
+      "to": "accounting/run.css"
+    },
+    {
+      "from": "v4/run.html",
+      "to": "accounting/run.html"
+    },
+    {
+      "from": "v4/run.js",
+      "to": "accounting/run.js"
+    },
+    {
+      "from": "v4/v4-accounting-close-trace.js",
+      "to": "accounting/v4-accounting-close-trace.js"
+    },
+    {
+      "from": "v4/v4-accounting-learning-regressions.mjs",
+      "to": "accounting/v4-accounting-learning-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-accounting-learning-ui.js",
+      "to": "accounting/v4-accounting-learning-ui.js"
+    },
+    {
+      "from": "v4/v4-accounting-learning.js",
+      "to": "accounting/v4-accounting-learning.js"
+    },
+    {
+      "from": "v4/v4-accounting-multi-period-variance-regressions.mjs",
+      "to": "accounting/v4-accounting-multi-period-variance-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-accounting-multi-period-variance-ui.js",
+      "to": "accounting/v4-accounting-multi-period-variance-ui.js"
+    },
+    {
+      "from": "v4/v4-accounting-multi-period-variance.js",
+      "to": "accounting/v4-accounting-multi-period-variance.js"
+    },
+    {
+      "from": "v4/v4-accounting-order-live.js",
+      "to": "accounting/v4-accounting-order-live.js"
+    },
+    {
+      "from": "v4/v4-accounting-order-run-regressions.mjs",
+      "to": "accounting/v4-accounting-order-run-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-accounting-order-run.js",
+      "to": "accounting/v4-accounting-order-run.js"
+    },
+    {
+      "from": "v4/v4-accounting-order-save-regressions.mjs",
+      "to": "accounting/v4-accounting-order-save-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-accounting-order-save.js",
+      "to": "accounting/v4-accounting-order-save.js"
+    },
+    {
+      "from": "v4/v4-accounting-order-save2-check-regressions.mjs",
+      "to": "accounting/v4-accounting-order-save2-check-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-accounting-order-save2-check.js",
+      "to": "accounting/v4-accounting-order-save2-check.js"
+    },
+    {
+      "from": "v4/v4-accounting-variance-ui.js",
+      "to": "accounting/v4-accounting-variance-ui.js"
+    },
+    {
+      "from": "v4/v4-accounting-variance.js",
+      "to": "accounting/v4-accounting-variance.js"
+    },
+    {
+      "from": "v4/v4-d0225-receivable-ledger-regressions.mjs",
+      "to": "accounting/v4-d0225-receivable-ledger-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-d0225-receivable-ledger.js",
+      "to": "accounting/v4-d0225-receivable-ledger.js"
+    },
+    {
+      "from": "v4/v4-d0238-default-placement-regressions.mjs",
+      "to": "accounting/v4-d0238-default-placement-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-d0238-default-placement.js",
+      "to": "accounting/v4-d0238-default-placement.js"
+    },
+    {
+      "from": "v4/v4-linked-workshop-example.js",
+      "to": "accounting/v4-linked-workshop-example.js"
+    },
+    {
+      "from": "v4/v4-o1-annual-default-regressions.mjs",
+      "to": "accounting/v4-o1-annual-default-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-o1-annual-macro-smoke.mjs",
+      "to": "accounting/v4-o1-annual-macro-smoke.mjs"
+    },
+    {
+      "from": "v4/v4-o1-annual-payroll-analysis-regressions.mjs",
+      "to": "accounting/v4-o1-annual-payroll-analysis-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-o1-full-scope-reconciliation-regressions.mjs",
+      "to": "accounting/v4-o1-full-scope-reconciliation-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-o10-benchmark.mjs",
+      "to": "accounting/v4-o10-benchmark.mjs"
+    },
+    {
+      "from": "v4/v4-o2-account-drilldown-regressions.mjs",
+      "to": "accounting/v4-o2-account-drilldown-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-o2-account-drilldown.js",
+      "to": "accounting/v4-o2-account-drilldown.js"
+    },
+    {
+      "from": "v4/v4-o5-live-variance-regressions.mjs",
+      "to": "accounting/v4-o5-live-variance-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-o5-live-variance.js",
+      "to": "accounting/v4-o5-live-variance.js"
+    },
+    {
+      "from": "v4/v4-o5-year-evidence-data.js",
+      "to": "accounting/v4-o5-year-evidence-data.js"
+    },
+    {
+      "from": "v4/v4-o5-year-evidence-ui.js",
+      "to": "accounting/v4-o5-year-evidence-ui.js"
+    },
+    {
+      "from": "v4/v4-o5-year-evidence.mjs",
+      "to": "accounting/v4-o5-year-evidence.mjs"
+    },
+    {
+      "from": "v4/v4-o6-quarantined-returns-regressions.mjs",
+      "to": "accounting/v4-o6-quarantined-returns-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-o6-quarantined-returns.js",
+      "to": "accounting/v4-o6-quarantined-returns.js"
+    },
+    {
+      "from": "v4/v4-o6-valuation-boundaries-regressions.mjs",
+      "to": "accounting/v4-o6-valuation-boundaries-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-run-invoice-source-regressions.mjs",
+      "to": "accounting/v4-run-invoice-source-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-run-invoice-source.js",
+      "to": "accounting/v4-run-invoice-source.js"
+    },
+    {
+      "from": "v4/v4-run-kernel-regressions.mjs",
+      "to": "accounting/v4-run-kernel-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-run-kernel.js",
+      "to": "accounting/v4-run-kernel.js"
+    },
+    {
+      "from": "v4/v4-run-save-2-regressions.mjs",
+      "to": "accounting/v4-run-save-2-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-run-save-2.js",
+      "to": "accounting/v4-run-save-2.js"
+    },
+    {
+      "from": "v4/v4-run-save-regressions.mjs",
+      "to": "accounting/v4-run-save-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-run-save.js",
+      "to": "accounting/v4-run-save.js"
+    },
+    {
+      "from": "v4/v4-run-ui-load-regressions.mjs",
+      "to": "accounting/v4-run-ui-load-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-finance-ledger-regressions.mjs",
+      "to": "accounting/v4-t0136-finance-ledger-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-finance-ledger.js",
+      "to": "accounting/v4-t0136-finance-ledger.js"
+    },
+    {
+      "from": "v4/v4-t0136-finished-goods.js",
+      "to": "accounting/v4-t0136-finished-goods.js"
+    },
+    {
+      "from": "v4/v4-t0136-journal.js",
+      "to": "accounting/v4-t0136-journal.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-bab-records-regressions.mjs",
+      "to": "accounting/v4-t0136-live-bab-records-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-live-bab-records.js",
+      "to": "accounting/v4-t0136-live-bab-records.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-bab-regressions.mjs",
+      "to": "accounting/v4-t0136-live-bab-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-live-bab-ui.js",
+      "to": "accounting/v4-t0136-live-bab-ui.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-bab.js",
+      "to": "accounting/v4-t0136-live-bab.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-finished-valuation-regressions.mjs",
+      "to": "accounting/v4-t0136-live-finished-valuation-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-live-finished-valuation.js",
+      "to": "accounting/v4-t0136-live-finished-valuation.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-month-close-regressions.mjs",
+      "to": "accounting/v4-t0136-live-month-close-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-live-month-close.js",
+      "to": "accounting/v4-t0136-live-month-close.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-order-ui.js",
+      "to": "accounting/v4-t0136-live-order-ui.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-orders-regressions.mjs",
+      "to": "accounting/v4-t0136-live-orders-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-live-orders.js",
+      "to": "accounting/v4-t0136-live-orders.js"
+    },
+    {
+      "from": "v4/v4-t0136-live-production-costs-regressions.mjs",
+      "to": "accounting/v4-t0136-live-production-costs-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-live-production-costs.js",
+      "to": "accounting/v4-t0136-live-production-costs.js"
+    },
+    {
+      "from": "v4/v4-t0136-material-valuation-regressions.mjs",
+      "to": "accounting/v4-t0136-material-valuation-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-material-valuation.js",
+      "to": "accounting/v4-t0136-material-valuation.js"
+    },
+    {
+      "from": "v4/v4-t0136-monthly-reconciliation-regressions.mjs",
+      "to": "accounting/v4-t0136-monthly-reconciliation-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-monthly-reconciliation.js",
+      "to": "accounting/v4-t0136-monthly-reconciliation.js"
+    },
+    {
+      "from": "v4/v4-t0136-monthly-supplier-postings-regressions.mjs",
+      "to": "accounting/v4-t0136-monthly-supplier-postings-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-monthly-supplier-postings.js",
+      "to": "accounting/v4-t0136-monthly-supplier-postings.js"
+    },
+    {
+      "from": "v4/v4-t0136-order-evidence-regressions.mjs",
+      "to": "accounting/v4-t0136-order-evidence-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-order-evidence.js",
+      "to": "accounting/v4-t0136-order-evidence.js"
+    },
+    {
+      "from": "v4/v4-t0136-payroll-analysis-regressions.mjs",
+      "to": "accounting/v4-t0136-payroll-analysis-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-payroll-analysis.js",
+      "to": "accounting/v4-t0136-payroll-analysis.js"
+    },
+    {
+      "from": "v4/v4-t0136-physical-procurement-regressions.mjs",
+      "to": "accounting/v4-t0136-physical-procurement-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-physical-procurement-ui.js",
+      "to": "accounting/v4-t0136-physical-procurement-ui.js"
+    },
+    {
+      "from": "v4/v4-t0136-physical-procurement.js",
+      "to": "accounting/v4-t0136-physical-procurement.js"
+    },
+    {
+      "from": "v4/v4-t0136-production-booking-regressions.mjs",
+      "to": "accounting/v4-t0136-production-booking-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-production-booking.js",
+      "to": "accounting/v4-t0136-production-booking.js"
+    },
+    {
+      "from": "v4/v4-t0136-production-journal-regressions.mjs",
+      "to": "accounting/v4-t0136-production-journal-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-production-journal.js",
+      "to": "accounting/v4-t0136-production-journal.js"
+    },
+    {
+      "from": "v4/v4-t0136-sales-handoff.js",
+      "to": "accounting/v4-t0136-sales-handoff.js"
+    },
+    {
+      "from": "v4/v4-t0136-supplier-invoice-evidence-regressions.mjs",
+      "to": "accounting/v4-t0136-supplier-invoice-evidence-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-supplier-invoice-evidence.js",
+      "to": "accounting/v4-t0136-supplier-invoice-evidence.js"
+    },
+    {
+      "from": "v4/v4-t0136-supplier-journal.js",
+      "to": "accounting/v4-t0136-supplier-journal.js"
+    },
+    {
+      "from": "v4/v4-t0136-supplier-payments-regressions.mjs",
+      "to": "accounting/v4-t0136-supplier-payments-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-supplier-payments.js",
+      "to": "accounting/v4-t0136-supplier-payments.js"
+    },
+    {
+      "from": "v4/v4-t0136-workshop-journal-regressions.mjs",
+      "to": "accounting/v4-t0136-workshop-journal-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-workshop-journal.js",
+      "to": "accounting/v4-t0136-workshop-journal.js"
+    },
+    {
+      "from": "v4/v4-t0136-workshop-payments-regressions.mjs",
+      "to": "accounting/v4-t0136-workshop-payments-regressions.mjs"
+    },
+    {
+      "from": "v4/v4-t0136-workshop-payments.js",
+      "to": "accounting/v4-t0136-workshop-payments.js"
+    },
+    {
+      "from": "v4/v4-wbq-m1-regressions.mjs",
+      "to": "accounting/v4-wbq-m1-regressions.mjs"
+    },
+    {
+      "from": "v5/build-learning-cases.mjs",
+      "to": "legal-tax/build-learning-cases.mjs"
+    },
+    {
+      "from": "v5/case-save-regressions.mjs",
+      "to": "legal-tax/case-save-regressions.mjs"
+    },
+    {
+      "from": "v5/case-save.mjs",
+      "to": "legal-tax/case-save.mjs"
+    },
+    {
+      "from": "v5/contract-case-regressions.mjs",
+      "to": "legal-tax/contract-case-regressions.mjs"
+    },
+    {
+      "from": "v5/contract-case-ui-regressions.mjs",
+      "to": "legal-tax/contract-case-ui-regressions.mjs"
+    },
+    {
+      "from": "v5/contract-case-ui.mjs",
+      "to": "legal-tax/contract-case-ui.mjs"
+    },
+    {
+      "from": "v5/contract-case.html",
+      "to": "legal-tax/contract-case.html"
+    },
+    {
+      "from": "v5/contract-case.mjs",
+      "to": "legal-tax/contract-case.mjs"
+    },
+    {
+      "from": "v5/contract-vat-session.mjs",
+      "to": "legal-tax/contract-vat-session.mjs"
+    },
+    {
+      "from": "v5/index.html",
+      "to": "legal-tax/index.html"
+    },
+    {
+      "from": "v5/learning-cases.mjs",
+      "to": "legal-tax/learning-cases.mjs"
+    },
+    {
+      "from": "v5/learning-data.mjs",
+      "to": "legal-tax/learning-data.mjs"
+    },
+    {
+      "from": "v5/learning.html",
+      "to": "legal-tax/learning.html"
+    },
+    {
+      "from": "v5/legal-case-session-regressions.mjs",
+      "to": "legal-tax/legal-case-session-regressions.mjs"
+    },
+    {
+      "from": "v5/legal-case-session.mjs",
+      "to": "legal-tax/legal-case-session.mjs"
+    },
+    {
+      "from": "v5/legal-decisions-regressions.mjs",
+      "to": "legal-tax/legal-decisions-regressions.mjs"
+    },
+    {
+      "from": "v5/legal-decisions-ui.mjs",
+      "to": "legal-tax/legal-decisions-ui.mjs"
+    },
+    {
+      "from": "v5/legal-decisions.html",
+      "to": "legal-tax/legal-decisions.html"
+    },
+    {
+      "from": "v5/legal-decisions.mjs",
+      "to": "legal-tax/legal-decisions.mjs"
+    },
+    {
+      "from": "v5/quality-browser-check.html",
+      "to": "legal-tax/quality-browser-check.html"
+    },
+    {
+      "from": "v5/quality-contract-regressions.mjs",
+      "to": "legal-tax/quality-contract-regressions.mjs"
+    },
+    {
+      "from": "v5/quality-contract-ui.mjs",
+      "to": "legal-tax/quality-contract-ui.mjs"
+    },
+    {
+      "from": "v5/quality-contract.html",
+      "to": "legal-tax/quality-contract.html"
+    },
+    {
+      "from": "v5/quality-contract.mjs",
+      "to": "legal-tax/quality-contract.mjs"
+    },
+    {
+      "from": "v5/quality-dispute-regressions.mjs",
+      "to": "legal-tax/quality-dispute-regressions.mjs"
+    },
+    {
+      "from": "v5/quality-dispute.html",
+      "to": "legal-tax/quality-dispute.html"
+    },
+    {
+      "from": "v5/quality-dispute.mjs",
+      "to": "legal-tax/quality-dispute.mjs"
+    },
+    {
+      "from": "v5/quality-rate-change-regressions.mjs",
+      "to": "legal-tax/quality-rate-change-regressions.mjs"
+    },
+    {
+      "from": "v5/quality-rate-change-ui.mjs",
+      "to": "legal-tax/quality-rate-change-ui.mjs"
+    },
+    {
+      "from": "v5/quality-rate-change.html",
+      "to": "legal-tax/quality-rate-change.html"
+    },
+    {
+      "from": "v5/quality-rate-change.mjs",
+      "to": "legal-tax/quality-rate-change.mjs"
+    },
+    {
+      "from": "v5/quality-robustness-regressions.mjs",
+      "to": "legal-tax/quality-robustness-regressions.mjs"
+    },
+    {
+      "from": "v5/quality-tax-compare-regressions.mjs",
+      "to": "legal-tax/quality-tax-compare-regressions.mjs"
+    },
+    {
+      "from": "v5/quality-tax-compare-ui.mjs",
+      "to": "legal-tax/quality-tax-compare-ui.mjs"
+    },
+    {
+      "from": "v5/quality-tax-compare.html",
+      "to": "legal-tax/quality-tax-compare.html"
+    },
+    {
+      "from": "v5/quality-tax-compare.mjs",
+      "to": "legal-tax/quality-tax-compare.mjs"
+    },
+    {
+      "from": "v5/quality-vat-evidence.md",
+      "to": "legal-tax/quality-vat-evidence.md"
+    },
+    {
+      "from": "v5/quality-vat-regressions.mjs",
+      "to": "legal-tax/quality-vat-regressions.mjs"
+    },
+    {
+      "from": "v5/quality-vat-ui.mjs",
+      "to": "legal-tax/quality-vat-ui.mjs"
+    },
+    {
+      "from": "v5/quality-vat.html",
+      "to": "legal-tax/quality-vat.html"
+    },
+    {
+      "from": "v5/quality-vat.mjs",
+      "to": "legal-tax/quality-vat.mjs"
+    },
+    {
+      "from": "v5/tax-basics-regressions.mjs",
+      "to": "legal-tax/tax-basics-regressions.mjs"
+    },
+    {
+      "from": "v5/tax-basics-ui.mjs",
+      "to": "legal-tax/tax-basics-ui.mjs"
+    },
+    {
+      "from": "v5/tax-basics.html",
+      "to": "legal-tax/tax-basics.html"
+    },
+    {
+      "from": "v5/tax-basics.mjs",
+      "to": "legal-tax/tax-basics.mjs"
+    },
+    {
+      "from": "v5/v5-integration-regressions.mjs",
+      "to": "legal-tax/v5-integration-regressions.mjs"
+    },
+    {
+      "from": "v5/vat-case-regressions.mjs",
+      "to": "legal-tax/vat-case-regressions.mjs"
+    },
+    {
+      "from": "v5/vat-case-session-regressions.mjs",
+      "to": "legal-tax/vat-case-session-regressions.mjs"
+    },
+    {
+      "from": "v5/vat-case-session.mjs",
+      "to": "legal-tax/vat-case-session.mjs"
+    },
+    {
+      "from": "v5/vat-case-ui.mjs",
+      "to": "legal-tax/vat-case-ui.mjs"
+    },
+    {
+      "from": "v5/vat-case.html",
+      "to": "legal-tax/vat-case.html"
+    },
+    {
+      "from": "v5/vat-case.mjs",
+      "to": "legal-tax/vat-case.mjs"
+    },
+    {
+      "from": "v6/index.html",
+      "to": "management/index.html"
+    },
+    {
+      "from": "v6/leadership-cycle-regressions.mjs",
+      "to": "management/leadership-cycle-regressions.mjs"
+    },
+    {
+      "from": "v6/leadership-cycle.mjs",
+      "to": "management/leadership-cycle.mjs"
+    },
+    {
+      "from": "v6/leadership-learning-regressions.mjs",
+      "to": "management/leadership-learning-regressions.mjs"
+    },
+    {
+      "from": "v6/leadership-learning.mjs",
+      "to": "management/leadership-learning.mjs"
+    },
+    {
+      "from": "v6/leadership-quality-regressions.mjs",
+      "to": "management/leadership-quality-regressions.mjs"
+    },
+    {
+      "from": "v6/leadership-run-regressions.mjs",
+      "to": "management/leadership-run-regressions.mjs"
+    },
+    {
+      "from": "v6/leadership-run.mjs",
+      "to": "management/leadership-run.mjs"
+    },
+    {
+      "from": "v6/leadership-ui.mjs",
+      "to": "management/leadership-ui.mjs"
+    },
+    {
+      "from": "v6/legal-forms-regressions.mjs",
+      "to": "management/legal-forms-regressions.mjs"
+    },
+    {
+      "from": "v6/legal-forms.mjs",
+      "to": "management/legal-forms.mjs"
+    },
+    {
+      "from": "v6/organization-regressions.mjs",
+      "to": "management/organization-regressions.mjs"
+    },
+    {
+      "from": "v6/organization.mjs",
+      "to": "management/organization.mjs"
+    },
+    {
+      "from": "v7/index.html",
+      "to": "operations/index.html"
+    },
+    {
+      "from": "v7/learning-evidence.mjs",
+      "to": "operations/learning-evidence.mjs"
+    },
+    {
+      "from": "v7/methods-quality.mjs",
+      "to": "operations/methods-quality.mjs"
+    },
+    {
+      "from": "v7/methods-regressions.mjs",
+      "to": "operations/methods-regressions.mjs"
+    },
+    {
+      "from": "v7/methods.mjs",
+      "to": "operations/methods.mjs"
+    },
+    {
+      "from": "v7/operations-quality.mjs",
+      "to": "operations/operations-quality.mjs"
+    },
+    {
+      "from": "v7/operations-regressions.mjs",
+      "to": "operations/operations-regressions.mjs"
+    },
+    {
+      "from": "v7/operations.mjs",
+      "to": "operations/operations.mjs"
+    },
+    {
+      "from": "v7/product-quality.mjs",
+      "to": "operations/product-quality.mjs"
+    },
+    {
+      "from": "v7/product-regressions.mjs",
+      "to": "operations/product-regressions.mjs"
+    },
+    {
+      "from": "v7/product.mjs",
+      "to": "operations/product.mjs"
+    },
+    {
+      "from": "v7/workshop-quality-regressions.mjs",
+      "to": "operations/workshop-quality-regressions.mjs"
+    },
+    {
+      "from": "v7/workshop-regressions.mjs",
+      "to": "operations/workshop-regressions.mjs"
+    },
+    {
+      "from": "v7/workshop-run.mjs",
+      "to": "operations/workshop-run.mjs"
+    },
+    {
+      "from": "v7/workshop-ui.mjs",
+      "to": "operations/workshop-ui.mjs"
+    },
+    {
+      "from": "v8/accounting-quality-regressions.mjs",
+      "to": "finance/accounting-quality-regressions.mjs"
+    },
+    {
+      "from": "v8/accounting-quality.mjs",
+      "to": "finance/accounting-quality.mjs"
+    },
+    {
+      "from": "v8/accounting.mjs",
+      "to": "finance/accounting.mjs"
+    },
+    {
+      "from": "v8/control-quality.mjs",
+      "to": "finance/control-quality.mjs"
+    },
+    {
+      "from": "v8/finance-quality-regressions.mjs",
+      "to": "finance/finance-quality-regressions.mjs"
+    },
+    {
+      "from": "v8/finance-quality.mjs",
+      "to": "finance/finance-quality.mjs"
+    },
+    {
+      "from": "v8/finance.mjs",
+      "to": "finance/finance.mjs"
+    },
+    {
+      "from": "v8/index.html",
+      "to": "finance/index.html"
+    },
+    {
+      "from": "v8/learning-quality-regressions.mjs",
+      "to": "finance/learning-quality-regressions.mjs"
+    },
+    {
+      "from": "v8/learning-quality.mjs",
+      "to": "finance/learning-quality.mjs"
+    },
+    {
+      "from": "v8/learning.mjs",
+      "to": "finance/learning.mjs"
+    },
+    {
+      "from": "v8/quality-regressions.mjs",
+      "to": "finance/quality-regressions.mjs"
+    },
+    {
+      "from": "v8/quality-run.mjs",
+      "to": "finance/quality-run.mjs"
+    },
+    {
+      "from": "v8/quality-ui.mjs",
+      "to": "finance/quality-ui.mjs"
+    },
+    {
+      "from": "v8/regressions.mjs",
+      "to": "finance/regressions.mjs"
+    },
+    {
+      "from": "v8/run.mjs",
+      "to": "finance/run.mjs"
+    },
+    {
+      "from": "v8/ui.mjs",
+      "to": "finance/ui.mjs"
+    },
+    {
+      "from": "v9/index.html",
+      "to": "logistics/index.html"
+    },
+    {
+      "from": "v9/learning-quality-regressions.mjs",
+      "to": "logistics/learning-quality-regressions.mjs"
+    },
+    {
+      "from": "v9/learning-quality.mjs",
+      "to": "logistics/learning-quality.mjs"
+    },
+    {
+      "from": "v9/learning-regressions.mjs",
+      "to": "logistics/learning-regressions.mjs"
+    },
+    {
+      "from": "v9/learning.mjs",
+      "to": "logistics/learning.mjs"
+    },
+    {
+      "from": "v9/legal-quality-regressions.mjs",
+      "to": "logistics/legal-quality-regressions.mjs"
+    },
+    {
+      "from": "v9/legal-quality.mjs",
+      "to": "logistics/legal-quality.mjs"
+    },
+    {
+      "from": "v9/logistics-regressions.mjs",
+      "to": "logistics/logistics-regressions.mjs"
+    },
+    {
+      "from": "v9/logistics.mjs",
+      "to": "logistics/logistics.mjs"
+    },
+    {
+      "from": "v9/quality-logistics-regressions.mjs",
+      "to": "logistics/quality-logistics-regressions.mjs"
+    },
+    {
+      "from": "v9/quality-logistics.mjs",
+      "to": "logistics/quality-logistics.mjs"
+    },
+    {
+      "from": "v9/quality-run-regressions.mjs",
+      "to": "logistics/quality-run-regressions.mjs"
+    },
+    {
+      "from": "v9/run-regressions.mjs",
+      "to": "logistics/run-regressions.mjs"
+    },
+    {
+      "from": "v9/run.mjs",
+      "to": "logistics/run.mjs"
+    },
+    {
+      "from": "v9/ui.mjs",
+      "to": "logistics/ui.mjs"
+    },
+    {
+      "from": "week-advance-regressions.mjs",
+      "to": "tests/week-advance-regressions.mjs"
+    },
+    {
+      "from": "year-simulation-log-2027.md",
+      "to": "tests/year-simulation-log-2027.md"
+    },
+    {
+      "from": "year-simulation-smoke.mjs",
+      "to": "tests/year-simulation-smoke.mjs"
+    }
+  ],
+  "deleted": [
+    "build-iphone-package.mjs",
+    "build-v3-iphone-package.mjs",
+    "v3-mobile-package/WERKSTATT-V3-MOBILE-README.txt",
+    "v3-mobile-package/t0084-lernanalyse.html",
+    "v3-mobile-package/werkstatt-v3-iphone-ipad.html",
+    "v3-mobile-package/werkstatt-v3-iphone-ipad.zip",
+    "v3-mobile-package/werkstatt-v3-mobile-manifest.json"
+  ]
+}

@@ -1,7 +1,7 @@
 // Historical 2027 company-state fixture for regression tests only. New game profiles
 // use createInitialGame/createLegacyInitialGame and share the garage opening state.
-import {createLegacyInitialGame,FACILITIES,STAFF,INITIAL_INVENTORY,INITIAL_INVENTORY_VALUE} from '../engine.js';
-import {createLegacyInitialFinance} from '../finance.js';
+import {createLegacyInitialGame,FACILITIES,STAFF,INITIAL_INVENTORY,INITIAL_INVENTORY_VALUE} from '../workshop/engine.js';
+import {createLegacyInitialFinance} from '../finance/finance.js';
 const LEGACY_TEST_ORDERS = [
   { id:'ORD-START-01',customer:'K-01',name:'Großer Serienauftrag',quantity:20,dueDate:'2027-01-29',planningHours:5,materials:{steel:120,aluminium:60,parts:40},operations:[{id:10,name:'Materialbereitstellung',resource:'MA-PROD',skill:'PREP',totalHours:12},{id:20,name:'CNC-Fräsen',resource:'MA-CNC + CNC-01',skill:'CNC',totalHours:60,machineHours:60},{id:30,name:'Qualitätskontrolle',resource:'MA-CNC',skill:'QUALITY',totalHours:16},{id:40,name:'Verpackung und Versand',resource:'MA-PROD',skill:'PACK',totalHours:10}]},
   { id:'ORD-START-02',customer:'K-02',name:'Mittlerer Auftrag',quantity:8,dueDate:'2027-01-22',planningHours:3,materials:{steel:40,aluminium:20,parts:12},operations:[{id:10,name:'Materialbereitstellung',resource:'MA-PROD',skill:'PREP',totalHours:5},{id:20,name:'CNC-Fräsen',resource:'MA-CNC + CNC-01',skill:'CNC',totalHours:24,machineHours:24},{id:30,name:'Qualitätskontrolle',resource:'MA-CNC',skill:'QUALITY',totalHours:6},{id:40,name:'Verpackung und Versand',resource:'MA-PROD',skill:'PACK',totalHours:4}]},

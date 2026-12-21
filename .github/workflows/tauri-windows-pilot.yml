@@ -6,15 +6,13 @@ on:
     paths:
       - '.github/workflows/tauri-windows-pilot.yml'
       - 'simulation/desktop/**'
-      - 'simulation/v3/**'
-      - 'simulation/*.js'
+      - 'simulation/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/tauri-windows-pilot.yml'
       - 'simulation/desktop/**'
-      - 'simulation/v3/**'
-      - 'simulation/*.js'
+      - 'simulation/**'
 
 permissions:
   contents: read

@@ -276,7 +276,7 @@ Ticketstatus zum historischen Abschlussstand CP-0182:
 - T-0008 – COMPLETED (CP-0182; V1-Koordination einschließlich D-0129 konsolidiert).
 - T-0001 – COMPLETED (CP-0182).
 
-Damals war CP-0182 der neueste A01-Checkpoint. T-0001, T-0008, T-0010 und T-0011 waren abgeschlossen. D-0120 bis D-0129 waren in den aktiven Fachunterlagen konsolidiert. Der Dispozins im Prototyp folgte D-0023 als 8 % relativer Aufschlag auf den individuellen FKQ-Unternehmenszins; D-0127 wurde nach D-0129 mit Actual/365 und Monatsend-Rundung als ausgewiesene V1-Annahme konkretisiert. Die V1 verwendete normalisierte Partnerabhängigkeiten. D-0042/43 waren mit Wochenretry, Dispoabruf und Verwertung nach drei offenen Monatsraten umgesetzt und gestresst. D-0128 legte den V1-Szenariostartwert fest; historische Einkaufsbelege blieben ausdrücklich außerhalb der Prototypbilanz. Details stehen in [CP-0180](checkpoints/MCP-2026103001.md#cp-0180), [CP-0179](checkpoints/MCP-2026103001.md#cp-0179) und [V1-Modellblatt](../../simulation/V1-MODELL.md). Der spätere Stand ist CP-0187/CP-0188.
+Damals war CP-0182 der neueste A01-Checkpoint. T-0001, T-0008, T-0010 und T-0011 waren abgeschlossen. D-0120 bis D-0129 waren in den aktiven Fachunterlagen konsolidiert. Der Dispozins im Prototyp folgte D-0023 als 8 % relativer Aufschlag auf den individuellen FKQ-Unternehmenszins; D-0127 wurde nach D-0129 mit Actual/365 und Monatsend-Rundung als ausgewiesene V1-Annahme konkretisiert. Die V1 verwendete normalisierte Partnerabhängigkeiten. D-0042/43 waren mit Wochenretry, Dispoabruf und Verwertung nach drei offenen Monatsraten umgesetzt und gestresst. D-0128 legte den V1-Szenariostartwert fest; historische Einkaufsbelege blieben ausdrücklich außerhalb der Prototypbilanz. Details stehen in [CP-0180](checkpoints/MCP-2026103001.md#cp-0180), [CP-0179](checkpoints/MCP-2026103001.md#cp-0179) und [V1-Modellblatt](../../simulation/tests/V1-MODELL.md). Der spätere Stand ist CP-0187/CP-0188.
 
 ### Historische Fortschreibung – Nutzerentscheidungen D-0120 bis D-0127 (CP-0160 bis CP-0177)
 
@@ -2630,3 +2630,11 @@ A09 bestätigte den Web-Neustart und den erweiterten Speicherablauf am neuen Pak
 ## CP-0944 – 0.141-Testdownloads
 
 Nutzer-PASS und Freigabe für öffentliche Testdownloads liegen vor. Der separate Zweig `test-downloads-0.141` enthält nur die zwei unveränderten ZIPs und ihre Prüfsummen. A09 bestätigte beide anonymen Voll-Downloads mit SHA-256. Der Quellzweig enthält nur die Spielquellen und versionsgebundene Links. T-0202 bleibt für den unabhängigen Start und Spielstandnachweis aus den heruntergeladenen Paketen auf Windows sowie Mobilgeräten offen. [CP-0944](checkpoints/CP-0944.md) · [Plattformmatrix](../build-0.141.md)
+
+## CP-0945 – Thematische Simulationsstruktur
+
+T-0203 ist lokal inhaltlich abgeschlossen. Die 599-Dateien-Pfadkarte führt 592 thematisch einsortierte Quellen und sieben geprüfte Altpaket-Löschungen auf. Die gespeicherte Browseradresse `/build-0.14/` bleibt als Ausgabealias bestehen. A09 fand einen falschen Modulpfad im ersten Paketbau; A01 korrigierte die Emission, A09 bestätigte den Retest. A01s isolierter Edge-Test übernahm einen alten Spielstand ohne Zustandsänderung. Zwei veraltete Cache-Token-Tests des früheren Windows-Piloten wurden zusätzlich durch Neugenerierung des HTML-Einstiegs behoben. T-0204 erfasst die sieben verbliebenen, bereits vor der Migration fehlschlagenden historischen Regressionen. T-0202 bleibt für den unabhängigen Start der öffentlichen Pakete offen. Keine neue Version verteilt, kein Commit/Push. [Inventur](simulation-layout-audit.md) · [CP-0945](checkpoints/CP-0945.md).
+
+## CP-0947 – Direktstart-Downloads
+
+Der Nutzer meldete PASS und gab Commit/Push frei. Die neuen Direktstart-ZIPs sind auf `test-downloads-0.141@782f776` veröffentlicht; die alten Downloads bleiben unverändert. A09 bestätigte den Paketinhalt und die behobene Manifestabweichung. T-0205 bleibt für die einzeln belegten Geräte-, EXE- und Speicherfälle IN_PROGRESS. Der Quellstand mit der thematischen Struktur, dem Direktstart-Builder und dem vereinheitlichten Preflight wird separat gesichert. [CP-0947](checkpoints/CP-0947.md).
