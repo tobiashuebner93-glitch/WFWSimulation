@@ -123,8 +123,8 @@ export const WBQ_ITEMS = [
     "id": "wbq-vw-007",
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-interest-rate",
-    "scenario": "Ein Betrieb finanziert eine neue Maschine mit einem variabel verzinsten Darlehen.",
-    "question": "Welche Folge kann ein Anstieg des Marktzinses unmittelbar haben?",
+    "scenario": "Ein Betrieb finanziert eine neue Maschine mit einem variabel verzinsten Darlehen. Der Vertrag koppelt den Zins an den Marktzins. Die Tilgung bleibt gleich.",
+    "question": "Welche Wirkung hat ein Anstieg zum nächsten Anpassungstermin bei gleicher Restschuld?",
     "options": [
       "Höhere künftige Zinsaufwendungen und Schuldendienstzahlungen",
       "Eine Leitzinserhöhung verändert jede bestehende Festzinsvereinbarung automatisch",
@@ -386,9 +386,9 @@ export const WBQ_ITEMS = [
     "scenario": "Eine qualifizierte Fachkraft kann entweder einen dringenden Auftrag fertigstellen oder eine Kollegin einarbeiten.",
     "question": "Welcher volkswirtschaftliche Grundgedanke macht diese Auswahl notwendig?",
     "options": [
-      "Die Maschine gleichzeitig für zwei inkompatible Aufträge einsetzen",
-      "Die Entscheidung vertagen, bis jede denkbare Nutzung gleichzeitig möglich wird",
-      "Die Ressource nach Dringlichkeit zuteilen, ohne den Wert der besten Alternative zu betrachten",
+      "Eine höhere Arbeitsteilung beseitigt jeden Zeitkonflikt zwischen den Aufgaben",
+      "Bei gleicher Arbeitszeit haben beide Tätigkeiten stets denselben wirtschaftlichen Wert",
+      "Der dringende Auftrag hat unabhängig vom Nutzen der Einarbeitung immer Vorrang",
       "Knappheit zwingt zur Abwägung konkurrierender Verwendungen"
     ],
     "correctOption": "D",
@@ -403,7 +403,7 @@ export const WBQ_ITEMS = [
     "id": "wbq-vw-021",
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-marginal-analysis",
-    "scenario": "Eine zusätzliche Schicht erzielt 4.000 Euro Mehrerlös und verursacht 3.200 Euro zusätzliche Kosten.",
+    "scenario": "Die zusätzliche Schicht bringt 4.000 Euro Mehrerlös und verursacht 3.200 Euro zusätzliche variable Kosten. Die Fixkosten bleiben gleich.",
     "question": "Wie hoch ist der zusätzliche Deckungsbeitrag vor weiteren Effekten?",
     "options": [
       "3.200 Euro, wenn nur die Mehrkosten als Beitrag behandelt werden",
@@ -444,20 +444,20 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-public-goods",
     "scenario": "Ein Branchenverband stellt allen Mitgliedern frei zugängliche Schulungsunterlagen bereit.",
-    "question": "Welche Eigenschaft ähnelt diesem Wissen einem öffentlichen Gut?",
+    "question": "Welche Eigenschaft eines öffentlichen Gutes zeigt sich bei der gemeinsamen Nutzung der Unterlagen?",
     "options": [
-      "Nutzung ist schwer ausschließbar und durch weitere Nutzer kaum vermindert",
-      "Das Materiallager als öffentliches Gut betrachten, weil mehrere Beschäftigte darauf zugreifen",
-      "Schulungsunterlagen als rival ansehen, sobald ein weiterer Betrieb sie liest",
-      "Die Bereitstellung als öffentliches Gut einordnen, weil sie von einem Verband stammt, ohne Ausschließbarkeit und Rivalität zu prüfen"
+      "Die Nutzung durch ein Mitglied schränkt die Nutzung durch andere Mitglieder nicht ein",
+      "Alle Betriebe haben auch ohne Mitgliedschaft Zugang",
+      "Jeder weitere Leser verringert die verfügbare Wissensmenge",
+      "Die Finanzierung durch einen Verband macht jede Leistung zum öffentlichen Gut"
     ],
     "correctOption": "A",
-    "explanation": "Nicht-Ausschließbarkeit und Nicht-Rivalität kennzeichnen ein reines öffentliches Gut.",
+    "explanation": "Das Wissen ist in der Nutzung nicht rival. Weitere Leser verringern den Nutzen der Unterlagen für die bisherigen Leser nicht. Ob sich Nichtmitglieder vom Zugang ausschließen lassen, bleibt offen.",
     "companyEffect": "Gemeinsam nutzbares Wissen kann vielen Betrieben helfen; Finanzierung und Beteiligung müssen dennoch organisiert werden.",
     "sourceRef": "MAP-WBQ-VW",
     "sourceKind": "competency-derivation",
     "tooltipKey": "vw-public-goods",
-    "correctAnswer": "Nutzung ist schwer ausschließbar und durch weitere Nutzer kaum vermindert"
+    "correctAnswer": "Die Nutzung durch ein Mitglied schränkt die Nutzung durch andere Mitglieder nicht ein"
   },
   {
     "id": "wbq-vw-024",
@@ -807,7 +807,7 @@ export const WBQ_ITEMS = [
     "question": "Welche kurzfristige Finanzierungswirkung ist zu erwarten?",
     "options": [
       "Der Mehrumsatz gleicht die frühere Auszahlung an Lieferanten zwingend aus",
-      "Kurzere Lieferantenziele senken den Finanzierungsbedarf",
+      "Kürzere Lieferantenziele senken den Finanzierungsbedarf",
       "Mehr Forderungen verbessern die Liquidität, weil sie Vermögen darstellen",
       "Der Bedarf an Betriebskapital steigt"
     ],
@@ -1012,9 +1012,9 @@ export const WBQ_ITEMS = [
       "Der Kunde kann auch nach Freitag annehmen, solange der Betrieb die Vorrichtung noch nicht anderweitig verkauft hat"
     ],
     "correctOption": "C",
-    "explanation": "Ein befristeter Antrag bindet den Anbieter grundsätzlich bis zum Fristablauf (§ 145, § 148 BGB). Der Vertrag kommt durch rechtzeitige Annahme zustande; eine verspätete Annahme gilt grundsätzlich als neuer Antrag (§ 150 Abs. 1 BGB).",
+    "explanation": "Ein befristeter Antrag bindet den Anbieter grundsätzlich bis zum Fristablauf (§ 145, § 148 BGB). Der Vertrag kommt durch rechtzeitige Annahme zustande; eine verspätete Annahme gilt grundsätzlich als neuer Antrag (§ 150 Abs. 1 BGB). Wäre sie bei normaler Beförderung rechtzeitig angekommen und musste der Anbieter das erkennen, muss er die Verspätung unverzüglich anzeigen. Verzögert er die Anzeige, gilt die Annahme als rechtzeitig (§ 149 BGB).",
     "companyEffect": "Eine klare Angebotsfrist schafft Planungssicherheit für Kapazität und Material; verspätete Annahmen sollten als neue Verhandlung behandelt werden.",
-    "sourceRef": "LAW-BGB-145;LAW-BGB-148;LAW-BGB-150",
+    "sourceRef": "LAW-BGB-145;LAW-BGB-148;LAW-BGB-149-DIRECT;LAW-BGB-150",
     "sourceKind": "law",
     "tooltipKey": "rt-contract-offer",
     "correctAnswer": "Der Betrieb ist grundsätzlich bis Freitag an den Antrag gebunden; ein Vertrag entsteht erst bei rechtzeitiger Annahme durch den Kunden"
@@ -1172,10 +1172,10 @@ export const WBQ_ITEMS = [
       "Die Privatperson als Unternehmer behandeln, weil sie eine Rechnung verlangt"
     ],
     "correctOption": "C",
-    "explanation": "Bei Verträgen mit Verbrauchern können besondere gesetzliche Schutzregeln gelten; die Einordnung hängt vom Sachverhalt ab.",
+    "explanation": "Die Privatperson kauft den Schraubstock überwiegend für private Zwecke und handelt als Verbraucher. Der Betrieb verkauft ihn im Rahmen seiner gewerblichen Tätigkeit. Deshalb sind die besonderen Schutzvorschriften für Verbraucherverträge zu prüfen.",
     "companyEffect": "Eine korrekte Kundeneinordnung hilft, Bestellablauf, Informationen und Vertragsbedingungen rechtssicher zu gestalten.",
-    "sourceRef": "MAP-WBQ-RT",
-    "sourceKind": "competency-derivation",
+    "sourceRef": "LAW-BGB-13-DIRECT;LAW-BGB-14-DIRECT;LAW-BGB-310-DIRECT",
+    "sourceKind": "law",
     "tooltipKey": "rt-consumer-business",
     "correctAnswer": "Verbraucherschutz kann zusätzliche Informationspflichten und zwingende Rechte begründen"
   },
@@ -1194,8 +1194,8 @@ export const WBQ_ITEMS = [
     "correctOption": "B",
     "explanation": "Verjährungsfristen und ihre Wirkung sind abhängig von Vertragsart, Sachverhalt und möglichen Hemmungs- oder Neubeginnstatbeständen.",
     "companyEffect": "Eine dokumentierte Einzelfallprüfung vermeidet unnötige Zahlungen und unberechtigte Zurückweisungen.",
-    "sourceRef": "MAP-WBQ-RT",
-    "sourceKind": "competency-derivation",
+    "sourceRef": "LAW-BGB-438-DIRECT;LAW-BGB-634A-DIRECT;LAW-BGB-203-DIRECT;LAW-BGB-212-DIRECT",
+    "sourceKind": "law",
     "tooltipKey": "rt-limitation",
     "correctAnswer": "Vertragsart, Zeitpunkte, Verjährung, Mangel und mögliche Hemmungstatbestände"
   },
@@ -1354,7 +1354,7 @@ export const WBQ_ITEMS = [
     "correctOption": "B",
     "explanation": "AO § 149 enthält allgemeine Regeln zu Steuererklärungsfristen und sieht bestimmte Verlängerungen vor.",
     "companyEffect": "Ein Fristenkalender verringert Verspätungsrisiken und erleichtert die Arbeitsplanung.",
-    "sourceRef": "LAW-AO-149",
+    "sourceRef": "LAW-AO-149;LAW-AO_1977-109-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-tax-deadline",
     "correctAnswer": "Aus den Vorschriften der Abgabenordnung und wirksamen Fristverlängerungen"
@@ -1374,7 +1374,7 @@ export const WBQ_ITEMS = [
     "correctOption": "A",
     "explanation": "HGB § 238 verlangt Bücher, die Geschäftsvorfälle und Unternehmenslage nach den Grundsätzen ordnungsmäßiger Buchführung erkennen lassen.",
     "companyEffect": "Unvollständige Aufzeichnungen erschweren Abschluss, Steuererklärungen und interne Kontrollen.",
-    "sourceRef": "LAW-HGB-238",
+    "sourceRef": "LAW-HGB-238;LAW-HGB-257-DIRECT;LAW-USTG_1980-14B-DIRECT;LAW-AO_1977-147-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-bookkeeping-duty",
     "correctAnswer": "Die Bücher müssen Geschäftsvorfälle und Unternehmenslage nachvollziehbar abbilden"
@@ -1454,8 +1454,8 @@ export const WBQ_ITEMS = [
     "correctOption": "A",
     "explanation": "Arbeitsbedingungen ergeben sich aus Vertrag und gegebenenfalls geltenden kollektivrechtlichen sowie gesetzlichen Regeln.",
     "companyEffect": "Eine vorherige Prüfung beugt unwirksamen Änderungen und arbeitsrechtlichen Konflikten vor.",
-    "sourceRef": "MAP-WBQ-RT",
-    "sourceKind": "competency-derivation",
+    "sourceRef": "LAW-GEWO-106-DIRECT",
+    "sourceKind": "law",
     "tooltipKey": "rt-employment-contract",
     "correctAnswer": "Arbeitsvertrag, anwendbare Tarif- oder Betriebsvereinbarungen und gesetzliche Grenzen"
   },
@@ -1472,10 +1472,10 @@ export const WBQ_ITEMS = [
       "Widersprüchliche Bedingungen klären und eine eindeutige Vereinbarung herbeiführen"
     ],
     "correctOption": "D",
-    "explanation": "Bei kollidierenden Vertragsbedingungen sind Kommunikation, Einbeziehung und anwendbares Recht im konkreten Fall zu prüfen.",
+    "explanation": "Eine individuell ausgehandelte Vereinbarung hat Vorrang vor AGB. Eine Bestellangabe allein belegt noch keine Einigung. Kläre, welche Bedingungen beide Seiten akzeptiert haben und welche Regeln für den Vertrag zwischen Unternehmen gelten.",
     "companyEffect": "Klärung vor Leistung verhindert Streit über Preis, Gefahrübergang, Liefertermin und Mängelrechte.",
-    "sourceRef": "MAP-WBQ-RT",
-    "sourceKind": "competency-derivation",
+    "sourceRef": "LAW-BGB-305B-DIRECT;LAW-BGB-310-DIRECT",
+    "sourceKind": "law",
     "tooltipKey": "rt-commercial-terms",
     "correctAnswer": "Widersprüchliche Bedingungen klären und eine eindeutige Vereinbarung herbeiführen"
   },
@@ -1644,11 +1644,11 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-unternehmensfuehrung",
     "competenceId": "uf-change-management",
     "scenario": "Ein neues Planungssystem wird eingeführt, aber die Fertigungsmitarbeitenden erhalten keine Einweisung.",
-    "question": "Warum kann die Einführung trotz technisch funktionierender Software scheitern?",
+    "question": "Welche Folge der fehlenden Einweisung gefährdet die Einführung trotz funktionierender Software?",
     "options": [
-      "Software bereitstellen und eine schriftliche Anleitung versenden, ohne Anwendung oder Fragen zu begleiten",
-      "Einzelne Key-User schulen, obwohl alle Schichten selbstständig arbeiten müssen",
-      "Nutzungsquote messen, ohne Fehler und Rückmeldungen der Betroffenen auszuwerten",
+      "Die Software kann die neuen Aufträge technisch nicht verarbeiten",
+      "Die Mitarbeitenden haben die neue Arbeitsweise bereits in allen Schichten eingeübt",
+      "Die Einführung scheitert an fehlenden Lizenzen für die Fertigung",
       "Die Betroffenen verstehen oder übernehmen den neuen Ablauf möglicherweise nicht"
     ],
     "correctOption": "D",
@@ -2004,12 +2004,12 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-marginal-utility",
     "scenario": "Ein Kunde kauft eine zweite identische Fräse nur, wenn ihr zusätzlicher Nutzen den Kaufpreis übersteigt.",
-    "question": "Wie heißt der Nutzen einer zusätzlich nachgefragten Einheit?",
+    "question": "Welcher Fachbegriff bezeichnet den Nutzen einer zusätzlichen Einheit?",
     "options": [
-      "Der zusätzliche Nutzen je weiterer Einheit ohne Abzug ihres Preises",
+      "Gesamtnutzen",
       "Grenznutzen",
-      "Der durchschnittliche Nutzen aller bereits gekauften Fräsen",
-      "Der gesamte Nutzen des Maschinenbestands nach Anschaffung der zweiten Fräse"
+      "Durchschnittsnutzen",
+      "Konsumentenrente"
     ],
     "correctOption": "B",
     "explanation": "Der Grenznutzen bezeichnet den zusätzlichen Nutzen aus einer weiteren Einheit.",
@@ -2224,7 +2224,7 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-globalization",
     "scenario": "Ein ausländischer Lieferant bietet niedrigere Stückpreise, aber längere Transportzeiten.",
-    "question": "Welche Abwägung ist bei der Beschaffung sinnvoll?",
+    "question": "Welche Auswertung erfasst neben den Bezugskosten auch Lieferzeit, Qualität und Versorgungsrisiko?",
     "options": [
       "Längere Lieferzeit durch höhere Bestände ausgleichen, ohne Kapitalbindung zu berechnen",
       "Den Auslandsanbieter wählen, sobald sein Angebotspreis unter dem Inlandspreis liegt",
@@ -2264,12 +2264,12 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-product-life-cycle",
     "scenario": "Der Absatz eines etablierten Produktes stagniert, während Wettbewerber neuere Ausführungen anbieten.",
-    "question": "Welche Phase des Produktlebenszyklus könnte vorliegen?",
+    "question": "Welche beiden Phasen kommen als Erklärung infrage?",
     "options": [
       "Reifephase oder beginnender Rückgang",
-      "Reifephase annehmen, weil Absatz konstant bleibt, obwohl Kundenbindung und Wettbewerbsposition nicht geprüft sind",
-      "Produkt auslisten, sobald ein neuer Wettbewerber eintritt",
-      "In die Einführung zurückgehen, obwohl das Produkt schon einen stabilen Kundenstamm hat"
+      "Einführung oder Wachstum.",
+      "Wachstum oder Reife.",
+      "Einführung oder Rückgang."
     ],
     "correctOption": "A",
     "explanation": "Stagnation und neue Substitute können auf Reife oder beginnenden Rückgang hindeuten.",
@@ -2444,11 +2444,11 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-substitute-goods",
     "scenario": "Ein Kunde kann einen Stahlhalter durch eine günstigere Verbundstofflösung ersetzen; deren Preis sinkt.",
-    "question": "Wie kann sich das auf die Nachfrage nach dem Stahlhalter auswirken?",
+    "question": "Wie kann sich der Preisrückgang bei sonst gleichen Bedingungen auf die Nachfrage nach dem Stahlhalter auswirken?",
     "options": [
-      "Eine günstigere Alternative kann Nachfrage abziehen, wenn Qualität und Wechselkosten vergleichbar bleiben",
-      "Der Stahlhalter wird teurer, weil sein Substitut günstiger wird",
-      "Substitute beeinflussen nur das Angebot, nicht die Nachfrage nach dem Stahlhalter",
+      "Sie kann steigen, weil beide Produkte gemeinsam benötigt werden",
+      "Sie bleibt gleich, weil sich der Preis des Stahlhalters nicht ändert",
+      "Sie steigt, weil die günstigere Alternative den Stahlhalter attraktiver macht",
       "Sie kann zurückgehen, weil das Ersatzprodukt attraktiver wird"
     ],
     "correctOption": "D",
@@ -2464,12 +2464,12 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-volks-und-betriebswirtschaft",
     "competenceId": "vw-complementary-goods",
     "scenario": "Ein Kunde bewertet eine spanende Fertigung zusammen mit einer passenden Präzisionsprüfung besonders hoch.",
-    "question": "In welchem Verhältnis stehen die beiden Leistungen wirtschaftlich?",
+    "question": "Wie nennt man Leistungen, die sich bei der Nutzung gegenseitig ergänzen?",
     "options": [
-      "Präzisionsprüfung ersetzt die spanende Fertigung vollständig",
-      "Gemeinsame Nutzung bedeutet, dass jede Leistung denselben Preis haben muss",
+      "Sie sind Substitute",
+      "Sie sind unabhängige Leistungen",
       "Sie sind Komplemente",
-      "Kunden nutzen beide Leistungen, wenn sie einander ergänzen; der Nutzen kann auch getrennt bestehen"
+      "Sie sind identische Leistungen"
     ],
     "correctOption": "C",
     "explanation": "Komplementäre Güter oder Leistungen werden gemeinsam genutzt oder gewinnen gemeinsam an Wert.",
@@ -2846,7 +2846,7 @@ export const WBQ_ITEMS = [
     "scenario": "Für den 15. sind 18.000 Euro Lohnzahlung geplant; ein Kundeneingang von 15.000 Euro wird erst am 20. erwartet.",
     "question": "Was macht ein Liquiditätsplan in dieser Situation sichtbar?",
     "options": [
-      "Eine mögliche zeitliche Lücke von 18.000 Euro vor dem späteren Zahlungseingang",
+      "Am 15. werden 18.000 € benötigt. Der Eingang am 20. kommt dafür zu spät. Die Unterdeckung hängt vom verfügbaren Bestand ab.",
       "Eine Lücke von 3.000 Euro, weil nur die Differenz der Beträge zählt und Anfangsbestand immer null ist",
       "Ein Überschuss von 3.000 Euro, weil der Eingang den Lohnzahlungstermin vorzieht",
       "Kein Liquiditätsproblem, weil der Kundeneingang noch im selben Monat erfolgt"
@@ -2857,7 +2857,7 @@ export const WBQ_ITEMS = [
     "sourceRef": "MAP-WBQ-RW",
     "sourceKind": "competency-derivation",
     "tooltipKey": "rw-cash-budget",
-    "correctAnswer": "Eine mögliche zeitliche Lücke von 18.000 Euro vor dem späteren Zahlungseingang"
+    "correctAnswer": "Am 15. werden 18.000 € benötigt. Der Eingang am 20. kommt dafür zu spät. Die Unterdeckung hängt vom verfügbaren Bestand ab."
   },
   {
     "id": "wbq-rw-044",
@@ -2964,10 +2964,10 @@ export const WBQ_ITEMS = [
     "areaId": "wbq-rechnungswesen",
     "competenceId": "rw-cost-volume-profit",
     "scenario": "Der Deckungsbeitrag je Stück beträgt 40 Euro; die Fixkosten liegen bei 16.000 Euro. Geplant sind 500 Stück.",
-    "question": "Welches Betriebsergebnis ergibt sich unter diesen Annahmen?",
+    "question": "Welches Betriebsergebnis ist bei 500 verkauften Stück geplant?",
     "options": [
       "20.000 Euro Gewinn vor Berücksichtigung der Fixkosten",
-      "4.000 Euro Gewinn, auch wenn Absatz und Deckungsbeitrag unsicher sind",
+      "4.000 Euro Gewinn sind unabhängig vom tatsächlichen Absatz garantiert.",
       "4.000 Euro Gewinn",
       "4.000 Euro Verlust, weil Fixkosten den Deckungsbeitrag übersteigen"
     ],
@@ -3034,7 +3034,7 @@ export const WBQ_ITEMS = [
     "correctOption": "A",
     "explanation": "Im Handelsregister finden sich gesetzlich vorgesehene Unternehmens- und Vertretungsangaben.",
     "companyEffect": "Die Prüfung der Vertretungsmacht vermindert das Risiko, mit einer unbefugten Person abzuschließen.",
-    "sourceRef": "LAW-HGB-10",
+    "sourceRef": "LAW-HGB-10;LAW-GMBHG-39-DIRECT;LAW-HGB-53-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-commercial-register",
     "correctAnswer": "Der einschlägige Handelsregistereintrag"
@@ -3072,9 +3072,9 @@ export const WBQ_ITEMS = [
       "Nachträgliche Übersendung reicht grundsätzlich aus, wenn der Kunde die AGB später nicht beanstandet"
     ],
     "correctOption": "C",
-    "explanation": "Allgemeine Geschäftsbedingungen müssen nach den anwendbaren Regeln wirksam einbezogen werden; der Zeitpunkt ist relevant.",
+    "explanation": "Eine nach Vertragsschluss verschickte AGB-Fassung wird dadurch allein nicht Vertragsbestandteil. Im Geschäftsverkehr zwischen Unternehmen gelten für die Einbeziehung andere Voraussetzungen als bei Verbrauchern. Individuelle Abreden haben Vorrang.",
     "companyEffect": "Spät übersandte Bedingungen können für den Vertrag ohne Wirkung bleiben.",
-    "sourceRef": "LAW-BGB-305",
+    "sourceRef": "LAW-BGB-305;LAW-BGB-305B-DIRECT;LAW-BGB-310-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-standard-terms",
     "correctAnswer": "Ob die Bedingungen rechtzeitig und wirksam Vertragsbestandteil geworden sind"
@@ -3152,9 +3152,9 @@ export const WBQ_ITEMS = [
       "Der Käufer darf die Maschine sofort entsorgen, sobald ein Mangel festgestellt ist"
     ],
     "correctOption": "C",
-    "explanation": "BGB § 439 regelt die Nacherfüllung im Kaufrecht; Anspruch und Ablauf hängen von Vertrag und Sachverhalt ab.",
+    "explanation": "BGB § 439 regelt die Nacherfüllung. Ist der Kauf für beide Seiten ein Handelsgeschäft, muss der Käufer die Ware nach Ablieferung unverzüglich untersuchen, soweit das im ordnungsgemäßen Geschäftsgang möglich ist. Erkennbare Mängel muss er unverzüglich rügen, verdeckte unmittelbar nach Entdeckung (§ 377 HGB). Die laufende Gewährleistungsfrist ersetzt diese Anzeige nicht.",
     "companyEffect": "Eine zeitnahe, belegte Mängelmeldung kann die Reparatur oder Ersatzlieferung beschleunigen.",
-    "sourceRef": "LAW-BGB-439-DIRECT",
+    "sourceRef": "LAW-BGB-439-DIRECT;LAW-HGB-377-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-purchase-warranty",
     "correctAnswer": "Mangel dokumentieren, Verkäufer informieren und Nacherfüllung prüfen"
@@ -3172,9 +3172,9 @@ export const WBQ_ITEMS = [
       "Die zuletzt intern verwendete Zeichnung ist maßgeblich, auch wenn sie nie vereinbart wurde"
     ],
     "correctOption": "B",
-    "explanation": "Der Mangel ist anhand der vereinbarten Beschaffenheit und der tatsächlich gelieferten Arbeit zu beurteilen.",
+    "explanation": "Vergleiche die vereinbarte Toleranz mit dem Messprotokoll. Bei der Lieferung eines herzustellenden beweglichen Halters gilt grundsätzlich Kaufrecht. Ob eine Abnahme maßgeblich ist, hängt von der Vertragsart ab.",
     "companyEffect": "Nachvollziehbare Messwerte ermöglichen eine sachliche Korrektur und verhindern unnötige Eskalation.",
-    "sourceRef": "LAW-BGB-633-DIRECT;LAW-BGB-634-DIRECT",
+    "sourceRef": "LAW-BGB-633-DIRECT;LAW-BGB-634-DIRECT;LAW-BGB-434-DIRECT;LAW-BGB-650",
     "sourceKind": "law",
     "tooltipKey": "rt-work-defect",
     "correctAnswer": "Vereinbarte Zeichnung, Revisionsstand, Messprotokoll und Abnahmeunterlagen"
@@ -3243,7 +3243,7 @@ export const WBQ_ITEMS = [
     "id": "wbq-rt-038",
     "areaId": "wbq-recht-und-steuern",
     "competenceId": "rt-vat-correction",
-    "scenario": "Nachträglich wird der vereinbarte Preis einer steuerpflichtigen Lieferung durch eine Gutschrift herabgesetzt.",
+    "scenario": "Der Lieferant senkt den vereinbarten Preis einer steuerpflichtigen Lieferung nachträglich und stellt einen Korrekturbeleg aus.",
     "question": "Wie sollte die Buchhaltung mit der Preisänderung umgehen?",
     "options": [
       "Der ursprüngliche Beleg ist zu löschen, sobald eine Gutschrift ausgegeben wurde",
@@ -3252,9 +3252,9 @@ export const WBQ_ITEMS = [
       "Die Gutschrift wird als neue steuerfreie Lieferung behandelt, unabhängig vom Anlass"
     ],
     "correctOption": "B",
-    "explanation": "Eine Entgeltminderung kann die umsatzsteuerliche Bemessungsgrundlage verändern und muss belegbar mit dem Ursprungsvorgang verbunden werden.",
+    "explanation": "Der wirksame Preisnachlass mindert das Entgelt. Ordne den Korrekturbeleg der Lieferung zu und berichtige die Umsatzsteuer und gegebenenfalls den Vorsteuerabzug im Änderungszeitraum. Eine umsatzsteuerliche Gutschrift ist dagegen eine vom Leistungsempfänger ausgestellte Rechnung.",
     "companyEffect": "Korrekte Gutschriften halten Umsatz und Steuerzahllast nachvollziehbar.",
-    "sourceRef": "LAW-USTG-17",
+    "sourceRef": "LAW-USTG-17;LAW-USTG-14",
     "sourceKind": "law",
     "tooltipKey": "rt-vat-correction",
     "correctAnswer": "Sie der ursprünglichen Lieferung zuordnen und die Steuerunterlagen entsprechend berichtigen"
@@ -3272,10 +3272,10 @@ export const WBQ_ITEMS = [
       "Ein Backup allein ersetzt jede Anforderung an Lesbarkeit und Verfügbarkeit"
     ],
     "correctOption": "A",
-    "explanation": "Handels- und steuerrechtliche Aufbewahrungspflichten unterscheiden sich nach Dokumenttyp und geltendem Recht.",
+    "explanation": "Rechnungen sind grundsätzlich acht Jahre ab Ende des Ausstellungsjahres aufzubewahren. Prüfe längere Fristen und Sonderfälle. Elektronische Originaldaten einschließlich strukturierter Angaben müssen lesbar und auswertbar bleiben.",
     "companyEffect": "Ein geeignetes Archiv bewahrt Prüfungsnachweise und Belege für spätere Ansprüche.",
-    "sourceRef": "MAP-WBQ-RT",
-    "sourceKind": "competency-derivation",
+    "sourceRef": "LAW-HGB-257-DIRECT;LAW-USTG_1980-14B-DIRECT;LAW-AO_1977-147-DIRECT",
+    "sourceKind": "law",
     "tooltipKey": "rt-business-record-retention",
     "correctAnswer": "Aufbewahrungsfristen, Format, Lesbarkeit und Zugriffspflichten für die jeweilige Belegart"
   },
@@ -3312,9 +3312,9 @@ export const WBQ_ITEMS = [
       "Eine Wochenplanung kann tägliche Höchstarbeitszeit und Ruhezeit ersetzen"
     ],
     "correctOption": "C",
-    "explanation": "Arbeitszeit wird durch gesetzliche Grenzen, Ruhezeiten sowie Arbeits- und Kollektivvereinbarungen bestimmt.",
+    "explanation": "Prüfe Vereinbarungen, gesetzliche Höchstzeiten, Pausen und die Ruhezeit. Arbeitszeit oberhalb der vereinbarten Stunden erfordert eine eigene Grundlage. Ohne gesetzliche Ausnahme darf niemand länger als sechs Stunden ohne Pause arbeiten.",
     "companyEffect": "Rechtmäßige Schichtplanung schützt Gesundheit und reduziert arbeitsrechtliche Risiken.",
-    "sourceRef": "LAW-ARBZG-3-DIRECT;LAW-ARBZG-5-DIRECT",
+    "sourceRef": "LAW-ARBZG-3-DIRECT;LAW-ARBZG-5-DIRECT;LAW-ARBZG-4-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-employment-hours",
     "correctAnswer": "Arbeitsvertrag, Arbeitszeitgesetz, Ruhezeiten und anwendbare Vereinbarungen"
@@ -3372,9 +3372,9 @@ export const WBQ_ITEMS = [
       "Ausbildungsziel und Arbeitsschutz verlangen geeignete Anleitung und sichere Aufgaben"
     ],
     "correctOption": "D",
-    "explanation": "Ausbildungspflichten nach BBiG und Arbeitsschutzanforderungen gelten nebeneinander; der konkrete Einsatz muss geeignet und sicher sein.",
+    "explanation": "Die Ausbildung muss dem Ausbildungsziel dienen und sicher organisiert sein. Vor dem Einsatz sind Gefährdungen zu beurteilen und die Person tätigkeitsbezogen zu unterweisen. Fehlende Einweisung und Aufsicht sind vor dem Einsatz zu klären.",
     "companyEffect": "Qualifizierte Aufsicht schützt Lernende und verhindert gefährliche Produktionsfehler.",
-    "sourceRef": "LAW-BBIG-14;LAW-ARBSCHG-3-DIRECT",
+    "sourceRef": "LAW-BBIG-14;LAW-ARBSCHG-3-DIRECT;LAW-BETRSICHV_2015-12-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-apprentice-supervision",
     "correctAnswer": "Ausbildungsziel und Arbeitsschutz verlangen geeignete Anleitung und sichere Aufgaben"
@@ -3392,9 +3392,9 @@ export const WBQ_ITEMS = [
       "Jeder Onlinekauf kann ohne Ausnahmen widerrufen werden"
     ],
     "correctOption": "C",
-    "explanation": "Fernabsatzverträge mit Verbrauchern können Informations- und Widerrufsrechte auslösen; gesetzliche Ausnahmen sind gesondert zu prüfen.",
+    "explanation": "Beim Fernabsatz prüfst du Informationspflichten, Widerrufsrecht und Ausnahmen. Besteht bei einem über eine Online-Benutzeroberfläche geschlossenen Vertrag ein Widerrufsrecht, muss der Anbieter vor Vertragsschluss über die Widerrufsfunktion und ihre Platzierung informieren. Die Funktion muss während der Frist ständig verfügbar, gut sichtbar und leicht zugänglich sein. Nach der Bestätigung erhält der Kunde unverzüglich eine Eingangsbestätigung auf einem dauerhaften Datenträger. Zur Fristwahrung genügt die rechtzeitige Absendung.",
     "companyEffect": "Ein regelkonformer Bestellablauf vermeidet Streit, Rückabwicklung und aufsichtsrechtliche Risiken.",
-    "sourceRef": "LAW-BGB-312G-DIRECT;LAW-BGB-355-DIRECT",
+    "sourceRef": "LAW-BGB-312G-DIRECT;LAW-BGB-355-DIRECT;LAW-BGB-312C-DIRECT;LAW-BGB-356-DIRECT;LAW-BGB-356A-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-consumer-withdrawal",
     "correctAnswer": "Ob Informations- und Widerrufspflichten für den Fernabsatz gelten"
@@ -3412,10 +3412,10 @@ export const WBQ_ITEMS = [
       "Interne Vollmachtsgrenzen sind einem Kunden gegenüber immer unbeachtlich"
     ],
     "correctOption": "B",
-    "explanation": "Vertretungsmacht bestimmt, in welchem Umfang Handlungen einer Vertreterin dem Unternehmen zugerechnet werden.",
+    "explanation": "Die Vermittlung eines Geschäfts erteilt für sich keine Abschlussvollmacht. Kläre, ob die Handelsvertretung den Betrieb wirksam verpflichten darf und welche Grenzen gelten. Bei einem Abschluss ohne Vollmacht sind die besonderen Voraussetzungen des § 91a HGB zu prüfen.",
     "companyEffect": "Klare Vollmachten verhindern ungewollte Preis-, Termin- oder Gewährleistungszusagen.",
-    "sourceRef": "MAP-WBQ-RT",
-    "sourceKind": "competency-derivation",
+    "sourceRef": "LAW-HGB-84-DIRECT;LAW-HGB-91A-DIRECT;LAW-BGB-164-DIRECT",
+    "sourceKind": "law",
     "tooltipKey": "rt-agency",
     "correctAnswer": "Die erteilte Vertretungsmacht und interne Vollmachtsgrenzen"
   },
@@ -3432,9 +3432,9 @@ export const WBQ_ITEMS = [
       "Die bloße Überschuldung und die Zahlungsunfähigkeit sind immer dieselbe Voraussetzung"
     ],
     "correctOption": "A",
-    "explanation": "Bei möglichen Insolvenzgründen können für die Geschäftsleitung unverzügliche Prüfungs- und Antragspflichten gelten; die Fristen sind gesetzlich geregelt.",
+    "explanation": "Dauerhaft unbezahlte fällige Schulden sprechen für Zahlungsunfähigkeit. Die Geschäftsführung muss sofort die Insolvenzreife und die Antragspflicht für die konkrete Rechtsform klären. Bei Antragspflicht ist der Antrag ohne schuldhaftes Zögern zu stellen, spätestens drei Wochen nach Eintritt der Zahlungsunfähigkeit. Bei Überschuldung beträgt die Höchstfrist sechs Wochen. Die Prüfung darf den Antrag nicht verzögern.",
     "companyEffect": "Frühe Beratung kann eine pflichtwidrige Verzögerung und zusätzliche Schäden vermeiden.",
-    "sourceRef": "LAW-INSO-15A-DIRECT;LAW-INSO-17-DIRECT",
+    "sourceRef": "LAW-INSO-15A-DIRECT;LAW-INSO-17-DIRECT;LAW-INSO-19-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-insolvency-duty",
     "correctAnswer": "Insolvenzreife und gesetzliche Handlungspflichten umgehend fachkundig prüfen lassen"
@@ -3472,9 +3472,9 @@ export const WBQ_ITEMS = [
       "Jeder Produktschaden begründet verschuldensunabhängige Haftung, auch ohne Fehler und Kausalität"
     ],
     "correctOption": "C",
-    "explanation": "Produktsicherheits- und Haftungsfragen hängen von Rückverfolgbarkeit, Schadensursache und konkreten Pflichten ab.",
+    "explanation": "Sichere die Daten zu Fehler, Schaden und Ursache. Entscheidend ist, wann das Produkt in Verkehr gebracht oder in Betrieb genommen wurde. Bis einschließlich 8. Dezember 2026 gilt das bisherige Recht. Bei Sachschäden betrifft es eine andere, üblicherweise privat genutzte Sache, die der Geschädigte überwiegend privat nutzte. Ab 9. Dezember 2026 erfasst das neue Gesetz Schäden natürlicher Personen an anderen Sachen, sofern sie nicht ausschließlich beruflich genutzt werden. Beschädigt das fehlerhafte Bauteil nur das Produkt, in das es eingebaut wurde, greift diese Haftung dafür nicht. Die Angaben zum konkreten Schaden fehlen.",
     "companyEffect": "Schnelle Sicherung ermöglicht Eindämmung, Kundeninformation und gezielte Ursachenbehebung.",
-    "sourceRef": "LAW-PRODHAFTG-1",
+    "sourceRef": "LAW-PRODHAFTG-1;LAW-PRODHAFTG_2026-1-DIRECT;LAW-PRODHAFTG_2026-4-DIRECT;LAW-PRODHAFTG_2026-23-DIRECT",
     "sourceKind": "law",
     "tooltipKey": "rt-product-liability",
     "correctAnswer": "Chargen- und Bauteilrückverfolgung, technische Belege, Ursache und einschlägige Haftungspflichten"
@@ -3606,18 +3606,18 @@ export const WBQ_ITEMS = [
     "scenario": "Beschäftigte beklagen schlechte Beleuchtung und unsichere Werkzeuge; die Geschäftsführung reagiert mit einem Leistungswettbewerb.",
     "question": "Welche Maßnahme sollte vorrangig erfolgen?",
     "options": [
-      "Arbeitsbedingungen und Sicherheitsmängel beheben",
-      "Prämien ergänzen, während Beleuchtung und sichere Werkzeuge weiter mangelhaft bleiben",
-      "Arbeitsplatzmängel beheben, aber Beschäftigte nicht über die Änderungen informieren",
-      "Arbeitsbedingungen nur dort verbessern, wo die Fehlzeiten bereits gestiegen sind"
+      "Beleuchtung verbessern und unsichere Werkzeuge ersetzen",
+      "Prämien ergänzen, obwohl die Beleuchtung schlecht und die Werkzeuge unsicher bleiben.",
+      "Den Wettbewerb um eine Auszeichnung für besonders sorgfältiges Arbeiten ergänzen",
+      "Die Beleuchtung verbessern und die Werkzeuge erst bei der nächsten Jahresinspektion prüfen"
     ],
     "correctOption": "A",
-    "explanation": "Nach dem Zwei-Faktoren-Ansatz können mangelhafte Rahmenbedingungen Unzufriedenheit nicht allein durch Anreize ausgleichen.",
+    "explanation": "Nach Herzbergs Zwei-Faktoren-Theorie können mangelhafte Arbeitsbedingungen Unzufriedenheit auslösen. Ein Leistungswettbewerb behebt weder die schlechte Beleuchtung noch die Gefahren durch unsichere Werkzeuge.",
     "companyEffect": "Sichere und angemessene Arbeitsbedingungen verringern vermeidbare Unzufriedenheit und Unfallrisiken.",
     "sourceRef": "MAP-WBQ-UF",
     "sourceKind": "competency-derivation",
     "tooltipKey": "uf-two-factor-theory",
-    "correctAnswer": "Arbeitsbedingungen und Sicherheitsmängel beheben"
+    "correctAnswer": "Beleuchtung verbessern und unsichere Werkzeuge ersetzen"
   },
   {
     "id": "wbq-uf-032",
@@ -3686,18 +3686,18 @@ export const WBQ_ITEMS = [
     "scenario": "Ein halbfertiges Bauteil wartet zwei Tage zwischen zwei Fertigungsschritten.",
     "question": "Welche Verschwendungsart ist unmittelbar erkennbar?",
     "options": [
-      "Wartezeit und unnötig gebundenes Umlaufvermögen",
+      "Zwei Tage Wartezeit zwischen Fertigungsschritten.",
       "Zusätzliche Zwischenlager anlegen, um Wartezeit optisch aus dem Fertigungsbereich zu verlagern",
       "Losgrößen erhöhen, um die Zahl der Übergaben zu reduzieren, ohne Durchlaufzeit zu prüfen",
       "Wartezeit nur als Personalproblem ansehen, obwohl der Engpass an der Folgestation liegt"
     ],
     "correctOption": "A",
-    "explanation": "Wartezeiten und unnötige Bestände verlängern den Durchlauf und schaffen keinen zusätzlichen Kundennutzen.",
+    "explanation": "Während der Wartezeit bleibt Kapital gebunden. Die Ursache ist zu prüfen.",
     "companyEffect": "Die Beseitigung von Engpässen kann Lieferzeit verkürzen und Lagerfläche freisetzen.",
     "sourceRef": "MAP-WBQ-UF",
     "sourceKind": "competency-derivation",
     "tooltipKey": "uf-lean-waste",
-    "correctAnswer": "Wartezeit und unnötig gebundenes Umlaufvermögen"
+    "correctAnswer": "Zwei Tage Wartezeit zwischen Fertigungsschritten."
   },
   {
     "id": "wbq-uf-036",
@@ -3906,10 +3906,10 @@ export const WBQ_ITEMS = [
     "scenario": "Eine Maschinenbedienerin bemerkt eine erhebliche Qualitätsabweichung, weiß aber nicht, ob sie die Arbeit stoppen darf.",
     "question": "Welche Organisationsregel sollte die Geschäftsführung schaffen?",
     "options": [
-      "Eskalationsweg festlegen, aber Beschäftigte für jeden guten-faith-Stopp sanktionieren",
+      "Einen Meldeweg festlegen, aber auch einen gutgläubig veranlassten Arbeitsstopp sanktionieren",
       "Klare Befugnis zum sicheren Arbeitsstopp und geregelte Eskalation",
-      "Stopprecht definieren, aber ungeklärt lassen, wer Anlage und Auftrag wieder freigibt",
-      "Nur Qualitätsabweichungen melden lassen und Sicherheitsgefahren ausklammern"
+      "Nur der Geschäftsführung erlauben, die Maschine bei Qualitätsabweichungen anzuhalten",
+      "Abweichungen am Schichtende melden und die Fertigung bis dahin fortsetzen"
     ],
     "correctOption": "B",
     "explanation": "Eindeutige Befugnisse ermöglichen schnelles Eindämmen und verantwortungsvolle Eskalation.",
@@ -4110,6 +4110,20 @@ export const WBQ_SOURCES = [
     "kind": "law"
   },
   {
+    "id": "LAW-BGB-149-DIRECT",
+    "title": "BGB § 149 – Verspätet zugegangene Annahmeerklärung",
+    "url": "https://www.gesetze-im-internet.de/bgb/__149.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-HGB-377-DIRECT",
+    "title": "HGB § 377 – Untersuchung und Mängelanzeige",
+    "url": "https://www.gesetze-im-internet.de/hgb/__377.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
     "id": "LAW-BGB-150",
     "title": "BGB §150 – Verspätete und geänderte Annahme",
     "url": "https://www.gesetze-im-internet.de/bgb/__150.html",
@@ -4180,8 +4194,155 @@ export const WBQ_SOURCES = [
     "kind": "law"
   },
   {
+    "id": "LAW-BGB-438-DIRECT",
+    "title": "BGB § 438 – Verjährung der Mängelansprüche",
+    "url": "https://www.gesetze-im-internet.de/bgb/__438.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-634A-DIRECT",
+    "title": "BGB § 634a – Verjährung der Mängelansprüche beim Werkvertrag",
+    "url": "https://www.gesetze-im-internet.de/bgb/__634a.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-203-DIRECT",
+    "title": "BGB § 203 – Hemmung bei Verhandlungen",
+    "url": "https://www.gesetze-im-internet.de/bgb/__203.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-212-DIRECT",
+    "title": "BGB § 212 – Neubeginn der Verjährung",
+    "url": "https://www.gesetze-im-internet.de/bgb/__212.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-AO_1977-109-DIRECT",
+    "title": "AO_1977 § 109 – Fristverlängerung",
+    "url": "https://www.gesetze-im-internet.de/ao_1977/__109.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-HGB-257-DIRECT",
+    "title": "HGB § 257 – Aufbewahrung von Unterlagen",
+    "url": "https://www.gesetze-im-internet.de/hgb/__257.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-USTG_1980-14B-DIRECT",
+    "title": "USTG_1980 § 14b – Aufbewahrung von Rechnungen",
+    "url": "https://www.gesetze-im-internet.de/ustg_1980/__14b.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-AO_1977-147-DIRECT",
+    "title": "AO_1977 § 147 – Aufbewahrung von Unterlagen",
+    "url": "https://www.gesetze-im-internet.de/ao_1977/__147.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-GEWO-106-DIRECT",
+    "title": "GEWO § 106 – Weisungsrecht des Arbeitgebers",
+    "url": "https://www.gesetze-im-internet.de/gewo/__106.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-305B-DIRECT",
+    "title": "BGB § 305b – Vorrang der Individualabrede",
+    "url": "https://www.gesetze-im-internet.de/bgb/__305b.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-GMBHG-39-DIRECT",
+    "title": "GMBHG § 39 – Anmeldung der Geschäftsführer",
+    "url": "https://www.gesetze-im-internet.de/gmbhg/__39.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-HGB-53-DIRECT",
+    "title": "HGB § 53 – Eintragung der Prokura",
+    "url": "https://www.gesetze-im-internet.de/hgb/__53.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-434-DIRECT",
+    "title": "BGB § 434 – Sachmangel",
+    "url": "https://www.gesetze-im-internet.de/bgb/__434.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-ARBZG-4-DIRECT",
+    "title": "ARBZG § 4 – Ruhepausen",
+    "url": "https://www.gesetze-im-internet.de/arbzg/__4.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BETRSICHV_2015-12-DIRECT",
+    "title": "BETRSICHV_2015 § 12 – Unterweisung vor Verwendung von Arbeitsmitteln",
+    "url": "https://www.gesetze-im-internet.de/betrsichv_2015/__12.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-HGB-84-DIRECT",
+    "title": "HGB § 84 – Handelsvertreter",
+    "url": "https://www.gesetze-im-internet.de/hgb/__84.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-HGB-91A-DIRECT",
+    "title": "HGB § 91a – Abschluss ohne Vertretungsmacht",
+    "url": "https://www.gesetze-im-internet.de/hgb/__91a.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-INSO-19-DIRECT",
+    "title": "INSO § 19 – Überschuldung",
+    "url": "https://www.gesetze-im-internet.de/inso/__19.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-PRODHAFTG_2026-1-DIRECT",
+    "title": "PRODHAFTG_2026 § 1 – Herstellerhaftung",
+    "url": "https://www.gesetze-im-internet.de/prodhaftg_2026/__1.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-PRODHAFTG_2026-4-DIRECT",
+    "title": "PRODHAFTG_2026 § 4 – Komponenten",
+    "url": "https://www.gesetze-im-internet.de/prodhaftg_2026/__4.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-PRODHAFTG_2026-23-DIRECT",
+    "title": "PRODHAFTG_2026 § 23 – Übergangsvorschrift",
+    "url": "https://www.gesetze-im-internet.de/prodhaftg_2026/__23.html",
+    "accessed": "2026-12-31",
+    "kind": "law"
+  },
+  {
     "id": "LAW-PRODHAFTG-1",
-    "title": "ProdHaftG §1 – Haftung für fehlerhafte Produkte",
+    "title": "ProdHaftG § 1 – Altfassung für Produkte bis 08.12.2026",
     "url": "https://www.gesetze-im-internet.de/prodhaftg/__1.html",
     "accessed": "2026-10-28",
     "kind": "law"
@@ -4310,6 +4471,48 @@ export const WBQ_SOURCES = [
     "title": "ArbZG § 5 – Ruhezeit",
     "url": "https://www.gesetze-im-internet.de/arbzg/__5.html",
     "accessed": "2026-10-28",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-13-DIRECT",
+    "title": "BGB § 13 – Verbraucher",
+    "url": "https://www.gesetze-im-internet.de/bgb/__13.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-14-DIRECT",
+    "title": "BGB § 14 – Unternehmer",
+    "url": "https://www.gesetze-im-internet.de/bgb/__14.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-310-DIRECT",
+    "title": "BGB § 310 – Anwendungsbereich",
+    "url": "https://www.gesetze-im-internet.de/bgb/__310.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-312C-DIRECT",
+    "title": "BGB § 312c – Fernabsatzverträge",
+    "url": "https://www.gesetze-im-internet.de/bgb/__312c.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-356-DIRECT",
+    "title": "BGB § 356 – Widerrufsrecht bei außerhalb von Geschäftsräumen geschlossenen Verträgen und Fernabsatzverträgen",
+    "url": "https://www.gesetze-im-internet.de/bgb/__356.html",
+    "accessed": "2026-12-30",
+    "kind": "law"
+  },
+  {
+    "id": "LAW-BGB-356A-DIRECT",
+    "title": "BGB § 356a – Elektronische Widerrufsfunktion bei Fernabsatzverträgen",
+    "url": "https://www.gesetze-im-internet.de/bgb/__356a.html",
+    "accessed": "2026-12-30",
     "kind": "law"
   },
   {

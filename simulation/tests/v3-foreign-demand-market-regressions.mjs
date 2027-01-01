@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import assert from 'node:assert/strict';
 import {
   allocateV3ForeignDemandTemplates, buildV3BaseMarketTemplates,
@@ -34,7 +35,7 @@ const positive = allocateV3ForeignDemandTemplates(base, options(base, mkEvent())
 assert.equal(sum(positive), 100, 'positive shift keeps exact N');
 assert.equal(counts(positive).medium + counts(positive).large, counts(base).medium + counts(base).large + 5, 'positive 5pp allocates five integer slots into exportable segments');
 assert.ok(positive.every((row, index) => row.templateId === base[index].templateId && row.customerId === base[index].customerId), 'stable slot identities remain attached');
-assert.ok(positive.every(row => row.requiredCapacity === V3_MARKET_SEGMENT_TEMPLATE_CATALOG[row.segmentId].requiredCapacity && row.requiredCapabilities.includes('turning')), 'segment-specific requirements remain canonical');
+assert.ok(positive.every(row => row.requiredCapacity === V3_MARKET_SEGMENT_TEMPLATE_CATALOG[row.segmentId].requiredCapacity && isDeepStrictEqual(row.requiredCapabilities, V3_MARKET_SEGMENT_TEMPLATE_CATALOG[row.segmentId].requiredCapabilities)), 'segment-specific requirements remain canonical');
 assert.deepEqual(allocateV3ForeignDemandTemplates(base, options(base, mkEvent())), positive, 'same seed and run produce the same assignment');
 const negative = allocateV3ForeignDemandTemplates(base, options(base, mkEvent({ delta: -5 })));
 assert.equal(sum(negative), 100);

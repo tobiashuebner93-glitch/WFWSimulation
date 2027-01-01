@@ -1,3 +1,4 @@
+import { isReservedStockAllocation } from './stock-purchasing.mjs';
 import { FACILITIES } from '../operations/facility-catalog.js';
 import { equipmentBonus, equipmentStorageCapacity, rentalSchedule, toolCondition, toolRentalCatalog, wearEquipment, workplaceEquipment, workplacePlan } from './workplace-tools.mjs';
 import { agencyOffers, assignAgencyPerson } from './agency.mjs';
@@ -138,7 +139,9 @@ export function createOperations({ solo = false } = {}) {
     moves: [],
     supplierRelations: {},
     people: [
-      { id: 'E01', name: solo ? 'Inhaber' : 'Mara', skills: ['bench'], dailyMinutes: 480, laborRateCents: solo ? 0 : 40, motivation: 70, absentOn: null, training: null, coachedOn: null },
+      { id: 'E01', name: solo ? 'Inhaber' : 'Mara',
+        skills: solo ? ['bench', 'marketing'] : ['bench'],
+        ...(solo ? { permissions: [{ kind: 'marketing' }] } : {}), dailyMinutes: 480, laborRateCents: solo ? 0 : 40, motivation: 70, absentOn: null, training: null, coachedOn: null },
       ...(solo ? [] : [{ id: 'E02', name: 'Ivo', skills: ['bench'], dailyMinutes: 480, laborRateCents: 35, motivation: 65, absentOn: null, training: null, coachedOn: null }]),
     ],
     products: structuredClone(openingProducts),
@@ -153,8 +156,28 @@ export function createOperations({ solo = false } = {}) {
   };
 }
 
-function reservedFor(ops, orderId) {
-  return ops.materialLots.filter(lot => lot.orderId === orderId).reduce((sum, lot) => sum + lot.units, 0);
+const hasMaterial = order => order.receiptDay !== null || Boolean(order.stockAllocationId);
+
+// Called by replay with the original reservation, never a serialised action or preview.
+export function bindStockAllocation(ops, allocation, day, freeUnitsBefore) {
+  if (!isReservedStockAllocation(allocation)) gate('Für die Materialbindung fehlt die geprüfte Vorratszuordnung.');
+  const { id, orderId, material, units, netCents } = allocation;
+  const order = ops.orders.find(row => row.id === orderId);
+  if (!order || order.status !== 'contract' || !Number.isSafeInteger(order.acceptedDay) ||
+      order.acceptedDay > day || allocation.day !== day || customerAdvanceOpen(order) ||
+      order.procurement !== null || hasMaterial(order) || order.workMinutes !== 0 ||
+      ops.materialLots.some(lot => lot.orderId === orderId || lot.stockAllocationId === id)) {
+    gate('Die Vorratszuordnung benötigt einen angenommenen Auftrag ohne konkurrierende Materialbindung.');
+  }
+  if (!id || material !== order.spec.material || units !== order.offer.units * order.spec.materialPerUnit ||
+      !Number.isSafeInteger(units) || units <= 0 || !Number.isSafeInteger(netCents) || netCents <= 0 ||
+      !Number.isSafeInteger(freeUnitsBefore) || freeUnitsBefore < units || freeUnitsBefore !== ops.freeStockUnits) {
+    gate('Werkstoff, Menge, Wert oder Lagerbestand der Vorratszuordnung stimmen nicht.');
+  }
+  ops.freeStockUnits -= units;
+  order.stockAllocationId = id;
+  ops.materialLots.push({ id: 'L-' + orderId + '-stock', orderId, stockAllocationId: id,
+    units, amount: netCents, material, materialLabel: materials[material], status: 'released' });
 }
 
 function usableMinutes(person) {
@@ -215,7 +238,7 @@ function logisticsWorker(ops, skill, day, minutes) {
     ops.people.find(person => !person.agency && qualifies(person, 'bench', day) && suitable(person));
 }
 
-function freeMinutes(ops, person, day) {
+export function freeMinutes(ops, person, day) {
   return Math.max(0, usableMinutes(person) - minutesUsed(ops, day, row => row.employeeId === person.id));
 }
 
@@ -319,8 +342,8 @@ function assignmentError(ops, order, person, day, minutes, dated = false) {
   const licenseReason = licenseBlock(ops, order, day);
   if (licenseReason) return licenseReason;
   if (instructionMissing(order)) return 'Die Arbeitsanweisung für diese Produktfassung ist noch nicht freigegeben.';
-  if (order.status !== 'contract' || !order.procurement || order.procurement.arrival > day ||
-      order.procurement.quarantineStatus === 'pending' || order.procurement.quarantineStatus === 'held') {
+  if (order.status !== 'contract' || (!order.stockAllocationId && (!order.procurement || order.procurement.arrival > day)) ||
+      order.procurement?.quarantineStatus === 'pending' || order.procurement?.quarantineStatus === 'held') {
     return 'Für die Tageszuweisung muss das Material bis zum Arbeitstag verfügbar sein.';
   }
   if (!ops.devices[order.spec.device] || (order.requiresRights && !order.rightsId)) {
@@ -360,7 +383,7 @@ function licensedInspector(ops, day) {
 
 function competingBenchOrder(ops, order) {
   return ops.orders.find(row => row.id !== order.id && row.status === 'contract' &&
-    row.spec.device === 'bench' && row.receiptDay !== null);
+    row.spec.device === 'bench' && hasMaterial(row));
 }
 
 const coachingMinutes = 30;
@@ -375,7 +398,7 @@ function productionBlock(ops, order, day, peopleFree = workforce(ops, order, day
   if (order.receiptDay === null && order.procurement?.receiptBlockedBy === 'Lagerkapazität') {
     return 'Wareneingang verschoben: Die Lagerkapazität reicht für das Materiallos nicht aus.';
   }
-  if (order.receiptDay === null) return 'Material ist am freigegebenen Lagerplatz noch nicht angekommen.';
+  if (!hasMaterial(order)) return 'Material ist am freigegebenen Lagerplatz noch nicht angekommen.';
   if (order.procurement?.quarantineStatus === 'held') return 'Wareneingangsprüfung offen: Materiallos befindet sich in Quarantäne.';
   if (deviceMinutes(ops, order.spec.device, day) === 0) return 'Die Arbeitstagskapazität des Fräsplatzes ist aufgebraucht.';
   if (!peopleFree.length) return 'Keine anwesende, unterwiesene und verfügbare Person für diesen Arbeitsplatz.';
@@ -426,7 +449,7 @@ export function resaleSource(order) {
 function finishedGoodsQuote(ops, order, day) {
   const product = ops.products[order.productId];
   if (!order.inquiry || order.exportSwiss || order.kind !== 'kauf' || order.status !== 'contract' ||
-      order.procurement || order.workInstruction || customerAdvanceOpen(order) ||
+      order.procurement || order.stockAllocationId || order.workInstruction || customerAdvanceOpen(order) ||
       product?.revision !== order.spec.revision || productProject(ops, order.productId)?.orderId === order.id ||
       !['plate', 'bracket'].includes(order.productId)) return null;
   const unitCost = order.productId === 'bracket' ? 6900 : 13800;
@@ -532,14 +555,25 @@ function priceMaterial(supplier, market, material, units, relation) {
 export const stockMaterialChoices = Object.freeze(Object.entries(materials).map(([id, label]) => Object.freeze({ id, label })));
 
 // Separate non-binding stock scenario. Confirmed orders retain their existing unit prices.
+function supplierArrival(plannedDay, reliability, day, sequence) {
+  const delayRoll = ((day + 3) * 31 + sequence * 17) % 100;
+  return reliability !== null && delayRoll >= reliability ? afterWorkdays(plannedDay, 2) : plannedDay;
+}
+
+export function stockDeliveryDay(quote, day, sequence) {
+  return supplierArrival(quote.arrivalDay, quote.reliability, day, sequence);
+}
+
 export function previewStockQuotes(state, material, units) {
   if (!Object.hasOwn(materials, material) || !Number.isSafeInteger(units) || units < 1 || units > 10000 ||
       !Number.isSafeInteger(state.day) || state.day < 0) {
     throw new RangeError('Wähle einen Werkstoff und eine Menge von 1 bis 10.000.');
   }
+  const localStockUsed = (state.stockPurchasing?.purchases ?? []).reduce((count, row) => count +
+    (row.supplierId === 'local' && row.day === state.day && row.material === material ? row.units : 0), 0);
   const localUsed = state.operations.orders.reduce((count, row) => count +
     (row.procurement?.supplier === 'local' && row.procurement.day === state.day &&
-      row.spec.material === material ? row.procurement.units : 0), 0);
+      row.spec.material === material ? row.procurement.units : 0), localStockUsed);
   return Object.entries({ local: suppliers.local, online: suppliers.online, ...tradeSuppliers })
     .filter(([, supplier]) => !supplier.materials || supplier.materials.includes(material))
     .map(([id, supplier], index) => {
@@ -549,6 +583,8 @@ export function previewStockQuotes(state, material, units) {
       const unitCents = Math.round(unitCost * (100 + offset) / 100);
       const minUnits = supplier.minimum ?? 1;
       return { id, supplierLabel: supplier.label, minUnits, unitCents,
+        material, units, unit: material === 'parts' ? 'Stück' : 'kg',
+        arrivalDay: state.day + supplier.days, reliability: supplier.reliability ?? null,
         minUnitCents: Math.round(unitCost * .96), maxUnitCents: Math.round(unitCost * 1.04),
         volumeDiscount, relationshipDiscount, freightCents: supplier.freight,
         totalCents: unitCents * units + supplier.freight,
@@ -574,8 +610,7 @@ function procurementQuote(ops, order, day, id) {
   const supplyDelay = ['online', 'west', 'direkt'].includes(id) ? (ops.market.supplyDays ?? 0) : 0;
   let plannedDay = basis === 'calendar' ? day + supplier.days + supplyDelay : afterWorkdays(day, supplier.days + supplyDelay);
   while (!isWorkday(plannedDay)) plannedDay++;
-  const delayRoll = ((day + 3) * 31 + Number(order.id.slice(1)) * 17) % 100;
-  const arrival = reliability !== null && delayRoll >= reliability ? afterWorkdays(plannedDay, 2) : plannedDay;
+  const arrival = supplierArrival(plannedDay, reliability, day, Number(order.id.slice(1)));
   const standardHandling = id === 'local' ? Math.min(240, 60 * Math.max(1, Math.ceil(units / 10))) : id !== 'regular' ? 30 : 0;
   const handling = Math.ceil(standardHandling / (1 + equipmentBonus(ops, 'procurement') + equipmentBonus(ops, 'admin')));
   return { id, label: supplier.label, material, materialLabel: materials[material], units, unitCost, freight: supplier.freight,
@@ -688,7 +723,7 @@ export function operationActions(ops, day) {
     }
     const development = ops.jonasDevelopment;
     const jonas = ops.people.find(person => person.id === staffCandidate.id && person.hiredDay <= day);
-    if (jonas && order.status === 'contract' && order.spec.device === 'bench' && order.receiptDay !== null &&
+    if (jonas && order.status === 'contract' && order.spec.device === 'bench' && hasMaterial(order) &&
         !development && competingBenchOrder(ops, order)) {
       actions.push(opAction(prefix + 'plan-jonas-development', 'Förderplan und konkurrierenden Auftrag festhalten'));
     }
@@ -716,7 +751,7 @@ export function operationActions(ops, day) {
         actions.push(opAction(prefix + 'rent-tool-three', tool.name + ' · 3 Arbeitstage mieten'));
       }
       if (order.requiresRights && !order.rightsId) actions.push(opAction(prefix + 'rights', order.id + ' · Kundennutzungserlaubnis belegen'));
-      if (!order.procurement) {
+      if (!order.procurement && !order.stockAllocationId) {
         if (!order.internalLicenseLot || !procurementQuote(ops, order, day, 'regular').unavailable) {
           actions.push(opAction(prefix + 'buy', order.id + ' · Material beim Lieferanten bestellen'));
         }
@@ -1227,7 +1262,7 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
     const person = ops.people.find(item => item.id === staffCandidate.id && item.hiredDay <= day);
     const competing = competingBenchOrder(ops, order);
     if (!ops.premises || !person || !availableOn(person, day) || ops.jonasDevelopment || order.status !== 'contract' ||
-        order.spec.device !== 'bench' || order.receiptDay === null || !competing) {
+        order.spec.device !== 'bench' || !hasMaterial(order) || !competing) {
       gate('Förderplan benötigt Jonas und zwei offene Werkbankaufträge mit verfügbarem Material.');
     }
     ops.jonasDevelopment = { id: 'FOERDERPLAN-JONAS', stage: 'planned', day, orderId: order.id,
@@ -1304,7 +1339,7 @@ export function applyOperation(ops, actionId, day, inquiry = null) {
     return [];
   }
   const kind = action === 'buy' ? 'regular' : action.startsWith('buy-') ? action.slice(4) : null;
-  if (kind && order.status === 'contract' && !order.procurement &&
+  if (kind && order.status === 'contract' && !order.procurement && !order.stockAllocationId &&
       (Object.hasOwn(suppliers, kind) || order.inquiry && Object.hasOwn(tradeSuppliers, kind))) {
     const quote = procurementQuote(ops, order, day, kind);
     if (quote.unavailable) gate('Bestellung gesperrt: ' + quote.unavailable + '.');
@@ -1673,7 +1708,7 @@ function dispatch(ops, order, day) {
 }
 
 function occupiedStorage(ops) {
-  return ops.materialLots.reduce((total, lot) => total + lot.units, 0)
+  return (ops.freeStockUnits ?? 0) + ops.materialLots.reduce((total, lot) => total + lot.units, 0)
     + ops.finishedLots.reduce((total, lot) => total + (lot.shippedDay === null ? lot.units : 0), 0)
     + ops.orders.reduce((total, order) => total + (['held', 'replaced-defective-held', 'restituted-defective-held'].includes(order.customerReturn?.status)
       ? order.customerReturn.units : 0), 0);
@@ -1975,7 +2010,10 @@ function processWork(ops, order, person, day, capacity, blockId = null, reserved
 function finishOrder(ops, order, day, effects) {
   if (order.workMinutes !== (order.toolPlan?.targetMinutes ?? order.offer.units * order.spec.minutesPerUnit)) return;
   const lot = ops.materialLots.find(row => row.orderId === order.id);
-  if (!lot || lot.units !== order.procurement.units) gate('Reservierter Materialbestand stimmt nicht mit dem Auftrag überein.');
+  if (!lot || (order.stockAllocationId
+    ? order.procurement || lot.stockAllocationId !== order.stockAllocationId || lot.material !== order.spec.material ||
+      lot.units !== order.offer.units * order.spec.materialPerUnit || lot.status !== 'released'
+    : lot.units !== order.procurement.units)) gate('Reservierter Materialbestand stimmt nicht mit dem Auftrag überein.');
   if (order.internalLicenseLot) {
     ops.manufacturingLicense = finishManufacturingLot(ops.manufacturingLicense, licenseRequest(order, day));
   }
@@ -1989,7 +2027,8 @@ function finishOrder(ops, order, day, effects) {
     amount: order.materialCents + order.laborCents, producedDay: day, shippedDay: null,
     ...(order.internalLicenseLot ? { internalLicenseLot: true } : {}) });
   effects.push(financeEffect(order.id, 'production-cost', day, order.materialCents + order.laborCents,
-    { materialAmount: order.materialCents, laborAmount: order.laborCents, units: order.offer.units, movementId }));
+    { materialAmount: order.materialCents, laborAmount: order.laborCents, units: order.offer.units, movementId,
+      ...(order.stockAllocationId ? { stockAllocationId: order.stockAllocationId } : {}) }));
 }
 
 export function operationViews(ops, day = 0, { forSave = false } = {}) {
@@ -2023,7 +2062,7 @@ export function operationViews(ops, day = 0, { forSave = false } = {}) {
         ...(resaleQuote ? { resaleQuote } : {}),
         ...(inquiry ? { requestDeadline: inquiry.endsOn, size: inquiry.size,
           ...(inquiry.customerRelation === undefined ? {} : { customerRelation: inquiry.customerRelation }),
-          ...(order.status === 'contract' && !order.procurement && !customerAdvanceOpen(row) ? {
+          ...(order.status === 'contract' && !order.procurement && !order.stockAllocationId && !customerAdvanceOpen(row) ? {
             supplierOptions: procurementOptions(ops, row, day).map(({ arrival, ...quote }) => quote),
           } : {}),
           ...(order.status === 'request' ? { estimate: quoteEstimate(ops, row) } : {}) } : {}),

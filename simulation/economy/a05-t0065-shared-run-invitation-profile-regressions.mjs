@@ -5,8 +5,8 @@ import { getV3MarketPlayerView, V3_MARKET_INVITATION_PRICE_PROFILE_ID } from './
 
 const base = { scenarioId: 't0065-shared-run-profile', seed: 'fixed-seed-65', startDate: '2027-01-04', endDate: '2027-01-29' };
 const resources = {
-  peopleJson: '[{"id":"P1","hoursPerDay":8,"skills":["turning"]}]',
-  equipmentJson: '[{"id":"M1","hoursPerDay":8,"capabilities":["turning"]}]',
+  peopleJson: '[{"id":"P1","hoursPerDay":8,"skills":["manual_fabrication"]}]',
+  equipmentJson: '[{"id":"M1","hoursPerDay":8,"capabilities":["bench-tools"]}]',
   materialsJson: '[{"id":"steel","quantity":10}]', commitmentsJson: '[]', finishedGoodsCapacity: '10', finishedGoodsUsed: '0',
 };
 function firstDay(profile = 'NEUTRAL') {

@@ -27,7 +27,7 @@ const contexts = [
   'Vorher und nachher in Stück. Testgebiet mit Kampagne: 20 und 30. Vergleichsgebiet ohne Kampagne: 25 und 30.',
   'Bei gleichem Zeitraum und Angebot erzielt A 80 Kontakte, 8 qualifizierte Anfragen und 4 Aufträge. B erzielt 50 Kontakte, 10 qualifizierte Anfragen und 5 Aufträge.',
   'Variable Herstell- und Versandkosten: 54 € je Stück. Zielbeitrag: mindestens 20 €. Partnerprovision: 10 % des Nettoverkaufspreises.',
-  '80 Maschinenminuten sind frei. Los A: 8 Stück, je 26 € Beitrag und 10 Minuten. Los B: 5 Stück, je 32 € Beitrag und 16 Minuten. Beide Lose sind sonst terminlich machbar.',
+  '80 Maschinenminuten sind frei. Los A umfasst 8 Stück mit je 26 € Deckungsbeitrag und 10 Minuten Bearbeitungszeit. Los B umfasst 5 Stück mit je 32 € Deckungsbeitrag und 16 Minuten Bearbeitungszeit. Beide Lose sind einzeln termingerecht machbar.',
   'Zwölf Erstkäufer sind bereits 90 Tage beobachtet, davon haben drei erneut gekauft. Acht weitere Erstkäufer haben das volle Zeitfenster noch nicht durchlaufen.',
   'Ein Auftrag erlöst 1.080 CHF. Die Eurokosten einschließlich Fracht betragen 880 €. Bankgebühren bleiben in der Rechnung außen vor.',
   'Das Einkaufsteam benötigt für seine Rechtsabteilung eine deutsche Vertragsfassung und für die Technik eine englische Zusammenfassung.',
@@ -55,7 +55,7 @@ export const qualityLearningTasks = [
     ['81,40 €', 'Das addiert 10 % zu 74 €. Die Provision wird aber vom Verkaufspreis abgezogen, daher bleibt zu wenig.'],
     ['82,22 €', 'Die mathematische Grenze liegt knapp über 82,22 €. Auf Centpreisbasis muss aufgerundet werden.'],
   ]),
-  task('V10-Q04', 'sales', 'V10Q-ENGPASS', 'Welches Los nutzt die Engpasszeit wirtschaftlicher, wenn beide vollständig angenommen werden müssten?', 1, [
+  task('V10-Q04', 'sales', 'V10Q-ENGPASS', 'Welches Los erzielt den höheren Deckungsbeitrag, wenn du genau ein vollständiges Los auswählen musst?', 1, [
     ['B, da jedes Stück 32 € statt 26 € beiträgt', 'Der höhere Stückbeitrag wird durch mehr Maschinenminuten je Stück aufgezehrt.'],
     ['A mit 208 € statt 160 € für dieselben 80 Minuten', 'Bei gleicher Engpasszeit entscheidet der größere Deckungsbeitrag je Los.'],
     ['Beide gleich, da beide die 80 Minuten vollständig ausschöpfen', 'Gleiche Auslastung bedeutet hier kein gleiches Ergebnis.'],

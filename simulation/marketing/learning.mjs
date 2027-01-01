@@ -19,7 +19,7 @@ export const learningProofs = {
   'V10L-RUECKFRAGE': example('Gemeinsame Angebotsfassung', 'international', '„Next Friday“ lässt zwei Kalendertage offen. Schriftliche Rückfrage klärt Datum, Uhrzeit und Zeitzone. Eine bestätigte Zeichnungsrevision und Mengeneinheit verhindern zusätzlich Missverständnisse.'),
   'V10L-GEGEN': example('Geänderte Antwort auf ein Angebot', 'legal', 'Angebot über zehn Stück. Der Kunde antwortet „Ich nehme acht Stück zu diesem Preis“. Die Änderung ist im Fall ein neuer Antrag. Der Verkäufer muss zustimmen, bevor ein Auftrag mit acht Stück entsteht.'),
   'V10L-WERBUNG': example('Newsletter an einen neuen Geschäftskontakt', 'legal', 'Die E-Mail-Adresse steht im Firmenverzeichnis. Eine vorherige ausdrückliche Werbeeinwilligung fehlt. Die Ausnahme für bestimmte Bestandskunden greift ohne vorherigen Verkauf nicht. Es wird keine Werbe-E-Mail versandt.'),
-  'V10L-BELEG': example('Angebot und Vertrag getrennt führen', 'legal', 'Version A über zehn Stück zu 80 € pro Stück. Version B wird vor Vertragsschluss wirksam und ausdrücklich angenommen. Danach ist nur B als Vertrag gespeichert. Eine spätere Änderung setzt eine neue Vereinbarung voraus.'),
+  'V10L-BELEG': example('Angebot und Vertrag getrennt führen', 'legal', 'Version A über zehn Stück zu 80 € pro Stück. Version B wird vor Vertragsschluss wirksam und ausdrücklich angenommen. Danach ist nur B als Vertrag gespeichert. Im Fall gilt ein Festpreis ohne Anpassungsklausel. Es liegt kein gesetzlicher Anpassungsgrund vor.'),
 };
 
 const contexts = [
@@ -34,7 +34,7 @@ const contexts = [
   'Werkstatt und Kunde deuten die englische Terminangabe unterschiedlich und arbeiten in unterschiedlichen Zeitzonen.',
   'Die Werkstatt bietet zehn Stück an. Die Antwort lautet: „Ich nehme acht Stück zu diesem Preis.“ Die Werkstatt hat darauf noch nicht reagiert.',
   'Die Adresse stammt aus einem Firmenverzeichnis. Eine Werbeeinwilligung und ein früherer Verkauf sind nicht vorhanden.',
-  'Version A und B haben unterschiedliche Konditionen. Der Käufer hat Version B ausdrücklich angenommen.',
+  'Der Käufer hat den Festpreis aus Version B ausdrücklich angenommen. Der Vertrag enthält keine Preisanpassungsklausel. Ein gesetzlicher Anpassungsgrund liegt nicht vor.',
 ];
 
 function task(id, field, evidenceId, level, question, correct, choices) {
@@ -100,9 +100,9 @@ export const learningTasks = [
     ['Versand mit einem Abmeldelink freigeben', 'Eine Abmeldemöglichkeit ersetzt die Einwilligung nicht.'],
     ['Einmalig werben, weil es sich um einen Geschäftskontakt handelt', 'Die Anforderungen für elektronische Post greifen auch im geschäftlichen Kontakt.'],
   ]),
-  task('V10-L12', 'law', 'V10L-BELEG', transfer, 'Der Preis aus Version B ist ausdrücklich angenommen. Welche Folge hat ein späterer Preisanstieg beim Lieferanten?', 1, [
+  task('V10-L12', 'law', 'V10L-BELEG', transfer, 'Welche Folge hat ein späterer Preisanstieg beim Lieferanten für den vereinbarten Festpreis?', 1, [
     ['Den gespeicherten Vertragspreis mit der neuen Kalkulation ersetzen', 'Eine neue Kostenbasis verändert die vereinbarte Gegenleistung nicht allein.'],
-    ['Vertragspreis erhalten, Abweichung kalkulieren und eine Änderung nur vereinbaren', 'Die tatsächliche Marge darf sinken. Eine wirksame Änderung braucht eine neue Vereinbarung.'],
+    ['Vertragspreis erhalten, Abweichung kalkulieren und eine Änderung nur vereinbaren', 'Die höheren Einkaufskosten können die Marge senken. Ohne Anpassungsklausel oder gesetzlichen Anpassungsgrund bleibt der Festpreis bestehen, solange beide Seiten keinen neuen Preis vereinbaren.'],
     ['Auf Version A zurückspringen und deren Preis abrechnen', 'Ein älterer Stand ersetzt die übereinstimmend angenommene Version B nicht.'],
   ]),
 ];

@@ -15,7 +15,8 @@ const base = {
 let state = createRunFromInputs(base);
 assert.equal(state.runId.split('|').length, 9, 'fixture selection is bound by an explicit run ID tail');
 state = installRunOperatingResources(state, {
-  peopleJson: '[]', equipmentJson: '[]', materialsJson: '[]', commitmentsJson: '[]',
+  people: [{ id: 'P1', hoursPerDay: 8, skills: ['manual_fabrication'] }],
+  equipment: [{ id: 'M1', hoursPerDay: 8, capabilities: ['bench-tools'] }], materialsJson: '[]', commitmentsJson: '[]',
   finishedGoodsCapacity: 0, finishedGoodsUsed: 0,
 });
 const finance = createFinanceStateForRun(state);

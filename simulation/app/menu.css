@@ -69,6 +69,7 @@ button, a, input { touch-action: manipulation; }
 .slot-row h3, .slot-row p { margin: 0 0 .4rem; }
 .slot-row button { margin: .25rem .25rem 0 0; }
 #slotConfirmation { max-width: min(28rem, calc(100vw - 2rem)); border: 0; border-radius: 16px; padding: 1.4rem; color: var(--course-ink); }
+#slotConfirmation { max-height: calc(100dvh - 2rem); overflow-y: auto; overflow-wrap: anywhere; }
 #slotConfirmation::backdrop { background: #10251caa; }
 #slotConfirmation h2 { margin-top: 0; }
 .confirm-actions, .workshop-header { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
@@ -87,6 +88,10 @@ button, a, input { touch-action: manipulation; }
 .v7-card textarea { display: block; width: min(100%, 42rem); min-height: 7rem; }
 .v7-card table { width: 100%; margin-block: .65rem; border-collapse: collapse; }
 .v7-card :is(th, td) { text-align: start; border-bottom: 1px solid var(--line); padding: .3rem; }
+.v7-card .transfer-comparison { table-layout: fixed; white-space: normal; overflow-wrap: anywhere; font-size: .95rem; }
+.transfer-comparison th, .transfer-comparison td { vertical-align: top; }
+.transfer-comparison tbody th { background: #edf4ef; color: #234937; }
+.transfer-comparison td + td { border-left: 1px solid var(--line); }
 .bank-negative { color: #b51c2b; font-weight: 700; }
 [data-large-text="yes"] { font-size: 118%; }
 

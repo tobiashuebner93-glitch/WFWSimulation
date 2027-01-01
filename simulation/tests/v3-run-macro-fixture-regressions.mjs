@@ -21,9 +21,12 @@ for (const [macroPath, expectedPhase] of [['UPSWING', 'Aufschwung'], ['BOOM', 'H
   }
   assert.equal(run.modules.macro.periods.length, 2, 'a second monthly macro snapshot appears on February 1');
   assert.equal(run.modules.macro.periods.at(-1).period, '2027-02');
-  assert.match(renderMacroSummary(run.modules.macro), new RegExp(expectedPhase));
-  assert.match(renderMacroSummary(run.modules.macro, run.modules.market), /Makro → Nachfrage \(D-0169\)/);
-  assert.match(renderMacroSummary(run.modules.macro, run.modules.market), /nicht empirisch kalibriert/);
+  const summary = renderMacroSummary(run.modules.macro);
+  assert.match(summary, new RegExp(expectedPhase));
+  assert.match(summary, new RegExp(`Aktuelle Lage: <strong>${expectedPhase}</strong>`));
+  assert.match(summary, new RegExp(`<h4>2027-02</h4><p>Konjunkturlage: ${expectedPhase}</p>`));
+  assert.match(renderMacroSummary(run.modules.macro, run.modules.market), /D-0169: Die Nachfragewirkung ist eine synthetische, seed-stabile V3-Spielannahme/);
+  assert.match(renderMacroSummary(run.modules.macro, run.modules.market), /Keine beobachtete Prognose oder Finanzbuchung/);
   const restored = restoreRunSaveEnvelope(createRunSaveEnvelope(run, null));
   assert.equal(restored.runState.modules.macro.periods.length, 2, 'macro history persists with the shared run save');
   assert.equal(restored.runState.modules.macro.sourceSnapshotId, `fixture-snapshot:${macroPath}`);
@@ -31,8 +34,9 @@ for (const [macroPath, expectedPhase] of [['UPSWING', 'Aufschwung'], ['BOOM', 'H
 
 let tampered = createRunFromInputs({ scenarioId: 'MACRO-RESTORE-UNKNOWN', seed: 'same-seed', startDate: '2027-01-04', endDate: '2027-01-31', macroPath: 'BOOM' });
 tampered = installRunOperatingResources(tampered, { peopleJson: '[]', equipmentJson: '[]', materialsJson: '[]', commitmentsJson: '[]', finishedGoodsCapacity: 0, finishedGoodsUsed: 0 });
+const tamperedEnvelope = createRunSaveEnvelope(tampered, null);
 tampered.modules.macro.sourceSnapshotId = 'tampered-unknown-path';
-const tamperedEnvelope = { saveVersion: 'V3-RUN-SAVE-1', runState: tampered, financeState: null };
+tamperedEnvelope.runState = tampered;
 assert.throws(() => createRunSaveEnvelope(tampered, null), /Makro-Fixturepfad ist unbekannt oder inkonsistent/, 'save refuses to persist an unknown synthetic macro path');
 assert.throws(() => restoreRunSaveEnvelope(tamperedEnvelope), /Makro-Fixturepfad ist unbekannt oder inkonsistent/, 'restore rejects an unknown synthetic macro path instead of accepting a later phase fallback');
 assert.throws(() => openNextRunDay(tampered), /Makro-Fixturepfad ist unbekannt oder inkonsistent/, 'day opening rejects an unknown synthetic macro path before selecting a phase');
@@ -42,30 +46,34 @@ const makeUntouchedRun = (scenarioId, macroPath = 'BOOM') => installRunOperating
   { peopleJson: '[]', equipmentJson: '[]', materialsJson: '[]', commitmentsJson: '[]', finishedGoodsCapacity: 0, finishedGoodsUsed: 0 },
 );
 const unsupportedVersion = makeUntouchedRun('MACRO-RESTORE-UNKNOWN-VERSION');
+const unsupportedEnvelope = createRunSaveEnvelope(unsupportedVersion, null);
 unsupportedVersion.modules.macro.profileVersion = 'unsupported-but-nonempty';
-const unsupportedEnvelope = { saveVersion: 'V3-RUN-SAVE-1', runState: unsupportedVersion, financeState: null };
+unsupportedEnvelope.runState = unsupportedVersion;
 assert.throws(() => createRunSaveEnvelope(unsupportedVersion, null), /Makro-Fixtureversion.*unbekannt oder inkonsistent/, 'save rejects unsupported macro fixture versions');
 assert.throws(() => restoreRunSaveEnvelope(unsupportedEnvelope), /Makro-Fixtureversion.*unbekannt oder inkonsistent/, 'restore rejects unsupported macro fixture versions');
 assert.throws(() => openNextRunDay(unsupportedVersion), /Makro-Fixtureversion.*unbekannt oder inkonsistent/, 'day opening rejects unsupported macro fixture versions');
 
 const unsupportedMarketVersion = makeUntouchedRun('MACRO-RESTORE-UNKNOWN-MARKET-VERSION');
+const unsupportedMarketEnvelope = createRunSaveEnvelope(unsupportedMarketVersion, null);
 unsupportedMarketVersion.modules.market.parameterSetId = 'unsupported-market-demand-model';
-const unsupportedMarketEnvelope = { saveVersion: 'V3-RUN-SAVE-1', runState: unsupportedMarketVersion, financeState: null };
+unsupportedMarketEnvelope.runState = unsupportedMarketVersion;
 assert.throws(() => createRunSaveEnvelope(unsupportedMarketVersion, null), /Markt-\/Makro-Übertragungsmodellversion.*unbekannt oder inkonsistent/, 'save rejects an unsupported macro-demand model version');
 assert.throws(() => restoreRunSaveEnvelope(unsupportedMarketEnvelope), /Markt-\/Makro-Übertragungsmodellversion.*unbekannt oder inkonsistent/, 'restore rejects an unsupported macro-demand model version');
 assert.throws(() => openNextRunDay(unsupportedMarketVersion), /Markt-\/Makro-Übertragungsmodellversion.*unbekannt oder inkonsistent/, 'day opening rejects an unsupported macro-demand model version');
 
 const mismatchedRun = makeUntouchedRun('MACRO-RESTORE-MISMATCH');
+const mismatchedEnvelope = createRunSaveEnvelope(mismatchedRun, null);
 mismatchedRun.modules.macro.sourceSnapshotId = 'fixture-snapshot:UPSWING';
-const mismatchedEnvelope = { saveVersion: 'V3-RUN-SAVE-1', runState: mismatchedRun, financeState: null };
+mismatchedEnvelope.runState = mismatchedRun;
 assert.throws(() => createRunSaveEnvelope(mismatchedRun, null), /Makro-Fixturepfad ist unbekannt oder inkonsistent/, 'save binds the snapshot path to the path encoded in the run identity');
 assert.throws(() => restoreRunSaveEnvelope(mismatchedEnvelope), /Makro-Fixturepfad ist unbekannt oder inkonsistent/, 'restore rejects a known but mismatched path');
 assert.throws(() => openNextRunDay(mismatchedRun), /Makro-Fixturepfad ist unbekannt oder inkonsistent/, 'day opening rejects a known but mismatched path');
 assert.throws(() => buildRunMacroMonthInput({ period: '2027-01' }), /Unbekannter synthetischer Konjunkturpfad/, 'month input builder has no silent UPSWING default');
 
 const missingMacroRun = makeUntouchedRun('MACRO-RESTORE-MISSING-MODULE');
+const missingMacroEnvelope = createRunSaveEnvelope(missingMacroRun, null);
 delete missingMacroRun.modules.macro;
-const missingMacroEnvelope = { saveVersion: 'V3-RUN-SAVE-1', runState: missingMacroRun, financeState: null };
+missingMacroEnvelope.runState = missingMacroRun;
 assert.throws(() => createRunSaveEnvelope(missingMacroRun, null), /V3-Lauf fehlt das erforderliche Makro-Fixturemodul/, 'save rejects a shared V3 run without its required macro module');
 assert.throws(() => restoreRunSaveEnvelope(missingMacroEnvelope), /V3-Lauf fehlt das erforderliche Makro-Fixturemodul/, 'restore rejects a shared V3 run without its required macro module');
 assert.throws(() => openNextRunDay(missingMacroRun), /V3-Lauf fehlt das erforderliche Makro-Fixturemodul/, 'day opening rejects a shared V3 run without its required macro module');

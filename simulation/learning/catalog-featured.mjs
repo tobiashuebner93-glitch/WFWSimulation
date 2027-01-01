@@ -1,8 +1,8 @@
 const rows = [
   ['rechnungswesen','rw-cash-vs-profit','liquidity',
-    'Der Kunde hat 7.800 € bereits fakturierte Forderungen mit Zahlungsziel nächsten Monat. In fünf Tagen sind 4.200 € Löhne fällig; das Bankkonto steht bei 3.600 €. Ohne weitere Zahlungsvorgänge bleiben diese Werte unverändert.',
+    'Der Betrieb hat eine offene Forderung von 7.800 € gegen den Kunden. Die Rechnung ist nächsten Monat fällig. In fünf Tagen sind 4.200 € Löhne fällig. Das Bankkonto steht bei 3.600 €. Ohne weitere Zahlungsvorgänge bleiben diese Werte unverändert.',
     'Welche Maßnahme hat heute Vorrang?',
-    ['Die Löhne für nächste Woche im Forecast als Auszahlung einplanen und die Unterdeckung von 600 € vor Fälligkeit absichern.',
+    ['Die Löhne in fünf Tagen im Forecast als Auszahlung einplanen und die Unterdeckung von 600 € vor Fälligkeit absichern.',
       'Die 7.800 € als heutigen Zufluss setzen und die Lohnzahlung als gedeckt melden.',
       'Erst am Lohnzahlungstag prüfen, weil Forderungen grundsätzlich liquide Mittel sind.',
       'Den Gewinn um 600 € mindern und daraus einen ausgeglichenen Bankbestand ableiten.'],

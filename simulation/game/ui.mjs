@@ -1,18 +1,21 @@
 import { FACILITIES } from '../operations/facility-catalog.js';
+import { getV3SupplierScenarioQuotes } from '../operations/v3-product-lifecycle.js';
 import { measureProfiles, weighMeasures } from './measure-selection.mjs';
 import { EQUIPMENT_GROUPS } from '../operations/equipment.js';
 import { toolBookValue, workplaceEquipment } from './workplace-tools.mjs';
 import { LEGAL_FORM_CASES, LEGAL_FORM_QUALITY_CASES } from '../management/legal-forms.mjs';
-import { compareMachineFinancing, compareMachineRent, comparePurchaseRepresentation, projectRun, exportRun, importRun,
+import { compareMarketingCampaigns, compareMachineFinancing, compareMachineRent, comparePurchaseRepresentation, projectRun, exportRun, importRun,
   garageStart, ownerPrivateBalanceCents } from './run.mjs';
 import { renderEconomicHistory } from '../app/economic-history.mjs';
 import { estimatePurchase } from '../app/investment-plan.mjs';
 import { renderOperatingGoals } from '../app/operating-goals.mjs';
 import { campaignCostCents } from './environment.mjs';
 import { catalog, catalogAreas } from '../learning/catalog.mjs';
+import { stockValuationNotice } from './ledger.mjs';
 import { extendedPaymentTermDays, paymentTermDays, taxCents, isoDay } from './profile.mjs';
 import { compactMill, compactMillLease } from './machine-asset.mjs';
 import { assessFormationCapital } from './formation-capital.mjs';
+import { transferEvidence } from './m3-transfer.mjs';
 import { formationPrivateOpeningCents } from './formation-record.mjs';
 import { guidedCases, guidedRecommendation } from './guided-learning.mjs';
 import { canPlanWorkInstruction, canReportPlateInspectionOutage, planningWorkdays, reusableWorkInstruction,
@@ -70,6 +73,108 @@ function button(label, fn) {
   b.addEventListener('click', fn);
   return b;
 }
+function renderDirectApproachReviews() {
+  for (const review of state.marketing.reviews ?? []) {
+    const section = panel('Lernrückblick · Direktansprache');
+    section.append(element('p', 'Wirkung vom ' + review.start + ' bis ' + review.end + ' · ' +
+      review.minutes + ' Minuten · ' + amount(review.costCents)));
+    if (!review.available) {
+      section.append(element('p', 'Der Rückblick öffnet sich nach dem letzten Wirkungstag.'));
+      continue;
+    }
+    section.append(element('p', 'Kaufanfragen im Wirkungszeitraum: ' + review.requestIds.length +
+      ' · Davon zusätzlich: ' + review.additional + ' · Zuschläge bis zum Ende: ' + review.acceptedIds.length));
+    if (review.additionalIds.length) {
+      section.append(element('p', 'Zusätzliche Kaufanfragen: ' + review.additionalIds.join(', ')));
+    }
+    section.append(element('p', review.question));
+    if (review.answer === undefined) {
+      for (const [option, label] of review.options.entries()) {
+        section.append(button(label, () => apply('marketing', {
+          type: 'answer-direct-approach', campaignId: review.campaignId, option,
+        })));
+      }
+    } else {
+      section.append(element('p', 'Deine Antwort: ' + review.options[review.answer]),
+        element('p', review.feedback), element('p', review.explanation));
+      if (!review.acceptedIds.length) section.append(element('p', 'Bis zum Ende des Wirkungszeitraums steht den ' +
+        amount(review.costCents) + ' Aufwand kein Deckungsbeitrag aus gewonnenen Aufträgen gegenüber.'));
+    }
+  }
+}
+
+function renderDirectApproach() {
+  const { plan, previews } = state.directApproach;
+  const section = panel('Regionale B2B-Direktansprache');
+  const describe = row => amount(row.budgetCents) + ' · ' + row.minutes + ' Minuten · ' +
+    'Kaufanfragen: +' + row.uplift + ' Punkte auf die Anfragechance vom ' +
+    isoDay(row.startDay) + ' bis ' + isoDay(row.endDay);
+  const name = row => state.operations.employees.find(person => person.id === row.assignment.employeeId).name;
+  function showCapacity(row) {
+    const { capacity, worked, booked, availableMinutes } = row.assignment;
+    const remaining = availableMinutes - row.minutes;
+    section.append(element('p', 'Heute: ' + capacity + ' Minuten Kapazität · andere Arbeit: ' + worked +
+      ' Minuten erledigt, ' + booked + ' Minuten eingeplant · Marketing: ' + row.minutes + ' Minuten'));
+    section.append(element('p', remaining < 0 ? 'Es fehlen ' + (-remaining) + ' Minuten. Verschiebe die Kampagne.' :
+      'Nach der Kampagne bleiben ' + remaining + ' Minuten für weitere Aufgaben.'));
+  }
+  if (plan) {
+    section.append(element('p', 'Geplant für heute · ' + name(plan) + ' · ' + describe(plan)),
+      element('p', 'Die Planung allein verbraucht weder Arbeitszeit noch Geld.'));
+    const current = state.directApproach.current;
+    showCapacity(current);
+    const budget = Object.assign(element('input'), { type: 'number', min: String(plan.minBudgetCents / 100),
+      max: String(plan.maxBudgetCents / 100), step: '0.01', value: String(plan.budgetCents / 100) });
+    const label = element('label', 'Budget in € (' + amount(plan.minBudgetCents) + ' bis ' + amount(plan.maxBudgetCents) + ') ');
+    label.append(budget);
+    const adjust = button('Budget übernehmen', () => apply('marketing', {
+      type: 'adjust-direct-approach', budgetCents: budget.validity?.valid === false ? 0 : Math.round(Number(budget.value) * 100),
+    }));
+    const execute = button('Direktansprache ausführen und buchen', () =>
+      apply('marketing', { type: 'execute-direct-approach' }));
+    budget.addEventListener('input', () => {
+      execute.disabled = Number(budget.value) * 100 !== plan.budgetCents;
+    });
+    section.append(label, adjust, button('Planung zurücknehmen', () =>
+      apply('marketing', { type: 'cancel-direct-approach' })));
+    if (current.blocked) section.append(element('p', current.blocked));
+    else if (state.balances.bank < plan.budgetCents) section.append(element('p', 'Das Bankguthaben reicht nicht aus.'));
+    else section.append(execute);
+    return;
+  }
+  section.append(element('p', 'Wähle die zuständige Person. Die Planung gilt für den heutigen Arbeitstag.'));
+  for (const row of previews) {
+    const employeeId = row.assignment.employeeId;
+    section.append(element('p', name(row) + ' · ' + row.assignment.availableMinutes + ' Minuten frei · ' + describe(row)));
+    showCapacity(row);
+    if (row.blocked) {
+      section.append(element('p', row.blocked));
+      continue;
+    }
+    const result = element('section');
+    result.setAttribute('aria-live', 'polite');
+    section.append(button('Kampagnen für ' + name(row) + ' vergleichen', () => {
+      try {
+        const { start, end, baseline, variants } = compareMarketingCampaigns(history, employeeId);
+        const counts = value => value.purchase + ' Kaufanfragen · ' + value.work + ' Werkanfragen';
+        result.replaceChildren(element('p', 'Vergleich ' + start + ' bis ' + end +
+          ' · Nur Tageswechsel, ohne weitere Entscheidungen. Dein Spielstand bleibt unverändert.'),
+          element('p', 'Ohne Kampagne · ' + counts(baseline)));
+        for (const variant of variants) {
+          result.append(element('h4', variant.title), element('p', amount(variant.costCents) + ' · ' +
+            variant.minutes + ' Minuten · Wirkung bis ' + variant.end),
+          element('p', counts(variant.inquiries) + ' · Zusätzlich insgesamt: ' + variant.additional +
+            ' · Bank am Ende: ' + amount(variant.bankCents)));
+        }
+      } catch (error) {
+        result.replaceChildren(element('p', error.message));
+      }
+    }), result);
+    section.append(button('Direktansprache mit ' + name(row) + ' planen', () =>
+      apply('marketing', { type: 'plan-direct-approach', employeeId, budgetCents: row.budgetCents })));
+  }
+}
+
 function panel(title) {
   const p = element('article');
   p.className = 'card panel v7-card';
@@ -155,6 +260,7 @@ function navigationForOrder(orderId) {
 }
 
 const orderStatus = {
+  'not-transferred': 'Beim Einzelunternehmen verblieben · Bearbeitung gesperrt',
   'shipping-planned': 'Versand eingeplant', 'market-review': 'Kunde prüft das Angebot', rejected: 'Kunde hat das Angebot abgelehnt',
   request: 'Anfrage offen', offered: 'Angebot versandt', negotiating: 'Kundenantwort ausstehend', counteroffered: 'Gegenangebot erhalten',
   contract: 'Vertrag geschlossen', manufactured: 'Fertigung abgeschlossen', inspected: 'Qualität freigegeben',
@@ -355,6 +461,8 @@ function renderOperations(route, ref) {
       const product = ops.products.find(item => item.id === order.productId) ??
         (order.productId === 'bracket' ? ops.bracketProject?.concept : undefined);
       appendSummary(row, [orderStatus[order.status] ?? order.status,
+        ...(order.transferStatus === 'transferred' ? ['Vertragspartner seit ' + isoDay(state.businessTransfer.day) +
+          ' · ' + state.formation.firm + ' · ursprünglich Einzelunternehmen'] : []),
         ...(product ? [product.name] : []),
         ...(order.requestDeadline ? [order.customer + ' · ' + order.size + ' · Anfragefrist bis ' + isoDay(order.requestDeadline)] : []),
         ...(order.customerRelation === undefined ? [] : ['Kundenbeziehung zum Zeitpunkt der Anfrage ' + order.customerRelation + '/100']),
@@ -534,6 +642,7 @@ function renderOperations(route, ref) {
     }
   }
   if (route === 'purchasing') {
+    if (internalSession && history[0]?.action === garageStart.action) renderFreeStock('purchasing');
     for (const order of ops.orders.filter(order => order.supplierOptions || order.procurement)) {
       const row = panel(order.id + ' · Materialbeschaffung');
       row.append(link('Zum Auftrag ' + order.id, 'orders:' + order.id));
@@ -638,6 +747,7 @@ function renderOperations(route, ref) {
       }
   }
   if (route === 'inventory') {
+    if (internalSession && history[0]?.action === garageStart.action) renderFreeStock('inventory');
     const p = panel('Material und Betriebsmittel');
     const companyAsset = state.formation?.purchase;
     if (companyAsset) {
@@ -915,7 +1025,7 @@ function renderCncLease() {
 
 function renderStockPreview() {
   const preview = panel('Vorratsbedarf und Lieferantenpreise');
-  preview.append(element('p', 'Unverbindliche Netto-Vorschau. Vergleiche Preise und Rabatte für eine geplante Menge. Bestellungen sind weiterhin auftragsgebunden.'));
+  preview.append(element('p', 'Werkstoff und Menge wählen, Angebote vergleichen und direkt bestellen.'));
   const material = select('Werkstoff', stockMaterialChoices.map(({ id, label }) => [id, label]));
   const quantity = element('label', 'Menge');
   const input = element('input');
@@ -932,7 +1042,14 @@ function renderStockPreview() {
         'Mindestmenge ' + quote.minUnits + ' · Mengenrabatt ' + quote.volumeDiscount +
           ' Prozentpunkte · Beziehungsrabatt ' + quote.relationshipDiscount + ' Prozentpunkte',
         quote.unavailable || 'Netto gesamt ' + amount(quote.totalCents) + ' einschließlich ' +
-          amount(quote.freightCents) + ' Versand']);
+          amount(quote.freightCents) + ' Versand · geplant am ' + isoDay(quote.arrivalDay),
+        ...(quote.reliability === null ? [] : ['Lieferpünktlichkeit ' + quote.reliability + ' %'])]);
+        if (!quote.unavailable) {
+          offers.append(button(quote.units + ' ' + quote.unit + ' bei ' + quote.supplierLabel + ' bestellen',
+            () => apply('stock', { kind: 'order-from-offer-v2', material: quote.material, units: quote.units,
+              supplierId: quote.id, offer: { unitCents: quote.unitCents, freightCents: quote.freightCents,
+                totalCents: quote.totalCents, arrivalDay: quote.arrivalDay } })));
+        }
       }
     } catch (error) {
       offers.append(element('p', error.message));
@@ -942,6 +1059,91 @@ function renderStockPreview() {
   material.field.addEventListener('change', update);
   preview.append(material.tag, quantity, offers);
   update();
+}
+
+const modeledStockCases = [
+  { id: 'VORRAT-1', supplierId: 'local', units: 9 },
+  { id: 'VORRAT-2', supplierId: 'online', units: 4 },
+];
+
+function renderFreeStock(route) {
+  const stock = state.stockPurchasing ?? { purchases: [], reservations: [] };
+  const p = panel(route === 'purchasing' ? 'Material ohne Auftrag einkaufen' : 'Freier Materialbestand');
+  p.append(element('p', 'Die Rechnungen dieses internen Spielfalls sind synthetische Modellbelege. Sie sind keine echten Steuerrechnungen.'));
+  if (route === 'purchasing') {
+    const choice = modeledStockCases[stock.purchases.length];
+    if (choice) {
+      p.append(element('h4', 'Nächster belegter Einkaufsfall: ' + choice.units + ' kg Stahl'));
+      for (const quote of getV3SupplierScenarioQuotes('steel', choice.units)) {
+        const row = element('section');
+        row.append(element('h4', quote.supplierLabel));
+        appendSummary(row, [
+          'Preis je kg ' + amount(quote.unitPriceCents) + ' netto · Versand ' + amount(quote.freightCents) +
+            ' · Gesamt ' + amount(quote.totalNetAmountCents) + ' netto',
+          'Mindestmenge ' + quote.minimumQuantity + ' kg · Lieferzeit ' + quote.deliveryDays +
+            ' Tage · Lieferung und Wareneingang frühestens am ' + isoDay(state.day + quote.deliveryDays),
+        ]);
+        if (quote.supplierId === choice.supplierId && state.day === 0) {
+          row.append(button(choice.units + ' kg Stahl ' + (choice.supplierId === 'local' ? 'lokal' : 'online') +
+            ' bestellen', () => apply('stock', { kind: 'order', material: 'steel', units: choice.units,
+              supplierId: choice.supplierId })));
+        } else row.append(element('p', 'Für diese Variante ist noch kein buchbarer Modellbeleg vorhanden.'));
+        p.append(row);
+      }
+    } else p.append(element('p', 'Die beiden belegten Einkaufsfälle sind bestellt. Weitere Mengen folgen mit einem eigenen Rechnungsfall.'));
+  }
+  for (const purchase of stock.purchases) {
+    const row = element('section');
+    const modeled = modeledStockCases.find(item => item.id === purchase.id &&
+      item.units === purchase.units && item.supplierId === purchase.supplierId && purchase.day === 0);
+    row.append(element('h4', purchase.id + ' · ' + purchase.units + ' ' + (purchase.unit ?? 'kg') + ' ' +
+      (stockMaterialChoices.find(item => item.id === purchase.material)?.label ?? purchase.material)),
+      element('p', 'Bestellt am ' + isoDay(purchase.day) + ' · geplant am ' + isoDay(purchase.plannedDay ?? purchase.arrivalDay) +
+        ' · Angebot ' + amount(purchase.quotedNetCents) + ' netto'));
+    if (!purchase.receipt) {
+      const plannedDay = purchase.plannedDay ?? purchase.arrivalDay;
+      const deliveryStatus = state.day >= purchase.arrivalDay
+        ? 'Lieferung ist angekommen.' + (purchase.arrivalDay > plannedDay ? ' Ankunft am ' + isoDay(purchase.arrivalDay) + '.' : '')
+        : state.day >= plannedDay
+          ? 'Lieferung verspätet · neuer Termin am ' + isoDay(purchase.arrivalDay)
+          : 'Lieferung steht noch aus.';
+      row.append(element('p', deliveryStatus));
+      if (state.day >= purchase.arrivalDay) row.append(button('Wareneingang für ' + purchase.id + ' erfassen',
+        () => apply('stock', { kind: 'receive', id: purchase.id })));
+    } else {
+      row.append(element('p', 'Wareneingang ' + purchase.receipt.id + ' am ' + isoDay(purchase.receipt.day) +
+        ' · ' + purchase.receipt.remainingUnits + ' Einheiten frei'));
+      if (purchase.valuationStatus === 'POSTED') {
+        const invoice = purchase.invoiceEvidence;
+        const paid = state.finance.evidence.some(item => item.kind === 'stock-payment' && item.documentId === invoice.id);
+        row.append(element('p', 'Modellrechnung ' + invoice.id + ' · netto ' + amount(invoice.netCents) +
+          ' · Vorsteuer ' + amount(invoice.taxCents) + ' · brutto ' + amount(invoice.grossCents) +
+          ' · fällig am ' + isoDay(invoice.dueDay) + (paid ? ' · bezahlt' : ' · offen')));
+        if (!paid) row.append(button('Modellrechnung ' + invoice.id + ' vollständig bezahlen',
+          () => apply('stock', { kind: 'pay-invoice', invoiceId: invoice.id })));
+      } else if (modeled || purchase.modeled) {
+        row.append(button('Modellrechnung für ' + purchase.id + ' buchen',
+          () => apply('stock', { kind: 'post-invoice', id: purchase.id })));
+      } else row.append(element('p', 'Für diesen Eingang liegt kein buchbarer Modellbeleg vor.'));
+    }
+    p.append(row);
+  }
+  for (const allocation of stock.reservations ?? []) {
+    p.append(element('p', allocation.units + ' Einheiten für Auftrag ' + allocation.orderId +
+      ' reserviert · Materialwert ' + amount(allocation.netCents)));
+  }
+  if (route === 'purchasing' && stock.purchases.length) {
+    for (const order of state.operations.orders) {
+      const free = stock.purchases.filter(row => row.valuationStatus === 'POSTED' && row.receipt &&
+        row.material === order.spec?.material).reduce((sum, row) => sum + row.receipt.remainingUnits, 0);
+      const need = (order.offer?.units ?? 0) * (order.spec?.materialPerUnit ?? 0);
+      if (order.status === 'contract' && !order.procurement && !order.stockAllocationId &&
+          need > 0 && need <= free) {
+        p.append(button(need + ' Einheiten für Auftrag ' + order.id + ' reservieren',
+          () => apply('stock', { kind: 'reserve', orderId: order.id })));
+      }
+    }
+  }
 }
 
 function renderPropertyPurchase() {
@@ -1049,7 +1251,14 @@ function renderFinance(ref) {
       draw.append(element('p', 'Für eine Entnahme stehen aktuell keine eigenen Bankmittel zur Verfügung.'));
     }
   }
-  if (state.formation && state.companyAccount) {
+  if (state.businessTransfer) {
+    const seller = state.businessTransfer.seller;
+    const former = panel('Einzelunternehmen · Stand bei Übergabe');
+    appendSummary(former, ['Bank ' + amount(seller.balances.bank), 'Veräußerungserlös ' +
+      amount(-seller.balances.businessSaleProceeds), 'Privatkonto ' + amount(state.privateAccount.balanceCents)]);
+    appendEvidence(former, seller.finance.evidence);
+    former.append(link('Zur Übertragungsakte', 'management:rechtsform'));
+  } else if (state.formation && state.companyAccount) {
     const company = panel('Gründungskonto · ' + state.formation.firm);
     const { companyAccount, privateAccount } = state;
     appendSummary(company, ['Privatkonto ' + amount(privateAccount.balanceCents),
@@ -1226,7 +1435,10 @@ function renderFinance(ref) {
     const period = close.period ?? close.month;
     const month = panel('Monatsabschluss · ' + period);
     month.id = 'proof-MONATSABSCHLUSS-' + period;
-    month.append(element('p', close.reconciliation === 'PASS' ? 'Abgestimmt' : 'Siehe Kontenabgleich'));
+    const notice = stockValuationNotice(close);
+    month.append(element('p', close.reconciliation === 'PASS' ?
+      (notice.length ? 'Kontenabgleich bestanden' : 'Abgestimmt') : 'Siehe Kontenabgleich'));
+    appendSummary(month, notice);
     if (close.personnelExpenseCents !== undefined) appendSummary(month, [
       'Personalaufwand ' + amount(close.personnelExpenseCents),
       'Offene Betriebskosten ' + amount(close.overheadPayableCents),
@@ -1544,6 +1756,61 @@ function renderFormationCapital() {
   }), result);
 }
 
+function renderTransferComparison(section, evidence, preview) {
+  const { representation, customerConsent, landlordConsent, purchase } = evidence;
+  const rows = [
+    ['Haftung',
+      'Du haftest persönlich, auch mit deinem Privatvermögen. Frühere Pflichten entfallen durch den Verkauf nicht automatisch.',
+      'Für Schulden der UG haftet grundsätzlich ihr Vermögen. Eine gesetzliche Haftung für frühere Betriebssteuern kann hinzukommen.'],
+    ['Vertretung',
+      'Du handelst als Inhaber und Verkäufer.',
+      'Du handelst als Geschäftsführer. Für den Kauf auf beiden Seiten braucht es die Befreiung von § 181 BGB.' +
+        (preview ? ' Die Spielakte weist sie nach.' : '')],
+    ['Kapital und Zahlung',
+      'Kein gesetzliches Mindeststammkapital. Bank heute: ' + amount(state.balances.bank) + '.',
+      amount(state.companyAccount.paidCapitalCents) + ' Stammkapital vollständig eingezahlt. Bank heute: ' +
+        amount(state.companyAccount.bankCents) + '.' + (preview ? ' Kaufpreis: ' + amount(purchase.priceCents) + '.' : '')],
+    ['Laufende Verträge',
+      preview ? 'Du bist Vertragspartner für O001 und die Garagenmiete. O002 ist nur eine Anfrage und bleibt bei dir.' :
+        'Die bestehenden Verträge bleiben bei dir. Offene Verpflichtungen müssen einzeln geklärt werden.',
+      preview ? 'Mit Zustimmung von Kunde und Vermieter übernimmt die UG O001 und die Garagenmiete.' :
+        'Die UG übernimmt erst nach Prüfung der Verträge und erforderlichen Zustimmungen.'],
+  ];
+  const comparison = element('table');
+  comparison.className = 'transfer-comparison';
+  const header = element('thead');
+  const columns = element('tr');
+  for (const title of ['Einzelunternehmen', 'UG (haftungsbeschränkt)']) {
+    columns.append(Object.assign(element('th', title), { scope: 'col' }));
+  }
+  header.append(columns);
+  comparison.append(header);
+  for (const [topic, owner, company] of rows) {
+    const group = element('tbody');
+    const heading = element('tr');
+    heading.append(Object.assign(element('th', topic), { colSpan: 2, scope: 'rowgroup' }));
+    const cells = element('tr');
+    cells.append(element('td', owner), element('td', company));
+    group.append(heading, cells);
+    comparison.append(group);
+  }
+  section.append(comparison);
+  if (!preview) return;
+  const details = element('details');
+  details.append(element('summary', 'Belege für diesen Spielfall'));
+  appendSummary(details, [
+    'Vertretung · ' + representation.protocol + ' · Befreiung von § 181 BGB · Urkunde ' +
+      representation.notaryReference + ' · Register ' + representation.registerNumber,
+    'Kundenzustimmung · ' + customerConsent.customer + ' · ' + customerConsent.contractId + ' · ' +
+      customerConsent.units + ' Montageplatten · ' + amount(customerConsent.netCents) + ' netto',
+    'Vermieterzustimmung · ' + landlordConsent.premises + ' · ' + amount(landlordConsent.monthlyRentCents) + ' monatlich',
+    'Kaufvertrag · ' + purchase.id + ' · ' + amount(purchase.priceCents) + ' sofort aus der UG-Bank',
+    'Bewertung · Werkbank und Spannmittel 420 € · Handwerkzeug 90 € · Restbuchwerte 0 €',
+    'Steuerbeleg · Geschäftsveräußerung im Ganzen ohne Umsatzsteuerausweis',
+  ]);
+  section.append(details);
+}
+
 function renderFormationRecord() {
   const view = panel('Gründungsakte');
   const formation = state.formation;
@@ -1575,6 +1842,33 @@ function renderFormationRecord() {
     return;
   }
 
+  if (state.businessTransfer) {
+    const transfer = state.businessTransfer;
+    appendSummary(view, [formation.firm + ' · Betriebsübernahme am ' + isoDay(transfer.day),
+      'Einzelunternehmen → UG · ' + amount(transfer.priceCents) + ' einmalig bezahlt',
+      'O001 und Garagenmiete übernommen · Anfrage O002 bleibt beim Einzelunternehmen',
+      'Werkbank und Spannmittel 420 € · Handwerkzeug 90 €']);
+    const { seller, evidence, priceCents } = transfer;
+    const { customerConsent: order, landlordConsent: rent } = evidence;
+    view.append(element('h3', 'Stichtagsvergleich · ' + isoDay(transfer.day)));
+    const sale = seller.journal.find(entry => entry.documentId === transfer.id);
+    const received = sale.lines.find(line => line.account === 'bank').debitCents;
+    const before = seller.balances.bank - received;
+    const capital = formation.contribution.paidCents;
+    appendSummary(view, [
+      'Bank Einzelunternehmen · ' + amount(before) + ' → ' + amount(before + received),
+      'Bank UG · ' + amount(capital) + ' → ' + amount(capital - priceCents),
+      'Kaufpreis ' + amount(priceCents) + ' · Umsatzsteuer ' + amount(evidence.tax.vatCents),
+      ...transfer.assets.map((asset, index) => (index === 0 ? 'Werkbank und Spannmittel' : 'Handwerkzeug') +
+        ' · bisheriger Buchwert ' + amount(asset.bookValueCents) + ' · Erwerbsaufwand UG ' + amount(asset.netCents)),
+      order.contractId + ' · ' + order.units + ' Stück · ' + amount(order.netCents) + ' netto · Einzelunternehmen → UG',
+      rent.premises + ' · ' + amount(rent.monthlyRentCents) + ' monatlich · Einzelunternehmen → UG',
+      'Zustimmungen von Kunde und Vermieter liegen vor. O002 bleibt beim Einzelunternehmen gesperrt.',
+      'Die Beträge gelten am Übergabetag. Frühere Pflichten können fortbestehen.',
+    ]);
+    view.append(link('Auftrag O001 fortführen', 'orders:O001'), link('Buchungen ansehen', 'finance:belege'));
+    return;
+  }
   appendSummary(view, [formation.firm + ' · ' + formation.seat + ' · ' + formation.businessPurpose,
     formation.id + ' · Stammkapital ' + amount(formation.capitalEuros * 100),
     'Du übernimmst im Gründungsfall den Geschäftsanteil und die Geschäftsführung.',
@@ -1605,6 +1899,22 @@ function renderFormationRecord() {
     const number = input('Registernummer');
     submit('Registerbeleg im Spiel erfassen', () => ({ type: 'record-register', court: court.value, number: number.value }));
   } else if (formation.registration && formation.transfer) {
+    if (formation.form === 'ug' && formation.capitalEuros === 12500) {
+      const transfer = panel('Betriebsübernahme · Fall 7. Januar 2027');
+      const action = { type: 'transfer', evidence: transferEvidence(formation) };
+      let preview;
+      try {
+        preview = projectRun([...history, { domain: 'formation-record', action }]);
+      } catch (error) {
+        transfer.append(element('p', 'Übernahme gesperrt · ' + error.message));
+      }
+      renderTransferComparison(transfer, action.evidence, preview);
+      if (preview) {
+        transfer.append(element('p', 'Bank danach · UG ' + amount(preview.balances.bank) +
+          ' · Einzelunternehmen ' + amount(preview.businessTransfer.seller.balances.bank)));
+        transfer.append(button('Betrieb für 510 € übernehmen', () => apply('formation-record', action)));
+      }
+    }
     if (!formation.purchaseOffer) {
       submit('Privatangebot für Ständerbohrmaschine ansehen', () => ({ type: 'request-private-offer', actorId: formation.managingDirectorId }));
     } else {
@@ -1798,6 +2108,8 @@ function render() {
     if (internalSession) {
       renderOperatingGoals(panel('Unternehmensziele'), { goals: state.operatingGoals ?? {},
         projection: state, onDecision: action => apply('operating-goals', action) });
+      if (state.directApproach) renderDirectApproach();
+      renderDirectApproachReviews();
     }
     const p = panel('Einkaufsfreigaben und Betriebskennzahlen');
     const { metrics } = state.management;

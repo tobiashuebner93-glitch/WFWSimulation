@@ -20,7 +20,7 @@ const cases = {
     ['applied','Ein Auftrag erzielt 4.800 € Nettoerlös. Variable Kosten betragen 3.360 €, periodische Fixkosten 9.000 €.','Welche Aussage zum Deckungsbeitrag ist korrekt?','Der Auftrag leistet 1.440 € zur Deckung fixer Kosten; allein daraus folgt noch kein Gesamtgewinn.','Der Auftrag verursacht 1.920 € Verlust, weil Fixkosten anteilig fehlen.','Der Auftrag ist genau kostendeckend, weil Erlös und variable Kosten abweichen.','Der Deckungsbeitrag beträgt 4.800 €, da Fixkosten nicht auftragsbezogen sind.'],
     ['applied','Eine Rechnung wird im Dezember gestellt, der Kunde zahlt im Januar. Der Betrieb erstellt einen Monatsabschluss.','Welche Zuordnung trennt Erfolg und Zahlungsstrom sachgerecht?','Erlös und Forderung nach Leistung/Abgrenzungsregel erfassen; Zahlung im Januar als Cash-Zufluss behandeln.','Erlös erst im Januar erfassen, weil vorher kein Geld eingeht.','Im Dezember nur den Zahlungseingang und im Januar den Umsatz buchen.','Die Forderung bis zum Jahresende aus der Auswertung entfernen.'],
     ['applied','Der Lagerbestand laut Karte liegt über dem körperlich gezählten Bestand. Es gibt noch nicht gebuchte Entnahmen.','Was ist vor einer Bestandskorrektur erforderlich?','Zählung und Bewegungsbelege abstimmen und die Ursache der Differenz nachvollziehen.','Den Buchbestand sofort auf den niedrigeren Wert setzen.','Die Inventur verwerfen, weil offene Buchungen vorhanden sind.','Die fehlende Menge als Aufwand buchen und später nachforschen.'],
-    ['applied','Eine Kostenstelle überschreitet ihr Monatsbudget, obwohl der Betrieb insgesamt weniger produziert hat.','Welche Auswertung zeigt, ob die Abweichung mengen- oder kostenbedingt ist?','Istkosten mit flexibler Plankostenbasis und Beschäftigungsgrad vergleichen.','Nur den absoluten Plan-Ist-Abstand ohne Auslastungsbezug betrachten.','Die Kostenstelle mit dem Vorjahresumsatz vergleichen.','Die Überschreitung als Preisabweichung klassifizieren, ohne Mengen zu prüfen.'],
+    ['applied','Eine Kostenstelle überschreitet ihr Monatsbudget, obwohl der Betrieb insgesamt weniger produziert hat.','Welche Auswertung zeigt, ob die Abweichung mengen- oder kostenbedingt ist?','Planbudget und Sollkosten bei Istbeschäftigung der Kostenstelle vergleichen. Anschließend die Sollkosten den Istkosten gegenüberstellen.','Nur den absoluten Plan-Ist-Abstand ohne Auslastungsbezug betrachten.','Die Kostenstelle mit dem Vorjahresumsatz vergleichen.','Die Überschreitung als Preisabweichung klassifizieren, ohne Mengen zu prüfen.'],
     ['applied','Eine Maschine wird gekauft und über mehrere Jahre genutzt. Wartung und Energie fallen laufend an.','Welche Zuordnung ist für die Kostenrechnung passend?','Anschaffung über Nutzungsperioden abschreiben; Wartung und Energie periodengerecht gesondert erfassen.','Den gesamten Kaufpreis und alle Folgekosten nur im Kaufmonat als Stückkosten buchen.','Wartungskosten zum Buchwert addieren, ohne Aktivierungsvoraussetzungen zu prüfen.','Abschreibung und Nutzungskosten bis zum Verkauf ignorieren.'],
     ['transfer','Zwei Produktlinien teilen eine stark ausgelastete Maschine. Produkt A hat höheren Stückdeckungsbeitrag, benötigt aber doppelt so viele Engpassminuten.','Welche Kennzahl unterstützt die kurzfristige Reihenfolge?','Deckungsbeitrag je Engpassminute, ergänzt um Liefer- und Nachfragebedingungen.','Stückdeckungsbeitrag ohne Zeitbezug.','Umsatz je Auftrag, weil die Maschine bereits ausgelastet ist.','Fixkosten je Produkt als alleinige Prioritätsregel.'],
     ['transfer','Der Monatsgewinn steigt, der operative Cashbestand sinkt stark. Forderungen und Vorräte sind gewachsen.','Welche Erklärung ist mit beiden Kennzahlen vereinbar?','Erfolg kann gebucht sein, während Mittel durch Forderungen und Lager gebunden sind.','Ein positiver Gewinn muss im selben Umfang Bankguthaben erhöhen.','Der Rückgang beweist, dass der Gewinn falsch berechnet wurde.','Vorräte erhöhen grundsätzlich den Zahlungsmittelbestand.'],
@@ -38,7 +38,7 @@ const cases = {
     ['transfer','Ein Unternehmen entdeckt nach Abgabe einer Steuererklärung einen wesentlichen Fehler in den erklärten Betriebseinnahmen.','Welche Vorgehensweise ist sachgerecht?','Fehler und betroffenen Zeitraum nachvollziehbar prüfen und unverzüglich steuerliche Berichtigungspflichten klären.','Abwarten, ob die Behörde den Fehler bemerkt.','Den Betrag in einer beliebigen späteren Periode verrechnen.','Nur die interne Buchhaltung ändern und die abgegebene Erklärung ignorieren.'],
     ['transfer','Ein Lieferant verlangt einen Haftungsausschluss für alle Schäden, auch bei grober Fahrlässigkeit.','Welche Prüfung ist vor Unterzeichnung nötig?','Vertragstyp, AGB-Einbeziehung und Wirksamkeitsgrenzen der konkreten Klausel prüfen.','Die Klausel als wirksam ansehen, weil beide Unternehmen unterschreiben.','Den Ausschluss akzeptieren, wenn der Preis dadurch sinkt.','Die Klausel automatisch als nichtig behandeln, ohne Wortlaut und Kontext zu prüfen.'],
     ['transfer','Bei einer Betriebsprüfung weichen Kassenaufzeichnungen und Bankbewegungen voneinander ab.','Welche Reaktion ist für eine belastbare Aufklärung am besten?','Belege und Buchungswege abstimmen, Abweichungen dokumentieren und Ursache sowie Zeitraum nachvollziehen.','Fehlende Beträge nachträglich pauschal als Privatentnahme markieren.','Kassenaufzeichnungen überschreiben, bis sie mit dem Bankstand übereinstimmen.','Nur die Bankbewegungen vorlegen und Kassenaufzeichnungen weglassen.'],
-    ['transfer','Ein Betrieb beschäftigt eine Person in einem anderen EU-Staat und führt dort eine Dienstleistung aus.','Welche Steuerannahme wäre ohne weitere Prüfung riskant?','Die Behandlung aus Leistungsort, Betriebsstätten-/Registrierungspflichten und anwendbaren Regeln ermitteln.','Die deutsche Umsatzsteuer immer unverändert berechnen.','Auslandsleistungen grundsätzlich als steuerfrei behandeln.','Nur den Wohnsitz des Kunden zur Bestimmung aller Steuerfolgen heranziehen.']
+    ['transfer','Ein Betrieb beschäftigt eine Person in einem anderen EU-Staat und führt dort eine Dienstleistung aus.','Welche Prüfung ist vor der umsatzsteuerlichen Einordnung erforderlich?','Die Behandlung aus Leistungsort, Betriebsstätten-/Registrierungspflichten und anwendbaren Regeln ermitteln.','Die deutsche Umsatzsteuer immer unverändert berechnen.','Auslandsleistungen grundsätzlich als steuerfrei behandeln.','Nur den Wohnsitz des Kunden zur Bestimmung aller Steuerfolgen heranziehen.']
   ],
   'wbq-unternehmensfuehrung': [
     ['applied','Ein Zielsystem belohnt nur Stückzahl. Die Fertigung meldet mehr Ausschuss und steigende Zwischenbestände.','Welche Anpassung reduziert den Fehlanreiz?','Mengenkennzahl mit Qualität, Bestand und Liefertreue als ausgewogene Zielgrößen verbinden.','Das Mengenziel weiter erhöhen, um Ausschuss zu kompensieren.','Ausschuss aus der Zielmessung entfernen.','Die Produktion ausschließlich an Maschinenauslastung messen.'],
@@ -103,7 +103,7 @@ const cases = {
   'hsq-fuehrung-zusammenarbeit': [
     ['applied','Eine Mitarbeiterin erreicht ihr Qualitätsziel, verfehlt aber regelmäßig Termine.','Wie sollte die Führungskraft das Gespräch strukturieren?','Beobachtungen und Erwartungen konkretisieren, Ursachen erfragen und überprüfbare nächste Schritte vereinbaren.','Die Mitarbeiterin als unzuverlässig einstufen.','Das Qualitätsziel wegen der Terminprobleme streichen.','Die Termine ohne Gespräch an das Team übertragen.'],
     ['applied','Ein Teammeeting wird von wenigen Personen dominiert; wichtige Hinweise aus der Fertigung fehlen.','Welche Moderation erhöht die Beteiligung?','Zunächst Beiträge strukturiert sammeln und anschließend nach Kriterien gemeinsam bewerten.','Die lauteste Position zur Teamentscheidung erklären.','Die Diskussion auf Führungskräfte beschränken.','Hinweise nach dem Meeting informell aufnehmen und nicht dokumentieren.'],
-    ['applied','Eine erfahrene Fachkraft soll eine neue Maschine bedienen, verfügt aber noch nicht über die erforderliche Qualifikation.','Welche Personaleinsatzentscheidung ist angemessen?','Qualifikationsnachweis und sichere Einweisung vor eigenständigem Einsatz sicherstellen.','Die Person wegen ihrer Erfahrung sofort allein einsetzen.','Die Qualifikation nach dem ersten Produktionsauftrag nachtragen.','Die Maschine ohne Unterweisung dem gesamten Team freigeben.'],
+    ['applied','Eine erfahrene Fachkraft soll eine neue Maschine bedienen. Der Betrieb verlangt vor dem eigenständigen Einsatz eine Unterweisung und eine bestandene praktische Prüfung. Beides steht noch aus.','Welche Personaleinsatzentscheidung ist angemessen?','Die Fachkraft unterweisen und erst nach bestandener praktischer Prüfung eigenständig einsetzen.','Die Person wegen ihrer Erfahrung sofort allein einsetzen.','Die Qualifikation nach dem ersten Produktionsauftrag nachtragen.','Die Maschine ohne Unterweisung dem gesamten Team freigeben.'],
     ['applied','Zwei Beschäftigte streiten über wiederkehrende Übergabefehler zwischen Schichten.','Was ist ein geeigneter erster Schritt?','Konkrete Übergabesituationen und Erwartungen gemeinsam rekonstruieren und Prozessursachen prüfen.','Den Konflikt als persönliches Problem einer Person sanktionieren.','Die Schichtübergabe ohne Untersuchung vollständig abschaffen.','Die Beteiligten getrennt versetzen, bevor der Ablauf geklärt ist.'],
     ['applied','Ein Mitarbeiter möchte sich weiterentwickeln, weiß aber nicht, welche Kompetenz für die nächste Rolle fehlt.','Welche Maßnahme unterstützt die Entwicklung am besten?','Anforderungsprofil und aktuelle Fähigkeiten vergleichen und ein konkretes Lernziel mit Feedback vereinbaren.','Einen allgemeinen Kurs ohne Bezug zur Zielrolle buchen.','Die Beförderung zusagen, bevor Anforderungen geklärt sind.','Die Entwicklung bis zur nächsten Leistungsbeurteilung vertagen.'],
     ['transfer','Ein Team soll kurzfristig Mehrarbeit leisten. Gleichzeitig gibt es Krankheitsausfälle und Anzeichen von Überlastung.','Wie sollte die Führungskraft entscheiden?','Arbeitsfähigkeit, Arbeitsschutz, Prioritäten und freiwillige Kapazität prüfen und Alternativen abstimmen.','Mehrarbeit pauschal anordnen, weil der Auftrag zugesagt ist.','Den Auftrag ohne Gespräch vollständig absagen.','Ausfälle durch höhere individuelle Leistungsziele kompensieren.'],
@@ -132,6 +132,24 @@ const letters = ['A','B','C','D'];
 // did not fit several new scenarios. Keep reviewed content attached to the
 // individual case instead of borrowing prose from a competence anchor.
 const reviewOverrides = {
+  'extra-hsq-marketing-vertrieb-01': {
+    explanation: 'Der Vergleich der Annahmequoten und Absagegründe je Segment zeigt, wo Preis oder Bedarf vom Angebot abweichen.'
+  },
+  'extra-wbq-unternehmensfuehrung-03': { wrong: ["Software bereitstellen und eine schriftliche Anleitung versenden, ohne Anwendung oder Fragen zu begleiten","Einzelne Key-User schulen, obwohl alle Schichten selbstständig arbeiten müssen","Nutzungsquote messen, ohne Fehler und Rückmeldungen der Betroffenen auszuwerten"] },
+  'extra-wbq-rechnungswesen-07': {
+    wrong: ["Der Gewinn steigt, weil Kunden alte Forderungen begleichen.","Die Vorräte wachsen, weil bereits bezahlte Ware verkauft wird.","Die Liquidität sinkt, weil die Abschreibung den Zahlungsmittelbestand mindert."],
+    explanation: "Verkäufe auf Ziel erhöhen den Erlös schon vor der Zahlung. Der Aufbau von Vorräten kann zusätzlich Geld binden, wenn der Betrieb die Einkäufe bezahlt.",
+    companyEffect: "Der Betrieb kann offene Rechnungen früher einziehen und den Lageraufbau begrenzen.",
+  },
+  'extra-hsq-fuehrung-zusammenarbeit-07': {
+    wrong: ["Die neue Arbeitsweise sofort für alle verbindlich machen, weil die neuen Mitarbeitenden sie unterstützen.","Die bisherige Arbeitsweise allein aufgrund der längeren Erfahrung der Fachkraft beibehalten.","Beide Gruppen dauerhaft nach eigenen Verfahren arbeiten lassen, ohne die Ergebnisse zu vergleichen."],
+    explanation: "Ein begrenzter Versuch macht die Einwände der Fachkraft und die erwarteten Vorteile der Änderung anhand messbarer Ergebnisse überprüfbar.",
+    companyEffect: "Das Team kann anhand von Bearbeitungszeit und Fehlerquote über die Einführung entscheiden.",
+  },
+  'extra-hsq-fuehrung-zusammenarbeit-04': {
+    wrong: ["Die Schichtleitungen getrennt nach der jeweils verantwortlichen Person fragen.","Das bisherige Übergabeformular ohne Rücksprache um weitere Pflichtfelder ergänzen.","Die Beschwerden sammeln und erst beim nächsten Jahresgespräch besprechen."],
+    explanation: "An konkreten Übergaben können beide Beteiligten zeigen, welche Angaben fehlen und welche Erwartungen voneinander abweichen.",
+  },
   'extra-wbq-volks-und-betriebswirtschaft-01': {
     wrong: [
       'Den Verkaufspreis um genau 8 % erhöhen und die Absatzreaktion erst nach dem Monatsabschluss prüfen.',
@@ -415,7 +433,7 @@ Object.assign(reviewOverrides, {
   },
   'extra-hsq-fuehrung-zusammenarbeit-03': {
     wrong:['Die Person wegen ihrer Erfahrung sofort allein einsetzen und die Qualifikation später nachtragen.','Die Maschine für das ganze Team freigeben, ohne Qualifikation oder sichere Einweisung zu prüfen.','Den Auftrag starten und den Qualifikationsnachweis erst nach einer Abweichung verlangen.'],
-    explanation:'Vor dem eigenständigen Einsatz muss für die konkrete Maschine die erforderliche Fachkenntnis nachgewiesen und eine sichere Einweisung erfolgt sein. Allgemeine Berufserfahrung ersetzt diesen Nachweis nicht.',
+    explanation:'Für diese Maschine schreibt der Betrieb eine Unterweisung und eine praktische Prüfung vor. Erst wenn die Fachkraft beide Vorgaben erfüllt, darf sie die Maschine eigenständig bedienen.',
     companyEffect:'Die Vorabprüfung verringert Sicherheits- und Qualitätsrisiken sowie Schäden oder Stillstand durch unsachgemäße Bedienung.'
   },
   'extra-hsq-fuehrung-zusammenarbeit-09': {
@@ -435,6 +453,8 @@ Object.assign(reviewOverrides, {
     companyEffect:'Abgestimmte Kennzahlen machen Zielkonflikte sichtbar und helfen, die bereichsübergreifende Lieferleistung gemeinsam zu verbessern.'
   },
   'extra-hsq-logistik-07': {
+    wrong: ["Die Artikel mit dem höchsten Stückwert zuerst auslagern.","Die Bestellmengen für selten benötigte Artikel erhöhen, um Bestellkosten zu sparen.","Die Langsamdreher auf die kürzesten Kommissionierwege verteilen und die Bestände beibehalten."],
+
     explanation:'Niedriger Bestandswert bedeutet nicht, dass Stellfläche frei ist. Umschlagshäufigkeit und belegte Fläche je Artikel zeigen, welche Langsamdreher Plätze binden und welche Dispositions- oder Zonenanpassung sinnvoll ist.',
     companyEffect:'Die Auswertung setzt Lagerfläche gezielter ein und kann Wege, Überbelegung und unnötige Bestände reduzieren.'
   },
@@ -464,9 +484,17 @@ Object.assign(reviewOverrides, {
     scenario:'Die Zentralbank erhöht den Leitzins; ein kleiner Betrieb plant eine fremdfinanzierte Maschine mit variabel verzinstem Darlehen und erwartet zugleich mehr Nachfrage.',
     explanation:'Bei einem variabel verzinsten Darlehen kann ein höheres Zinsniveau den Kapitaldienst erhöhen. Gemeinsam mit Nachfrage- und Auslastungsszenarien ist deshalb zu prüfen, ob die Investition auch bei ungünstiger Entwicklung finanzierbar bleibt.'
   },
+  'extra-wbq-recht-und-steuern-03': {
+    explanation:'Beim Kauf eines einzelnen Standardwerkzeugs im Fernabsatz prüfst du Erhalt und ordnungsgemäße Belehrung. Die reguläre Widerrufsfrist beträgt 14 Tage. Zur Fristwahrung genügt die rechtzeitige Absendung. Auspacken allein schließt den Widerruf nicht aus. Ohne Angaben zu Belehrung und Absendung bleibt offen, ob die Frist eingehalten wurde.'
+  },
+  'extra-wbq-recht-und-steuern-10': {
+    sourceRef:'UStG § 3a https://www.gesetze-im-internet.de/ustg_1980/__3a.html; UStG § 13b https://www.gesetze-im-internet.de/ustg_1980/__13b.html; MwStSystRL Art. 44 und 196 https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32006L0112',
+    explanation:'Kläre die Leistungsart, den Status des Empfängers und die zugeordnete Betriebsstätte. Erst danach lassen sich Leistungsort und Steuerschuldnerschaft beurteilen. Eine beschäftigte Person im Ausland allein begründet weder eine Betriebsstätte noch einen Übergang der Steuerschuld. Bei einem Leistungsort im anderen EU-Staat prüfst du dessen Recht.'
+  },
   'extra-wbq-recht-und-steuern-07': {
+    sourceRef:'AO § 153 https://www.gesetze-im-internet.de/ao_1977/__153.html',
     wrong:['Den Fehler intern dokumentieren und die abgegebene Erklärung unverändert lassen.','Den Betrag ohne Prüfung in einer späteren Steuerperiode gegen andere Einnahmen verrechnen.','Zunächst nur die Buchung ändern und den betroffenen Erklärungszeitraum nicht ermitteln.'],
-    explanation:'Der Betrieb sollte Sachverhalt, Betrag und betroffenen Zeitraum nachvollziehbar prüfen und fachkundige steuerliche Unterstützung zur möglichen Berichtigung einholen. Eine interne Buchungskorrektur ersetzt keine erforderliche Erklärungskorrektur.',
+    explanation:'Erkennt der Betrieb vor Ablauf der Festsetzungsfrist, dass eine Erklärung unrichtig oder unvollständig ist und dadurch Steuern verkürzt wurden oder werden können, muss er dies unverzüglich anzeigen und die erforderliche Richtigstellung vornehmen. Eine interne Buchungskorrektur allein genügt nicht.',
     companyEffect:'Eine zeitnahe Prüfung begrenzt Folgefehler und schafft eine nachvollziehbare Grundlage für die erforderlichen steuerlichen Schritte.'
   },
   'extra-hsq-betriebliches-management-10': {
@@ -474,15 +502,20 @@ Object.assign(reviewOverrides, {
     companyEffect:'Ein gestufter Test liefert Markterkenntnisse, bevor der Betrieb größere Kapazitäten oder Budgets dauerhaft bindet.'
   },
   'extra-wbq-rechnungswesen-02': {
+    wrong: ["Erlös und Forderung erst im Januar erfassen, weil der Kunde dann zahlt.","Erlös und Zahlungseingang im Dezember erfassen, weil die Rechnung vorliegt.","Die Zahlung im Januar als weiteren Erlös buchen und die Forderung bestehen lassen."],
+
     scenario:'Eine Leistung wird im Dezember vollständig erbracht und im selben Monat abgerechnet; der Kunde zahlt im Januar. Der Betrieb erstellt einen Monatsabschluss.',
     explanation:'Die Leistung ist im Dezember erbracht und wird nach der zugrunde gelegten Abgrenzung dort als Erlös und Forderung erfasst. Der Zahlungseingang im Januar verändert den Zahlungsmittelbestand und gleicht die Forderung aus.'
   },
-  'extra-wbq-volks-und-betriebswirtschaft-04': { companyEffect:'Die Zuteilung nach entgangenem Deckungsbeitrag hilft, knappe Maschinenzeit dort einzusetzen, wo sie den höchsten wirtschaftlichen Beitrag unter den aktuellen Nachfragebedingungen ermöglicht.' },
+  'extra-wbq-volks-und-betriebswirtschaft-04': { wrong: ["Die Maschine gleichzeitig für zwei inkompatible Aufträge einsetzen","Die Entscheidung vertagen, bis jede denkbare Nutzung gleichzeitig möglich wird","Die Ressource nach Dringlichkeit zuteilen, ohne den Wert der besten Alternative zu betrachten"], companyEffect:'Die Zuteilung nach entgangenem Deckungsbeitrag hilft, knappe Maschinenzeit dort einzusetzen, wo sie den höchsten wirtschaftlichen Beitrag unter den aktuellen Nachfragebedingungen ermöglicht.' },
   'extra-wbq-volks-und-betriebswirtschaft-05': {
     explanation:'Ein Nachfragerückgang bei langlebigen Investitionsgütern kann mit zurückgestellten Investitionen zusammenhängen. Erwartungen, Finanzierungskosten und Auftragslage der gewerblichen Abnehmer sind deshalb gemeinsam zu untersuchen.',
     companyEffect:'Die Branchenanalyse hilft, Nachfrageänderungen einzuordnen und Angebots- oder Kapazitätsentscheidungen an den tatsächlichen Investitionsbedarf anzupassen.'
   },
-  'extra-wbq-volks-und-betriebswirtschaft-09': { companyEffect:'Die gemeinsame Bewertung zeigt, ob zusätzliche Varianten den gewonnenen Kundennutzen und Auftragseingang trotz höherer Komplexität wirtschaftlich tragen.' },
+  'extra-wbq-volks-und-betriebswirtschaft-09': {
+    wrong: ["Die Zahl der Anfragen als alleinigen Maßstab für die Auswahl neuer Varianten nutzen.","Die Preise des Wettbewerbers übernehmen, ohne die eigenen Variantenkosten zu prüfen.","Das Sortiment auf die technisch anspruchsvollsten Varianten beschränken, ohne deren Nachfrage zu prüfen."],
+    explanation: "Die Verlagerung eröffnet neue Absatzchancen. Ob eine Variante zum Betrieb passt, hängt vom Kundennutzen, den eigenen Fähigkeiten, den Zusatzkosten und der Lieferfähigkeit ab.",
+ companyEffect:'Die Werkstatt kann Varianten auswählen, für die Kunden einen kostendeckenden Preis zahlen und die sie termingerecht liefern kann.' },
   'extra-wbq-volks-und-betriebswirtschaft-10': { companyEffect:'Die getrennte Betrachtung der Regionen ermöglicht, Preis, Kapazität und Vertriebsaufwand an den jeweiligen Bedarf und die Zahlungsbereitschaft anzupassen.' },
   'extra-wbq-unternehmensfuehrung-10': {
     explanation:'Längerfristige Wirkung zeigt sich nicht nur im unmittelbaren Ergebnis. Beschwerden, wiederkehrende Abweichungen und Rückfallmuster sollten über einen festgelegten Zeitraum beobachtet und mit den strategischen Zielen abgeglichen werden.',
@@ -535,9 +568,9 @@ Object.assign(reviewOverrides, {
     sourceRef:'MAP-WBQ-RT; BGB § 311 Abs. 1 https://www.gesetze-im-internet.de/bgb/__311.html; BGB §§ 145–150 https://www.gesetze-im-internet.de/bgb/__145.html https://www.gesetze-im-internet.de/bgb/__146.html https://www.gesetze-im-internet.de/bgb/__147.html https://www.gesetze-im-internet.de/bgb/__148.html https://www.gesetze-im-internet.de/bgb/__149.html https://www.gesetze-im-internet.de/bgb/__150.html'
   },
   'extra-wbq-recht-und-steuern-08': {
-    explanation:'Bei AGB gegenüber einem Unternehmer gelten die §§ 308 und 309 nicht unmittelbar; die Inhaltskontrolle richtet sich insbesondere nach § 307 BGB unter Berücksichtigung der Besonderheiten des Handelsverkehrs (§ 310 Abs. 1 BGB). Ein pauschaler Ausschluss auch für grobe Fahrlässigkeit ist daher anhand von Wortlaut, Vertrag und gesetzlichen Grenzen zu prüfen, nicht allein wegen der Unterschrift als wirksam anzusehen.',
+    explanation:'Unterscheide eine Individualabrede von AGB. Bei dieser Haftungsklausel gilt § 309 Nr. 7 BGB gegenüber Unternehmern nicht unmittelbar. Die Inhaltskontrolle nach § 307 bleibt grundsätzlich anwendbar. Ein pauschaler AGB-Ausschluss auch für grobe Fahrlässigkeit ist regelmäßig unwirksam. Die Haftung für eigenen Vorsatz kann auch individuell nicht im Voraus ausgeschlossen werden.',
     companyEffect:'Die Prüfung verhindert, dass der Betrieb einen weitreichenden Haftungsausschluss ungeprüft übernimmt, und ermöglicht eine informierte Verhandlung oder rechtliche Klärung.',
-    sourceRef:'MAP-WBQ-RT; BGB § 307 https://www.gesetze-im-internet.de/bgb/__307.html; BGB § 310 Abs. 1 https://www.gesetze-im-internet.de/bgb/__310.html; BGB § 309 Nr. 7 https://www.gesetze-im-internet.de/bgb/__309.html'
+    sourceRef:'BGB § 307 https://www.gesetze-im-internet.de/bgb/__307.html; BGB § 310 Abs. 1 https://www.gesetze-im-internet.de/bgb/__310.html; BGB § 309 Nr. 7 https://www.gesetze-im-internet.de/bgb/__309.html; BGB § 276 Abs. 3 https://www.gesetze-im-internet.de/bgb/__276.html'
   },
   'extra-hsq-investition-finanzierung-rechnungswesen-controlling-02': {
     wrong:['Eine sinkende Quote als unmittelbaren Beweis für Zahlungsunfähigkeit oder Insolvenz werten.','Die Investition als automatische Erhöhung des Eigenkapitals behandeln.','Nur die Quote betrachten und Veränderung der Bilanzsumme sowie absolute Werte ausblenden.']

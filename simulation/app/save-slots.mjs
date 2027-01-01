@@ -41,6 +41,10 @@ function valid(id, revision, { company, savedAt, sequence }, { events, projectio
   };
 }
 
+export function isIncompatible(error) {
+  return error?.code === 'RUN_VERSION_MISMATCH' || error?.code === 'RUN_REPLAY_MISMATCH';
+}
+
 async function decode(id, raw) {
   if (raw === null) return empty(id);
   const damaged = { id, status: 'damaged', revision: raw, savedAt: null, sequence: null };
@@ -48,8 +52,10 @@ async function decode(id, raw) {
   if (row === null) return damaged;
   try {
     return valid(id, raw, row, await importRun(row.run));
-  } catch {
-    return { ...damaged, savedAt: row.savedAt, sequence: row.sequence };
+  } catch (error) {
+    if (error instanceof DOMException) throw error;
+    const status = isIncompatible(error) ? 'incompatible' : 'damaged';
+    return { ...damaged, status, savedAt: row.savedAt, sequence: row.sequence };
   }
 }
 
@@ -74,10 +80,25 @@ function mutate(operation) {
 
 export function createSaveSlots(storage, now = () => Date.now()) {
   const readAll = () => slotIds.map(id => storage.getItem(slotStorageKey(id)));
+  // Only an exact, previously verified revision can skip another replay during autosave.
+  const verifiedRevisions = new Map();
+  async function checkWritable(id, raw) {
+    if (raw === null || verifiedRevisions.get(id) === raw) return;
+    if ((await decode(id, raw)).status === 'incompatible') {
+      throw Object.assign(new Error('Dieser Spielstand ist mit der aktuellen Version nicht kompatibel. Der Platz bleibt geschützt.'), {
+        code: 'SLOT_INCOMPATIBLE',
+      });
+    }
+  }
 
   return {
     async list() {
-      return Promise.all(readAll().map((raw, index) => decode(slotIds[index], raw)));
+      const rows = await Promise.all(readAll().map((raw, index) => decode(slotIds[index], raw)));
+      verifiedRevisions.clear();
+      for (const row of rows) {
+        if (row.status === 'valid') verifiedRevisions.set(row.id, row.revision);
+      }
+      return rows;
     },
 
     async save(id, events, company, expectedRevision) {
@@ -90,6 +111,7 @@ export function createSaveSlots(storage, now = () => Date.now()) {
       return mutate(async () => {
         const snapshot = readAll();
         checkRevision(snapshot[id - 1], expectedRevision);
+        await checkWritable(id, expectedRevision);
         const slots = await Promise.all(snapshot.map((raw, index) => verifiedEnvelope(slotIds[index], raw)));
         const sequence = 1 + Math.max(0, ...slots.map(row => row?.sequence ?? 0));
         const savedAt = now();
@@ -100,17 +122,48 @@ export function createSaveSlots(storage, now = () => Date.now()) {
         const after = readAll();
         snapshot.forEach((value, index) => checkRevision(after[index], value));
         storage.setItem(key, raw);
+        verifiedRevisions.set(id, raw);
         return valid(id, raw, data, restored);
       });
     },
 
     async remove(id, expectedRevision) {
       const key = slotStorageKey(id);
-      return mutate(() => {
+      return mutate(async () => {
+        checkRevision(storage.getItem(key), expectedRevision);
+        await checkWritable(id, expectedRevision);
         checkRevision(storage.getItem(key), expectedRevision);
         storage.removeItem(key);
+        verifiedRevisions.delete(id);
         return empty(id);
       });
     },
   };
+}
+
+const backupFormat = 'gruenderkurs.backup.v2';
+
+export async function createBackup(company, events) {
+  if (typeof company !== 'string' || !company.trim() || company !== company.trim() || company.length > 100) {
+    throw new Error('Der Unternehmensname muss 1 bis 100 Zeichen lang sein und darf keine Leerzeichen am Rand enthalten.');
+  }
+  const data = { format: backupFormat, company, run: await exportRun(events) };
+  return JSON.stringify({ ...data, fingerprint: await fingerprintV4Json(data) });
+}
+
+export async function readBackup(raw) {
+  const data = parseStrictV4Json(raw);
+  if (data?.format === 'gruenderkurs.backup.v1') {
+    // The old outer name is unverified. Ask the player for it instead.
+    return importRun(data.run);
+  }
+  if (data?.format !== backupFormat) return importRun(raw);
+  const { fingerprint, ...payload } = data;
+  if (Object.keys(payload).length !== 3 || typeof payload.company !== 'string' ||
+      !payload.company.trim() || payload.company !== payload.company.trim() ||
+      payload.company.length > 100 || typeof payload.run !== 'string' ||
+      fingerprint !== await fingerprintV4Json(payload)) {
+    throw new Error('Ungültige Sicherung.');
+  }
+  return { ...await importRun(payload.run), company: payload.company };
 }

@@ -1,3 +1,5 @@
+import { isoDay } from '../game/profile.mjs';
+
 const levels = {
   strategic: 'Strategisches Ziel',
   tactical: 'Taktisches Ziel',
@@ -16,6 +18,8 @@ const metrics = {
       read: state => state.management.metrics.finished },
   },
   operational: {
+    'new-purchase-inquiries': { label: 'Neue Kaufanfragen', unit: 'Anfragen',
+      read: state => state.purchaseInquiryGoal?.actual },
     'manufacturing-minutes': { label: 'Geleistete Fertigungszeit insgesamt', unit: 'Minuten',
       read: state => state.management.metrics.manufacturingMinutes },
     'open-orders': { label: 'Höchstens so viele offene Aufträge', unit: 'Aufträge', ceiling: true,
@@ -82,6 +86,31 @@ function valueLabel(value, measure) {
   return measure.unit === 'EUR' ? euros.format(value / 100) : integer.format(value) + ' ' + measure.unit;
 }
 
+export function purchaseInquiryProgress(goal, startDay, inquiries, comparison = inquiries, campaigns = [], orders = [], day = startDay) {
+  const inPeriod = row => row.day >= startDay && row.date <= goal.dueDate;
+  const ids = new Set(inquiries.filter(inPeriod).map(row => row.id));
+  const baseline = new Set(comparison.filter(inPeriod).map(row => row.day));
+  const measures = campaigns.filter(row => row.goalStartDay === startDay && row.date <= goal.dueDate);
+  const acceptedIds = orders.filter(row => ids.has(row.id) && Number.isSafeInteger(row.acceptedDay) &&
+    isoDay(row.acceptedDay) <= goal.dueDate).map(row => row.id);
+  const acceptedSet = new Set(acceptedIds);
+  return {
+    startDay, actual: ids.size, withoutCampaign: baseline.size, difference: ids.size - baseline.size,
+    requestIds: [...ids], acceptedIds, accepted: acceptedIds.length, minutes: measures.reduce((sum, row) => sum + row.minutes, 0),
+    costCents: measures.reduce((sum, row) => sum + row.amount, 0),
+    timeline: measures.map(row => ({
+      campaignId: row.id, workId: row.workId, expenseId: row.expenseId,
+      requestIds: orders.filter(order => order.campaignId === row.id && ids.has(order.id)).map(order => order.id),
+      additionalIds: row.additionalIds.filter(id => ids.has(id)),
+      acceptedIds: orders.filter(order => order.campaignId === row.id && acceptedSet.has(order.id)).map(order => order.id),
+      date: row.date, start: isoDay(row.startDay), end: isoDay(row.endDay),
+      minutes: row.minutes, costCents: row.amount, active: day >= row.startDay && day <= row.endDay,
+      capacity: row.assignment.capacity, otherMinutes: row.assignment.worked + row.assignment.booked,
+      remaining: row.assignment.availableMinutes - row.minutes,
+    })),
+  };
+}
+
 export function operatingGoalProgress(level, goal, projection) {
   const { metric, target, dueDate } = validateGoal(level, goal);
   const specification = metricFor(level, metric);
@@ -125,7 +154,29 @@ export function renderOperatingGoals(container, { goals, projection, onDecision 
       const progress = operatingGoalProgress(level, previous, projection);
       fieldset.append(element('p', 'Ist ' + progress.actualLabel + ' · Ziel ' + progress.targetLabel + ' · Termin ' +
         displayDate.format(new Date(previous.dueDate + 'T00:00:00Z'))));
-      fieldset.append(element('p', progress.deadlinePassed ? 'Termin verstrichen. Angezeigt wird der heutige Istwert.' :
+      if (previous.metric === 'new-purchase-inquiries') {
+        const comparison = projection.purchaseInquiryGoal;
+        const sign = comparison.difference > 0 ? '+' : '';
+        fieldset.append(element('p', 'Mit Direktansprache: ' + comparison.actual + ' · Ohne Direktansprache: ' +
+          comparison.withoutCampaign + ' · Unterschied: ' + sign + comparison.difference +
+          (Math.abs(comparison.difference) === 1 ? ' Kaufanfrage' : ' Kaufanfragen')));
+        fieldset.append(element('p', 'Zuschläge: ' + comparison.accepted + ' · Aufwand: ' +
+          comparison.minutes + ' Minuten · ' + euros.format(comparison.costCents / 100)));
+        fieldset.append(element('p', 'Vergleich bei gleichen Marktbedingungen und Entscheidungen. ' +
+          'Nur die Wirkung der Direktansprache entfällt im Vergleich.'));
+        for (const row of comparison.timeline) {
+          fieldset.append(element('p', 'Direktansprache am ' + row.date + ' · Wirkung ' + row.start + ' bis ' +
+            row.end + ' · ' + row.minutes + ' Minuten · ' + euros.format(row.costCents / 100)));
+          fieldset.append(element('p', 'Zusätzliche Kaufanfragen bis zum Zieltermin: ' +
+            (row.additionalIds.join(', ') || 'keine')));
+          fieldset.append(element('p', 'Am Freigabetag: ' + row.capacity + ' Minuten Kapazität · andere Arbeit: ' +
+            row.otherMinutes + ' Minuten · Marketing: ' + row.minutes + ' Minuten · frei: ' + row.remaining + ' Minuten'));
+        }
+      }
+      const deadlineText = previous.metric === 'new-purchase-inquiries'
+        ? 'Termin verstrichen. Angezeigt wird der Istwert zum Zieltermin.'
+        : 'Termin verstrichen. Angezeigt wird der heutige Istwert.';
+      fieldset.append(element('p', progress.deadlinePassed ? deadlineText :
         progress.reached ? 'Zielwert derzeit erreicht.' : 'Zielwert noch offen.'));
     }
 
@@ -164,8 +215,8 @@ export function renderOperatingGoals(container, { goals, projection, onDecision 
         applyOperatingGoal(saved, action, projection.date);
         submit.disabled = true;
         remove.disabled = true;
-        const saved = await onDecision(action);
-        message.textContent = saved === false ? 'Änderung konnte nicht gespeichert werden.' : 'Änderung gespeichert.';
+        const result = await onDecision(action);
+        message.textContent = result === false ? 'Änderung konnte nicht gespeichert werden.' : 'Änderung gespeichert.';
       } catch (error) {
         message.textContent = error.message;
       } finally {

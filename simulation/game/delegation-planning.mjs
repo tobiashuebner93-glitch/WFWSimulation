@@ -1,4 +1,23 @@
 import { isWorkday } from './profile.mjs';
+import { availableOn, freeMinutes } from './operations.mjs';
+
+// Only personnel records supplied by the simulation can establish delegation rights.
+export function marketingAssignment(ops, employeeId, day) {
+  const person = ops.people.find(row => row.id === employeeId);
+  if (!person) throw new RangeError('Die ausgewählte Person gehört nicht zum Betrieb.');
+  const available = isWorkday(day) && availableOn(person, day);
+  const booked = ops.assignments.filter(row => row.employeeId === person.id &&
+    row.day === day && row.status === 'planned').reduce((total, row) => total + row.minutes, 0);
+  const free = available ? freeMinutes(ops, person, day) : 0;
+  const worked = ops.work.filter(row => row.employeeId === person.id && row.day === day)
+    .reduce((total, row) => total + row.minutes, 0);
+  return {
+    employeeId, day, available, worked, booked, capacity: available ? free + worked : 0,
+    authorized: person.permissions?.some(permission => permission.kind === 'marketing') === true,
+    qualified: person.skills.includes('marketing'),
+    availableMinutes: Math.max(0, free - booked),
+  };
+}
 
 const kinds = ['quote', 'production', 'procurement'];
 const autoDayMinutes = 480;

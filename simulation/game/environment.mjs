@@ -38,12 +38,17 @@ export function startCampaign(state, id, day) {
     campaignId: campaign.id, day };
 }
 
-export function inviteBoost(state, action) {
+export function inviteBoost(state, action, day) {
+  if (state.active?.startDay !== undefined && !(day >= state.active.startDay && day <= state.active.endDay)) return 0;
   if (!state.active || action !== 'order-request-' + state.active.segment) return 0;
   return state.active.uplift;
 }
 export function linkCampaign(state, order) {
   order.campaignId = state.active.id;
+  if (state.active.startDay !== undefined) {
+    state.active.appliedOrderId ??= order.id;
+    return;
+  }
   state.active.appliedOrderId = order.id;
   state.active = null;
 }

@@ -4,9 +4,11 @@ import { validateV3RunState } from '../game/v3-run-orchestrator.js';
 
 // A UI/API client may tamper with FormData; the current BAB submission contract must fail closed.
 let run = createRunFromInputs({ scenarioId: 'A09-UI-ADVERSARIAL', seed: 'a09-01', startDate: '2027-01-04', endDate: '2027-01-08' });
-run = installRunOperatingResources(run, { peopleJson: '[]', equipmentJson: '[]', materialsJson: '[]', commitmentsJson: '[]', finishedGoodsCapacity: '0', finishedGoodsUsed: '0' });
+run = installRunOperatingResources(run, { people: [{ id: 'P1', hoursPerDay: 8, skills: ['manual_fabrication'] }],
+  equipment: [{ id: 'M1', hoursPerDay: 8, capabilities: ['bench-tools'] }], materialsJson: '[]', commitmentsJson: '[]', finishedGoodsCapacity: '0', finishedGoodsUsed: '0' });
 run = openNextRunDay(run).state;
 const inquiry = getRunProjection(run).playerView.inquiries.find(row => row.status === 'open');
+assert.ok(inquiry, 'the player has an open invitation before submitting an offer');
 const failures = [];
 try {
   submitRunOffer(run, inquiry, {

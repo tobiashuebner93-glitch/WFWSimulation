@@ -1,3 +1,4 @@
+import { isReservedStockAllocation } from './stock-purchasing.mjs';
 import { toolDepreciation, toolRentalCatalog, workplaceEquipment } from './workplace-tools.mjs';
 import { allocatedTaxCents, isCustomerReceipt } from './receivables.mjs';
 import { grantPosting, validateGrantJournalEntry } from './license-grant-finance.mjs';
@@ -31,6 +32,8 @@ Object.assign(labels, { propertyLand: 'Grund und Boden', propertyBuilding: 'Werk
   propertyFinanceFees: 'Nebenkosten Werkstattfinanzierung', propertyDepreciation: 'Abschreibung Werkstattgebäude' });
 labels.apprenticeWage = 'Modell-Ausbildungsvergütung';
 const accounts = Object.keys(labels);
+// Only the seller in the transfer scenario has this account.
+labels.businessSaleProceeds = 'Veräußerungserlös Betriebsübertragung';
 const emptyBalances = Object.fromEntries(accounts.map(account => [account, 0]));
 const zeroBalances = () => ({ ...emptyBalances });
 const key = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.:/-]{0,159}$/i.test(value);
@@ -84,6 +87,151 @@ function requireStep(condition, message) {
 }
 function requireFunds(ledger, amount) {
   requireStep(ledger.balances.bank >= amount, 'Bankguthaben reicht für die simulierte Zahlung nicht aus.');
+}
+
+// D-0272: these two complete, synthetic domestic invoices are independent of player input.
+// All fields are scalar so the frozen document can safely be shared with a replay.
+const stockDocuments = Object.freeze([
+  Object.freeze({ purchaseId: 'VORRAT-1', supplierId: 'local', supplier: 'Modellstahl Süd GmbH',
+    supplierAddress: 'Musterweg 1, 85748 Garching, DE', supplierTaxId: 'SIM-DE-100000001',
+    invoiceId: 'M1-LR-1', plannedDay: 0, units: 9, unitCents: 196,
+    freightCents: 0, netCents: 1764, taxCents: 335, grossCents: 2099 }),
+  Object.freeze({ purchaseId: 'VORRAT-2', supplierId: 'online', supplier: 'Modellstahl Versand GmbH',
+    supplierAddress: 'Musterweg 2, 80331 München, DE', supplierTaxId: 'SIM-DE-100000002',
+    invoiceId: 'M1-LR-2', plannedDay: 5, units: 4, unitCents: 155,
+    freightCents: 750, netCents: 1370, taxCents: 260, grossCents: 1630 }),
+].map(row => Object.freeze({ ...row, documentId: 'M1-BELEG-' + row.invoiceId,
+  recipient: 'Modellbetrieb Garage', recipientAddress: 'Musterweg 3, 85748 Garching, DE',
+  material: 'steel', description: 'S235JR-Rundstahl', unit: 'kg', currency: 'EUR', discountCents: 0,
+  taxCase: 'DE-DOMESTIC-FULL-INPUT-VAT', taxRatePercent: 19, receiptId: row.purchaseId + ':WE' })));
+
+const postedInvoices = new WeakSet();
+export function isPostedStockInvoice(proof) {
+  return postedInvoices.has(proof);
+}
+
+function stockEntry(proof, kind, day) {
+  const { netCents: net, taxCents: tax, grossCents: gross, invoiceId, receiptId } = proof;
+  const receipt = kind === 'stock-receipt';
+  const lines = receipt ? [dr('material', net), cr('receivedNotInvoiced', net)] :
+    kind === 'stock-invoice' ? [dr('receivedNotInvoiced', net), dr('inputVat', tax), cr('payable', gross)] :
+      [dr('payable', gross), cr('bank', gross)];
+  const documentId = receipt ? receiptId : invoiceId;
+  return posting(kind + ':' + documentId, kind, day, null, lines, documentId);
+}
+
+function appendStockEntries(ledger, day, entries) {
+  requireStep(ledger.regularVat === true && unsigned(day) && day >= ledger.lastDay &&
+    !(ledger.months.at(-1)?.period >= isoDay(day).slice(0, 7)), 'Vorratsbuchung benötigt einen offenen Tag mit Regelbesteuerung.');
+  const balances = { ...ledger.balances };
+  const sourceIds = { ...ledger.sourceIds };
+  for (const entry of entries) {
+    requireStep(!Object.hasOwn(sourceIds, entry.id), 'Vorratsbeleg ist bereits gebucht.');
+    addPosting(balances, entry);
+    sourceIds[entry.id] = true;
+  }
+  return { ...ledger, lastDay: day, balances, sourceIds, journal: [...ledger.journal, ...entries] };
+}
+
+function orderedStockDocument(purchase) {
+  const { id, supplierId, supplierLabel, material, unit, units, unitCents, freightCents, netCents, arrivalDay } = purchase;
+  const invoiceId = 'M1-BESTELLUNG-' + id;
+  const tax = taxCents(netCents);
+  return {
+    purchaseId: id, supplierId, supplier: supplierLabel, invoiceId, plannedDay: arrivalDay,
+    documentId: 'M1-BELEG-' + invoiceId, receiptId: id + ':WE',
+    recipient: 'Modellbetrieb Garage', material, description: material, unit, currency: 'EUR',
+    discountCents: 0, taxCase: 'DE-DOMESTIC-FULL-INPUT-VAT', taxRatePercent: 19,
+    units, unitCents, freightCents, netCents, taxCents: tax, grossCents: netCents + tax,
+  };
+}
+
+export function postStockInvoice(ledger, purchase, day) {
+  const doc = purchase?.modeled === true ? orderedStockDocument(purchase) :
+    stockDocuments.find(row => row.purchaseId === purchase?.id);
+  const receipt = purchase?.receipt;
+  requireStep(doc && (purchase.modeled === true || purchase.day === 0) && !purchase.invoice && purchase.arrivalDay === doc.plannedDay &&
+    ['supplierId', 'material', 'units', 'unitCents', 'freightCents', 'netCents'].every(k => purchase[k] === doc[k]) &&
+    receipt?.id === doc.receiptId && unsigned(receipt.day) && receipt.day >= doc.plannedDay && receipt.units === doc.units &&
+    receipt.remainingUnits === doc.units && receipt.netCents === doc.netCents && positive(receipt.sequence) &&
+    day >= receipt.day && doc.units * doc.unitCents + doc.freightCents === doc.netCents &&
+    doc.taxCents === taxCents(doc.netCents) && doc.grossCents === doc.netCents + doc.taxCents,
+  'Kein passender geprüfter Modellbeleg für diesen freien Wareneingang.');
+  const key = 'supplier-invoice:' + doc.invoiceId;
+  requireStep(!ledger.stockInvoices?.[doc.purchaseId] && !Object.hasOwn(ledger.invoiceDocumentIds, key) &&
+    !Object.hasOwn(ledger.receiptMovementIds, doc.receiptId), 'Rechnung oder Wareneingang ist bereits gebucht.');
+  // The model supplier issues on actual delivery. Booking follows receipt of the invoice.
+  const proof = Object.freeze({ ...doc, deliveryDay: receipt.day, invoiceDay: receipt.day,
+    receiptSequence: receipt.sequence, day, receivedDay: day, dueDay: dueDay(receipt.day) });
+  const activation = stockEntry(proof, 'stock-receipt', day);
+  const next = appendStockEntries(ledger, day, [activation, stockEntry(proof, 'stock-invoice', day)]);
+  next.stockInvoices = { ...ledger.stockInvoices, [doc.purchaseId]: proof };
+  next.invoiceDocumentIds = { ...ledger.invoiceDocumentIds, [key]: doc.purchaseId };
+  next.receiptMovementIds = { ...ledger.receiptMovementIds, [doc.receiptId]: activation.id };
+  postedInvoices.add(proof);
+  return next;
+}
+
+export function payStockInvoice(ledger, invoiceId, day) {
+  const proof = Object.values(ledger.stockInvoices ?? {}).find(row => row.invoiceId === invoiceId);
+  requireStep(isPostedStockInvoice(proof) && !ledger.stockPayments?.[invoiceId] &&
+    ledger.sourceIds['stock-invoice:' + invoiceId] && -ledger.balances.payable >= proof.grossCents,
+  'Vollzahlung benötigt eine offene geprüfte Vorratsrechnung.');
+  requireFunds(ledger, proof.grossCents);
+  const next = appendStockEntries(ledger, day, [stockEntry(proof, 'stock-payment', day)]);
+  next.stockPayments = { ...ledger.stockPayments, [invoiceId]: Object.freeze({ day, invoiceId, grossCents: proof.grossCents }) };
+  return next;
+}
+
+// The immutable list belongs to this replay. A posted invoice alone cannot authorize production.
+const allocationLists = new WeakSet();
+function stockAllocation(ledger, orderId) {
+  if (!ledger.stockAllocations) return undefined;
+  requireStep(allocationLists.has(ledger.stockAllocations), 'Ungeprüfte Vorratszuordnungen.');
+  return ledger.stockAllocations.find(row => row.orderId === orderId);
+}
+
+export function registerStockAllocation(ledger, allocation, day) {
+  const proofs = Object.values(ledger.stockInvoices ?? {});
+  requireStep(isReservedStockAllocation(allocation, proofs) && unsigned(day) && day === allocation.day &&
+    day >= ledger.lastDay && !(ledger.months.at(-1)?.period >= isoDay(day).slice(0, 7)),
+  'Vorratszuordnung benötigt die Originalreservierung dieses Laufs und einen offenen Tag.');
+  const { orderId, id, material, units, netCents, lots } = allocation;
+  const order = ledger.orders[orderId];
+  const previous = ledger.stockAllocations ?? [];
+  requireStep(!stockAllocation(ledger, orderId) && !previous.some(row => row.id === id) &&
+    !order?.receipt && !order?.supplierAdvance && !order?.supplierInvoice && !order?.production,
+  'Auftrag oder Reservierungskennung ist bereits gebunden.');
+  const pool = proofs.filter(row => row.material === material);
+  const used = previous.filter(row => row.material === material);
+  const available = sum(pool.map(row => row.units)) - sum(used.map(row => row.units));
+  const value = sum(pool.map(row => row.netCents)) - sum(used.map(row => row.netCents));
+  requireStep(pool.every(row => isPostedStockInvoice(row) && row.day <= day) &&
+    positive(units) && units <= available && positive(netCents) &&
+    netCents === Number((BigInt(value) * BigInt(units) + BigInt(available) / 2n) / BigInt(available)),
+  'Vorratsmenge oder Durchschnittswert stimmt nicht mit dem freien Bestand ab.');
+  let remaining = units;
+  let index = 0;
+  const priorLots = used.flatMap(row => row.lots);
+  for (const proof of pool.sort((a, b) => a.deliveryDay - b.deliveryDay || a.receiptSequence - b.receiptSequence)) {
+    const free = proof.units - sum(priorLots.filter(row => row.purchaseId === proof.purchaseId).map(row => row.units));
+    if (!free || !remaining) continue;
+    const lot = lots[index++];
+    requireStep(lot?.purchaseId === proof.purchaseId && lot.invoiceId === proof.invoiceId &&
+      lot.receiptId === proof.receiptId && lot.units === Math.min(free, remaining),
+    'Reservierung stimmt nicht mit den freien Ursprungslosen ab.');
+    remaining -= lot.units;
+  }
+  requireStep(!remaining && index === lots.length, 'Reservierung ist nicht vollständig gedeckt.');
+  const stockAllocations = Object.freeze([...previous, allocation]);
+  allocationLists.add(stockAllocations);
+  return { ...ledger, lastDay: day, stockAllocations };
+}
+
+function checkStockConsumption(ledger, allocation, id, materialAmount, day) {
+  requireStep(allocation && allocation.id === id && allocation.netCents === materialAmount &&
+    allocation.day <= day && isReservedStockAllocation(allocation, Object.values(ledger.stockInvoices ?? {})),
+  'Materialverbrauch benötigt die genaue geprüfte Vorratszuordnung dieses Auftrags.');
 }
 
 function resaleSupplierOrder(ledger, buyerOrderId, reference, buyerOrder) {
@@ -169,7 +317,10 @@ function advancePosting(ledger, event, order) {
     positive(netCents) && checkedAdd(netCents, tax) === amount && !order[field] &&
     (supplier ? !order.receipt && !order.supplierInvoice : !order.taxablePerformance && !order.customerInvoice),
   'Vorauszahlung benötigt einen eindeutigen Beleg vor Wareneingang oder Leistung.');
-  if (supplier) requireFunds(ledger, amount);
+  if (supplier) {
+    requireStep(!stockAllocation(ledger, event.orderId), 'Auftrag ist bereits durch Vorratsmaterial gedeckt.');
+    requireFunds(ledger, amount);
+  }
   order[field] = { id, day, invoiceId, netCents };
   return supplier ? [dr(field, netCents), dr('inputVat', tax), cr('bank', amount)] :
     [dr('bank', amount), cr(field, netCents), cr('outputVat', tax)];
@@ -210,6 +361,7 @@ function orderPosting(ledger, event, order) {
   if (advances.has(kind)) return advancePosting(ledger, event, order);
   switch (kind) {
     case 'purchase-receipt':
+      requireStep(!stockAllocation(ledger, event.orderId), 'Auftrag ist bereits durch Vorratsmaterial gedeckt.');
       requireStep(!order.receipt, 'Wareneingang ist für diesen Auftrag bereits gebucht.');
       requireStep(event.inventoryKind === undefined || event.inventoryKind === 'resale-goods',
         'Unbekannte Wareneingangsart.');
@@ -245,10 +397,18 @@ function orderPosting(ledger, event, order) {
         'Zugekaufte Fertigware darf nicht als Eigenfertigung gebucht werden.');
       requireStep(unsigned(materialAmount) && unsigned(laborAmount) && checkedAdd(materialAmount, laborAmount) === amount,
         'Herstellkosten benötigen eine belegte Material- und Lohnaufteilung.');
-      const orderReceipt = order.receipt?.netCents ?? 0;
-      requireStep(materialAmount <= orderReceipt && materialAmount <= ledger.balances.material,
-        'Herstellkosten benötigen ausreichend Materialwert aus eigenem Wareneingang.');
+      const allocation = stockAllocation(ledger, event.orderId);
+      if (allocation || event.stockAllocationId !== undefined) {
+        checkStockConsumption(ledger, allocation, event.stockAllocationId, materialAmount, day);
+        requireStep(!order.receipt && key(event.movementId) && positive(event.units) && materialAmount <= ledger.balances.material,
+          'Vorratsverbrauch benötigt einen eindeutigen Herstellungsnachweis und ausreichenden Materialwert.');
+      } else {
+        const orderReceipt = order.receipt?.netCents ?? 0;
+        requireStep(materialAmount <= orderReceipt && materialAmount <= ledger.balances.material,
+          'Herstellkosten benötigen ausreichend Materialwert aus eigenem Wareneingang.');
+      }
       order.production = { id, totalCents: amount, materialCents: materialAmount, laborCents: laborAmount,
+        ...(allocation ? { stockAllocationId: allocation.id } : {}),
         ...(event.movementId ? { movementId: event.movementId } : {}),
         ...(positive(event.units) ? { units: event.units, day } : {}) };
       const priorWip = order.additionalCostCents ?? 0;
@@ -860,6 +1020,33 @@ function closingTotals(ledger, period) {
       bankOpening = checkedAdd(bankOpening, bankMovement);
     }
 
+    if (['stock-receipt', 'stock-invoice', 'stock-payment'].includes(entry.kind)) {
+      const receipt = entry.kind === 'stock-receipt';
+      const proof = Object.values(ledger.stockInvoices ?? {}).find(row =>
+        (receipt ? row.receiptId : row.invoiceId) === entry.documentId);
+      const payment = ledger.stockPayments?.[proof?.invoiceId];
+      const paid = entry.kind === 'stock-payment';
+      const sourceDay = paid ? payment?.day : proof?.day;
+      requireStep(isPostedStockInvoice(proof) && sourceDay === entry.day && ledger.sourceIds[entry.id] &&
+        JSON.stringify(entry) === JSON.stringify(stockEntry(proof, entry.kind, sourceDay)),
+      'Vorratsbuchung stimmt nicht mit dem Modellbeleg überein.');
+      const invoiceKey = 'supplier-invoice:' + proof.invoiceId;
+      if (receipt) {
+        requireStep(!movementKeys.has(proof.receiptId) && ledger.receiptMovementIds[proof.receiptId] === entry.id,
+          'Vorratseingang ist nicht eindeutig.');
+        movementKeys.add(proof.receiptId);
+      } else if (!paid) {
+        requireStep(movementKeys.has(proof.receiptId) && !invoiceKeys.has(invoiceKey) &&
+          ledger.invoiceDocumentIds[invoiceKey] === proof.purchaseId, 'Vorratsrechnung stimmt nicht mit dem Eingang ab.');
+        invoiceKeys.add(invoiceKey);
+        ap.set(proof, proof.grossCents);
+      } else {
+        requireStep(payment.invoiceId === proof.invoiceId && payment.grossCents === ap.get(proof),
+          'Vorratszahlung stimmt nicht mit dem offenen Posten ab.');
+        ap.delete(proof);
+      }
+    }
+
     if (entry.kind === 'purchase-receipt' && entry.documentId !== null) {
       const expected = 'L-' + entry.orderId + '-receipt';
       const source = ledger.orders[entry.orderId]?.receipt;
@@ -910,6 +1097,16 @@ function closingTotals(ledger, period) {
       }
     }
 
+    if (entry.kind === 'production-cost' && ledger.stockAllocations) {
+      const allocation = stockAllocation(ledger, entry.orderId);
+      const source = ledger.orders[entry.orderId]?.production;
+      if (allocation || source?.stockAllocationId !== undefined) {
+        checkStockConsumption(ledger, allocation, source?.stockAllocationId, source?.materialCents, entry.day);
+        requireStep(entry.documentId && !ledger.orders[entry.orderId].receipt &&
+          allocation.lots.every(lot => invoiceKeys.has('supplier-invoice:' + lot.invoiceId)),
+        'Vorratsverbrauch stimmt nicht mit den Rechnungsquellen ab.');
+      }
+    }
     if (entry.kind === 'production-cost' && entry.documentId !== null) {
       const source = ledger.orders[entry.orderId]?.production;
       const materialCredit = sum(entry.lines.filter(line => line.account === 'material').map(line => line.creditCents));
@@ -1132,6 +1329,9 @@ function closingTotals(ledger, period) {
     ...(Object.hasOwn(balances, 'ownerDrawings') ? { ownerDrawingsCents: monthMovements.ownerDrawings ?? 0 } : {}),
     ...(monthMovements.apprenticeWage ? { apprenticeWageCents: monthMovements.apprenticeWage } : {}),
     marketingExpenseCents: monthMovements.marketingExpense,
+    ...(monthMovements.businessSaleProceeds ? { businessSaleProceedsCents: -monthMovements.businessSaleProceeds } : {}),
+    ...(monthMovements.workplaceExpense && ledger.journal.some(entry => entry.kind === 'business-transfer-purchase')
+      ? { workplaceExpenseCents: monthMovements.workplaceExpense } : {}),
     ...(ledger.regularVat ? { premisesRentCents: monthMovements.premisesRent, machineRentCents: monthMovements.machineRent,
       trainingExpenseCents: monthMovements.trainingExpense, personnelExpenseCents: monthMovements.personnelExpense,
       agencyExpenseCents: monthMovements.agencyExpense, overheadPayableCents: -balances.overheadPayable || 0 } : {}),
@@ -1211,6 +1411,13 @@ export function vatReturns(ledger) {
   return [...periods.values()].map(row => ({ ...row, payableCents: row.outputCents - row.inputCents }));
 }
 
+export function stockValuationNotice(close) {
+  if (close.valuationStatus !== 'PENDING') return [];
+  return ['Wertabschluss offen · Rechnung fehlte am Stichtag',
+    ...close.pendingStockReceipts.map(row => isoDay(row.day) + ' · ' + row.units + ' ' + row.unit +
+      ' ' + row.materialLabel + ' · Wareneingang ' + row.receiptId)];
+}
+
 export function ledgerView(ledger) {
   const { balances, journal, months } = ledger;
   const close = months.at(-1);
@@ -1241,7 +1448,8 @@ export function ledgerView(ledger) {
         ['Gezogener Dispo ' + money(-balances.creditPrincipal) + ' · Zinsaufwand ' + money(balances.creditInterestExpense) +
           ' · Zinsertrag ' + money(-balances.creditInterestIncome)] : []),
       ...(close ? ['Monatsabschluss ' + close.period + ' · Soll/Haben ' + money(close.totalDebitCents) +
-        ' · Banküberleitung ' + money(close.bankOpeningCents) + ' → ' + money(close.bankClosingCents) + ' · abgeglichen'] : []),
+        ' · Banküberleitung ' + money(close.bankOpeningCents) + ' → ' + money(close.bankClosingCents) + ' · Konten abgeglichen'] : []),
+      ...months.flatMap(month => stockValuationNotice(month).map(line => month.period + ' · ' + line)),
     ],
     evidence: journal.map(entry => ({ id: entry.id, kind: entry.kind, orderId: entry.orderId, documentId: entry.documentId,
       title: entry.kind + (entry.orderId ? ' · ' + entry.orderId : '') + (entry.documentId ? ' · ' + entry.documentId : ''),

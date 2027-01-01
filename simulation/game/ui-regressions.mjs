@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { exportRun, garageStart, projectRun } from './run.mjs';
+import { exportRun, garageStart, importRun, projectRun } from './run.mjs';
 import { catalog, catalogAreas } from '../learning/catalog.mjs';
 
 class Node {
@@ -680,4 +680,153 @@ test('Eine gemeinsame Navigation verbindet Auftrag, Lager, Finanzen und Prüfung
   assert.ok(!labels().includes('Marketing und Kundenansprache'));
   visit('examination');
   assert.equal(ids.viewTitle.textContent, 'Lernen und Prüfung');
+
+  const goal = { domain: 'operating-goals', action: { type: 'set-goal', level: 'operational',
+    metric: 'new-purchase-inquiries', target: 3, dueDate: '2027-01-31' } };
+  const campaignEvents = [garageStart, goal];
+  const before = projectRun(campaignEvents);
+  let planned;
+  const campaignSession = { displayText: value => value, persist: async (events, projection) => {
+    planned = projection;
+    assert.deepEqual((await importRun(await exportRun(events))).projection, projection);
+  } };
+  connectWorkshop(campaignSession, campaignEvents, before);
+  visit('management');
+  assert.ok(labels().some(label => /650,00.*90 Minuten.*\+8 Punkte/.test(label)));
+  button(/Kampagnen für Inhaber vergleichen/).events.click();
+  assert.ok(labels().some(label => /7 Kaufanfragen · 3 Werkanfragen · Zusätzlich insgesamt: 1/.test(label)));
+  assert.ok(labels().some(label => /1.100,00.*180 Minuten/.test(label)));
+  assert.equal(planned, undefined);
+  await button(/Direktansprache mit Inhaber planen/).events.click();
+  assert.equal(planned.directApproach.plan.assignment.employeeId, 'E01');
+  assert.deepEqual(planned.balances, before.balances);
+  assert.deepEqual(planned.operations, before.operations);
+  assert.ok(labels().some(label => /Geplant für heute/.test(label)));
+  assert.equal(button(/Direktansprache mit Inhaber planen/), undefined);
+
+  const budget = ids.viewBody.querySelectorAll('input').find(input => input.max === '975');
+  budget.value = '850';
+  budget.events.input();
+  assert.equal(button(/Direktansprache ausführen und buchen/).disabled, true);
+  await button(/Budget übernehmen/).events.click();
+  assert.equal(planned.directApproach.plan.budgetCents, 85000);
+  assert.ok(labels().some(label => /850,00.*\+9 Punkte/.test(label)));
+  await button(/Planung zurücknehmen/).events.click();
+  assert.equal(planned.directApproach.plan, null);
+  await button(/Direktansprache mit Inhaber planen/).events.click();
+  await button(/Direktansprache ausführen und buchen/).events.click();
+  assert.ok(labels().some(label => /Am Freigabetag: 451 Minuten.*Marketing: 90 Minuten.*frei: 361 Minuten/.test(label)));
+  assert.ok(labels().some(label => /Mit Direktansprache: 0.*Ohne Direktansprache: 0.*Unterschied: 0/.test(label)));
+  assert.ok(labels().some(label => /Zuschläge: 0.*90 Minuten.*650,00/.test(label)));
+  assert.ok(labels().some(label => /Wirkung 2027-01-04 bis 2027-01-17/.test(label)));
+
+  assert.ok(labels().some(label => /Rückblick öffnet sich/.test(label)));
+  assert.equal(button(/Zusätzlicher Deckungsbeitrag/), undefined);
+  for (let day = 0; day < 17; day++) await button(/Nächsten Tag starten/).events.click();
+  await button(/Zusätzlicher Deckungsbeitrag/).events.click();
+  assert.ok(labels().some(label => /Deine Antwort: Zusätzlicher Deckungsbeitrag/.test(label)));
+  assert.ok(labels().some(label => /kein Deckungsbeitrag aus gewonnenen Aufträgen/.test(label)));
+  assert.equal(button(/Zusätzlicher Deckungsbeitrag/), undefined);
+
+  const formationEvent = (type, fields) => ({ domain: 'formation-record', action: { type, ...fields } });
+  const transferHistory = [garageStart, formationEvent('prepare', { form: 'ug', capitalEuros: 12500,
+    name: 'Testwerkstatt', seat: 'München', businessPurpose: 'Metallverarbeitung' }),
+  formationEvent('notarize', { reference: 'NOTAR-SPIEL-01' }), formationEvent('fund-contribution', { paidCents: 1250000 }),
+  formationEvent('submit-register', { reference: 'ANMELDUNG' }), next, next, next, op('order-O001-offer-value'),
+  next, next, next, formationEvent('record-register', { court: 'Amtsgericht München', number: 'HRB-SPIEL-01' })];
+  const blocked = [...transferHistory, op('order-O001-buy-local')];
+  connectWorkshop(campaignSession, blocked, projectRun(blocked));
+  visit('management:rechtsform');
+  assert.ok(labels().some(label => /Übernahme gesperrt/.test(label)));
+  assert.ok(labels().some(label => /Die bestehenden Verträge bleiben bei dir/.test(label)));
+  assert.ok(!labels().some(label => /Bank danach|Die Spielakte weist sie nach/.test(label)));
+  assert.equal(button(/Betrieb für 510 € übernehmen/), undefined);
+  connectWorkshop(campaignSession, transferHistory, projectRun(transferHistory));
+  visit('management:rechtsform');
+  const comparison = ids.viewBody.querySelectorAll('table').find(row => row.className === 'transfer-comparison');
+  assert.deepEqual(comparison.querySelectorAll('th').map(row => row.textContent),
+    ['Einzelunternehmen', 'UG (haftungsbeschränkt)', 'Haftung', 'Vertretung', 'Kapital und Zahlung', 'Laufende Verträge']);
+  assert.ok(labels().some(label => /Privatvermögen/.test(label)));
+  assert.ok(labels().some(label => /12.500,00.*Stammkapital vollständig/.test(label)));
+  assert.ok(labels().some(label => /Musterprotokoll Nr. 4.*§ 181 BGB.*NOTAR-SPIEL-01/.test(label)));
+  assert.ok(labels().some(label => /AV-O001.*720,00/.test(label)));
+  assert.ok(labels().some(label => /Mietgarage Altstadt.*638,00/.test(label)));
+  assert.ok(labels().some(label => /Bank danach.*11.990,00.*10.510,00/.test(label)));
+  await button(/Betrieb für 510 € übernehmen/).events.click();
+  assert.equal(planned.balances.bank, 1199000);
+  assert.ok(labels().some(label => /O001 und Garagenmiete übernommen/.test(label)));
+  assert.ok(labels().some(label => /Bank Einzelunternehmen.*10.000,00.*10.510,00/.test(label)));
+  assert.ok(labels().some(label => /Bank UG.*12.500,00.*11.990,00/.test(label)));
+  assert.ok(labels().some(label => /Erwerbsaufwand UG.*420,00/.test(label)));
+  assert.equal(button(/Betrieb für 510 € übernehmen/), undefined);
+  visit('orders:O001');
+  assert.ok(labels().some(label => /Vertragspartner seit.*Testwerkstatt/.test(label)));
+  visit('finance');
+  assert.ok(labels().some(label => /10.510,00/.test(label)));
+  assert.equal(button(/privat entnehmen/), undefined);
+
+  let stockRun = projectRun([garageStart]);
+  const stockSession = { displayText: value => value, persist: async (events, projection) => { stockRun = projection; } };
+  connectWorkshop(stockSession, [garageStart], stockRun);
+  visit('purchasing');
+  assert.ok(labels().some(label => /Gesamt 17,64/.test(label)));
+  assert.equal(button(/4 kg Stahl online bestellen/), undefined);
+  await button(/9 kg Stahl lokal bestellen/).events.click();
+  await button(/4 kg Stahl online bestellen/).events.click();
+  assert.equal(stockRun.operations.orders.length, 0);
+  visit('inventory');
+  await button(/Wareneingang für VORRAT-1/).events.click();
+  await button(/Modellrechnung für VORRAT-1 buchen/).events.click();
+  assert.equal(stockRun.balances.payable, -2099);
+  for (let day = 0; day < 3; day++) await button(/Nächsten Tag/).events.click();
+  visit('orders:O001');
+  await button(/O001.*10 % Preisnachlass/).events.click();
+  for (let day = 0; day < 2; day++) await button(/Nächsten Tag/).events.click();
+  visit('purchasing');
+  await button(/Wareneingang für VORRAT-2/).events.click();
+  await button(/Nächsten Tag/).events.click();
+  assert.equal(button(/für Auftrag O001 reservieren/), undefined);
+  await button(/Modellrechnung für VORRAT-2 buchen/).events.click();
+  await button(/12 Einheiten für Auftrag O001 reservieren/).events.click();
+  assert.ok(labels().some(label => /12 Einheiten für Auftrag O001 reserviert/.test(label)));
+  const bankBeforeStockPayment = stockRun.balances.bank;
+  await button(/Modellrechnung M1-LR-1 vollständig bezahlen/).events.click();
+  assert.equal(stockRun.balances.bank, bankBeforeStockPayment - 2099);
+  assert.equal(stockRun.balances.payable, -1630);
+  assert.equal(button(/Modellrechnung M1-LR-1 vollständig bezahlen/), undefined);
+
+  const unsupported = [garageStart,
+    { domain: 'stock', action: { kind: 'order', material: 'steel', units: 3, supplierId: 'local' } },
+    { domain: 'stock', action: { kind: 'receive', id: 'VORRAT-1' } }];
+  connectWorkshop(stockSession, unsupported, projectRun(unsupported));
+  visit('inventory');
+  assert.ok(labels().some(label => /kein buchbarer Modellbeleg/.test(label)));
+  assert.equal(button(/Modellrechnung.*buchen/), undefined);
+  assert.equal(button(/Modellrechnung.*vollständig bezahlen/), undefined);
+
+  const late = [garageStart,
+    { domain: 'stock', action: { kind: 'order', material: 'steel', units: 9, supplierId: 'local' } },
+    { domain: 'stock', action: { kind: 'receive', id: 'VORRAT-1' } },
+    { domain: 'stock', action: { kind: 'post-invoice', id: 'VORRAT-1' } },
+    { domain: 'stock', action: { kind: 'order', material: 'steel', units: 4, supplierId: 'online' } },
+    ...Array.from({ length: 6 }, () => ({ domain: 'clock', action: 'next-day' })),
+    { domain: 'stock', action: { kind: 'receive', id: 'VORRAT-2' } }];
+  connectWorkshop(stockSession, late, projectRun(late));
+  visit('inventory');
+  await button(/Modellrechnung für VORRAT-2 buchen/).events.click();
+  assert.equal(stockRun.stockPurchasing.purchases[1].invoiceEvidence.dueDay, 19);
+  assert.ok(labels().some(label => /fällig am 2027-01-20/.test(label)));
+
+  const monthEnd = [...late.slice(0, 5), ...Array(30).fill(next), late.at(-1), next,
+    { domain: 'stock', action: { kind: 'post-invoice', id: 'VORRAT-2' } }, ...Array(28).fill(next)];
+  const restoredMonthEnd = (await importRun(await exportRun(monthEnd))).projection;
+  connectWorkshop(stockSession, monthEnd, restoredMonthEnd);
+  visit('finance');
+  const january = document.getElementById('proof-MONATSABSCHLUSS-2027-01');
+  assert.ok(january.walk().some(el => el.textContent.includes('Wertabschluss offen')));
+  assert.ok(january.walk().some(el => el.textContent.includes('2027-01-31 · 4 kg Stahl · Wareneingang VORRAT-2:WE')));
+  assert.ok(!january.walk().some(el => el.textContent === 'Abgestimmt'));
+  const february = document.getElementById('proof-MONATSABSCHLUSS-2027-02');
+  assert.ok(february.walk().some(el => el.textContent === 'Abgestimmt'));
+  assert.ok(!february.walk().some(el => el.textContent.includes('Wertabschluss offen')));
 });

@@ -20,7 +20,7 @@ const sha256 = value => createHash('sha256').update(value).digest('hex');
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 const { buildSha256, ...unsignedManifest } = manifest;
 assert.equal(sha256(JSON.stringify(unsignedManifest)), buildSha256);
-assert.equal(manifest.version, '0.141');
+assert.equal(manifest.version, (await import('./version.mjs')).buildVersion);
 assert.equal(sha256(await readFile(join(root, manifest.launcher.name))), manifest.launcher.sha256);
 for (const [file, hash] of Object.entries(manifest.files)) {
   assert.equal(sha256(await readFile(join(root, manifest.webRoot, file))), hash, file);
@@ -126,9 +126,37 @@ async function startEdge(attempt = 1) {
   return {
     proc, cdp, evaluate, key, errors, responses,
     async open() {
+      await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
+        window.slotReads = 0;
+        const oldKey = 'gruenderkurs:large-text';
+        const readItem = Storage.prototype.getItem;
+        const setItem = Storage.prototype.setItem;
+        window.seedOldFont = value => setItem.call(localStorage, oldKey, value);
+        window.oldFont = () => readItem.call(localStorage, oldKey);
+        for (const method of ['getItem', 'setItem', 'removeItem']) {
+          const original = Storage.prototype[method];
+          Storage.prototype[method] = function(key, ...args) {
+            if (key === oldKey) sessionStorage.oldFontAccess = method;
+            return original.call(this, key, ...args);
+          };
+        }
+        const checkedRead = Storage.prototype.getItem;
+        Storage.prototype.getItem = function(key) {
+          if (key.startsWith('gruenderkurs.local-save-slot.')) {
+            window.slotReads++;
+            if (window.failSlotRead || window.failSlotKey === key) throw new Error('Test: Speicher nicht lesbar');
+          }
+          if (key === 'gruenderkurs:large-text:v2' && sessionStorage.failFontRead) {
+            window.fontReadFailed = true;
+            throw new Error('Test: Schriftpräferenz nicht lesbar');
+          }
+          return checkedRead.call(this, key);
+        };
+      ` });
       await cdp('Page.navigate', { url });
       await until(() => evaluate(() => document.querySelectorAll('#menuActions button').length === 4), 'main menu');
       assert.equal(await evaluate(() => location.origin), new URL(url).origin);
+      assert.equal(await evaluate(() => window.slotReads), 0, 'No slot reads at startup');
       console.log('Edge ' + release + ' · PID ' + proc.pid + ' · profile ' + profile);
     },
     async close() {
@@ -155,10 +183,37 @@ const button = async (label, selector = 'button') => {
     return Boolean(el);
   }, label, selector), 'button ' + label + ' in ' + selector);
 };
+const reloadMenu = async () => {
+  await read(() => { window.beforeReload = true; });
+  await browser.cdp('Page.reload');
+  await wait(() => !window.beforeReload && document.querySelectorAll('#menuActions button').length === 4);
+  assert.equal(await read(() => window.slotReads), 0);
+};
+const fontState = () => read(() => [
+  document.documentElement.dataset.largeText,
+  document.querySelector('#submenu input[type=checkbox]').checked,
+  localStorage.getItem('gruenderkurs:large-text:v2'),
+  window.oldFont(),
+  sessionStorage.oldFontAccess ?? null,
+]);
 const text = selector => read(sel => document.querySelector(sel)?.textContent, selector);
 const rawSlots = () => read(async () => {
   const { slotStorageKey, slotIds } = await import('./save-slots.mjs');
   return slotIds.map(id => localStorage.getItem(slotStorageKey(id)));
+});
+const seedIncompatible = () => read(async () => {
+  const { createSaveSlots, slotStorageKey } = await import('./save-slots.mjs');
+  const { garageStart } = await import('../game/run.mjs');
+  const { fingerprintV4Json } = await import('../accounting/v4-run-save.js');
+  const slots = createSaveSlots(localStorage);
+  const { revision } = await slots.save(6, [garageStart], 'Versionstest', null);
+  const { fingerprint, ...slot } = JSON.parse(revision);
+  const { integrityFingerprint, ...run } = JSON.parse(slot.run);
+  run.rulesVersion = 'Fremde Version';
+  slot.run = JSON.stringify({ ...run, integrityFingerprint: await fingerprintV4Json(run) });
+  localStorage.setItem(slotStorageKey(6), JSON.stringify({ ...slot, fingerprint: await fingerprintV4Json(slot) }));
+  const backup = { format: 'gruenderkurs.backup.v2', company: slot.company, run: slot.run };
+  return JSON.stringify({ ...backup, fingerprint: await fingerprintV4Json(backup) });
 });
 const auditSlot = id => read(async slotId => {
   const { createSaveSlots } = await import('./save-slots.mjs');
@@ -346,6 +401,69 @@ try {
   assert.match(await text('#releaseNotice'), /Interner Testbuild.*nicht zur Veröffentlichung freigegeben/);
   assert.deepEqual(await read(() => [...document.querySelectorAll('#menuActions button')].map(item => item.textContent)),
     ['Fortsetzen', 'Neues Spiel', 'Spielstand laden', 'Einstellungen']);
+  await button('Einstellungen', '#menuActions button');
+  assert.deepEqual(await fontState(), ['no', false, null, null, null]);
+  assert.match(await text('#submenu label'), /Größere Schrift im Browser speichern.*Abwahl.*lokalen Browserdaten/);
+  await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  for (const value of ['0', '1']) {
+    await read(old => window.seedOldFont(old), value);
+    await reloadMenu();
+    await button('Einstellungen', '#menuActions button');
+    assert.deepEqual(await fontState(), ['no', false, null, value, null]);
+    await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  }
+  assert.equal(await read(() => window.slotReads), 0);
+  await read(() => { window.failSlotRead = true; });
+  await button('Fortsetzen', '#menuActions button');
+  await wait(() => document.querySelector('#menuStatus').textContent.includes('Speicher nicht lesbar'));
+  await read(() => { window.failSlotRead = false; });
+  await button('Fortsetzen', '#menuActions button');
+  await wait(() => document.querySelector('#menuStatus').textContent.includes('Noch kein Spielstand'));
+  assert.ok(await read(() => document.querySelector('#gameShell').hidden));
+  await read(async () => {
+    const { slotStorageKey } = await import('./save-slots.mjs');
+    localStorage.setItem(slotStorageKey(2), 'invalid');
+  });
+  await button('Fortsetzen', '#menuActions button');
+  await wait(() => document.querySelector('#menuStatus').textContent.includes('Beschädigte Plätze: 2'));
+  assert.ok(await read(() => document.querySelector('#gameShell').hidden));
+  await read(async () => {
+    const { slotStorageKey } = await import('./save-slots.mjs');
+    localStorage.removeItem(slotStorageKey(2));
+    window.slotReads = 0;
+  });
+  console.log('PASS deferred slot reads, retry after read error, empty and damaged-only slots');
+  const incompatibleBackup = await seedIncompatible();
+  const protectedSlots = await rawSlots();
+  await button('Fortsetzen', '#menuActions button');
+  await wait(() => document.querySelector('#menuStatus').textContent.includes('Inkompatible Plätze: 6'));
+  for (const mode of ['Spielstand laden', 'Neues Spiel']) {
+    await list(mode);
+    assert.match(await text('[data-slot="6"]'), /nicht kompatibel.*geschützt/);
+    assert.equal(await read(() => document.querySelector('[data-slot="6"] button')), null);
+    await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  }
+  const incompatibleFile = join(work, 'incompatible.json');
+  await writeFile(incompatibleFile, incompatibleBackup);
+  await button('Einstellungen', '#menuActions button');
+  await upload(incompatibleFile);
+  await wait(() => document.querySelector('#menuStatus').textContent.includes('nicht kompatibel'));
+  const compatibleFile = join(work, 'compatible.json');
+  await writeFile(compatibleFile, await read(async () => {
+    const { exportRun, garageStart } = await import('../game/run.mjs');
+    return exportRun([garageStart]);
+  }));
+  await upload(compatibleFile);
+  await wait(() => document.querySelector('#submenu h2')?.textContent === 'Sicherung übernehmen');
+  assert.equal(await read(() => document.querySelector('[data-slot="6"] button')), null);
+  assert.deepEqual(await rawSlots(), protectedSlots);
+  await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  await read(async () => {
+    const { slotStorageKey } = await import('./save-slots.mjs');
+    localStorage.removeItem(slotStorageKey(6));
+    window.slotReads = 0;
+  });
+  console.log('PASS incompatible slot protected, incompatible backup rejected, storage unchanged');
   const icon = await read(() => document.querySelector('link[rel="icon"]').href);
   assert.equal(icon, url + 'icon.svg');
   await until(() => browser.responses.get(icon) === 200, 'browser loaded tab icon');
@@ -353,14 +471,18 @@ try {
   assert.match(iconResponse.headers.get('content-type'), /image\/svg\+xml/);
   assert.equal(sha256(Buffer.from(await iconResponse.arrayBuffer())), manifest.files['build-0.14/icon.svg']);
   await browser.key('Tab', 9);
+  assert.equal(await read(() => document.activeElement.textContent), 'Fortsetzen');
+  await browser.key('Tab', 9);
   assert.deepEqual(await read(() => [document.activeElement.textContent, document.activeElement.matches(':focus-visible'),
     getComputedStyle(document.activeElement).outlineWidth]), ['Neues Spiel', true, '3px']);
   await browser.key('Enter', 13);
   await wait(() => document.activeElement.textContent === 'Neues Spiel' && document.activeElement.tagName === 'H2');
+  assert.equal(await read(() => window.slotReads), 6);
   await goHome('#submenu button', 'Zurück zum Hauptmenü');
   await button('Einstellungen', '#menuActions button');
   await read(() => document.querySelector('#submenu input[type=checkbox]').click());
   await wait(() => document.documentElement.dataset.largeText === 'yes');
+  assert.deepEqual(await fontState(), ['yes', true, '1', '1', null]);
   await goHome('#submenu button', 'Zurück zum Hauptmenü');
   for (const [width, height] of [[320, 740], [390, 844], [768, 1024]]) {
     await browser.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
@@ -434,10 +556,71 @@ try {
   await wait(() => document.querySelector('#menuStatus').textContent.trim());
   assert.equal(await text('#submenu h2'), 'Einstellungen');
   assert.equal((await rawSlots())[1], null);
-  await upload(validBackup);
-  await wait(() => document.querySelector('#submenu h2')?.textContent === 'Sicherung übernehmen');
-  await setName('Prüfbetrieb B');
+  const prepareImport = async () => {
+    await upload(validBackup);
+    await wait(() => document.querySelector('#submenu h2')?.textContent === 'Sicherung übernehmen');
+    await setName('Prüfbetrieb B');
+  };
+  const beforeImport = await rawSlots();
+  await prepareImport();
+  await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  assert.equal(await text('#menuStatus'), 'Übernahme abgebrochen. Deine Spielstände bleiben unverändert.');
+  assert.deepEqual(await rawSlots(), beforeImport);
+  await button('Einstellungen', '#menuActions button');
+  await prepareImport();
   await selectSlot(2, 'Platz wählen');
+  await wait(() => document.querySelector('#slotConfirmation').open);
+  assert.match(await text('#confirmText'), /valid-v13.json.*Ziel: Platz 2.*Prüfbetrieb B.*Sicherungsdatei bleibt erhalten/);
+  await confirmAction('Abbrechen');
+  await wait(() => document.querySelector('#menuStatus').textContent.includes('abgebrochen'));
+  assert.equal((await rawSlots())[1], null);
+  await selectSlot(2, 'Platz wählen');
+  await confirmAction('Übernehmen');
+  await wait(() => document.querySelector('#submenu button')?.textContent === 'Übernommenen Betrieb öffnen');
+  const imported = await rawSlots();
+  assert.ok(imported[1]);
+  assert.ok(await read(() => {
+    const logo = document.querySelector('#homeButton[aria-label="Zum Hauptmenü"]');
+    if (!logo?.getClientRects().length || logo.disabled) return false;
+    logo.click();
+    return true;
+  }));
+  await wait(() => !document.querySelector('#menuShell').hidden && !document.querySelector('#menuActions').hidden);
+  assert.doesNotMatch(await text('#menuStatus'), /abgebrochen|unverändert/);
+  assert.deepEqual(await rawSlots(), imported);
+  console.log('PASS return before and after import, correct status and unchanged slots');
+
+  await button('Einstellungen', '#menuActions button');
+  await prepareImport();
+  await selectSlot(2, 'Überschreiben');
+  await confirmAction('Überschreiben');
+  await wait(() => document.querySelector('#submenu button')?.textContent === 'Übernommenen Betrieb öffnen');
+  const current = await rawSlots();
+  assert.notEqual(current[1], imported[1]);
+  const openImported = async (target, failedSlot, expectedError) => {
+    await read(async (revision, failId) => {
+      const { slotStorageKey } = await import('./save-slots.mjs');
+      const key = slotStorageKey(2);
+      if (revision === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, revision);
+      window.failSlotKey = failId ? slotStorageKey(failId) : null;
+      window.slotReads = 0;
+    }, target, failedSlot);
+    await button('Übernommenen Betrieb öffnen', '#submenu button');
+    assert.equal(await read(() => window.slotReads), 1);
+    await read(() => { window.failSlotKey = null; });
+    if (expectedError) {
+      assert.match(await text('#menuStatus'), expectedError);
+      assert.ok(await read(() => document.querySelector('#gameShell').hidden));
+    }
+    assert.deepEqual(await rawSlots(), current.map((raw, index) => index === 1 ? target : raw));
+  };
+  await openImported(current[1], 2, /nicht gelesen/);
+  await openImported(null, null, /geändert/);
+  await openImported(imported[1], null, /geändert/);
+  await openImported(imported[1], null, /geändert/);
+  await openImported(current[1], 1);
+  console.log('PASS one target read per attempt, read error, deletion, changed revision, retry and unrelated read error');
   await openGame('Prüfbetrieb B');
   const bBefore = await auditSlot(2);
   if (reference) {
@@ -462,7 +645,10 @@ try {
   browser = await startEdge();
   assert.notEqual(browser.proc.pid, firstPid);
   await browser.open();
-  assert.match(await text('#resumeHint'), /Platz 2.*Prüfbetrieb B/);
+  await button('Einstellungen', '#menuActions button');
+  assert.deepEqual(await fontState(), ['yes', true, '1', '1', null]);
+  await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  assert.doesNotMatch(await text('#resumeHint'), /Prüfbetrieb|Platz [1-6]/);
   await button('Fortsetzen', '#menuActions button');
   await openGame('Prüfbetrieb B');
   assert.deepEqual(await workshopSnapshot(), visibleB);
@@ -482,12 +668,15 @@ try {
     saved.run = saved.run.slice(0, -8);
     localStorage.setItem(key, JSON.stringify(saved));
   });
+  await seedIncompatible();
+  const beforeWarning = await rawSlots();
   await button('Fortsetzen', '#menuActions button');
   await confirm();
-  assert.match(await text('#confirmText'), /Beschädigt: Platz 2.*älteren gültigen Stand auf Platz 1/);
+  assert.match(await text('#confirmText'), /Beschädigte Plätze: 2.*Inkompatible Plätze: 6.*älteren gültigen Stand auf Platz 1/);
   assert.ok(await read(() => document.querySelector('#gameShell').hidden));
   await confirmAction('Abbrechen');
   await wait(() => !document.querySelector('#slotConfirmation').open && document.querySelector('#gameShell').hidden);
+  assert.deepEqual(await rawSlots(), beforeWarning);
   // The dialog close event runs after the button's form submission.
   await until(async () => {
     await button('Fortsetzen', '#menuActions button');
@@ -501,6 +690,7 @@ try {
   const beforeSaveAs = await rawSlots();
   await button('Speichern unter', '#saveAsButton');
   await wait(() => document.querySelector('#submenu h2')?.textContent === 'Speichern unter');
+  assert.equal(await read(() => document.querySelector('[data-slot="6"] button')), null);
   assert.equal(await read(() => document.querySelectorAll('#submenu .slot-row').length), 6);
   await selectSlot(2, 'Überschreiben');
   await confirm();
@@ -508,10 +698,7 @@ try {
   await confirmAction('Abbrechen');
   await wait(() => !document.querySelector('#slotConfirmation').open);
   assert.deepEqual(await rawSlots(), beforeSaveAs);
-  await until(async () => {
-    await selectSlot(3, 'Hier speichern');
-    return read(() => !document.querySelector('#gameShell').hidden);
-  }, 'save to empty slot');
+  await selectSlot(3, 'Hier speichern');
   await openGame('Prüfbetrieb A');
   const copy = await auditSlot(3);
   assert.ok(copy.sequence > aRestored.sequence);
@@ -520,7 +707,11 @@ try {
   await goHome();
   assert.equal((await auditSlot(3)).sequence, copy.sequence + 1);
   assert.equal((await rawSlots())[0], beforeSaveAs[0]);
-  assert.match(await text('#resumeHint'), /Platz 3.*Prüfbetrieb A/);
+  assert.doesNotMatch(await text('#resumeHint'), /Prüfbetrieb|Platz [1-6]/);
+  await read(async () => {
+    const { slotStorageKey } = await import('./save-slots.mjs');
+    localStorage.removeItem(slotStorageKey(6));
+  });
   console.log('PASS existing manual target overwrite cancel, new slot copy, automatic exit saving and active-slot switch');
   for (let id = 4; id <= 6; id++) {
     await createCompany(id, 'Prüfbetrieb ' + id);
@@ -585,13 +776,37 @@ try {
   const newRun = await auditSlot(1);
   assert.deepEqual([newRun.status, newRun.company, newRun.events], ['valid', replacement, 1]);
   await goHome();
-  assert.match(await text('#resumeHint'), /Platz 1.*Prüfbetrieb Neustart/);
+  assert.doesNotMatch(await text('#resumeHint'), /Prüfbetrieb|Platz [1-6]/);
   await button('Fortsetzen', '#menuActions button');
   await openGame(replacement);
   assert.deepEqual(await auditSlot(1), { ...newRun, sequence: newRun.sequence + 1 });
   assert.deepEqual((await rawSlots()).slice(1), beforeReplacement.slice(1));
   assert.deepEqual(browser.errors, []);
   console.log('PASS new-game overwrite with a free slot, cancel/confirm, unchanged other slots and Fortsetzen');
+  await goHome();
+  const savedSlots = await rawSlots();
+  await read(() => { sessionStorage.failFontRead = '1'; });
+  await reloadMenu();
+  assert.ok(await read(() => window.fontReadFailed));
+  await read(() => { delete sessionStorage.failFontRead; });
+  await button('Einstellungen', '#menuActions button');
+  assert.deepEqual(await fontState(), ['no', false, '1', '1', null]);
+  await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  await list('Spielstand laden');
+  assert.match(await text('#submenu'), /Prüfbetrieb Neustart/);
+  await goHome('#submenu button', 'Zurück zum Hauptmenü');
+  await reloadMenu();
+  await button('Einstellungen', '#menuActions button');
+  assert.deepEqual(await fontState(), ['yes', true, '1', '1', null]);
+  await read(() => document.querySelector('#submenu input[type=checkbox]').click());
+  await wait(() => document.documentElement.dataset.largeText === 'no');
+  assert.deepEqual(await fontState(), ['no', false, null, '1', null]);
+  await reloadMenu();
+  await button('Einstellungen', '#menuActions button');
+  assert.deepEqual(await fontState(), ['no', false, null, '1', null]);
+  assert.deepEqual(await rawSlots(), savedSlots);
+  assert.deepEqual(browser.errors, []);
+  console.log('PASS D-0290 font preference, legacy values, restart, read failure and opt-out');
   await browser.close();
   console.log('PASS browser regressions for ' + buildSha256);
 } finally {

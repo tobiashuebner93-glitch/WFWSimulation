@@ -39,7 +39,7 @@ const tamperedInvoice = structuredClone(received); tamperedInvoice.supplierInvoi
 assert.throws(() => validateV3ProductWorkdayAssignments(tamperedInvoice), /matching non-posting invoice evidence/);
 assert.throws(() => placeV3InternationalMaterialOrder(product, { ...order, orderId: 'wholesale-too-small', shipmentId: 'wholesale-too-small', supplierId: 'wholesale', baselineEtaDate: '2027-01-12', etaDate: '2027-01-12', sourceRef: 'synthetic-fixture:D-0173:wholesale:v1' }), /minimum quantity of 100 kg/);
 const afterReceipt = renderInternationalMaterialSupplyUi(received, received.currentDate, true);
-assert.match(afterReceipt, /<strong>steel<\/strong>: 12 Einheiten verfügbar/);
+assert.match(afterReceipt, /<strong>Stahl<\/strong>: 12 Einheiten verfügbar/);
 assert.match(afterReceipt, /Bestand danach 12 Einheiten/);
 assert.match(afterReceipt, /Rechnungsevidenz/);
 assert.match(afterReceipt, /Onlinehändler · 10,60 € netto/);

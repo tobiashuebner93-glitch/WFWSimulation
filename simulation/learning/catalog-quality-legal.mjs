@@ -46,7 +46,7 @@ const basic = [
     'Für Gesellschaftsverbindlichkeiten haftet den Gläubigern grundsätzlich das Vermögen der GmbH.', 'Die Werkstatt trennt Lieferantenkredit und private Verpflichtung.'],
   ['rt-employment-hours', 'Eine erwachsene Arbeitnehmerin arbeitet an einem Werktag genau acht Stunden. Ausnahmen sind für den Fall nicht einschlägig.',
     'Welche gesetzliche Mindestruhepause passt zu dieser Arbeitsdauer?', '30 Minuten insgesamt', '15 Minuten insgesamt', '45 Minuten insgesamt',
-    'Mehr als sechs bis zu neun Stunden erfordern mindestens 30 Minuten Pause. Pausenabschnitte dauern jeweils mindestens 15 Minuten.', 'Der Kapazitätsplan unterscheidet Anwesenheit und Arbeitszeit.'],
+    'Wer mehr als sechs bis einschließlich neun Stunden arbeitet, braucht mindestens 30 Minuten im Voraus festgelegte Pause. Jeder Abschnitt dauert mindestens 15 Minuten. Länger als sechs Stunden am Stück darf niemand ohne Ruhepause arbeiten.', 'Der Kapazitätsplan unterscheidet Anwesenheit und Arbeitszeit.'],
   ['rt-apprentice-supervision', 'Der Betrieb bezeichnet eine Person als verantwortliche Ausbilderin. Sie soll Auszubildende eigenverantwortlich ausbilden.',
     'Welche Anforderungen sind an diese Person zu prüfen?', 'Persönliche und fachliche Eignung',
     'Nur die bisherige Zugehörigkeit zur Abteilung', 'Nur ihre Bereitschaft, die Ausbildung zu übernehmen',

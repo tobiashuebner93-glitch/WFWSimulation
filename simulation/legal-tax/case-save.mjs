@@ -29,22 +29,34 @@ async function replayJson(events, project) {
   return canonicalizeV4Json(await project(structuredClone(events)), { safeIntegers: true });
 }
 
+// By default every case still verifies exactly one complete canonical replay.
+// A case with versioned proofs supplies its own ordered candidates, never from the file.
+async function* resultHashes(json, proofs) {
+  if (!proofs) {
+    yield fingerprintCanonicalV4Json(json);
+    return;
+  }
+  for await (const candidate of proofs(JSON.parse(json))) {
+    yield fingerprintCanonicalV4Json(canonicalizeV4Json(candidate, { safeIntegers: true }));
+  }
+}
+
 /** Encode a local V5 case as JSON text. The scenario validates events through project(events). */
-export async function encodeV5CaseSave({ caseId, rulesVersion, events }, { project }) {
+export async function encodeV5CaseSave({ caseId, rulesVersion, events }, { project, proofs }) {
   verifyCase(caseId, rulesVersion, project);
   verifyEvents(events);
   const recordedEvents = snapshot(events);
   const projectionJson = await replayJson(recordedEvents, project);
   const payload = {
     format, saveVersion, caseId, rulesVersion, events: recordedEvents,
-    resultFingerprint: await fingerprintCanonicalV4Json(projectionJson),
+    resultFingerprint: (await resultHashes(projectionJson, proofs).next()).value,
   };
   const integrityFingerprint = await fingerprintV4Json(payload);
   return `${JSON.stringify({ ...payload, integrityFingerprint }, null, 2)}\n`;
 }
 
 /** Return a reconstructed candidate. The caller replaces live state only after successful decode. */
-export async function decodeV5CaseSave(text, { caseId, rulesVersion, project }) {
+export async function decodeV5CaseSave(text, { caseId, rulesVersion, project, proofs }) {
   verifyCase(caseId, rulesVersion, project);
   const envelope = parseStrictV4Json(text);
   if (!isRecord(envelope) || envelope.format !== format || envelope.saveVersion !== saveVersion) {
@@ -54,7 +66,7 @@ export async function decodeV5CaseSave(text, { caseId, rulesVersion, project }) 
     || !isFingerprint(envelope.integrityFingerprint) || !isFingerprint(envelope.resultFingerprint)) {
     throw new TypeError('Die Felder oder Prüfsummen des V5-Spielstands sind unvollständig oder ungültig.');
   }
-  if (envelope.caseId !== caseId || envelope.rulesVersion !== rulesVersion) {
+  if (envelope.caseId !== caseId || (!proofs && envelope.rulesVersion !== rulesVersion)) {
     throw new TypeError('Der Spielstand gehört zu einem anderen Fall oder einer anderen Regelversion.');
   }
   verifyEvents(envelope.events);
@@ -62,9 +74,18 @@ export async function decodeV5CaseSave(text, { caseId, rulesVersion, project }) 
   if (integrityFingerprint !== await fingerprintV4Json(payload)) {
     throw new TypeError('Die Integritätsprüfung des V5-Spielstands ist fehlgeschlagen.');
   }
-  const projectionJson = await replayJson(envelope.events, project);
-  if (envelope.resultFingerprint !== await fingerprintCanonicalV4Json(projectionJson)) {
-    throw new TypeError('Das Replay-Ergebnis stimmt nicht mit dem gespeicherten V5-Nachweis überein.');
+  if (envelope.rulesVersion !== rulesVersion) {
+    const error = new TypeError('Der Spielstand gehört zu einem anderen Fall oder einer anderen Regelversion.');
+    if (isId(envelope.rulesVersion)) error.code = 'RUN_VERSION_MISMATCH';
+    throw error;
   }
-  return { caseId, rulesVersion, events: structuredClone(envelope.events), projection: JSON.parse(projectionJson) };
+  const projectionJson = await replayJson(envelope.events, project);
+  for await (const hash of resultHashes(projectionJson, proofs)) {
+    if (envelope.resultFingerprint === hash) {
+      return { caseId, rulesVersion, events: structuredClone(envelope.events), projection: JSON.parse(projectionJson) };
+    }
+  }
+  const error = new TypeError('Das Replay-Ergebnis stimmt nicht mit dem gespeicherten V5-Nachweis überein.');
+  if (proofs) error.code = 'RUN_REPLAY_MISMATCH';
+  throw error;
 }

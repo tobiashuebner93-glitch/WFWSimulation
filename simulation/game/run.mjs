@@ -8,10 +8,14 @@ import { measureSelectionPlans, releaseMeasure } from './measure-selection.mjs';
 import { toolDepreciation } from './workplace-tools.mjs';
 import { isCustomerReceipt } from './receivables.mjs';
 import { agencyMonthlyCosts } from './agency.mjs';
+import { runProofs } from './run-proof.mjs';
 import { dailyQuestionLimit, nextDailyQuestion } from './daily-learning.mjs';
 import { guidedCases } from './guided-learning.mjs';
+import { transferOperation } from './m3-transfer.mjs';
+import { transferFinance } from './m3-finance.mjs';
 import { formationFundingView, formationPrivateOpeningCents, recordFormation } from './formation-record.mjs';
-import { applyOperatingGoal } from '../app/operating-goals.mjs';
+import { previewDirectApproach, prepareDirectApproach, directApproachReview } from './marketing-workflow.mjs';
+import { purchaseInquiryProgress, applyOperatingGoal } from '../app/operating-goals.mjs';
 import { compactMill, compactMillLease, leasePeriods, machineDepreciation, machineInstallmentDue, machineInstallmentQuote } from './machine-asset.mjs';
 import { decodeV5CaseSave, encodeV5CaseSave } from '../legal-tax/case-save.mjs';
 import { LEGAL_FORM_QUALITY_CASES, evaluateLegalFormChoice, projectLegalForms } from '../management/legal-forms.mjs';
@@ -21,10 +25,14 @@ import { apprenticeshipWage } from './apprenticeship.mjs';
 import { projectQualityTraining } from '../leadership/quality-training.mjs';
 import { projectTeam } from '../leadership/team.mjs';
 import { compareFinancingPayments } from '../finance/finance-quality.mjs';
+import { getV3SupplierScenarioQuotes } from '../operations/v3-product-lifecycle.js';
+import {
+  createStockPurchasing, issueStock, orderStock, receiveStock, recordStockInvoice, reserveStock, stockMaterialBalance,
+} from './stock-purchasing.mjs';
 
-import { createOperations, operationActions, applyOperation, advanceOperations, operationViews, resaleSource, availableOn, propertyTarget, recordProjectWork } from './operations.mjs';
-import { ownerDrawEffect, OWNER_DRAW_TARGET_CENTS, createLedger, applyFinancialEffects, closeLedgerMonth, ledgerView, receivableStatus, vatReturns, propertyDepreciationEffect, formatEuroCents } from './ledger.mjs';
-import { initialEnvironment, marketActions, changeMarket, createMarketing, campaignActions, startCampaign, inviteBoost, linkCampaign, nextInquiry, reportMarket, inquiryKind } from './environment.mjs';
+import { createOperations, operationActions, applyOperation, advanceOperations, operationViews, resaleSource, availableOn, propertyTarget, recordProjectWork, bindStockAllocation, previewStockQuotes, stockDeliveryDay, stockMaterialChoices } from './operations.mjs';
+import { ownerDrawEffect, OWNER_DRAW_TARGET_CENTS, createLedger, applyFinancialEffects, closeLedgerMonth, ledgerView, receivableStatus, vatReturns, propertyDepreciationEffect, formatEuroCents, postStockInvoice, payStockInvoice, registerStockAllocation, isPostedStockInvoice } from './ledger.mjs';
+import { initialEnvironment, marketActions, changeMarket, createMarketing, campaignCostCents, campaignActions, startCampaign, inviteBoost, linkCampaign, nextInquiry, reportMarket, inquiryKind } from './environment.mjs';
 import { advanceEconomy, effectiveMarket } from './economy.mjs';
 import { projectCostReport } from './cost-report.mjs';
 import { isoDay, isWorkday, taxCents, vatDueDate } from './profile.mjs';
@@ -117,6 +125,10 @@ export function projectRun(events = []) {
   return replayRun(events);
 }
 
+export function previewStockIssue(events, orderId) {
+  return replayRun(events, undefined, { stockIssuePreview: { orderId } });
+}
+
 function projectTeamCase(decisions) {
   return projectTeam(['team-standard', 'handover-structured', ...decisions]);
 }
@@ -148,7 +160,55 @@ function supplierNotices(orders, day) {
   });
 }
 
-function replayRun(events, purchaseReview, { forSave = false } = {}) {
+function pendingStockReceipts(stock, ledger, day) {
+  const pending = [];
+  for (const { id, receipt, material, unit } of stock.purchases) {
+    if (!receipt || receipt.day > day) continue;
+    const proof = ledger.stockInvoices?.[id];
+    if (isPostedStockInvoice(proof) && proof.receiptId === receipt.id && proof.day <= day) continue;
+    pending.push({ purchaseId: id, receiptId: receipt.id, day: receipt.day, units: receipt.units,
+      material, materialLabel: stockMaterialChoices.find(row => row.id === material).label,
+      unit: unit ?? (material === 'parts' ? 'Stück' : 'kg') });
+  }
+  return pending;
+}
+
+function stockPurchaseView(stock, ledger) {
+  return { purchases: stock.purchases.map(({ unitCents, freightCents, netCents, receipt, invoice, ...purchase }) => ({
+    ...purchase, quotedUnitCents: unitCents, quotedFreightCents: freightCents,
+    quotedNetCents: netCents,
+    valuationStatus: isPostedStockInvoice(ledger.stockInvoices?.[purchase.id]) ? 'POSTED' : 'PENDING',
+    ...(isPostedStockInvoice(ledger.stockInvoices?.[purchase.id]) ? {
+      invoiceEvidence: { id: ledger.stockInvoices[purchase.id].invoiceId,
+        documentId: ledger.stockInvoices[purchase.id].documentId,
+        invoiceDay: ledger.stockInvoices[purchase.id].invoiceDay,
+        dueDay: ledger.stockInvoices[purchase.id].dueDay,
+        netCents: ledger.stockInvoices[purchase.id].netCents,
+        taxCents: ledger.stockInvoices[purchase.id].taxCents,
+        grossCents: ledger.stockInvoices[purchase.id].grossCents, status: 'POSTED' },
+    } : invoice ? { invoiceEvidence: { ...invoice, status: 'UNVERIFIED' } } : {}),
+    ...(receipt ? { receipt: { id: receipt.id, day: receipt.day, sequence: receipt.sequence,
+      units: receipt.units, remainingUnits: receipt.remainingUnits } } : {}),
+  })), ...(stock.reservations?.length ? { reservations: stock.reservations.map(row => ({ ...row })) } : {}) };
+}
+
+function stockIssueView(stock, order, day) {
+  if (!order || order.status !== 'contract' || order.procurement || order.stockAllocationId || order.workMinutes || order.receiptDay !== null ||
+      !order.spec || !order.offer) {
+    throw new RangeError('Die Entnahmevorschau benötigt einen angenommenen Fertigungsauftrag ohne auftragsbezogenen Materialbezug.');
+  }
+  const { material, materialPerUnit } = order.spec;
+  const units = materialPerUnit * order.offer.units;
+  const preview = issueStock(structuredClone(stock), {
+    day, orderId: order.id, issueId: 'VORRAT-VORSCHAU:' + order.id, material, units,
+  });
+  const { netCents, lots } = preview.issues.at(-1);
+  const remaining = stockMaterialBalance(preview, material);
+  return { status: 'UNVERIFIED_PREVIEW', posted: false, day, orderId: order.id, material, units,
+    estimatedNetCents: netCents, lots, remaining: { units: remaining.units, estimatedNetCents: remaining.netCents } };
+}
+
+function replayRun(events, purchaseReview, { forSave = false, stockIssuePreview, campaignTrial } = {}) {
   if (!Array.isArray(events)) throw new TypeError('Spielvorgänge müssen als Liste vorliegen.');
   let day = 0;
   const garage = events[0]?.domain === 'start' && [garageStart.action, garageFixture.action].includes(events[0]?.action)
@@ -167,12 +227,17 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
   let machineLoan = null;
   let millLease = null;
   let reputation = 50;
-  const ops = createOperations({ solo: garage });
+  let ops = createOperations({ solo: garage });
+  let businessTransfer = null;
   const management = createManagement({ staffName: ops.people[1]?.name });
   const exam = [];
   const legalChoices = [];
   let formation = null;
   let operatingGoals = {};
+  let inquiryGoalStart = null;
+  const purchaseInquiries = [];
+  const comparisonInquiries = [];
+  let directApproachPlan = null;
   const study = [];
   const effectHistory = [];
   const closes = [];
@@ -186,6 +251,9 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
   const measureDecisions = [];
   const monthlyPlans = new Map();
   let propertyPurchase = createPropertyPurchaseState();
+  let stockPurchasing = createStockPurchasing();
+  const freeStockUnits = () => stockPurchasing.purchases.reduce((units, row) =>
+    units + (row.receipt?.remainingUnits ?? 0), 0);
   let ownRightOffer = null;
   const trainingDecisions = [];
   let projectCase = null;
@@ -260,6 +328,9 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
       throw new TypeError('Ungültiger Betriebsvorgang.');
     }
     const { domain, action } = event;
+    if (businessTransfer && domain === 'operations' && typeof action === 'string' && action.startsWith('order-O002-')) {
+      throw new RangeError('O002 bleibt beim Einzelunternehmen.');
+    }
     if (domain === 'clock' && action === 'next-day') {
       if (pending) throw new RangeError('Beantworte zuerst das offene Lernereignis.');
       const licenseInvoice = grantInvoiceEffect(ownRightOffer?.contract, day);
@@ -322,7 +393,10 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
         if (interest.effect) post([interest.effect]);
         ledger = closeLedgerMonth(ledger, currentMonth);
         const close = ledger.months.at(-1);
-        const snapshot = garage ? { ...close, costReport: projectCostReport(ops, close, day, ledger.journal) } : close;
+        // Keep the reporting-date facts even when the invoice arrives in a later month.
+        const pending = pendingStockReceipts(stockPurchasing, ledger, day);
+        const snapshot = garage ? { ...close, costReport: projectCostReport(ops, close, day, ledger.journal),
+          ...(pending.length ? { valuationStatus: 'PENDING', pendingStockReceipts: pending } : {}) } : close;
         if (garage) ledger = { ...ledger, months: [...ledger.months.slice(0, -1), snapshot] };
         closes.push(snapshot);
         if (liveMarket) economy = advanceEconomy(economy, nextMonth);
@@ -330,6 +404,8 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
           title: 'Marktbericht ' + currentMonth, rows: reportMarket(ops.orders, currentMonth) });
       }
       day++;
+      directApproachPlan = null;
+      if (marketing.active?.endDay < day) marketing.active = null;
       if (millLease?.status === 'active' && day === millLease.optionDay) {
         millLease.status = 'option';
         ops.devices.mill = false;
@@ -383,14 +459,29 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
         .map(order => taxablePerformance(order, day)));
       if (liveMarket) {
         const currentMarket = effectiveMarket(market, economy);
-        const inquiry = nextInquiry(day, { demandIndex: Math.round(currentMarket.demandIndex * (ops.premises.demandFactor ?? 1)), foreignDemand: currentMarket.foreignDemand, publicDemand: currentMarket.publicDemand, reputation,
-          campaignUplift: inviteBoost(marketing, 'order-request-' + inquiryKind(day)), customerRelations });
+        const demand = {
+          demandIndex: Math.round(currentMarket.demandIndex * (ops.premises.demandFactor ?? 1)),
+          foreignDemand: currentMarket.foreignDemand, publicDemand: currentMarket.publicDemand,
+          reputation, customerRelations,
+        };
+        const uplift = inviteBoost(marketing, 'order-request-' + inquiryKind(day), day);
+        const inquiry = nextInquiry(day, { ...demand, campaignUplift: uplift });
+        // Compare the same daily market inputs and draw, removing only the direct campaign.
+        const direct = uplift && marketing.active?.startDay !== undefined;
+        const comparison = direct ? nextInquiry(day, demand) : inquiry;
+        if (inquiryGoalStart !== null && comparison?.kind === 'kauf') {
+          comparisonInquiries.push({ day, date: isoDay(day) });
+        }
         if (inquiry) {
           const actionId = 'order-request-' + inquiry.kind;
-          const campaignUplift = inviteBoost(marketing, actionId);
-          ops.market = { ...currentMarket, campaignUplift };
+          ops.market = { ...currentMarket, campaignUplift: marketing.active?.startDay !== undefined ? 0 : uplift };
           applyOperation(ops, actionId, day, inquiry);
-          if (campaignUplift) linkCampaign(marketing, ops.orders.at(-1));
+          if (businessTransfer) ops.orders.at(-1).entityId = formation.id;
+          if (inquiryGoalStart !== null && inquiry.kind === 'kauf') {
+            purchaseInquiries.push({ id: ops.orders.at(-1).id, day, date: isoDay(day) });
+          }
+          if (direct && !comparison) marketing.active.additionalIds.push(ops.orders.at(-1).id);
+          if (uplift) linkCampaign(marketing, ops.orders.at(-1));
         }
       }
     } else if (liveMarket && domain === 'swiss-export' && action === 'request') {
@@ -492,6 +583,64 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
       ops.manufacturingLicense = acceptManufacturingLicense(null, day, {
         id: invoice.invoiceId, licenseId: invoice.licenseId, day: invoice.day, amount: invoice.amount,
       });
+    } else if (liveMarket && domain === 'stock' && action && typeof action === 'object' && !Array.isArray(action)) {
+      if (['order-from-offer', 'order-from-offer-v2'].includes(action.kind) && Object.keys(action).length === 5) {
+        const quote = previewStockQuotes({
+          day, market: { ...market, ...effectiveMarket(market, economy) },
+          operations: operationViews(ops, day), stockPurchasing,
+        }, action.material, action.units).find(row => row.id === action.supplierId);
+        const confirmed = action.offer;
+        if (!quote || quote.unavailable || !confirmed || Object.keys(confirmed).length !== 4 ||
+            !['unitCents', 'freightCents', 'totalCents', 'arrivalDay'].every(key => confirmed[key] === quote[key])) {
+          throw new RangeError(quote?.unavailable ?? 'Das bestätigte Lieferangebot ist nicht mehr verfügbar.');
+        }
+        const tracksDelay = action.kind === 'order-from-offer-v2';
+        const arrivalDay = tracksDelay ? stockDeliveryDay(quote, day, stockPurchasing.purchases.length + 1) : quote.arrivalDay;
+        stockPurchasing = orderStock(stockPurchasing, {
+          day, material: action.material, units: action.units, quote, arrivalDay,
+          plannedDay: tracksDelay ? quote.arrivalDay : undefined, modeled: true,
+        });
+      } else if (action.kind === 'order' && Object.keys(action).length === 4) {
+        const quote = getV3SupplierScenarioQuotes(action.material, action.units)
+          .find(row => row.supplierId === action.supplierId);
+        if (!quote) throw new RangeError('Für diese Vorratsbestellung fehlt ein gültiges Lieferangebot.');
+        stockPurchasing = orderStock(stockPurchasing, { day, material: action.material, units: action.units,
+          quote: { id: quote.supplierId, minUnits: quote.minimumQuantity,
+            unitCents: quote.unitPriceCents, freightCents: quote.freightCents,
+            totalCents: quote.totalNetAmountCents }, arrivalDay: day + quote.deliveryDays });
+      } else if (action.kind === 'receive' && Object.keys(action).length === 2) {
+        const inventory = operationViews(ops, day).inventory;
+        stockPurchasing = receiveStock(stockPurchasing, { day, id: action.id,
+          freeSlots: inventory.capacity - inventory.occupied });
+        ops.freeStockUnits = freeStockUnits();
+      } else if (action.kind === 'invoice-evidence' && Object.keys(action).length === 6) {
+        const { id, receiptId, invoiceId, netCents, sourceRef } = action;
+        const purchase = stockPurchasing.purchases.find(row => row.id === id);
+        if (!purchase?.receipt || purchase.receipt.id !== receiptId || typeof sourceRef !== 'string') {
+          throw new RangeError('Der Rechnungsnachweis benötigt den zugehörigen Wareneingang und eine Belegreferenz.');
+        }
+        stockPurchasing = recordStockInvoice(stockPurchasing, { day, id, invoiceId, netCents, sourceRef });
+      } else if (action.kind === 'post-invoice' && Object.keys(action).length === 2) {
+        const purchase = stockPurchasing.purchases.find(row => row.id === action.id);
+        const nextLedger = postStockInvoice(ledger, purchase, day);
+        const proof = nextLedger.stockInvoices[purchase.id];
+        const nextStock = recordStockInvoice(stockPurchasing, { day, id: purchase.id,
+          invoiceId: proof.invoiceId, netCents: proof.netCents, sourceRef: proof.documentId });
+        ledger = nextLedger;
+        stockPurchasing = nextStock;
+      } else if (action.kind === 'reserve' && Object.keys(action).length === 2) {
+        const order = ops.orders.find(row => row.id === action.orderId);
+        const nextStock = reserveStock(stockPurchasing, { day, allocationId: 'STOCK-' + action.orderId,
+          order, verifiedInvoices: Object.values(ledger.stockInvoices ?? {}) });
+        const allocation = nextStock.reservations.at(-1);
+        const nextLedger = registerStockAllocation(ledger, allocation, day);
+        bindStockAllocation(ops, allocation, day, freeStockUnits());
+        ledger = nextLedger;
+        stockPurchasing = nextStock;
+        ops.freeStockUnits = freeStockUnits();
+      } else if (action.kind === 'pay-invoice' && Object.keys(action).length === 2) {
+        ledger = payStockInvoice(ledger, action.invoiceId, day);
+      } else throw new RangeError('Unbekannter Vorratsvorgang.');
     } else if (domain === 'operations' && typeof action === 'string') {
       if (action.startsWith('machine-rent-site-') &&
           propertySaleBlock(propertyPurchase, ops.premises?.id)) {
@@ -728,14 +877,76 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
       const amount = -ledger.balances.outputSimTax - ledger.balances.inputSimTax;
       if (amount <= 0) throw new RangeError('Es gibt keine offene positive SimTAX-Zahllast.');
       post([{ id: 'SIMTAX:' + day + ':' + ledger.journal.length, kind: 'tax-payment', amount, orderId: null, day }]);
+    } else if (liveMarket && domain === 'marketing' && action?.type === 'cancel-direct-approach') {
+      if (!directApproachPlan || Object.keys(action).length !== 1) throw new RangeError('Keine offene Planung.');
+      directApproachPlan = null;
+    } else if (liveMarket && domain === 'marketing' && action?.type === 'adjust-direct-approach') {
+      if (!directApproachPlan || Object.keys(action).sort().join(',') !== 'budgetCents,type') {
+        throw new RangeError('Keine gültige Planung zur Anpassung.');
+      }
+      const preview = previewDirectApproach(ops, operatingGoals.operational, day,
+        directApproachPlan.assignment.employeeId, action.budgetCents, marketing.active);
+      if (preview.blocked) throw new RangeError(preview.blocked);
+      directApproachPlan = { ...directApproachPlan, ...preview };
+    } else if (liveMarket && domain === 'marketing' && action?.type === 'plan-direct-approach') {
+      if (Object.keys(action).sort().join(',') !== 'budgetCents,employeeId,type' || directApproachPlan) {
+        throw new RangeError('Ungültige oder bereits bestätigte Direktansprache.');
+      }
+      const preview = previewDirectApproach(ops, operatingGoals.operational, day, action.employeeId,
+        action.budgetCents, marketing.active);
+      if (preview.blocked) throw new RangeError(preview.blocked);
+      directApproachPlan = { ...preview, id: 'DIREKT-' + day, goalStartDay: inquiryGoalStart };
+    } else if (liveMarket && domain === 'marketing' && (action?.type === 'execute-direct-approach' || event === campaignTrial)) {
+      if (event === campaignTrial) {
+        const preview = previewDirectApproach(ops, operatingGoals.operational, day, action.employeeId,
+          campaignCostCents(action.kind), marketing.active, action.kind);
+        directApproachPlan = { ...preview, id: 'DIREKT-' + day, goalStartDay: inquiryGoalStart };
+      } else if (Object.keys(action).length !== 1) throw new RangeError('Ungültige Kampagnenfreigabe.');
+      const { work, expense, assignment } = prepareDirectApproach(ops, directApproachPlan, operatingGoals.operational,
+        day, marketing.active, ledger.balances.bank);
+      post([expense]);
+      ops.work.push({ id: work.id, employeeId: work.employeeId, day, minutes: work.minutes, kind: 'marketing' });
+      const campaign = { ...directApproachPlan, assignment: assignment, title: directApproachPlan.name, amount: expense.amount,
+        date: isoDay(day), appliedOrderId: null, workId: work.id, expenseId: expense.id, additionalIds: [] };
+      marketing.history.push(campaign);
+      marketing.active = campaign;
+      directApproachPlan = null;
+    } else if (liveMarket && domain === 'marketing' && action?.type === 'answer-direct-approach') {
+      const campaign = marketing.history.find(row => row.id === action.campaignId && row.workId);
+      if (!campaign || day <= campaign.endDay || campaign.reviewAnswer !== undefined ||
+          Object.keys(action).length !== 3 || !Number.isInteger(action.option) || action.option < 0 ||
+          action.option >= directApproachReview(campaign, ops.orders, day).options.length) {
+        throw new RangeError('Der Lernrückblick ist noch nicht verfügbar, bereits beantwortet oder ungültig.');
+      }
+      campaign.reviewAnswer = action.option;
     } else if (domain === 'marketing' && typeof action === 'string') {
+      if (directApproachPlan) throw new RangeError('Eine Direktansprache ist bereits geplant.');
       post([startCampaign(marketing, action, day)]);
     } else if (domain === 'market' && typeof action === 'string') {
       market = changeMarket(market, action, day);
+    } else if (liveMarket && domain === 'formation-record' && action?.type === 'transfer') {
+      if (stockPurchasing.purchases.length || ownRightOffer || projectCase || directApproachPlan ||
+          monthlyPlans.size || machineLoan || millLease || propertyPurchase.status !== 'available' || marketing.active) {
+        throw new RangeError('Weitere offene Vorgänge müssen vor der Übernahme geklärt werden.');
+      }
+      const next = transferOperation({ ops, formation, day, action, transfer: businessTransfer, ledger });
+      const { seller, buyer } = transferFinance(ledger, formation, day, next.transfer.id);
+      const closing = closeLedgerMonth(seller, isoDay(day).slice(0, 7)).months.at(-1);
+      businessTransfer = { ...next.transfer, seller: { balances: seller.balances, journal: seller.journal,
+        closing, finance: ledgerView(seller) } };
+      ops = next.ops;
+      ledger = buyer;
     } else if (liveMarket && domain === 'formation-record') {
+      if (businessTransfer) throw new RangeError('Die Gründungsakte ist nach dem Übergang abgeschlossen.');
       formation = recordFormation(formation, action, day);
     } else if (liveMarket && domain === 'operating-goals') {
+      const previousMetric = operatingGoals.operational?.metric;
       operatingGoals = applyOperatingGoal(operatingGoals, action, isoDay(day));
+      if (action.level === 'operational') {
+        if (operatingGoals.operational?.metric !== 'new-purchase-inquiries') inquiryGoalStart = null;
+        else if (previousMetric !== 'new-purchase-inquiries') inquiryGoalStart = day;
+        directApproachPlan = null;
+      }
     } else if (domain === 'legal-form') {
       legalChoices.push(action);
     } else if (domain === 'exam') {
@@ -782,6 +993,11 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
     } else throw new RangeError('Dieser Betriebsvorgang ist im aktuellen Stand nicht verfügbar.');
   }
 
+  if (stockIssuePreview) {
+    if (!liveMarket) throw new RangeError('Die Entnahmevorschau ist nur im laufenden Garagenbetrieb verfügbar.');
+    return stockIssueView(stockPurchasing, ops.orders.find(row => row.id === stockIssuePreview.orderId), day);
+  }
+
   const proofs = [...effectHistory, ...orderProofs(ops.orders)].filter(row => liveProof[row.kind]).map(row => {
     const [title, question, ...options] = liveProof[row.kind];
     return { id: row.id, orderId: row.orderId, title, question, options,
@@ -822,12 +1038,24 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
   const ownerEntry = liveMarket && Object.hasOwn(ledger.sourceIds, ownerDocument) ?
     ledger.journal.find(entry => entry.id === ownerDocument) : null;
   const result = {
+    ...(inquiryGoalStart !== null ? {
+      purchaseInquiryGoal: purchaseInquiryProgress(operatingGoals.operational, inquiryGoalStart,
+        purchaseInquiries, comparisonInquiries, marketing.history, ops.orders, day),
+      directApproach: {
+        plan: directApproachPlan,
+        ...(directApproachPlan ? { current: previewDirectApproach(ops, operatingGoals.operational, day,
+          directApproachPlan.assignment.employeeId, directApproachPlan.budgetCents, marketing.active) } : {}),
+        previews: ops.people.map(person => previewDirectApproach(ops, operatingGoals.operational, day,
+          person.id, campaignCostCents('targeted'), marketing.active)),
+      },
+    } : {}),
     ...(Object.keys(operatingGoals).length ? { operatingGoals } : {}),
-    ...(liveMarket ? { ownerWithdrawal: { period: ownerPeriod, targetCents: OWNER_DRAW_TARGET_CENTS,
+    ...(liveMarket && !businessTransfer ? { ownerWithdrawal: { period: ownerPeriod, targetCents: OWNER_DRAW_TARGET_CENTS,
       availableCents: ownerDrawEffect(ledger, day)?.amount ?? 0,
       ...(ownerEntry ? { id: ownerDocument, day: ownerEntry.day,
         paidCents: ownerEntry.lines.find(line => line.account === 'bank').creditCents } : {}) } } : {}),
     profile: garage ? 'garage' : 'test',
+    ...(liveMarket && stockPurchasing.purchases.length ? { stockPurchasing: stockPurchaseView(stockPurchasing, ledger) } : {}),
     daily,
     mail: [...reports, ...(liveMarket ? supplierNotices(ops.orders, day) : []),
       ...[...receivableCases.values()].filter(row => row.deliveryDay <= day).map(receivableCaseMessage), ...ops.orders.filter(order => order.inquiry).map(order => ({
@@ -868,7 +1096,11 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
           !defaultPlans.has(row.id))
         .map(row => ({ id: row.id, label: row.id + ' · Vollausfall als Testfall festlegen' })),
     },
-    marketing: { ...marketing, actions: campaignActions(marketing) },
+    marketing: { ...marketing, actions: campaignActions(marketing),
+      ...(marketing.history.some(row => row.workId) ? {
+        reviews: marketing.history.filter(row => row.workId).map(row => directApproachReview(row, ops.orders, day)),
+      } : {}),
+    },
     ...(managementPeriods.length ? { managementPeriods } : {}),
     ...(taxPreparationActions.length || taxPreparations.length ? {
       taxPreparation: { actions: taxPreparationActions, records: taxPreparations },
@@ -881,6 +1113,7 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
     management: { ...management, metrics: managementMetrics(ops, ledger.balances),
       ...(liveMarket ? { weeks: managementWeeks(ops, day) } : {}), actions: managementActions(management, delegatedBuyerAvailable()) },
     ...(formation?.transfer ? formationFundingView(formation) : {}),
+    ...(businessTransfer ? { businessTransfer } : {}),
     ...(formation ? { formation } : {}),
     ...(receivableCases.size ? { receivableCases: [...receivableCases.keys()] } : {}),
     ...(customerFollowUps.length ? { customerFollowUps } : {}),
@@ -894,6 +1127,12 @@ function replayRun(events, purchaseReview, { forSave = false } = {}) {
     learning: { pending: pending ? { ...pending, question: learningItem.question, context: 'Auftrag ' + pending.orderId + ' · Rechnung ' + pending.proofId + ' · Netto ' + asCurrency(pending.amount),
       options: learningItem.options } : null, proofs, answered },
   };
+  if (businessTransfer) {
+    result.companyAccount.bankCents = ledger.balances.bank;
+    result.companyAccount.journal = ledger.journal;
+    result.companyAccount.machineAssetsCents = ledger.balances.machineAssets;
+    result.actions.operations = result.actions.operations.filter(row => !row.id.startsWith('order-O002-'));
+  }
   return result;
 }
 
@@ -919,6 +1158,38 @@ export function comparePurchaseRepresentation(events, action, caseId) {
     }
   });
   return { orderId: match[1], outcomes };
+}
+
+export function compareMarketingCampaigns(events, employeeId) {
+  const before = projectRun(events);
+  if (!before.directApproach || before.directApproach.plan || before.marketing.active || !before.actions.clock) {
+    throw new RangeError('Für den Vergleich brauchst du ein Kaufanfragenziel und einen freien Betriebstag ohne laufende Kampagne.');
+  }
+  const preview = before.directApproach.previews.find(row => row.assignment.employeeId === employeeId);
+  if (!preview || preview.blocked) throw new RangeError(preview?.blocked ?? 'Wähle eine Person aus dem Betrieb.');
+  const days = preview.startDay - before.day + 27;
+  const ticks = Array.from({ length: days }, () => ({ domain: 'clock', action: 'next-day' }));
+  const counts = run => {
+    const inquiries = run.operations.orders.filter(order => order.requestDeadline !== undefined && order.requestedDay >= preview.startDay);
+    return { purchase: inquiries.filter(order => order.kind === 'kauf').length,
+      work: inquiries.filter(order => order.kind === 'werk').length };
+  };
+  const control = projectRun([...events, ...ticks]);
+  const baseline = counts(control);
+  const variants = ['targeted', 'fair'].map(kind => {
+    // The marker is private to this replay and cannot be submitted as a saved decision.
+    const campaignTrial = { domain: 'marketing', action: { type: 'compare-campaign', kind, employeeId } };
+    const run = replayRun([...events, campaignTrial, ...ticks], undefined, { campaignTrial });
+    const campaign = run.marketing.history.at(-1);
+    const expense = run.effects.find(row => row.id === campaign.expenseId);
+    const work = run.operations.work.find(row => row.id === campaign.workId);
+    const inquiries = counts(run);
+    return { kind, title: campaign.name, costCents: expense.amount, minutes: work.minutes,
+      employeeId: work.employeeId, start: isoDay(campaign.startDay), end: isoDay(campaign.endDay),
+      bankCents: run.balances.bank, inquiries,
+      additional: inquiries.purchase + inquiries.work - baseline.purchase - baseline.work };
+  });
+  return { start: isoDay(preview.startDay), end: control.date, baseline, variants };
 }
 
 export function compareMachineRent(events) {
@@ -960,6 +1231,6 @@ export function compareMachineFinancing(events) {
   return { date, bankCents: balances.bank, openCostsCents, bankAfterOpenCostsCents, options };
 }
 
-const contract = { caseId, rulesVersion, project: events => replayRun(events, undefined, { forSave: true }) };
+const contract = { caseId, rulesVersion, proofs: runProofs, project: events => replayRun(events, undefined, { forSave: true }) };
 export const exportRun = events => encodeV5CaseSave({ ...contract, events }, contract);
 export const importRun = text => decodeV5CaseSave(text, contract);
