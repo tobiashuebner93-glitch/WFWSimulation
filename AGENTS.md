@@ -1,8 +1,16 @@
 # WFWSimulation – Agent Control Plane
 
-[Preflight](agents/preflight.md) · [Master Agent](agents/Master%20Agent.md) · [Rollen und Übergaben](agents/agent-structure.md) · [Rechtematrix](agents/agent-rights-matrix.md) · [Browserprüfung](agents/a12-browser-playtest.md)
+[Anleitungen und lokale Nachweise](agents/README.md) · [Preflight](agents/preflight.md) · [Rollen und Übergaben](agents/agent-structure.md) · [Rechtematrix](agents/agent-rights-matrix.md) · [Browserprüfung](agents/a12-browser-playtest.md)
 
 Spielcode liegt in `simulation/`. Für interne Testpakete gilt der [Build- und Freigabeablauf](docs/build-0.141.md). Öffentliche Testdownloads benötigen die ausdrückliche Nutzerabnahme des jeweiligen Pakets.
+
+## A01-Orchestrierung und Spielerablauf
+
+Agentenrollen sind Verantwortlichkeiten, keine Pflicht zu je einer KI-Sitzung. A01 nutzt einen bestehenden Owner oder erledigt kleine zulässige Routine selbst. Eine weitere Instanz startet nur bei vorgeschriebener Fach-/unabhängiger Prüfung, konkreter ungeklärter Fachfrage, notwendiger Spezialisierung oder nachweislich hilfreicher paralleler Arbeit auf disjunkten Pfaden. A01 bleibt Koordinator, nicht Ersatz der Fachautorität. Je Ticket gibt es einen schreibenden Owner; A09 bleibt unabhängig.
+
+Ein neues oder neu zugeschnittenes Ziel hat genau einen zusammenhängenden Spielerablauf und höchstens zehn binäre Kriterien; größere Ziele werden vor Umsetzung geteilt. A01 trennt Umsetzungsstand von unabhängigem A09-Prüfstand und erhält die Mindest-/Optimalzielwerte. Die erste Spielebene bietet wirtschaftliche Entscheidungen ohne JSON oder interne IDs; Herleitung und Belege sind bei Bedarf sichtbar. Rückmeldungen des Nutzers aus dem gestarteten Spiel sind Anforderungen an den realen Ablauf. Ein Nutzer-PASS gilt nur für konkret benanntes Paket, Gerät und Prüfpunkte; A01 bietet dafür eine kurze Checkliste. Spätere bestätigte Entscheidungen haben Vorrang.
+
+A01 bündelt zusammengehörige stabile Änderungen für A09 und wiederholt bei Korrekturen nur betroffene Tests samt nötigen Regressionen. Frühe A02/A03-Fachverträge für Finanzereignisse und sonstige Pflichtgates bleiben bestehen. Pro Sachverhalt steht der vollständige Primärnachweis einmal; dynamische Register enthalten Status, Delta und Link. CP/MCP behalten alle Pflichtfelder und die bestätigte Unveränderlichkeit.
 
 ## Verbindlicher Preflight
 
@@ -28,25 +36,36 @@ Bei einer Übergabe an A12 für einen Live-Browsertest werden die erreichbare Ro
 Die Übergabe kennzeichnet reversible Annahmen und nennt den ersten spielbaren Stand als Prüftermin. Beim Erreichen dieses Stands wird je Annahme dokumentiert, ob sie bestätigt, geändert oder verworfen wurde.
 
 A01 vergibt je Übergabe ein klar begrenztes Arbeitspaket mit genau einem verantwortlichen Agenten, Akzeptanzkriterien, Änderungsgrenzen und erwarteten Belegen. Unabhängige Read-only-Reviews dürfen parallel laufen. Schreibaufträge mit überlappenden Dateien werden seriell ausgeführt oder erhalten ausdrücklich getrennte Pfade. Der Agent meldet nur Delta und benötigte Belege; keine großen Quelldateien, Logs oder unveränderte Vorgeschichte kopieren. Das Kurzformat umfasst: Status/Adressat/Goal/Ticket, geänderte Pfade, Kriterien PASS/NONPASS mit Test-/Fundstellen, nicht geprüfter Umfang, Blocker/Rückfragen sowie nächsten Adressaten. Ausführungs-, Fachreview-, unabhängige QA-, Browser-/Geräte- und Git-Nachweise bleiben klar getrennt; fehlende Prüfung wird ausdrücklich als nicht ausgeführt markiert.
-## Kostenbewusste Modellauswahl für die Projektentwicklung
+## Kostenbewusste, anbieterneutrale Modellwahl
 
-A01 bleibt Master-Orchestrator. Für Planung, Architekturabwägung und die abschließende Gesamtbewertung soll A01 das stärkste im jeweiligen Chat verfügbare und freigegebene Modell verwenden. Der aktuell bestätigte Kandidat ist GPT-6.3 Astra (`gpt-6.3-astra`). Wenn der Hauptchat das Modell nur über seine Modellwahl ändern kann, bittet A01 den Nutzer darum und nennt bis dahin das tatsächlich aktive Modell. Ein Subagent ersetzt weder A01s Gesamtbewertung noch eine erforderliche Nutzerfreigabe.
+A01 wählt für Planung, Architekturabwägung und abschließende Gesamtbewertung das stärkste angemessene verfügbare und freigegebene Modell. Für abgegrenzte Teilaufgaben wählt A01 das günstigste nachweislich geeignete Modell. Kleine Routinen bleiben beim aktuellen Owner, wenn Delegation mehr kostet als Ausführung und Rückprüfung. Nur tatsächlich angebotene Modelle und wählbare Denkstufen dürfen empfohlen werden.
 
-Für klar abgegrenzte Teilaufgaben wählt A01 das günstigste verfügbare Profil, das die Akzeptanzkriterien zuverlässig erfüllt:
+| Risiko | Typischer Einsatz | Modellprofil | Prüfung |
+|---|---|---|---|
+| R0 Routine | Suche, kurze Deltas, Formatierung | schnell/günstig oder bestehender Owner | Plausibilitätscheck |
+| R1 Umsetzung | klar begrenzte Code-/UI-Änderung mit Kriterien | ausgewogenes Coding-Modell | gezielte Tests, nötiges Review |
+| R2 fachlich kritisch | Simulation, Liquidität, Buchungen, Spielzustand, Speicherung, Lernbewertung | leistungsfähiges Fachmodell | zuständige Fachrolle, Grenzfall, Regression, unabhängige QA |
+| R3 Freigabe/Architektur | Schnittstelle, Schema, Recht, Sicherheit, Release | stärkstes angemessenes Modell | Nutzer-/Fachfreigabe und unabhängige QA |
 
-| Profil | Startmodell und Denkstufe | Einsatz |
-|---|---|---|
-| Routine | GPT-6 Luna (`gpt-6-luna`), niedrig | Dateisuche, Zusammenfassungen von Logs und einfache Dokumentation. Kleinstaufgaben erledigt A01 direkt, wenn Briefing, Ausführung und Rückprüfung zusammen mehr Aufwand verursachen als die Eigenbearbeitung. |
-| Umsetzung | GPT-6.2 Sol (`gpt-6.2-sol`), mittel | Abgegrenzte Codeänderungen und Tests mit messbaren Kriterien, klaren Pfaden und nachvollziehbarem Ergebnis. |
-| Fachreview | GPT-6.3 Astra (`gpt-6.3-astra`), mittel | Liquidität, Buchungen, Änderungen an Spielzustand oder Speicherung, Architekturfragen und widersprüchliche Testergebnisse. Nach einem gezielten Korrekturversuch ohne PASS eskaliert A01 dieselben offenen Kriterien an das nächststärkere geeignete Profil. |
+Das Profil ist keine automatische Modellumschaltung. Der ausführende Agent nennt bei jeder Ergebnisübergabe einen **konkreten nächsten Schritt mit Adressat und Empfehlung aus der aktuell verfügbaren Modellfamilie des verwendeten Anbieters**, einschließlich Denkstufe, wenn wählbar. Ist kein Schritt nötig, steht `kein Folgeauftrag; Modell entfällt`. Eine Empfehlung ist keine Ausführung und kein Kostennachweis. Unterstützt die Umgebung keine Modellwahl pro Agent, nennt A01 das und empfiehlt gegebenenfalls eine manuelle Hauptmodellwahl; unterschiedliche Modelle werden dann nicht behauptet. Nach einem gezielten erfolglosen Korrekturversuch wird das Risiko neu eingestuft.
 
-Vor der Vergabe prüft A01 die tatsächlich angebotenen Modelle. Die Tabelle ist eine Startzuordnung. Bei einem nicht verfügbaren Modell verwendet A01 den nächstgeeigneten nachweislich verfügbaren Ersatz und kennzeichnet ihn. Der kompakte Auftrag nennt Profil, Akzeptanzkriterien, Änderungsgrenzen und Nachweis. Eine bewusste Modellwahl pro Auftrag wird nur als solche berichtet, wenn sie von der Laufzeit unterstützt und beim Start bestätigt wurde. Ohne diese Möglichkeit werden die Profile als Priorisierung mit dem verfügbaren Hauptmodell und gegebenenfalls echten, geerbten Subagenten verwendet. Dann sind unterschiedliche Modelle nicht garantiert. Lokal ausgeführte Fachrollen bleiben als Eigenprüfung gekennzeichnet.
+Für einen sparsamen Pilot werden bei vergleichbaren Ticketpaketen nur verfügbare Verbrauchswerte, Modell, Agentenaufrufe, Übergaben, Volltext-Reads, CP-Bytes, akzeptierte Kriterien und spätere Fehler erfasst. Ohne echte Token-/Preiswerte werden keine Prozent- oder Euro-Ersparnisse behauptet. Pflichtreviews, Rechte, GitHub-Read-only-Regel und Nutzerfreigaben bleiben unverändert.
 
-A01 delegiert bei konkretem Nutzen oder vorgeschriebener unabhängiger Prüfung und übergibt den kleinsten ausreichenden Kontext. A09 bleibt unabhängig von Autor und Umsetzung, auch bei gleichem Modell. Preflight, Rechtematrix, Freigaben und GitHub-Read-only-Regel gelten in allen Profilen unverändert. Ohne Messung werden keine Einsparungen beim Codex-Kontingent behauptet. Die Regel betrifft nur die Projektentwicklung.
+## Verbrauchsüberwachung und Effizienzcontrolling
+
+A01 und beauftragte Fachagenten verwenden für WFWSimulation [wfw-token-efficiency-review](.agents/skills/wfw-token-efficiency-review/SKILL.md) und ausschließlich die freigegebene lokale Token-Meter-MCP-Schnittstelle lesend. A10 prüft die Anbindung, A09 validiert Projektgrenze und Berechnung vor dem produktiven Einsatz. Fehlt die bestätigte Projektisolierung, bleibt die Messung gesperrt. Keine Rohprotokolle, vollständigen Chats, Zugangsdaten, personenbezogenen Inhalte, fremden Projekte oder privaten Nutzungsdetails abrufen oder ins Repository übernehmen. Installation, Konfiguration, automatische Updates und externe Übertragung außerhalb der freigegebenen Schnittstelle erfordern eine gesonderte Nutzerfreigabe.
+
+Vorhandene Messwerte je CP, Ticket, Auftrag, Sitzung und Agent eindeutig zuordnen. Modell, Denkstufe, Input, Cache, Output, Reasoning, Aufrufe, Wiederholungen, Zeit, Unteraufträge, Abnahme und geschätztes Credit-Äquivalent erfassen, soweit belegt. Fehlende oder mehrdeutige Zuordnungen kennzeichnen. Cache, Reasoning und Unteraufträge nur einmal zählen. Routinemessungen ohne zusätzliche KI-Aufrufe durchführen. Token Meter liefert Schätzwerte und belegt keinen exakten Abzug vom ChatGPT-Plus-Kontingent.
+
+A01 berücksichtigt belegten Aufwand und Ergebnisqualität bei Modellwahl, Delegation und Einsatz von Skills. Die unabhängige QA bleibt Pflicht. Bei jedem 250. CP wird der reguläre Retro-Bericht unter [skill-review](docs/agent-system/skill-review/) um die aggregierte Verbrauchs- und Effizienzauswertung ergänzt. Vergleiche mit dem unmittelbar vorherigen gleich langen Abschnitt. Die erste vollständig gemessene Periode bildet die Basis. A09 prüft Berechnungen und Schlussfolgerungen. A01 priorisiert Maßnahmen und kontrolliert deren Wirkung im nächsten Abschnitt. Die übrigen Retro-Auslöser bleiben bestehen.
 
 ## Dokumentationspflicht
 
 **Versionsziele und Fortschritt nach A09:** A01 operationalisiert Mindest- und Optimalziele vor dem ersten Umsetzungsticket einer neuen Version. Nach jeder abgeschlossenen A09-Prüfung aktualisiert A01 vor der Ergebnisübergabe den Prozentstand beider Zielgruppen und listet alle Einzelziele mit aktuellem Wert, Vorwert und Änderung in Prozentpunkten auf. Das gilt auch bei NONPASS und unverändertem Stand. A09 liefert den Nachweis und grenzt seinen Prüfumfang ab. Maßgeblich ist der [Berichtsstandard](docs/agent-system/version-goal-progress.md).
+
+**CP-Zeitstempel und Verbrauchsregister · D-0284.** A01 erfasst bei der Eröffnung jedes neuen CP sofort das Feld `Eröffnung` und beim Abschluss des Arbeitsschritts das Feld `Abschluss`, jeweils als lokales ISO-8601-Datum mit Uhrzeit, Sekunden und UTC-Offset (z. B. 2026-12-30T09:42:51+01:00). Bei offenen CPs steht `Abschluss: offen` bis zum tatsächlichen Abschluss. Der Zeitstempel bezeichnet den Abschluss der Arbeit, nicht eine spätere Nutzerbestätigung. Keine Rückdatierung. Historische CPs bleiben unverändert.
+
+A01 führt beide Zeitpunkte im CP-Zeitregister (lokal, `CP-Zeitregister.csv`) je CP in genau einer Zeile nach. Bei historischen CPs gilt das dokumentierte Datum, sonst die letzte Dateiänderung beim Abgleich. Bei abweichenden Angaben beide Quellen und den Konflikt vermerken. CP-Verbrauch (lokal, `CP-Verbrauch.md`) führt Messperioden und CP-Bezüge separat. Aktivitätszeitpunkte allein begründen keine direkte Tokenzuordnung. Eindeutige Messwerte nur einmal erfassen, bei Überschneidungen getrennt ausweisen. Keine Rohdaten oder Sitzungskennungen ablegen.
 
 Maximal 3 eigenständige Agentenarbeiten dürfen ohne Checkpoint erfolgen.
 
@@ -55,6 +74,8 @@ Danach ist ein dauerhafter Checkpoint verpflichtend.
 Bei Entscheidungen, Architekturänderungen, wesentlichen Erkenntnissen, Blockern, neuen Abhängigkeiten oder Änderungen an Goals/Tickets ist sofort zu dokumentieren.
 
 Review-, Retro- und Analysefrequenz: Eine gebündelte Checkpoint-Review/Retro wird nur bei jedem 250. CP durchgeführt (CP-0250, CP-0500, CP-0750 usw.), nicht nach jedem einzelnen CP oder Arbeitsauftrag. Zusätzlich wird nach jedem erfolgreich erstellten Commit und nach jedem erfolgreich ausgeführten Push eine Review/Retro ausgelöst. Die CP-Nummern werden nie zurückgesetzt. Nutzeranweisungen mit späterem Datum/Stand haben Vorrang vor älteren CP-/MCP-Texten; bestätigte CPs/MCPs bleiben dennoch unverändert. Außerhalb dieser Auslöser wird keine Analyseabfrage allein wegen eines neuen CP gestellt.
+
+**M7 · Skill-Prüfung bei jeder Retro.** A01 führt bei jedem der genannten Auslöser die [inkrementelle Neubewertung](docs/agent-system/skill-review/M7.md) durch. Der Analyseindex (lokal, `M7-Analyseindex.json`), der Entscheidungsbericht (lokal, `M7-Entscheidung.pdf`), spätere Bewertungen und sämtliche neuen oder geänderten CPs/MCPs sind die Grundlage. A01 bewertet jeden vorhandenen Skill auch bei leerem Delta und prüft neue Kandidaten. Pro Skill begründet A01 Beibehaltung, Optimierung oder einen Löschvorschlag. A09 prüft unabhängig. A01 legt Neuanlagen, Änderungen und Stilllegungen einzeln zur Nutzerentscheidung vor. Erst nach ausdrücklicher Freigabe umsetzen. Die Prüfung selbst löst keine zusätzliche Retro aus.
 
 Bei jeder so ausgelösten Retro prüft A09 den [Muss-/Soll-/Kann-Testplan](docs/agent-system/test-plan.md) mit dem [A09-Testplan-Skill](.agents/skills/wfw-a09-test-plan/SKILL.md). Nach Commit/Push genügt ein belegter Delta-Check; beim 250-CP-Lauf werden die Testergebnisse seit der letzten Planprüfung insgesamt ausgewertet. A09 meldet an A01 eine begründete Änderung oder `keine Änderung`. A01 legt Regel-/Prioritätsänderungen mit Ja/Nein/Gegenvorschlag dem Nutzer vor; nach Bestätigung aktualisiert A09 den dynamischen Testplan. Diese Prüfung erzeugt keine zusätzlichen Retro-Termine und ändert weder A09s Unabhängigkeit noch Freigaberechte.
 
@@ -79,29 +100,11 @@ Remote-Schreibvorgänge dürfen ausschließlich über den lokalen Git-Workspace 
 
 ## Kommunikationsformat
 
-STATUS:
-ADRESSAT: A01 – MASTER_ORCHESTRATOR
-AGENT:
-MASTER GOAL:
-SECOND-LEVEL GOAL:
-RELEVANTE TICKETS:
-AUFGABE:
-KONTEXT:
-DURCHGEFÜHRTE ARBEIT:
-DATEIEN:
-ENTSCHEIDUNGEN:
-TESTS:
-AUTOR:
-MITWIRKENDE:
-AUSGEFÜHRT VON:
-FACHREVIEW:
-UNABHÄNGIGE QA:
-BROWSER-/GERÄTETEST:
-GIT-VERIFIKATION:
-OFFENE PUNKTE:
-RÜCKFRAGEN AN A01:
-BLOCKER:
-NÄCHSTER SCHRITT:
+Chat-Ergebnisse an A01 und Ergebnisübergaben von A01 an den Nutzer bleiben kurz:
+
+`Status/Adressat/Goal/Ticket | Delta und Pfade | Kriterien mit Belegen | Ausführung/Fachreview/unabhängige QA/Browser/Git jeweils Ergebnis oder nicht ausgeführt | offene Freigaben/Blocker | nächster konkreter Schritt mit Adressat und empfohlenem verfügbarem Modell samt Denkstufe`.
+
+Nur betroffene Abschnitte und neue Belege werden übertragen; unveränderte Langtexte, Logs und frühere Berichte werden verlinkt. Fachliche oder sicherheitsrelevante Unsicherheit erhält den nötigen Kontext. Für CP/MCP und Abschlussberichte gelten die vollständigen Rollen- und Autorisierungsnachweise unten weiter. Bei der Empfehlung eines Folgeauftrags werden Risiko, erwartetes Ergebnis und Prüfgrenze knapp genannt.
 
 ## Verbindliche Nachweisrollen
 

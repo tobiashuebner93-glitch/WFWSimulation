@@ -67,7 +67,7 @@ Abgeschlossene CPs und MCPs sind nach Abschluss der jeweiligen Analyse und Nutze
 
 ## Verbindliche Zusammenarbeitsstandards
 
-Fachübergreifende Ereignis-/Finanzverträge, Lerninhalts-Gates, Smoke-Nachweise und Offlinepaketprüfungen sind in der [Agenten-Rechtekarte](agent-rights-matrix.md#verbindliche-fachuebergaben-und-qualitaetsnachweise) verbindlich festgelegt. A01 koordiniert die Übergaben; fachliche Autorität bleibt bei den jeweils benannten Rollen.
+Fachübergreifende Ereignis-/Finanzverträge, Lerninhalts-Gates, Smoke-Nachweise und Offlinepaketprüfungen sind in der [Agenten-Rechtekarte](agent-rights-matrix.md#verbindliche-fachübergaben-und-qualitätsnachweise) verbindlich festgelegt. A01 koordiniert die Übergaben; fachliche Autorität bleibt bei den jeweils benannten Rollen.
 
 ## Abgrenzung Browser-Playtest und QA
 
@@ -87,6 +87,8 @@ Für jedes Deliverable weist A01 die relevanten Ebenen Domain/Eventvertrag, Runt
 Nach jeder abgeschlossenen A09-Prüfung endet der Durchgang mit dem [Versionsfortschrittsbericht](../docs/agent-system/version-goal-progress.md). A09 liefert PASS/NONPASS/PENDING je betroffenem Kriterium samt Nachweis. A01 aktualisiert anschließend die beiden Prozentwerte und das Delta jedes Einzelziels. Vor Umsetzung einer neuen Version vereinbart A01 mit den Fachrollen messbare Kriterien und dieselbe Auswertungsmethode für Mindest- und Optimalziele.
 
 Gebündelte CP-Review, Retro und Analyse erfolgen nach jedem 250. CP (CP-0250, CP-0500, CP-0750 usw.), nicht nach jedem einzelnen CP oder Arbeitsauftrag. Zusätzlich wird nach jedem erfolgreichen Commit und jedem erfolgreichen Push geprüft. CP-Nummern werden nie zurückgesetzt. Spätere Nutzeranweisungen haben Vorrang vor älteren CP-/MCP-Texten; bestätigte CPs/MCPs werden nicht rückwirkend geändert.
+
+A01 führt bei jeder regulären Retro die [M7-Skill-Prüfung](../docs/agent-system/skill-review/M7.md) aus. Alle neuen und geänderten CPs/MCPs, der Entscheidungsbericht und die bisherigen Bewertungen fließen ein. A01 bewertet sämtliche Skills, schlägt begründet Anpassungen, neue Anleitungen oder Löschungen vor und dokumentiert auch unveränderte Fälle. A09 prüft die Belege unabhängig. Die Umsetzung setzt die jeweilige Nutzerfreigabe voraus.
 
 A09 verwendet für die Testauswahl und die Planprüfung in jeder regulär ausgelösten Retro den [A09-Testplan-Skill](../.agents/skills/wfw-a09-test-plan/SKILL.md). Nach Commit/Push prüft A09 nur Änderungen und neue Befunde; bei jedem 250. CP bewertet A09 die Entwicklung seit der letzten Planprüfung umfassend. A01 koordiniert die Übernahme und holt für Regel-/Prioritätsänderungen die Nutzerbestätigung ein; A09 pflegt danach den dynamischen [Testplan](../docs/agent-system/test-plan.md) oder dokumentiert, dass keine Änderung nötig ist.
 
