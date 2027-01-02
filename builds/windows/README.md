@@ -2,6 +2,8 @@
 
 **Interner Testbuild 0.15 · Portables ZIP für Windows x64**
 
+Der Download führt zu GitHub. Beim Abruf verarbeitet GitHub Verbindungsdaten wie die IP-Adresse. [Datenschutzhinweise von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+
 **[Neueste Version herunterladen – 0.15 mit Startanleitung (ZIP)](https://raw.githubusercontent.com/tobiashuebner93-glitch/WFWSimulation/33cef728e0128681a959b6c916357d859b71cc12/Gruenderkurs-0.15-Windows-x64.zip)**
 
 SHA-256: `77851821c56da8e996a7be3953fa0cf14cd6ef28d46f6f971b06c4d8c70d4fc1`. Das Paket ist nach Nutzer-PASS als öffentlicher Testdownload verfügbar.

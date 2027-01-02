@@ -2,6 +2,8 @@
 
 **Interner Testbuild 0.15 · Webpaket als ZIP für iPhone und iPad**
 
+Der Download führt zu GitHub. Beim Abruf verarbeitet GitHub Verbindungsdaten wie die IP-Adresse. [Datenschutzhinweise von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+
 **[Neueste Version herunterladen – 0.15 mit Direktstart (ZIP)](https://raw.githubusercontent.com/tobiashuebner93-glitch/WFWSimulation/33cef728e0128681a959b6c916357d859b71cc12/Gruenderkurs-0.15-Mobil-iPhone-iPad.zip)**
 
 SHA-256: `e3c2f83d7202f92939bceda00386e363959919d2f4669750e226b991143dc504`. Das Paket ist nach Nutzer-PASS als öffentlicher Testdownload verfügbar. ZIP entpacken und **00-GRUENDERKURS-STARTEN.html** in einem aktuellen Browser öffnen. Auf iPhone und iPad kann „Teilen“ → „In Edge öffnen“ nötig sein.
